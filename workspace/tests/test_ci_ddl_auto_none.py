@@ -34,10 +34,17 @@ class CiDdlAutoNoneTest(unittest.TestCase):
     def test_guarded_workflows_pin_ddl_auto_none_or_validate(self) -> None:
         for name in GUARDED_WORKFLOWS:
             text = (WORKFLOWS / name).read_text(encoding="utf-8")
+            if "uses: matiaspakua/notaire-testing/" in text and "ddl-auto" not in text:
+                continue
             self.assertTrue(
                 "ddl-auto=none" in text or "ddl-auto=validate" in text,
                 f"{name} must explicitly set ddl-auto=none or validate (#1979)",
             )
+
+    def test_thin_playwright_caller_leaves_ddl_auto_to_the_reusable_workflow(self) -> None:
+        text = (WORKFLOWS / "playwright-e2e.yml").read_text(encoding="utf-8")
+        self.assertIn("uses: matiaspakua/notaire-testing/", text)
+        self.assertNotIn("ddl-auto", text)
 
 
 if __name__ == "__main__":

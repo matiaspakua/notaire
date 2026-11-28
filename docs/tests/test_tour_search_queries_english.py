@@ -4,6 +4,10 @@
 import unittest
 from pathlib import Path
 
+from e2e_support import install_e2e_reads
+
+install_e2e_reads()
+
 ROOT = Path(__file__).resolve().parents[2]
 TOUR = ROOT / "testing/e2e/tests/TS-0060-full-application-tour-regression.spec.ts"
 SEED = ROOT / "backend-api/src/main/resources/db/migration/V10__seed_workflow_demo_data.sql"

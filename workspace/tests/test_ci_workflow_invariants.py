@@ -78,6 +78,17 @@ def load_workflow(workflow_file):
     return workflow
 
 
+def reusable_caller(workflow):
+    """True when every job is only a `uses:` call (suite body lives in another repo)."""
+    jobs = workflow.get("jobs") or {}
+    if not jobs:
+        return False
+    return all(
+        isinstance(job, dict) and job.get("uses") and not job.get("steps")
+        for job in jobs.values()
+    )
+
+
 def trigger_types(workflow):
     return set(workflow.get("on", {}).keys())
 
@@ -199,9 +210,25 @@ class PlaywrightWorkflowInvariantsTest(unittest.TestCase):
         self.assertNotIn("0 6 * * 1-5", raw)
 
     def test_playwright_has_coverage_report_job_skipping_pr(self):
+        if reusable_caller(self.pw):
+            self.skipTest("coverage-report lives in the notaire-testing reusable workflow")
         job = self.pw.get("jobs", {}).get("coverage-report")
         self.assertIsNotNone(job)
         self.assertIn("'pull_request'", job.get("if", ""))
+
+    def test_thin_caller_pins_notaire_testing_and_keeps_the_check_name(self):
+        """#2515: playwright-e2e.yml calls the satellite; the required check name stays."""
+        if not reusable_caller(self.pw):
+            self.skipTest("in-repo suite definition; shard and report invariants apply")
+        job = self.pw["jobs"]["suite-playwright-e2e"]
+        self.assertTrue(
+            str(job["uses"]).startswith("matiaspakua/notaire-testing/.github/workflows/e2e.yml@")
+        )
+        self.assertEqual(job.get("name"), "Playwright E2E")
+        self.assertNotIn("coverage-report", self.pw["jobs"])
+        self.assertNotIn("e2e-tests", self.pw["jobs"])
+        self.assertNotIn("backend-build", self.pw["jobs"])
+        self.assertNotIn("frontend-build", self.pw["jobs"])
 
 
 
@@ -211,7 +238,11 @@ class PathScopedCiInvariantsTest(unittest.TestCase):
     def test_path_filter_workflows_have_changes_job(self):
         for name in PATH_FILTER_WORKFLOWS:
             with self.subTest(workflow=name):
-                jobs = load_workflow(name).get("jobs", {})
+                workflow = load_workflow(name)
+                jobs = workflow.get("jobs", {})
+                if reusable_caller(workflow):
+                    self.assertNotIn("changes", jobs)
+                    continue
                 self.assertIn("changes", jobs)
                 self.assertEqual(jobs["changes"].get("name"), "Path filter")
 
@@ -224,6 +255,10 @@ class PathScopedCiInvariantsTest(unittest.TestCase):
     def test_suite_aggregators_accept_skipped(self):
         for workflow_file, (job_id, _) in SUITE_AGGREGATORS.items():
             with self.subTest(workflow=workflow_file):
+                workflow = load_workflow(workflow_file)
+                if reusable_caller(workflow):
+                    self.assertIn("uses", workflow["jobs"][job_id])
+                    continue
                 script = _aggregator_run_script(workflow_file, job_id)
                 self.assertIn("skipped", script)
                 self.assertIn("success|skipped", script.replace(" ", ""))
@@ -243,7 +278,12 @@ class PathScopedCiInvariantsTest(unittest.TestCase):
                 self.assertIn("changes.outputs.ci", job_if)
 
     def test_playwright_roots_gated_on_product_filter(self):
-        jobs = load_workflow(PLAYWRIGHT_WORKFLOW).get("jobs", {})
+        workflow = load_workflow(PLAYWRIGHT_WORKFLOW)
+        jobs = workflow.get("jobs", {})
+        if reusable_caller(workflow):
+            self.assertNotIn("backend-build", jobs)
+            self.assertNotIn("frontend-build", jobs)
+            return
         for job_id in ("backend-build", "frontend-build"):
             with self.subTest(job=job_id):
                 job_if = jobs[job_id].get("if", "")
@@ -326,6 +366,8 @@ class PlaywrightShardInvariantsTest(unittest.TestCase):
 
     def setUp(self):
         self.pw = load_workflow(PLAYWRIGHT_WORKFLOW)
+        if reusable_caller(self.pw):
+            self.skipTest("shard matrix lives in the notaire-testing reusable workflow")
 
     def test_e2e_tests_job_has_three_shards(self):
         job = self.pw.get("jobs", {}).get("e2e-tests", {})

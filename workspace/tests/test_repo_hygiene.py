@@ -5,7 +5,7 @@ large user-manual PDF, and ADR-022 history-rewrite decision.
 
 Asserts:
 - .gitignore has no unbounded global *.txt rule blocking needed text assets
-- testing/e2e-swing/requirements.txt is not ignored by git
+- a requirements.txt under the retired testing/e2e-swing stub would not be gitignored
 - .serena/ is ignored and not tracked
 - CODEOWNERS has no frontend-swing path and still covers live modules
 - Manual de Usuario PDF is not an ordinary ~13 MB git blob
@@ -30,7 +30,8 @@ GITIGNORE = REPO_ROOT / ".gitignore"
 CODEOWNERS = REPO_ROOT / ".github" / "CODEOWNERS"
 ADR_DIR = REPO_ROOT / "docs" / "200-architecture" / "202-ADR"
 ADR_INDEX = ADR_DIR / "README.md"
-REQUIREMENTS_TXT = REPO_ROOT / "testing" / "e2e-swing" / "requirements.txt"
+SWING_README = REPO_ROOT / "testing" / "e2e-swing" / "README.md"
+SWING_REQUIREMENTS = "testing/e2e-swing/requirements.txt"
 USER_MANUAL_DIR = (
     REPO_ROOT
     / "docs"
@@ -144,17 +145,11 @@ class RepoHygieneTest(unittest.TestCase):
         )
 
     def test_requirements_txt_is_not_ignored(self) -> None:
-        """Scenario: Needed requirements.txt is not ignored (check-ignore)."""
-        self.assertTrue(
-            REQUIREMENTS_TXT.is_file(),
-            f"expected {REQUIREMENTS_TXT.relative_to(REPO_ROOT)} to exist",
-        )
-        result = _run_git(
-            "check-ignore",
-            "-v",
-            "--",
-            str(REQUIREMENTS_TXT.relative_to(REPO_ROOT)),
-        )
+        """The retired Swing stub keeps a README and no requirements.txt (#811, #2515)."""
+        self.assertTrue(SWING_README.is_file(), "testing/e2e-swing/README.md is the stub")
+        self.assertNotIn("requirements.txt", SWING_README.read_text(encoding="utf-8"))
+        self.assertFalse((REPO_ROOT / SWING_REQUIREMENTS).exists())
+        result = _run_git("check-ignore", "-v", "--", SWING_REQUIREMENTS)
         # Exit 1 = not ignored; exit 0 = ignored (prints matching rule).
         self.assertNotEqual(
             result.returncode,

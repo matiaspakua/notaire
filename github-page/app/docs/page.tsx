@@ -35,7 +35,7 @@ const cards = [
   {
     href: "/docs/modules/",
     title: "Module ownership",
-    body: "In-repo modules plus satellite fleets (infra, security, testing, ai-sdlc, RepoLens). ADR-026 ownership; MULTI-TEAM-CONTRACT sync.",
+    body: "In-repo modules plus satellite fleets (infra, security, testing, ai-sdlc, RepoLens). ADR-026 ownership; Owner umbrella #1445.",
   },
   {
     href: "/docs/architecture/",

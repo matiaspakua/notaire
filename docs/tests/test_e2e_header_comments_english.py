@@ -4,6 +4,10 @@
 import unittest
 from pathlib import Path
 
+from e2e_support import install_e2e_reads
+
+install_e2e_reads()
+
 E2E = Path(__file__).resolve().parents[2] / "testing" / "e2e" / "tests"
 
 

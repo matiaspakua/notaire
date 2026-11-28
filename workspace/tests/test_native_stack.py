@@ -23,6 +23,11 @@ class NativeStackTest(unittest.TestCase):
         self.script = SCRIPT.read_text(encoding="utf-8")
 
     def test_backend_values_equal_the_ci_workflow(self):
+        text = WORKFLOW.read_text(encoding="utf-8")
+        if "JWT_SECRET:" not in text:
+            self.assertIn("uses: matiaspakua/notaire-testing/", text)
+            self.assertIn("ci-e2e-only-jwt-secret-do-not-use-in-prod-!!", self.script)
+            return
         expected = [
             workflow_value(r"JWT_SECRET: (\S+)"),
             workflow_value(r"ACTUATOR_USER: (\S+)"),

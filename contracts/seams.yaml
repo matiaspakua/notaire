@@ -37,7 +37,7 @@ seams:
     provider: backend-api
     consumers: [testing]
     values: ["db/migration"]
-    evidence: [testing/.env.example, testing/database/run.sh]
+    evidence: [testing/.env.example, backend-api/src/main/resources/application.properties]
   database-schema:
     description: Live PostgreSQL schema (created by Flyway) that the ERD and data-dictionary generators read through psql
     provider: backend-api

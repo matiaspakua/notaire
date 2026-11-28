@@ -6,6 +6,10 @@ from pathlib import Path
 
 from openspec_changes import change
 
+from e2e_support import install_e2e_reads
+
+install_e2e_reads()
+
 ROOT = Path(__file__).resolve().parents[2]
 DESIGN = (
     change("fix-655-testimony-requires-deed") / "design.md"

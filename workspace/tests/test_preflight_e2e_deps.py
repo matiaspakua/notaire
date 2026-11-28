@@ -20,7 +20,7 @@ class PreflightE2eDepsTest(unittest.TestCase):
         self.assertIn("ensure_e2e_deps()", text)
         helper = text[text.index("ensure_e2e_deps()"):]
         helper = helper[: helper.index("\n}\n")]
-        self.assertIn("testing/e2e/node_modules", helper)
+        self.assertIn("$TESTING_ROOT/e2e/node_modules", helper)
         self.assertIn("npm ci", helper)
 
     def test_server_backed_playwright_installs_the_suite_first(self) -> None:

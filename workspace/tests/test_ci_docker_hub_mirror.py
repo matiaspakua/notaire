@@ -70,8 +70,13 @@ class DockerHubMirrorTest(unittest.TestCase):
 
     def test_playwright_browser_install_is_retried(self):
         workflow = load("playwright-e2e.yml")
-        installs = [s for job in workflow["jobs"] for s in steps(workflow, job)
+        job = workflow["jobs"]["suite-playwright-e2e"]
+        installs = [s for name in workflow["jobs"] for s in steps(workflow, name)
                     if "playwright install" in str(s.get("run", ""))]
+        if job.get("uses") and not job.get("steps"):
+            self.assertIn("matiaspakua/notaire-testing", str(job["uses"]))
+            self.assertEqual([], installs, "a thin caller does not install browsers; the reusable workflow does")
+            return
         self.assertTrue(installs)
         for step in installs:
             self.assertIn("attempt", str(step["run"]), "browser download must be retried (#1380)")
