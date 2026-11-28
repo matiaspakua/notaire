@@ -87,14 +87,13 @@ Hex-fleet do/don’t (#1693): `docs/300-development/304-ai-sdlc-cloud/FLEET-LESS
 
 After clone or pull: `git submodule update --init --recursive`.
 
-| Path | Product | Pin |
-|------|---------|-----|
-| `infra/` | https://github.com/matiaspakua/infrastructure | submodule SHA |
-| `security/` | https://github.com/matiaspakua/notaire-security | submodule SHA |
+| Path | Product | Release pin |
+|------|---------|-------------|
+| `infra/` | https://github.com/matiaspakua/infrastructure | tag `infra-v1.0.1` |
+| `security/` | https://github.com/matiaspakua/notaire-security | tag `security-v1.0.1` |
 | `framework/ai-sdlc/` | https://github.com/draclab/ai_sdlc | tag `aisdlc-v1.1.0` |
-| `framework/repolens/` | https://github.com/draclab/repolens | submodule SHA |
-| (workflows) | https://github.com/matiaspakua/notaire-testing | `uses: …@sha` in playwright-e2e / database-vv |
-
+| `framework/repolens/` | https://github.com/draclab/repolens | tag `repolens-v0.9.1` |
+| (workflows) | https://github.com/matiaspakua/notaire-testing | tag `testing-v1.0.1` (callers pin the matching SHA) |
 Notaire publishes [`ops/system.yaml`](ops/system.yaml) so infrastructure can manage the system
 (metrics/logs/traces + descriptor). Kit releases are owned by `draclab/ai_sdlc`, not this repo.
 Four-fleet sync: [`docs/300-development/MULTI-TEAM-CONTRACT.md`](docs/300-development/MULTI-TEAM-CONTRACT.md).

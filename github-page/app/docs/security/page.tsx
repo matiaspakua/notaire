@@ -27,13 +27,18 @@ export default function DocsSecurityPage() {
       <ModelView id="securityPipeline" headingLevel={2} />
       <ul className="space-y-2 text-sm">
         <li>
-          <a className="text-brand-700 underline decoration-brand-700/30 underline-offset-2 hover:decoration-current" href={`${DOCS}/200-architecture/206-security/ASSESSMENT-2026-11-05.md`}>
-            Assessment 2026-11-05
+          <a className="text-brand-700 underline decoration-brand-700/30 underline-offset-2 hover:decoration-current" href="https://github.com/matiaspakua/notaire-security/blob/security-v1.0.1/docs/ASSESSMENT-2026-11-05.md">
+            Assessment 2026-11-05 (fleet @ security-v1.0.1)
+          </a>
+        </li>
+        <li>
+          <a className="text-brand-700 underline decoration-brand-700/30 underline-offset-2 hover:decoration-current" href="https://github.com/matiaspakua/notaire-security">
+            matiaspakua/notaire-security (gates + program docs)
           </a>
         </li>
         <li>
           <a className="text-brand-700 underline decoration-brand-700/30 underline-offset-2 hover:decoration-current" href={`${DOCS}/200-architecture/206-security/`}>
-            Security architecture docs
+            Threat models in product (206-security/)
           </a>
         </li>
         <li>
@@ -43,7 +48,7 @@ export default function DocsSecurityPage() {
         </li>
         <li>
           <a className="text-brand-700 underline decoration-brand-700/30 underline-offset-2 hover:decoration-current" href={`${REPO}/tree/main/security`}>
-            security/ module
+            security/ submodule
           </a>
         </li>
       </ul>

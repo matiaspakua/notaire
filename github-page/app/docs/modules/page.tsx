@@ -1,5 +1,5 @@
 import { MermaidDiagram } from "@/components/MermaidDiagram";
-import { DOCS, MODULE_OWNERSHIP_CHART, MODULES } from "@/lib/docs-content";
+import { DOCS, MODULE_OWNERSHIP_CHART, MODULES, SATELLITES } from "@/lib/docs-content";
 import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata("/docs/modules/");
@@ -12,22 +12,16 @@ export default function DocsModulesPage() {
           Module ownership
         </h1>
         <p className="text-neutral-600 max-w-3xl leading-relaxed">
-          Phase 0 of repository topology keeps clear folder ownership (ADR-026). Phase 1
-          extraction (#2512) publishes infrastructure at{" "}
+          Folder ownership stays ADR-026. Extractions fleets (#2512 / #2515) live in their own
+          repositories and are consumed as git submodules or pinned reusable workflows. Four-fleet
+          sync:{" "}
           <a
             className="text-brand-700 underline decoration-brand-700/30 underline-offset-2 hover:decoration-current"
-            href="https://github.com/matiaspakua/infrastructure"
+            href={`${DOCS}/300-development/MULTI-TEAM-CONTRACT.md`}
           >
-            matiaspakua/infrastructure
-          </a>{" "}
-          (submodule <code>infra/</code>) and pins the AI SDLC kit from{" "}
-          <a
-            className="text-brand-700 underline decoration-brand-700/30 underline-offset-2 hover:decoration-current"
-            href="https://github.com/draclab/ai_sdlc"
-          >
-            draclab/ai_sdlc
-          </a>{" "}
-          at <code>aisdlc-v1.1.0</code>. Owner umbrella{" "}
+            MULTI-TEAM-CONTRACT.md
+          </a>
+          . Owner umbrella{" "}
           <a
             className="text-brand-700 underline decoration-brand-700/30 underline-offset-2 hover:decoration-current"
             href="https://github.com/matiaspakua/notaire/issues/1445"
@@ -53,10 +47,45 @@ export default function DocsModulesPage() {
             className="text-brand-700 underline decoration-brand-700/30 underline-offset-2 hover:decoration-current"
             href={`${DOCS}/300-development/REPO-METRICS-BASELINE.md`}
           >
-            REPO-METRICS-BASELINE.md (6/17 path-scoped) →
+            REPO-METRICS-BASELINE.md →
           </a>
         </div>
       </header>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold text-neutral-900">Satellite products</h2>
+        <p className="text-sm text-neutral-600 max-w-3xl">
+          Release tags pin the versions Notaire consumes. Workflow pins for QA use the commit SHA
+          that the testing tag names.
+        </p>
+        <div className="overflow-x-auto rounded-2xl border border-neutral-200 bg-white" tabIndex={0} aria-label="Satellite products">
+          <table className="min-w-full text-sm">
+            <thead className="bg-neutral-50 text-left text-neutral-500">
+              <tr>
+                <th className="px-4 py-3 font-medium">Product</th>
+                <th className="px-4 py-3 font-medium">Release tag</th>
+                <th className="px-4 py-3 font-medium">How Notaire consumes it</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SATELLITES.map((s) => (
+                <tr key={s.name} className="border-t border-neutral-100">
+                  <td className="px-4 py-3">
+                    <a
+                      className="font-mono text-xs text-brand-700 underline decoration-brand-700/30 underline-offset-2"
+                      href={s.url}
+                    >
+                      {s.name}
+                    </a>
+                  </td>
+                  <td className="px-4 py-3 font-mono text-xs text-neutral-700">{s.pin}</td>
+                  <td className="px-4 py-3 text-neutral-600">{s.how}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold text-neutral-900">Dependencies</h2>

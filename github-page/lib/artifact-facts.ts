@@ -8,6 +8,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { bruno, migrations } from "./tech-facts";
+import testingFleetFacts from "./testing-fleet-facts.json";
 
 const ROOT = path.resolve(process.cwd(), "..");
 
@@ -24,11 +25,16 @@ function text(rel: string): string | null {
 function files(rel: string, test: (name: string) => boolean): number | null {
   const dir = at(rel);
   if (!existsSync(dir)) return null;
+  return filesAbs(dir, test);
+}
+
+function filesAbs(dir: string, test: (name: string) => boolean): number | null {
+  if (!existsSync(dir)) return null;
   let total = 0;
   for (const name of readdirSync(dir)) {
     if (name === "node_modules" || name.startsWith(".")) continue;
     const full = path.join(dir, name);
-    if (statSync(full).isDirectory()) total += files(path.join(rel, name), test) ?? 0;
+    if (statSync(full).isDirectory()) total += filesAbs(full, test) ?? 0;
     else if (test(name)) total += 1;
   }
   return total;
@@ -139,7 +145,11 @@ export function artifactFacts(): ArtifactFacts {
     migrations: existsSync(at(PATHS.migrations)) ? migrations().length : null,
     backendTests: files(PATHS.backendTests, (n) => /Test\.java$/.test(n)),
     testCases: files(PATHS.testCases, (n) => /^TC-\d+/.test(n)),
-    e2eSpecs: files(PATHS.e2e, (n) => n.endsWith(".spec.ts")),
+    e2eSpecs:
+      files(PATHS.e2e, (n) => n.endsWith(".spec.ts")) ??
+      (process.env.NOTAIRE_TESTING_ROOT
+        ? filesAbs(path.join(process.env.NOTAIRE_TESTING_ROOT, "e2e"), (n) => n.endsWith(".spec.ts"))
+        : testingFleetFacts.e2eSpecCount),
     brunoRequests: existsSync(at(PATHS.bruno)) ? bruno().requests : null,
     strideEntries: matches(PATHS.strideRegister, /^\s*- id: SR-/gm),
     securityRequirements: distinct(PATHS.authThreatModel, /SR-\d+/g),

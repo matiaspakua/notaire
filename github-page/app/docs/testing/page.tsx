@@ -12,8 +12,8 @@ const LAYERS: [string, string, string][] = [
   ["Unit", "backend-api, frontend", "mvn test · npm test (Vitest)"],
   ["Integration (H2, Testcontainers)", "backend-api", "mvn test -pl backend-api -am"],
   ["API (Bruno)", "backend-api/api-test", "npx @usebruno/cli run . -r --env Development"],
-  ["E2E (Playwright)", "testing/e2e", "npx playwright test"],
-  ["Database V&V", "testing, Flyway guard", "database-vv.yml"],
+  ["E2E (Playwright)", "matiaspakua/notaire-testing (pin)", "reusable e2e.yml @ testing-v1.0.1"],
+  ["Database V&V", "matiaspakua/notaire-testing (pin)", "reusable database-vv.yml"],
 ];
 
 export default function DocsTestingPage() {
@@ -31,7 +31,7 @@ export default function DocsTestingPage() {
           { value: t.backend, label: "Backend test classes", hint: "backend-api/src/test" },
           { value: t.frontend, label: "Frontend test files", hint: "Vitest" },
           { value: t.bruno, label: "Bruno requests", hint: "backend-api/api-test" },
-          { value: t.e2e, label: "Playwright specs", hint: "testing/e2e" },
+          { value: t.e2e, label: "Playwright specs", hint: "notaire-testing e2e/" },
         ]}
       />
 
@@ -44,14 +44,21 @@ export default function DocsTestingPage() {
           backend: src("backend-api/src/test/"),
           frontend: src("frontend/src/"),
           bruno: src("backend-api/api-test/"),
-          e2e: src("testing/e2e/"),
+          e2e: "https://github.com/matiaspakua/notaire-testing/tree/testing-v1.0.1/e2e",
         }}
       />
       <Table
         head={["Layer", "Owner module", "Command"]}
         rows={LAYERS.map(([layer, owner, cmd]) => [layer, owner, <Code key={layer}>{cmd}</Code>])}
       />
-      <p className="text-sm text-slate-600">Bruno and the PostgreSQL integration suite stay with the backend module (#1190).</p>
+      <p className="text-sm text-slate-600">
+        Product-level E2E and database V&V live in{" "}
+        <a className="text-brand-700 underline" href="https://github.com/matiaspakua/notaire-testing">
+          matiaspakua/notaire-testing
+        </a>{" "}
+        (@ <Code>testing-v1.0.1</Code>), pinned from Notaire workflows (#2515). Bruno and the PostgreSQL
+        integration suite stay with the backend module (#1190).
+      </p>
 
       <SectionTitle id="model">Views from the architecture model</SectionTitle>
       <ModelView id="testing" />

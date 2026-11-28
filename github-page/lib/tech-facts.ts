@@ -7,8 +7,15 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
+import testingFleetFacts from "./testing-fleet-facts.json";
+
 const ROOT = path.resolve(process.cwd(), "..");
 const JAVA = "backend-api/src/main/java/com/licensis/notaire";
+const TESTING_ROOT =
+  process.env.NOTAIRE_TESTING_ROOT ||
+  (existsSync(path.join(ROOT, "testing", "e2e", "package.json"))
+    ? path.join(ROOT, "testing")
+    : "");
 
 function at(rel: string): string {
   return path.join(ROOT, rel);
@@ -109,7 +116,9 @@ export function versions(): Versions {
     xyflow: npmVersion(fe, "@xyflow/react"),
     vitest: npmVersion(fe, "vitest"),
     openapiTypescript: npmVersion(fe, "openapi-typescript"),
-    playwright: npmVersion("testing/e2e/package.json", "@playwright/test"),
+    playwright: TESTING_ROOT
+      ? npmVersionAbs(path.join(TESTING_ROOT, "e2e", "package.json"), "@playwright/test")
+      : testingFleetFacts.playwright,
     grafana: image(obs, "grafana/grafana"),
     prometheus: image(obs, "prom/prometheus"),
     otelCollector: image(obs, "otel/opentelemetry-collector-contrib"),
@@ -213,11 +222,46 @@ export function hexagon() {
 
 // ── Tests, workflows, services, ADRs ──────────────────────────────────────────
 
+function npmVersionAbs(pkgJson: string, name: string): string | null {
+  if (!existsSync(pkgJson)) return null;
+  try {
+    const pkg = JSON.parse(readFileSync(pkgJson, "utf-8")) as {
+      dependencies?: Record<string, string>;
+      devDependencies?: Record<string, string>;
+    };
+    return pkg.dependencies?.[name] ?? pkg.devDependencies?.[name] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function e2eSpecCount(): number {
+  if (TESTING_ROOT) {
+    const tests = path.join(TESTING_ROOT, "e2e", "tests");
+    if (existsSync(tests)) {
+      return walkAbs(tests, (n) => /\.spec\.ts$/.test(n)).length;
+    }
+  }
+  return testingFleetFacts.e2eSpecCount;
+}
+
+function walkAbs(dir: string, test: (name: string) => boolean): string[] {
+  if (!existsSync(dir)) return [];
+  const out: string[] = [];
+  for (const name of readdirSync(dir).sort()) {
+    if (name === "node_modules" || name.startsWith(".")) continue;
+    const child = path.join(dir, name);
+    if (statSync(child).isDirectory()) out.push(...walkAbs(child, test));
+    else if (test(name)) out.push(child);
+  }
+  return out;
+}
+
 export function testCounts() {
   return {
     backend: walk("backend-api/src/test", (n) => /Test\.java$/.test(n)).length,
     frontend: walk("frontend/src", (n) => /\.test\.tsx?$/.test(n)).length,
-    e2e: walk("testing/e2e", (n) => /\.spec\.ts$/.test(n)).length,
+    e2e: e2eSpecCount(),
     bruno: bruno().requests,
   };
 }

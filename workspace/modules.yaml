@@ -47,7 +47,7 @@ modules:
     depends_on: [ai-sdlc-framework]
   repolens:
     path: framework/repolens
-    responsibility: Local code knowledge graph for AI agents (CLI, HTTP API, MCP); git submodule of draclab/repolens; no product consumer
+    responsibility: git submodule of draclab/repolens @ repolens-v0.9.1 — local code knowledge graph for AI agents; no product consumer
     fleet: ai
     verify: bash framework/repolens/verify.sh
     depends_on: []
