@@ -3,23 +3,59 @@
 export const REPO = "https://github.com/matiaspakua/notaire";
 export const DOCS = `${REPO}/blob/main/docs`;
 
+/** Satellite products Notaire consumes (#2512 / #2515). */
+export const SATELLITES = [
+  {
+    name: "infrastructure",
+    url: "https://github.com/matiaspakua/infrastructure",
+    pin: "infra-v1.0.1",
+    how: "git submodule at infra/",
+  },
+  {
+    name: "notaire-security",
+    url: "https://github.com/matiaspakua/notaire-security",
+    pin: "security-v1.0.1",
+    how: "git submodule at security/",
+  },
+  {
+    name: "notaire-testing",
+    url: "https://github.com/matiaspakua/notaire-testing",
+    pin: "testing-v1.0.1",
+    how: "reusable workflows pinned by SHA (= testing-v1.0.1)",
+  },
+  {
+    name: "ai_sdlc",
+    url: "https://github.com/draclab/ai_sdlc",
+    pin: "aisdlc-v1.1.0",
+    how: "git submodule at framework/ai-sdlc/",
+  },
+  {
+    name: "repolens",
+    url: "https://github.com/draclab/repolens",
+    pin: "repolens-v0.9.1",
+    how: "git submodule at framework/repolens/",
+  },
+] as const;
+
 export const MODULE_OWNERSHIP_CHART = `
 flowchart TB
-  subgraph product [Product]
+  subgraph product [Product notaire]
     BE[backend-api]
     FE[frontend]
   end
-  subgraph platform [Platform]
-    INF[infra]
-    SEC[security]
+  subgraph platform [Platform satellites]
+    INF["infra/ → infrastructure"]
+    SEC["security/ → notaire-security"]
   end
-  subgraph assurance [Assurance]
-    QA[testing]
+  subgraph assurance [QA satellite]
+    QA["pin → notaire-testing"]
   end
   subgraph knowledge [Knowledge]
     DOC[docs]
   end
-  subgraph ai [AI optional]
+  subgraph ai [AI kit satellites]
+    AIS["framework/ai-sdlc"]
+    RL["framework/repolens"]
     LAI[local-ai]
   end
   subgraph control [Control plane]
@@ -38,6 +74,8 @@ flowchart TB
   WS --> DOC
   WS --> CTR
   WS --> SEC
+  WS --> AIS
+  WS --> RL
 `;
 
 export const MODULES = [
@@ -56,14 +94,32 @@ export const MODULES = [
   {
     name: "infra",
     fleet: "infrastructure",
-    responsibility: "Observability, quality stack, Kubernetes and load-test assets",
+    responsibility: "Submodule of matiaspakua/infrastructure @ infra-v1.0.1 — observability, Kustomize, k6",
     verify: "bash infra/verify.sh",
   },
   {
     name: "testing",
     fleet: "qa",
-    responsibility: "Black-box QA suites (E2E, integration smoke, database V&V)",
-    verify: "bash testing/verify.sh",
+    responsibility: "Pin of matiaspakua/notaire-testing @ testing-v1.0.1 — E2E / DB V&V via reusable workflows",
+    verify: "python3 workspace/tests/test_testing_workflow_pin.py",
+  },
+  {
+    name: "security",
+    fleet: "security",
+    responsibility: "Submodule of matiaspakua/notaire-security @ security-v1.0.1 — gates, policy, program docs",
+    verify: "bash security/verify.sh",
+  },
+  {
+    name: "ai-sdlc-framework",
+    fleet: "ai",
+    responsibility: "Submodule of draclab/ai_sdlc @ aisdlc-v1.1.0 — stack-agnostic kit",
+    verify: "bash framework/ai-sdlc/verify.sh",
+  },
+  {
+    name: "repolens",
+    fleet: "ai",
+    responsibility: "Submodule of draclab/repolens @ repolens-v0.9.1 — local code knowledge graph",
+    verify: "bash framework/repolens/verify.sh",
   },
   {
     name: "local-ai",
@@ -76,12 +132,6 @@ export const MODULES = [
     fleet: "knowledge",
     responsibility: "Business and architecture knowledge base; OpenSpec root",
     verify: "bash docs/verify.sh",
-  },
-  {
-    name: "security",
-    fleet: "security",
-    responsibility: "Repository protection as code and the map of every security control",
-    verify: "bash security/verify.sh",
   },
   {
     name: "contracts",

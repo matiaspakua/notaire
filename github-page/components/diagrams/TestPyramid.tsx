@@ -61,7 +61,7 @@ export function TestPyramid({ facts, sources }: { facts: TestFacts; sources: Rec
       ink: "#7f1d1d",
       title: "End-to-end journeys in a browser",
       body: `${facts.e2e} Playwright specs drive the real UI over the full stack: login, the notarial workflows and accessibility checks. They are the slowest layer, so they cover journeys, not every rule.`,
-      source: { label: "testing/e2e", href: sources.e2e },
+      source: { label: "notaire-testing/e2e", href: sources.e2e },
     },
   ];
   const s = useStepper(layers.length);

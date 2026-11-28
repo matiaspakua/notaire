@@ -4,6 +4,10 @@
 import unittest
 from pathlib import Path
 
+from e2e_support import install_e2e_reads
+
+install_e2e_reads()
+
 ROOT = Path(__file__).resolve().parents[2]
 HELPERS = ROOT / "testing/e2e/tests/gherkin-helpers.ts"
 DEEDS = ROOT / "testing/e2e/tests/TS-0013-deeds-signing-workflow.spec.ts"

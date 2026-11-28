@@ -4,6 +4,10 @@
 import unittest
 from pathlib import Path
 
+from e2e_support import install_e2e_reads
+
+install_e2e_reads()
+
 ROOT = Path(__file__).resolve().parents[2]
 API = ROOT / "backend-api/src/test/java/com/licensis/notaire"
 PAGE = ROOT / "frontend/src/app/dashboard/properties/page.tsx"

@@ -98,7 +98,7 @@ A change is **Done** only when **all** of the following are true:
 | DTOs | `DtoEntityName` (e.g. `DtoUser`) |
 | REST URLs | `/api/v1/resource` (plural nouns) |
 | Test names | `shouldXxxYyy` with `@DisplayName`; AssertJ assertions |
-| Test folders | `src/test/java/.../unit/` and `integration/`; Playwright under `testing/e2e/tests/` |
+| Test folders | `src/test/java/.../unit/` and `integration/`; Playwright in matiaspakua/notaire-testing (NOTAIRE_TESTING_ROOT, e2e/tests) |
 | Database | New Flyway migration `V{n}__description.sql`; never edit applied migrations |
 | Frontend | Centralized design system: `src/theme/tokens.ts` + `FormContainer → FormSection → FormField → FormActions` |
 | Endpoints | Every REST endpoint must be invoked from the UI at least once (UI traceability) and documented in OpenAPI/Swagger |
@@ -256,10 +256,11 @@ mvn verify -pl backend-api               # all quality checks
 ```
 
 **14. Full regression.** Run the full suite, including HTTP/Bruno API tests
-(`bash testing/scripts/test.sh`) and any affected legacy paths. No
+(`backend-api/api-test`) and any affected legacy paths. No
 `@Disabled` or skipped tests without documented, approved justification.
 
-**15. Playwright E2E.** For any UI change, run `cd testing/e2e && npx playwright test`
+**15. Playwright E2E.** For any UI change, run the Playwright suite from the QA
+satellite matiaspakua/notaire-testing (set NOTAIRE_TESTING_ROOT to a local clone)
 — golden path and edge cases, on mobile/tablet/desktop widths.
 
 **16. Actualizar documentación permanente.** Update the permanent documentation
@@ -486,7 +487,7 @@ Every modification must produce or update:
 | **Component Tests** | React/frontend changes | `frontend/src/**/*.test.tsx` (Vitest) | Raise-only floors in `vitest.config.ts` |
 | **Integration Tests** | Data/API impact | `backend-api/src/test/java/.../integration/` (H2 + Testcontainers/PostgreSQL) | Counts in INVENTORY |
 | **API Contract Tests** | Contract (DTO/schema) changes | `backend-api/api-test/` (Bruno) + OpenAPI | Matrix + oasdiff |
-| **Playwright E2E** | Any UI change; new workflows | `testing/e2e/tests/TS-nnnn-*.spec.ts` | 1+ suite per critical CU |
+| **Playwright E2E** | Any UI change; new workflows | matiaspakua/notaire-testing (TS-nnnn spec files under NOTAIRE_TESTING_ROOT) | 1+ suite per critical CU |
 | **Regression Tests** | All changes — full suite must stay green | entire suite | — |
 
 ### Testing Fixtures & Patterns
@@ -827,7 +828,7 @@ drift.
 | Coverage | JaCoCo ratchet floor (`mvn jacoco:check`); CI job `coverage` |
 | Lint / format | Spotless (CI "Code Lint"), Checkstyle, ESLint |
 | Frontend | `frontend-ci.yml` (TypeScript, ESLint, Vitest, Next.js build) |
-| E2E | `playwright-e2e.yml` (Playwright suite in `testing/e2e` + Bruno API suite) |
+| E2E | `playwright-e2e.yml` (Playwright suite in matiaspakua/notaire-testing, pinned reusable workflow, plus the Bruno API suite) |
 | Local preflight | `bash workspace/sdlc/preflight.sh` is the PR gate the pre-push hook runs (unit-level suites of the touched groups); `--full` adds the server-backed suites; `--all` runs every suite and gates the release (#2413, #2493) |
 | Product version coherence (#1591) | `python3 workspace/sdlc/check-product-version-coherence.py` (`--tag`, `--packaged`); mirrored in `preflight.sh`, `sdlc-process.yml`, `ci.yml`, and `cd.yml` `release-identity` |
 | Release pipeline gate | `bash workspace/sdlc/run_pipeline.sh` — composes `validate-sdlc-plan.sh` + `python3 security/run_gates.py --profile local` + `preflight.sh --full` + markdown-lint (ratchet vs `origin/main`); writes `reports/pipeline/<timestamp>/index.html` dashboard |

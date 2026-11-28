@@ -25,7 +25,12 @@ class TestingWorkflowPinTest(unittest.TestCase):
 
     def test_local_testing_tree_is_stub_only(self) -> None:
         self.assertTrue((TESTING / "README.md").is_file())
-        for forbidden in ("e2e", "database", "integration", "scripts", "tools", "verify.sh"):
+        self.assertTrue((TESTING / "MODULE.md").is_file())
+        verify = TESTING / "verify.sh"
+        self.assertTrue(verify.is_file(), "testing/verify.sh is the stub's pin check, not a vendored suite")
+        self.assertIn("set -euo pipefail", verify.read_text(encoding="utf-8"))
+        # Suites stay in notaire-testing. verify.sh and MODULE.md are the stub contract.
+        for forbidden in ("e2e", "database", "integration", "scripts", "tools"):
             self.assertFalse(
                 (TESTING / forbidden).exists(),
                 f"testing/{forbidden} must not be vendored after the extract",

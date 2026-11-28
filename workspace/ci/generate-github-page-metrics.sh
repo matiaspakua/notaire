@@ -34,7 +34,27 @@ MD_COUNT=$(find . -name "*.md" -not -path "*/node_modules/*" -not -path "*/.git/
 BACKEND_TEST_COUNT=$(find backend-api/src/test -name "*Test.java" 2>/dev/null | wc -l | tr -d ' ')
 # Vitest unit/component tests (issue #1982) — not Playwright.
 FRONTEND_TEST_COUNT=$(find frontend/src \( -name "*.test.ts" -o -name "*.test.tsx" \) 2>/dev/null | wc -l | tr -d ' ')
-E2E_SPEC_COUNT=$(find testing/e2e/tests -name "*.spec.*" 2>/dev/null | wc -l | tr -d ' ')
+# Playwright specs live in notaire-testing. Count a local checkout when
+# NOTAIRE_TESTING_ROOT is set, else the committed fleet facts, else 0.
+# A missing in-repo testing/e2e must not fail this script (set -e).
+count_e2e_specs() {
+  local root="${NOTAIRE_TESTING_ROOT:-}"
+  if [ -n "$root" ] && [ -d "$root/e2e/tests" ]; then
+    find "$root/e2e/tests" -name "*.spec.*" | wc -l | tr -d ' '
+    return
+  fi
+  local facts="github-page/lib/testing-fleet-facts.json"
+  if [ -f "$facts" ]; then
+    local n
+    n=$(jq -r '.e2eSpecs // .e2eSpecCount // 0' "$facts")
+    if [[ "$n" =~ ^[0-9]+$ ]]; then
+      echo "$n"
+      return
+    fi
+  fi
+  echo 0
+}
+E2E_SPEC_COUNT=$(count_e2e_specs)
 TEST_COUNT=$(( BACKEND_TEST_COUNT + FRONTEND_TEST_COUNT + E2E_SPEC_COUNT ))
 API_TEST_COUNT=$(find backend-api/api-test -name "*.yml" -not -name "folder.yml" 2>/dev/null | wc -l | tr -d ' ')
 ADR_COUNT=$(find docs -name "ADR-*.md" 2>/dev/null | wc -l | tr -d ' ')

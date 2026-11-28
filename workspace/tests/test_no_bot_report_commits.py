@@ -88,6 +88,16 @@ def job_contents_permission(job: dict) -> str | None:
     return contents if isinstance(contents, str) else None
 
 
+def present_report_jobs() -> list[tuple[str, str]]:
+    """Report jobs that still exist. A thin `uses:` caller has no in-repo coverage-report."""
+    present: list[tuple[str, str]] = []
+    for workflow_file, job_name in REPORT_JOBS:
+        jobs = load_workflow(workflow_file).get("jobs") or {}
+        if job_name in jobs:
+            present.append((workflow_file, job_name))
+    return present
+
+
 def git_tracked_under(prefix: str) -> list[str]:
     result = subprocess.run(
         ["git", "-C", REPO_ROOT, "ls-files", "--", prefix],
@@ -102,7 +112,7 @@ class NoBotReportCommitsTest(unittest.TestCase):
     """Workflows never commit generated CI/CD/E2E reports into the repo."""
 
     def test_report_jobs_have_no_git_commit_or_push_of_cicd_reports(self):
-        for workflow_file, job_name in REPORT_JOBS:
+        for workflow_file, job_name in present_report_jobs():
             with self.subTest(workflow=workflow_file, job=job_name):
                 job = load_workflow(workflow_file)["jobs"][job_name]
                 blob = job_run_blob(job)
@@ -161,7 +171,7 @@ class ReportDiscoverabilityTest(unittest.TestCase):
     """Reports remain available via artifact and/or job summary."""
 
     def test_report_jobs_publish_artifact_or_step_summary(self):
-        for workflow_file, job_name in REPORT_JOBS:
+        for workflow_file, job_name in present_report_jobs():
             with self.subTest(workflow=workflow_file, job=job_name):
                 job = load_workflow(workflow_file)["jobs"][job_name]
                 has_channel = job_has_upload_artifact(job) or job_writes_step_summary(job)
@@ -177,8 +187,17 @@ class ReportDiscoverabilityTest(unittest.TestCase):
 class ReportLeastPrivilegeAndIgnoreTest(unittest.TestCase):
     """Ignore/untrack cicd-reports; drop contents:write on report jobs."""
 
+    def test_thin_playwright_caller_has_no_in_repo_coverage_report(self):
+        jobs = load_workflow("playwright-e2e.yml").get("jobs") or {}
+        caller = jobs.get("suite-playwright-e2e") or {}
+        if caller.get("uses") and not caller.get("steps"):
+            self.assertNotIn("coverage-report", jobs)
+            self.assertIn("matiaspakua/notaire-testing", str(caller["uses"]))
+            return
+        self.assertIn("coverage-report", jobs)
+
     def test_report_jobs_do_not_request_contents_write(self):
-        for workflow_file, job_name in REPORT_JOBS:
+        for workflow_file, job_name in present_report_jobs():
             with self.subTest(workflow=workflow_file, job=job_name):
                 job = load_workflow(workflow_file)["jobs"][job_name]
                 contents = job_contents_permission(job)

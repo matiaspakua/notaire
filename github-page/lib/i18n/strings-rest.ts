@@ -369,7 +369,7 @@ pair("Every technology and the job it does, with versions read from pom.xml, pac
 pair("Business", "Negocio");
 pair("Requirements, use cases (CUxx), actors, traceability matrix and manuals under docs/100-business/.", "Requisitos, casos de uso (CUxx), actores, matriz de trazabilidad y manuales en docs/100-business/.");
 pair("Module ownership", "Dueño de cada módulo");
-pair("Nine in-repo modules (ADR-026). One folder, one fleet, one verify — Owner tracker #1445; no repo split yet.", "Nueve módulos en el repo (ADR-026). Una carpeta, una flota, un verify. El seguimiento del Owner es #1445. Todavía no hay split del repo.");
+pair("In-repo modules plus satellite fleets (infra, security, testing, ai-sdlc, RepoLens). ADR-026 ownership; MULTI-TEAM-CONTRACT sync.", "Módulos en el repo más flotas satélite (infra, security, testing, ai-sdlc, RepoLens). Propiedad ADR-026; sincronización MULTI-TEAM-CONTRACT.");
 pair("SAD overview, every ADR with its status, Mermaid as the active diagram language (ADR-027).", "Panorama del SAD, cada ADR con su estado, y Mermaid como lenguaje de diagramas activo (ADR-027).");
 pair("Hexagonal architecture", "Arquitectura hexagonal");
 pair("Ports and adapters in the backend and front end, one request traced through a slice, and the ArchUnit rules that hold it.", "Puertos y adaptadores en el backend y el frontend, un pedido seguido por una tajada, y las reglas de ArchUnit que lo sostienen.");

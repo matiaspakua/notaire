@@ -25,7 +25,7 @@ modules:
       QA fleet pin — suites live in matiaspakua/notaire-testing; Notaire keeps a
       stub README and pins reusable workflows (see testing/README.md)
     fleet: qa
-    verify: python3 workspace/tests/test_testing_workflow_pin.py
+    verify: bash testing/verify.sh
     depends_on: [backend-api, frontend]
   local-ai:
     path: local-ai
@@ -47,7 +47,7 @@ modules:
     depends_on: [ai-sdlc-framework]
   repolens:
     path: framework/repolens
-    responsibility: Local code knowledge graph for AI agents (CLI, HTTP API, MCP); git submodule of draclab/repolens; no product consumer
+    responsibility: git submodule of draclab/repolens @ repolens-v0.9.1 — local code knowledge graph for AI agents; no product consumer
     fleet: ai
     verify: bash framework/repolens/verify.sh
     depends_on: []

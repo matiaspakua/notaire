@@ -305,7 +305,7 @@ export const STAGES: Stage[] = [
         how: "Bruno collections; Playwright with axe accessibility checks.",
         links: [
           { label: "api-test/", href: src("backend-api/api-test") },
-          { label: "testing/e2e/tests", href: src("testing/e2e/tests") },
+          { label: "notaire-testing", href: src("testing/README.md") },
           { label: "E2E-TEST-MAPPING.md", href: src("docs/300-development/303-testing/E2E-TEST-MAPPING.md") },
         ],
         count: { key: "brunoRequests", unit: "Bruno requests" },
