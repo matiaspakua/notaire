@@ -173,8 +173,12 @@ Gate commands the build must keep green:
 - `notaire/docs/300-development/README.md` and `notaire/docs/README.md` (index rows)
 - `notaire/workspace/MODULE.md` (names the checker in the workspace contract)
 - `notaire/.aisdlc/changes/repo-split-assessment.md` (this record)
-- Not touched: infrastructure, notaire-security and notaire-testing. They are read and measured only. Any
-  fix there belongs to a child intent.
+- In infrastructure, notaire-security and notaire-testing only `.aisdlc/aisdlc.toml` (a minimal profile
+  with the plan gate) and `.aisdlc/changes/repo-split-assessment.md` (that repository's share of this
+  plan). They were added at the plan stage because the factory runs `aisdlc gate plan` in each
+  repository, and its setup could not scaffold a profile there (`aisdlc init` ran without `--name`).
+  Nothing else in the satellites changes: they are read and measured only. Any fix there belongs to a
+  child intent.
 
 ## Engineering rules at stake (for the build and the review)
 
@@ -235,6 +239,11 @@ Gate commands the build must keep green:
   pinned repositories. notaire-testing is not a submodule today. If initialisation is not possible, the
   report records the intent's baseline numbers as "seen by the intent author, not re-measured" and gives
   the command to reproduce them.
+- [not blocking] Should the satellite profiles grow into full profiles, with pre-push gates around
+  `bash verify.sh`, or should the factory's setup scaffold them? Default: keep them minimal. The setup
+  failure (`aisdlc init` without `--name`) belongs to the factory, not to this intent. If the plan gate
+  is also run from the workspace root, which is not a repository and has no profile, it fails there too.
+  Only the factory can fix that.
 - [not blocking] `mvn -q test` in notaire may need Docker (Testcontainers) or network access. If it cannot
   run in the build's environment, the report records the exact command, exit code and error, and does
   not mark it as passed. Skipped is never passed.
