@@ -36,17 +36,23 @@ anchors, globs, templates, and fenced Markdown, and is tested by
 
 ### Baseline output
 
-The baseline command exits 1 because the baseline is not yet a zero-findings
-gate. Exact output is deterministic; selected output that establishes every
+The baseline command exits 1 with `summary: 253 finding(s)` because the baseline
+is not yet a zero-findings gate. When a submodule is initialised, the checker
+resolves against its working tree (`git -C <sub> ls-files`); otherwise it
+resolves against the pinned commit via `--repo` (matching `infra` to
+`infrastructure` and `security` to `notaire-security` via `.gitmodules` URLs).
+Exact output is deterministic; selected output that establishes every
 split-specific broken class follows.
 
 ```text
+infrastructure/MODULE.md:25: link -> ../workspace/modules.yaml (missing)
 notaire/.github/workflows/sdlc-process.yml:131: workdir -> testing/e2e (missing)
 notaire/.github/workflows/sdlc-process.yml:197: workdir -> testing/e2e (missing)
 notaire/.aisdlc/project.yml:34: path -> ^testing/e2e/tests/ (missing)
 notaire/frontend/README.md:47: link -> ../testing/e2e (missing)
-notaire/workspace/modules.yaml:20: manifest -> infra/verify.sh (unresolved)
-notaire/workspace/modules.yaml:64: manifest -> security/verify.sh (unresolved)
+notaire/workspace/modules.yaml:40: manifest -> framework/ai-sdlc/verify.sh (unresolved)
+notaire/workspace/modules.yaml:52: manifest -> framework/repolens/verify.sh (unresolved)
+notaire-testing/MODULE.md:5: call -> workspace/sdlc/preflight.sh (missing)
 ```
 
 ### Finding map
@@ -67,6 +73,9 @@ notaire/workspace/modules.yaml:64: manifest -> security/verify.sh (unresolved)
 | `workspace/modules.yaml:64` `security/verify.sh` | notaire-security (NT-5) | Handle absent pin clearly. |
 | `testing/README.md:1` workflow-only topology | notaire-testing (NT-6) | Document standalone checkout. |
 | `workspace/verify.sh:6` gitlink requirement | cross-repo-refs (NT-7) | Add initialise-or-pin failure mode. |
+| `workspace/sdlc/preflight.sh:259` `kit self-tests` (`framework/ai-sdlc/tests` lacks `__init__.py`, fails even initialised) | notaire (NT-3) | Fix discovery or add package marker. |
+| `workspace/sdlc/preflight.sh:491` `pages vitest` (`anatomy`, `artifacts`, `factory-status`, `repolens-pages`) fails when submodules uninitialised | notaire (NT-3) | Skip when `framework/repolens` or `framework/ai-sdlc` is absent. |
+| `workspace/sdlc/preflight.sh:495` `pages build + link check` (`generate-repolens-bench.py`) fails when submodules uninitialised | notaire (NT-3) | Skip when `framework/repolens` or `framework/ai-sdlc` is absent. |
 
 The scan includes `MODULE.md`, `.gitmodules`, `repolens.toml`,
 `.aisdlc/project.yml`, `docs/openspec/config.yaml`, workflows, compose files,
@@ -105,7 +114,33 @@ Exit 0; tests passed. Mockito dynamic-agent and expected controller-validation
 warnings were emitted.
 $ markdownlint
 Run through the repository Markdown lint configuration after adding this report.
+$ cd notaire && aisdlc gate pre-push
+stage pre-push · G3 verified · base origin/main
+  FAIL  preflight (local mirror of CI) (exit 1, 41.5s)
+        |   - playwright e2e / bruno api / docker build
+        | failed:  10
+        |   ✗ product version coherence
+        |   ✗ commit messages
+        |   ✗ tdd evidence
+        |   ✗ agent rule files
+        |   ✗ aisdlc gate signal (ratchet+skills → evidence)
+        |   ✗ kit self-tests
+        |   ✗ process script self-tests
+        |   ✗ security gates (local)
+        |   ✗ pages vitest
+        |   ✗ pages build + link check
+        |
+        | PREFLIGHT FAILED — these fail the local pull-request gate.
+        | Try: bash workspace/sdlc/preflight.sh --fix
+  PASS  always-loaded context ≤ 8k tokens (exit 0, 0.1s)
+stage pre-push: FAILED
 ```
+
+In `aisdlc gate pre-push`, `product version coherence`, `commit messages`,
+`tdd evidence`, `agent rule files`, `aisdlc gate signal (ratchet+skills → evidence)`,
+`process script self-tests`, and `security gates (local)` also fail on
+`origin/main` as baseline; `kit self-tests`, `pages vitest`, and
+`pages build + link check` are recorded for NT-3 above.
 
 With uninitialised submodules, `python3 workspace/modules.py verify --all` and
 `bash workspace/verify.sh` fail before satellite verification; that is baseline

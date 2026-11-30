@@ -92,6 +92,22 @@ class BrokenPathsCheckerTest(unittest.TestCase):
         self.assert_finding(result, "README.md", 2, "link", "security/absent.sh")
         self.assertNotIn("README.md:1", result.stdout)
 
+    def test_resolves_path_against_initialised_submodule_working_tree(self):
+        upstream = Path(self.temp.name) / "repolens"
+        upstream.mkdir()
+        subprocess.run(["git", "init", str(upstream)], check=True, text=True, capture_output=True)
+        (upstream / "verify.sh").write_text("#!/usr/bin/env bash\n", encoding="utf-8")
+        subprocess.run(["git", "-C", str(upstream), "add", "."], check=True)
+        subprocess.run(["git", "-C", str(upstream), "-c", "user.name=NT-2", "-c", "user.email=nt-2@example.invalid", "commit", "-m", "init"], check=True, text=True, capture_output=True)
+        self.git("-c", "protocol.file.allow=always", "submodule", "add", str(upstream), "framework/repolens")
+        self.write("workspace/modules.yaml", "modules:\n  repolens:\n    path: framework/repolens\n    verify: bash framework/repolens/verify.sh\n")
+        self.write("README.md", "[missing](framework/repolens/absent.sh)\n")
+        self.commit("initialised nested submodule")
+        result = self.run_checker()
+        self.assert_finding(result, "README.md", 1, "link", "framework/repolens/absent.sh")
+        self.assertNotIn("workspace/modules.yaml:3", result.stdout)
+        self.assertNotIn("workspace/modules.yaml:4", result.stdout)
+
     def test_unresolved_submodule_reference_is_never_valid(self):
         self.write(".gitmodules", '[submodule "security"]\n\tpath = security\n\turl = ../security\n')
         self.write("README.md", "[unknown](security/verify.sh)\n")

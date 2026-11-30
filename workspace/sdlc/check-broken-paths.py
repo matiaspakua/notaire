@@ -23,16 +23,20 @@ def run(root, *args):
     return subprocess.run(["git", "-C", str(root), *args], text=True, capture_output=True)
 
 
-def tracked(root):
-    result = run(root, "ls-files")
-    if result.returncode:
-        raise ValueError(f"not a git repository: {root}")
-    files = {line for line in result.stdout.splitlines() if line}
+def index_files(lines):
+    files = {line for line in lines if line}
     directories = set()
     for file in files:
         parts = PurePosixPath(file).parts
         directories.update("/".join(parts[:index]) for index in range(1, len(parts)))
     return files, directories
+
+
+def tracked(root):
+    result = run(root, "ls-files")
+    if result.returncode:
+        raise ValueError(f"not a git repository: {root}")
+    return index_files(result.stdout.splitlines())
 
 
 def ignored(target):
@@ -86,52 +90,108 @@ def references(file, contents):
                 yield number, "call", target, False
 
 
+GITMODULE_URL = re.compile(r"^\s*url\s*=\s*(\S+)")
+
+
+def parse_gitmodules(root):
+    config = root / ".gitmodules"
+    if not config.is_file():
+        return []
+    entries = []
+    current = {}
+    for line in config.read_text(encoding="utf-8").splitlines():
+        if line.lstrip().startswith("[submodule "):
+            if "path" in current:
+                entries.append(current)
+            current = {}
+            continue
+        path_match = GITMODULE_PATH.match(line)
+        if path_match:
+            current["path"] = path_match.group(1)
+            continue
+        url_match = GITMODULE_URL.match(line)
+        if url_match:
+            current["url"] = url_match.group(1)
+    if "path" in current:
+        entries.append(current)
+    return entries
+
+
+def match_satellite(name, url, satellites):
+    candidates = [name, PurePosixPath(name).name]
+    if url:
+        repo_name = PurePosixPath(url.rstrip("/")).name
+        if repo_name.endswith(".git"):
+            repo_name = repo_name[:-4]
+        candidates.append(repo_name)
+    for key in candidates:
+        if key in satellites:
+            return satellites[key]
+    return None
+
+
 def submodules(root, satellites):
-    result = run(root, "ls-tree", "HEAD")
-    mapping = {}
+    result = run(root, "ls-tree", "-r", "HEAD")
+    pins = {}
     for line in result.stdout.splitlines():
         meta, _, name = line.partition("\t")
         fields = meta.split()
         if len(fields) == 3 and fields[0] == "160000":
-            mapping[name] = (fields[2], satellites.get(PurePosixPath(name).name))
-    config = root / ".gitmodules"
-    if config.is_file():
-        for line in config.read_text(encoding="utf-8").splitlines():
-            match = GITMODULE_PATH.match(line)
-            if match:
-                name = match.group(1)
-                mapping.setdefault(name, (None, satellites.get(PurePosixPath(name).name)))
+            pins[name] = fields[2]
+    urls = {entry["path"]: entry.get("url") for entry in parse_gitmodules(root)}
+    mapping = {}
+    for name in set(pins) | set(urls):
+        mapping[name] = (pins.get(name), match_satellite(name, urls.get(name), satellites))
     return mapping
 
 
-def resolve(target, base, files, directories, modules):
+def submodule_index(root, module, info, cache):
+    if module in cache:
+        return cache[module]
+    checkout = root / module
+    if (checkout / ".git").exists():
+        try:
+            cache[module] = tracked(checkout)
+            return cache[module]
+        except ValueError:
+            pass
+    pin, satellite = info
+    if pin is None or satellite is None:
+        cache[module] = None
+        return None
+    listed = run(satellite, "ls-tree", "-r", "--name-only", pin)
+    cache[module] = None if listed.returncode else index_files(listed.stdout.splitlines())
+    return cache[module]
+
+
+def resolve(root, target, base, files, directories, modules, cache):
     target = target.split("#", 1)[0]
     clean = target[2:] if target.startswith("./") else target
     candidate = (PurePosixPath(base).parent / clean).as_posix() if base else clean
     candidate = posixpath.normpath(candidate)
     if candidate in files or candidate in directories:
         return "valid"
-    first = candidate.split("/", 1)[0]
-    if first not in modules:
+    module = next(
+        (mod for mod in sorted(modules, key=len, reverse=True)
+         if candidate == mod or candidate.startswith(mod + "/")),
+        None,
+    )
+    if module is None:
         return "missing"
-    pin, satellite = modules[first]
-    if candidate == first:
+    if candidate == module:
         return "valid"
-    if pin is None:
+    index = submodule_index(root, module, modules[module], cache)
+    if index is None:
         return "unresolved"
-    if satellite is None:
-        return "unresolved"
-    suffix = candidate[len(first):].lstrip("/")
-    listed = run(satellite, "ls-tree", "-r", "--name-only", pin)
-    if listed.returncode:
-        return "unresolved"
-    names = set(listed.stdout.splitlines())
-    return "valid" if suffix in names or any(name.startswith(suffix + "/") for name in names) else "missing"
+    suffix = candidate[len(module) + 1:]
+    sub_files, sub_dirs = index
+    return "valid" if suffix in sub_files or suffix in sub_dirs else "missing"
 
 
 def scan(root, label, satellites):
     files, directories = tracked(root)
     modules = submodules(root, satellites)
+    cache = {}
     findings = []
     for name in sorted(files):
         path = PurePosixPath(name)
@@ -146,7 +206,7 @@ def scan(root, label, satellites):
         for line, kind, target, relative in references(path, content):
             if ignored(target):
                 continue
-            status = resolve(target, name if relative else "", files, directories, modules)
+            status = resolve(root, target, name if relative else "", files, directories, modules, cache)
             if status != "valid":
                 findings.append({"repo": label, "file": name, "line": line, "kind": kind, "target": target, "status": status})
     return findings
