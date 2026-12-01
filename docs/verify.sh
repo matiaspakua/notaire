@@ -5,6 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 python3 docs/tests/test_docs_links.py
+python3 docs/tests/test_repo_split_assessment.py
 python3 docs/tests/test_business_docs_traceability.py
 python3 docs/tests/test_traceability_matrix_current.py
 python3 docs/tests/test_adr_index_complete.py
