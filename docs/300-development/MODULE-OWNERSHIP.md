@@ -1,6 +1,8 @@
 # Module Ownership Map — Four-Repository Topology and Pinned Boundaries
 
 > **Status:** Authoritative for Notaire module boundaries and pinned repository locations.  
+> **Topology parent:** Live Owner tracker [#1445](https://github.com/matiaspakua/notaire/issues/1445).
+>
 > **Source of truth:** [`workspace/modules.yaml`](../../workspace/modules.yaml) (ADR-026).  
 > **Topology:** The four product repositories are `notaire`, `infrastructure`, `notaire-security`, and `notaire-testing`. `infra` and `security` are product gitlinks; `notaire-testing` is workflow-pinned. `framework/ai-sdlc` and `framework/repolens` are additional pinned tool gitlinks. See [ADR-024](../200-architecture/202-ADR/ADR-024-repository-topology.md) and [the split assessment](REPO-SPLIT-ASSESSMENT.md).  
 > **Use Case:** CU76.
