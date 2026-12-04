@@ -340,9 +340,12 @@ Nothing under `infra/`, `security/` or `framework/`, and no Java or `frontend/sr
 ### Workflow changes — reference fixes, not gate removals (APR-327 rationale)
 
 APR-327 flagged the three workflow files as "judge-owned" because a stage changed what judges it. The plan
-records what the **build stage** will do to them; the files are at their base state at plan time (the Green
-stage's edits were reverted per APR-332). All three planned changes are **reference fixes mandated by the
-acceptance criteria**, not removals of gates or quality checks.
+records what the **build stage** will do to them. The plan stage restored all three files and two Python test
+files (`test_aisdlc_adoption.py`, `test_sdlc_process_on_main.py`) to their base-commit state (`f867dde6dccb`)
+after Green's last commit (46695cf4) had emptied all five. This restoration is the only action consistent
+with APR-327/332/336: the plan stage must not carry changes to judge-owned files.
+All three planned changes to the workflows are **reference fixes mandated by the acceptance criteria**,
+not removals of gates or quality checks. The build stage makes them; this plan only records what they are.
 
 | File | Planned change (build stage) | What will NOT change |
 |------|------------------------------|----------------------|
