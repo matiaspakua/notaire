@@ -146,6 +146,51 @@ class BrokenPathsCheckerTest(unittest.TestCase):
         commands = [line.strip() for line in verify.splitlines() if line.startswith("python3 ")]
         self.assertEqual("python3 workspace/tests/test_check_broken_paths.py", commands[0])
 
+    def test_yaml_block_scalar_indicator_is_not_a_path(self):
+        self.write(
+            ".github/workflows/block.yml",
+            "jobs:\n"
+            "  upload:\n"
+            "    steps:\n"
+            "      - with:\n"
+            "          path: |\n"
+            "            dist/a\n"
+            "      - with:\n"
+            "          path: >\n"
+            "            dist/b\n"
+            "      - with:\n"
+            "          path: |-\n"
+            "            dist/c\n"
+            "      - with:\n"
+            "          path: >+\n"
+            "            dist/d\n"
+            "      - with:\n"
+            "          path: |2\n"
+            "            dist/e\n",
+        )
+        self.commit("yaml block scalar indicators")
+        result = self.run_checker()
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+    def test_missing_workdir_after_block_scalar_still_reported(self):
+        self.write(
+            ".github/workflows/block_and_missing.yml",
+            "jobs:\n"
+            "  first:\n"
+            "    steps:\n"
+            "      - with:\n"
+            "          path: |\n"
+            "            dist/a\n"
+            "  second:\n"
+            "    working-directory: absent-workdir\n"
+            "    steps:\n"
+            "      - run: echo ok\n",
+        )
+        self.commit("block scalar followed by missing workdir")
+        result = self.run_checker()
+        self.assert_finding(result, ".github/workflows/block_and_missing.yml", 8, "workdir", "absent-workdir")
+        self.assertNotIn("path -> |", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
