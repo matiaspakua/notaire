@@ -55,6 +55,17 @@ def parse_agents_pins_table(root: Path) -> dict[str, str]:
 
 
 class FourRepoTopologyTest(unittest.TestCase):
+    def test_ci_preflight_uses_external_e2e_path(self):
+        text = (REPO_ROOT / "docs" / "300-development" / "CI-PREFLIGHT.md").read_text(encoding="utf-8")
+        self.assertIn("notaire-testing/e2e", text)
+        self.assertNotIn("`testing/e2e`", text)
+
+    def test_openspec_project_shape_matches_four_repo_layout(self):
+        text = (REPO_ROOT / "docs" / "openspec" / "config.yaml").read_text(encoding="utf-8")
+        for repository in ("notaire", "infrastructure", "notaire-security", "notaire-testing"):
+            self.assertIn(repository, text)
+        self.assertNotIn("frontend-swing", text)
+
     def test_notaire_has_no_missing_paths(self):
         result = subprocess.run(
             ["python3", str(CHECKER), "--json"],

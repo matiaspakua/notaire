@@ -48,9 +48,10 @@ context: |
   - Specifications document ONLY the change. `docs/`, `README.md` and `CHANGELOG.md`
     are permanent and remain the single source of truth.
 
-  Project shape: multi-module Maven modernization of a Java Swing monolith.
-  backend-api (Spring Boot 4.1, Java 21, package com.licensis.notaire), frontend
-  (Next.js 16), frontend-swing (REST client only). PostgreSQL 16.
+  Project shape: four product repositories: notaire (Spring Boot API, Next.js 16
+  frontend, PostgreSQL 16), infrastructure, notaire-security and notaire-testing.
+  Notaire pins framework/ai-sdlc and framework/repolens as additional tool gitlinks.
+  The retired Swing client is not part of the project.
   New data access goes in `repository` (Spring Data), not the legacy `jpa` package.
 
   Explore -> Issue -> Propose (mandatory sequence, see
