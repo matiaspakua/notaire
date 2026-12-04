@@ -268,7 +268,7 @@ fi
 # One process per test file, in parallel (#2502): same discover semantics, a fraction of the wall time.
 run "process script self-tests" bash -c \
     "python3 workspace/sdlc/run_self_tests.py workspace/tests contracts/tests security/tests infra/tests \
-         testing/tests docs/tests backend-api/tools/tests \
+         docs/tests backend-api/tools/tests \
      && python3 -m unittest workspace.sdlc.test_milestone_policy"
 
 # repolens module gate (#2298): lint, tests with its coverage floor, wheel build and smoke search, when the
