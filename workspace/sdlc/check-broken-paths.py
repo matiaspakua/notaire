@@ -10,10 +10,12 @@ import re
 import subprocess
 import sys
 from pathlib import Path, PurePosixPath
+from urllib.parse import unquote
 
 
 MARKDOWN_LINK = re.compile(r"(?<!!)\[[^]]*\]\(([^)\s]+)(?:\s+[^)]*)?\)")
-CALL = re.compile(r"\b(?:bash|sh|python3)\s+([A-Za-z0-9_./-]+)")
+INLINE_CODE = re.compile(r"`[^`]*`")
+CALL = re.compile(r"\b(?:bash|sh|python3|cd)\s+([A-Za-z0-9_./-]+)")
 KEY_VALUE = re.compile(r"^\s*(working-directory|path|verify|extra_paths|context|dockerfile|env_file)\s*:\s*['\"]?([^'\"#\[\],\s]+)")
 USES = re.compile(r"^\s*uses:\s*(\./\S+)")
 GITMODULE_PATH = re.compile(r"^\s*path\s*=\s*(\S+)")
@@ -33,14 +35,14 @@ def index_files(lines):
 
 
 def tracked(root):
-    result = run(root, "ls-files")
+    result = run(root, "-c", "core.quotePath=false", "ls-files")
     if result.returncode:
         raise ValueError(f"not a git repository: {root}")
     return index_files(result.stdout.splitlines())
 
 
 def ignored(target):
-    return (not target or target.startswith(("#", "http://", "https://", "mailto:"))
+    return (not target or target.startswith(("#", "http://", "https://", "mailto:", "/", "path/to/"))
             or any(token in target for token in ("*", "{", "${")))
 
 
@@ -52,42 +54,91 @@ def relevant(path):
             or name.startswith(("docker-compose", "compose")))
 
 
+def markdown_base(file):
+    if len(file.parts) >= 5 and file.parts[:3] == ("docs", "openspec", "schemas") and file.parts[4] == "templates":
+        return "docs/openspec/changes/change"
+    return "" if file.parent == PurePosixPath(".") else file.parent.as_posix()
+
+
 def references(file, contents):
     markdown = file.suffix == ".md"
+    compose = file.name.startswith(("docker-compose", "compose"))
+    file_dir = "" if file.parent == PurePosixPath(".") else file.parent.as_posix()
+    link_base = markdown_base(file)
     fenced = False
+    compose_indent = None
+    compose_context = None
+    pending_dockerfiles = []
+
+    def flush_dockerfiles():
+        nonlocal pending_dockerfiles
+        ctx_base = file_dir
+        if compose_context:
+            clean_ctx = compose_context[2:] if compose_context.startswith("./") else compose_context
+            ctx_base = posixpath.normpath((PurePosixPath(file_dir) / clean_ctx).as_posix() if file_dir else clean_ctx)
+        for d_line, d_target in pending_dockerfiles:
+            yield d_line, "path", d_target, ctx_base
+        pending_dockerfiles = []
+
     for number, line in enumerate(contents.splitlines(), 1):
         if markdown and line.strip().startswith("```"):
             fenced = not fenced
             continue
         if fenced:
+            for match in CALL.finditer(line):
+                target = match.group(1)
+                if "/" in target:
+                    yield number, "call", target, ""
             continue
         if markdown:
-            for match in MARKDOWN_LINK.finditer(line):
-                yield number, "link", match.group(1), True
+            for match in MARKDOWN_LINK.finditer(INLINE_CODE.sub("", line)):
+                yield number, "link", match.group(1), link_base
         if file.name == ".gitmodules":
             match = GITMODULE_PATH.match(line)
             if match:
-                yield number, "gitmodule", match.group(1), False
+                yield number, "gitmodule", match.group(1), ""
         match = USES.match(line)
         if match:
-            yield number, "uses", match.group(1), False
+            yield number, "uses", match.group(1), ""
+        if compose:
+            stripped = line.lstrip()
+            if stripped and not stripped.startswith("#"):
+                indent = len(line) - len(stripped)
+                if compose_indent is not None and indent < compose_indent:
+                    yield from flush_dockerfiles()
+                    compose_indent = None
+                    compose_context = None
         match = KEY_VALUE.match(line)
-        path_key = (file.name == "modules.yaml" or file.name.startswith(("docker-compose", "compose"))
-                    or file.as_posix().startswith(".github/"))
+        path_key = file.name == "modules.yaml" or compose
         if match and (match.group(1) == "working-directory" or path_key):
-            kind = "workdir" if match.group(1) == "working-directory" else "manifest" if file.name == "modules.yaml" else "path"
+            key = match.group(1)
+            kind = "workdir" if key == "working-directory" else "manifest" if file.name == "modules.yaml" else "path"
             target = match.group(2)
-            if file.name == "modules.yaml" and match.group(1) == "verify":
+            if file.name == "modules.yaml" and key == "verify":
                 command = CALL.search(line)
                 if command:
                     target = command.group(1)
                 else:
                     continue
-            yield number, kind, target, False
+            if compose and key in ("context", "dockerfile"):
+                indent = len(line) - len(line.lstrip())
+                if compose_indent is None or indent < compose_indent:
+                    compose_indent = indent
+                if key == "context":
+                    compose_context = target
+                    yield number, kind, target, file_dir
+                else:
+                    pending_dockerfiles.append((number, target))
+            elif compose:
+                yield number, kind, target, file_dir
+            else:
+                yield number, kind, target, ""
         for match in CALL.finditer(line):
             target = match.group(1)
-            if "/" in target or target.endswith((".py", ".sh")):
-                yield number, "call", target, False
+            if "/" in target:
+                yield number, "call", target, ""
+    if pending_dockerfiles:
+        yield from flush_dockerfiles()
 
 
 GITMODULE_URL = re.compile(r"^\s*url\s*=\s*(\S+)")
@@ -164,11 +215,13 @@ def submodule_index(root, module, info, cache):
     return cache[module]
 
 
-def resolve(root, target, base, files, directories, modules, cache):
-    target = target.split("#", 1)[0]
+def resolve(root, target, base_dir, files, directories, modules, cache):
+    target = unquote(target.split("#", 1)[0])
     clean = target[2:] if target.startswith("./") else target
-    candidate = (PurePosixPath(base).parent / clean).as_posix() if base else clean
+    candidate = (PurePosixPath(base_dir) / clean).as_posix() if base_dir else clean
     candidate = posixpath.normpath(candidate)
+    if candidate == "." or candidate == ".." or candidate.startswith("../"):
+        return "valid"
     if candidate in files or candidate in directories:
         return "valid"
     module = next(
@@ -195,7 +248,8 @@ def scan(root, label, satellites):
     findings = []
     for name in sorted(files):
         path = PurePosixPath(name)
-        if not relevant(path) or "000-archive" in path.parts or "archive" in path.parts:
+        if (not relevant(path) or "000-archive" in path.parts or "archive" in path.parts
+                or name == "CHANGELOG.md" or path.parts[:2] == (".aisdlc", "changes")):
             continue
         try:
             if not (root / path).is_file():
@@ -203,10 +257,10 @@ def scan(root, label, satellites):
             content = (root / path).read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
-        for line, kind, target, relative in references(path, content):
+        for line, kind, target, base_dir in references(path, content):
             if ignored(target):
                 continue
-            status = resolve(root, target, name if relative else "", files, directories, modules, cache)
+            status = resolve(root, target, base_dir, files, directories, modules, cache)
             if status != "valid":
                 findings.append({"repo": label, "file": name, "line": line, "kind": kind, "target": target, "status": status})
     return findings

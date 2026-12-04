@@ -67,7 +67,7 @@ class ModulesCliTest(unittest.TestCase):
         mod = load_cli()
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "marker").write_text("", encoding="utf-8")
+            (root / "marker").mkdir()
             mod.REPO_ROOT = root
             modules = {
                 "bad": {"path": ".", "verify": "false", "depends_on": []},

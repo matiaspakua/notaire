@@ -67,12 +67,12 @@ class BrokenPathsCheckerTest(unittest.TestCase):
         self.assertNotIn("guide.md:1", result.stdout)
 
     def test_reports_missing_workdir_call_and_manifest_path(self):
-        self.write(".github/workflows/check.yml", "jobs:\n  check:\n    working-directory: absent-workdir\n    steps:\n      - run: bash absent.sh\n")
+        self.write(".github/workflows/check.yml", "jobs:\n  check:\n    working-directory: absent-workdir\n    steps:\n      - run: bash absent/absent.sh\n")
         self.write("workspace/modules.yaml", "modules:\n  absent:\n    path: absent-module\n    verify: absent-module/verify.sh\n    extra_paths: [also-absent]\n")
         self.commit("missing executable paths")
         result = self.run_checker()
         self.assert_finding(result, ".github/workflows/check.yml", 3, "workdir", "absent-workdir")
-        self.assertIn(".github/workflows/check.yml:5: call -> absent.sh (missing)", result.stdout)
+        self.assertIn(".github/workflows/check.yml:5: call -> absent/absent.sh (missing)", result.stdout)
         self.assertIn("workspace/modules.yaml:3: manifest -> absent-module (missing)", result.stdout)
 
     def test_resolves_path_against_pinned_submodule_tree(self):

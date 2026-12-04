@@ -256,9 +256,12 @@ run "agent rule files" bash workspace/sdlc/check-agent-rules.sh
 run "aisdlc gate signal (ratchet+skills → evidence)" \
     python3 framework/ai-sdlc/bin/aisdlc --profile .aisdlc/aisdlc.toml gate signal --base origin/main
 if touches kit; then
-    run "kit self-tests" bash -c \
-        "python3 -m unittest discover -s local-ai/sdlc/tests \
-         && python3 -m unittest discover -s framework/ai-sdlc/tests"
+    if [ -e framework/ai-sdlc/.git ]; then
+        run "kit self-tests" bash -c \
+            "PYTHONPATH=framework/ai-sdlc python3 workspace/sdlc/run_self_tests.py local-ai/sdlc/tests framework/ai-sdlc/tests"
+    else
+        skip "kit self-tests" "submodule framework/ai-sdlc not initialised — git submodule update --init framework/ai-sdlc"
+    fi
 else
     not_affected "kit self-tests"
 fi
@@ -488,11 +491,17 @@ run "architecture model generated" bash -c "cd docs/200-architecture/210-archite
 run "pages typecheck" bash -c "cd github-page && ./node_modules/.bin/tsc --noEmit"
 run "pages eslint" bash -c "cd github-page && ./node_modules/.bin/eslint ."
 if [ "$MODE_FAST" = "0" ]; then
-    run "pages vitest" bash -c "cd github-page && ./node_modules/.bin/vitest run"
-    # Match pages-ci.yml (#1985): the export links to /notaire/demo/, so the demo
-    # must be built into out/ before check-links runs; the same for /notaire/architecture-model/ (#2483).
-    # npm run build (not bare next build) so prebuild refreshes releases.json (#2270).
-    run "pages build + link check" bash -c "cd github-page && npm run build && npm run build:demo && npm run build:model && node scripts/check-links.mjs out"
+    if [ ! -e framework/repolens/.git ] || [ ! -e framework/ai-sdlc/.git ]; then
+        skip "pages vitest (framework suites)" "framework/repolens or framework/ai-sdlc not initialised"
+        run "pages vitest" bash -c "cd github-page && ./node_modules/.bin/vitest run"
+        skip "pages build + link check" "framework/repolens or framework/ai-sdlc not initialised"
+    else
+        run "pages vitest" bash -c "cd github-page && ./node_modules/.bin/vitest run"
+        # Match pages-ci.yml (#1985): the export links to /notaire/demo/, so the demo
+        # must be built into out/ before check-links runs; the same for /notaire/architecture-model/ (#2483).
+        # npm run build (not bare next build) so prebuild refreshes releases.json (#2270).
+        run "pages build + link check" bash -c "cd github-page && npm run build && npm run build:demo && npm run build:model && node scripts/check-links.mjs out"
+    fi
     if [ "$MODE_FULL" = "1" ]; then
         run "pages playwright + axe" bash -c "cd github-page && ./node_modules/.bin/playwright test"
     else

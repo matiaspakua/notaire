@@ -252,19 +252,24 @@ def write(snap: dict, path: Path) -> bool:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--results-dir", type=Path, default=RESULTS)
+    ap.add_argument("--output", type=Path, default=OUTPUT)
     args = ap.parse_args()
+    if not args.results_dir.is_dir():
+        print("skip: framework/repolens not initialised; keeping the committed snapshot")
+        return 0
     if args.check:
-        if not OUTPUT.exists():
-            raise SystemExit(f"missing {OUTPUT}")
-        validate(json.loads(OUTPUT.read_text(encoding="utf-8")))
-        print(f"ok {OUTPUT}")
+        if not args.output.exists():
+            raise SystemExit(f"missing {args.output}")
+        validate(json.loads(args.output.read_text(encoding="utf-8")))
+        print(f"ok {args.output}")
         return 0
     snap = build()
     validate(snap)
-    if write(snap, OUTPUT):
-        print(f"wrote {OUTPUT} ({len(snap['sources'])} sources)")
+    if write(snap, args.output):
+        print(f"wrote {args.output} ({len(snap['sources'])} sources)")
     else:
-        print(f"unchanged {OUTPUT}")
+        print(f"unchanged {args.output}")
     return 0
 
 
