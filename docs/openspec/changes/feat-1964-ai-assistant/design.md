@@ -123,7 +123,7 @@ Facts measured on `main` @ `10e3f3a06` (2026-10-28):
 | Scenario (spec) | Test level | Test class / file |
 |-----------------|------------|-------------------|
 | Assistant disabled by default | integration + E2E | `AssistantStatusIntegrationTest`, `$NOTAIRE_TESTING_ROOT/e2e/tests/assistant.spec.ts` |
-| Model server down | integration + E2E | `AssistantUnavailableIntegrationTest`, `assistant.spec.ts` in notaire-testing |
+| Model server down | integration + E2E | `AssistantUnavailableIntegrationTest`, `assistant.spec.ts` |
 | Remote endpoint refused | unit | `AssistantEndpointGuardTest` |
 | Ask about the management on screen | integration (stub model) + E2E | `AssistantChatSseIntegrationTest`, `assistant.spec.ts` |
 | User stops the answer | unit (frontend) + integration | `assistantStream.test.ts`, `AssistantChatSseIntegrationTest` |
@@ -150,7 +150,7 @@ Facts measured on `main` @ `10e3f3a06` (2026-10-28):
 - Existing tests affected: `HexagonArchitectureTest` (new context must pass all rules, baseline does not
   grow), `SecurityAndCorsConfig` tests (new path rules), OpenAPI staleness test, BFF route tests.
 - Full suite command: `mvn verify -pl backend-api`
-- HTTP suite: `bash "$NOTAIRE_TESTING_ROOT/scripts/test.sh"` (new assistant HTTP checks, stub model); Bruno remains in `backend-api/api-test/`
+- HTTP/Bruno API suite: `bash "$NOTAIRE_TESTING_ROOT/scripts/test.sh"` (new `assistant/` collection, stub model)
 - Legacy paths at risk: none; the assistant only reads through hexagonal inbound ports.
 
 ## Playwright Strategy

@@ -62,7 +62,7 @@ Phase 2 (v0.5) and phase 3 (v0.6) are planned in the issue; their tasks are adde
 - [ ] 6.1 `mvn test -pl backend-api` — unit + integration
 - [ ] 6.2 `mvn jacoco:check -pl backend-api` — coverage ratchet floor
 - [ ] 6.3 `mvn verify -pl backend-api` — all quality gates (Checkstyle, SpotBugs)
-- [ ] 6.4 `bash "$NOTAIRE_TESTING_ROOT/scripts/test.sh"` — HTTP suite (Bruno remains in `backend-api/api-test/`)
+- [ ] 6.4 `bash "$NOTAIRE_TESTING_ROOT/scripts/test.sh"` — HTTP/Bruno API suite
 - [ ] 6.5 No `@Disabled` or skipped tests without documented, approved justification
 
 ## 7. Ejecutar Playwright

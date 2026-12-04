@@ -44,7 +44,7 @@
 - [x] 6.1 `mvn test -pl backend-api` — unit + integration
 - [x] 6.2 `mvn jacoco:check -pl backend-api` — coverage ratchet floor
 - [x] 6.3 `mvn verify -pl backend-api` — all quality gates (Checkstyle, SpotBugs)
-- [x] 6.4 `bash "$NOTAIRE_TESTING_ROOT/scripts/test.sh"` — HTTP suite (Bruno remains in `backend-api/api-test/`)
+- [x] 6.4 `bash "$NOTAIRE_TESTING_ROOT/scripts/test.sh"` — HTTP/Bruno API suite
 - [x] 6.5 No `@Disabled` or skipped tests without documented, approved justification
 
 ## 7. Ejecutar Playwright

@@ -35,8 +35,9 @@ label_prefixes = ["area:", "type:"]
 dir = "docs/openspec/changes"
 
 # Conventional Commits, plus the squash form `[#n] <subject> (#pr)` and `Revert "…"` (CONSTITUTION §4).
+# `factory` is added to allow factory-generated stage commits (factory(NT-N): <stage>).
 [commits]
-pattern = '^(\[#[0-9]+\] )?((feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert|design)(\([^()]+\))?!?: .+|Revert ".+")$'
+pattern = '^(\[#[0-9]+\] )?((feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert|design|factory)(\([^()]+\))?!?: .+|Revert ".+")$'
 
 # Tests first, commit by commit (Gate 2). Guards under docs/tests and infra/tests are test evidence
 # (#2023). The Owner's sdlc-exception label waives it (CONSTITUTION §12).

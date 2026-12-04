@@ -65,7 +65,7 @@ Slice 2 (PR #2245) made `POST /api/v1/users/login` return an MFA challenge and a
 
 - `frontend/src/**`
 - `frontend/messages/**`
-- `$NOTAIRE_TESTING_ROOT/e2e/**` (notaire-testing satellite)
+- `$NOTAIRE_TESTING_ROOT/e2e/**`
 - `.github/workflows/playwright-e2e.yml`
 - `docs/**`
 
