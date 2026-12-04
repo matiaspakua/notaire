@@ -23,6 +23,11 @@ class PreflightSubmoduleSkipsTest(unittest.TestCase):
         self.assertIn('skip "kit self-tests"', self.text)
         self.assertIn("framework/ai-sdlc", self.text)
 
+    def test_process_self_tests_do_not_discover_removed_testing_repo(self):
+        process_tests = self.text.split('run "process script self-tests"', 1)[1]
+        process_tests = process_tests.split("# repolens module gate", 1)[0]
+        self.assertNotIn("testing/tests", process_tests)
+
     def test_pages_framework_suites_skip_with_reason(self):
         self.assertIn('skip "pages vitest (framework suites)"', self.text)
         self.assertIn('skip "pages build + link check"', self.text)
