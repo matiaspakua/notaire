@@ -121,6 +121,85 @@ class BrokenPathsCheckerTest(unittest.TestCase):
         result = self.run_checker()
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
+    def test_url_encoded_link_resolves_after_decoding(self):
+        self.write("C_Manual de Usuario/README.md", "present\n")
+        self.write("guide.md", "[manual](C_Manual%20de%20Usuario/README.md)\n")
+        self.commit("encoded link")
+        self.assertEqual(0, self.run_checker().returncode)
+
+    def test_url_encoded_missing_link_is_reported(self):
+        self.write("guide.md", "[manual](C_Manual%20de%20Usuario/missing.md)\n")
+        self.commit("encoded missing link")
+        self.assert_finding(self.run_checker(), "guide.md", 1, "link", "C_Manual%20de%20Usuario/missing.md")
+
+    def test_workflow_step_outputs_are_not_references(self):
+        self.write(".github/workflows/check.yml", """jobs:
+  check:
+    steps:
+      - uses: actions/upload-artifact@v4
+        with:
+          path: ./reports
+      - uses: actions/download-artifact@v4
+        with:
+          path: trivy-image-results.json
+      - uses: github/codeql-action/upload-sarif@v3
+        with:
+          path: |
+            result.sarif
+""")
+        self.commit("workflow outputs")
+        self.assertEqual(0, self.run_checker().returncode)
+
+    def test_missing_workflow_workdir_still_reported(self):
+        self.write(".github/workflows/check.yml", "jobs:\n  check:\n    working-directory: absent\n")
+        self.commit("workflow workdir")
+        self.assert_finding(self.run_checker(), ".github/workflows/check.yml", 3, "workdir", "absent")
+
+    def test_root_directory_dot_is_valid(self):
+        self.write("guide.md", "[root](.)\n")
+        self.commit("root link")
+        self.assertEqual(0, self.run_checker().returncode)
+
+    def test_compose_dockerfile_resolves_inside_context(self):
+        self.write("app/Dockerfile", "FROM scratch\n")
+        self.write("compose.yml", "services:\n  app:\n    build:\n      context: ./app\n      dockerfile: Dockerfile\n")
+        self.commit("compose context")
+        self.assertEqual(0, self.run_checker().returncode)
+
+    def test_bare_name_call_is_not_a_reference(self):
+        self.write("README.md", "bash verify.sh\n")
+        self.commit("bare call")
+        self.assertEqual(0, self.run_checker().returncode)
+
+    def test_link_inside_inline_code_is_ignored(self):
+        self.write("README.md", "`[example](missing.md)`\n")
+        self.commit("inline link")
+        self.assertEqual(0, self.run_checker().returncode)
+
+    def test_template_link_resolves_from_instantiation_folder(self):
+        self.write("docs/openspec/changes/change/guide.md", "present\n")
+        self.write("docs/openspec/schemas/schema/templates/design.md", "[guide](guide.md)\n")
+        self.commit("template link")
+        self.assertEqual(0, self.run_checker().returncode)
+
+    def test_history_records_are_not_scanned(self):
+        self.write("CHANGELOG.md", "[old](missing.md)\n")
+        self.write(".aisdlc/changes/old.md", "[old](missing.md)\n")
+        self.commit("history records")
+        self.assertEqual(0, self.run_checker().returncode)
+
+    def test_paths_outside_repository_are_ignored(self):
+        self.write("README.md", "[outside](../outside.md)\n[absolute](/tmp/outside.md)\n[placeholder](path/to/file)\n")
+        self.commit("outside paths")
+        self.assertEqual(0, self.run_checker().returncode)
+
+    def test_reports_stale_cd_and_fenced_calls(self):
+        self.write("README.md", "```sh\ncd testing/e2e\nbash testing/scripts/test.sh\n```\n")
+        self.commit("fenced calls")
+        result = self.run_checker()
+        self.assert_finding(result, "README.md", 2, "call", "testing/e2e")
+        self.assertIn("README.md:3: call -> testing/scripts/test.sh (missing)", result.stdout)
+
     def test_output_is_sorted_and_deterministic(self):
         self.write("z.md", "[z](z-missing.md)\n")
         self.write("a.md", "[a](a-missing.md)\n")
@@ -140,6 +219,12 @@ class BrokenPathsCheckerTest(unittest.TestCase):
         targets = [record["target"] for record in records]
         self.assertEqual(["missing.md"], targets)
         self.assertEqual(len(targets), len(set(targets)), "each extracted reference has one classification")
+
+    def test_decoding_is_identity_without_percent(self):
+        self.write("present.md", "present\n")
+        self.write("guide.md", "[present](present.md)\n")
+        self.commit("plain link")
+        self.assertEqual(0, self.run_checker("--json").returncode)
 
     def test_workspace_verify_runs_checker_test_first(self):
         verify = (REPO_ROOT / "workspace" / "verify.sh").read_text(encoding="utf-8")
