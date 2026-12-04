@@ -321,9 +321,9 @@ Reduction:             14% fewer files, same test count, better traceability
 - **[Sequence Diagrams](../../200-architecture/204-diagrams/Secuencias/)**: Actor workflows for each CU
 - **[FRONTEND-TESTING-GUIDE.md](FRONTEND-TESTING-GUIDE.md)**: Vitest + Playwright conventions
 - **[CI-PREFLIGHT.md](../CI-PREFLIGHT.md)**: Local↔CI command mapping
-- **Frontend E2E Suites**: `testing/e2e/tests/TS-*.spec.ts`
-- **Setup/Helpers**: `testing/e2e/tests/setup/` (global-setup, auth, api-helpers)
-- **Gherkin Steps**: `testing/e2e/tests/gherkin-helpers.ts`
+- **Frontend E2E Suites**: `$NOTAIRE_TESTING_ROOT/e2e/tests/TS-*.spec.ts`
+- **Setup/Helpers**: `$NOTAIRE_TESTING_ROOT/e2e/tests/setup/` (global-setup, auth, api-helpers)
+- **Gherkin Steps**: `$NOTAIRE_TESTING_ROOT/e2e/tests/gherkin-helpers.ts`
 
 ---
 

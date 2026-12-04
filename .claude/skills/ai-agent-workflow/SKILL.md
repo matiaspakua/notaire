@@ -12,6 +12,7 @@ This skill provides comprehensive guidance for AI coding agents (OpenCode, Claud
 ## When to Use This Skill
 
 Invoke this skill when:
+
 - Implementing new features
 - Fixing bugs
 - Refactoring code
@@ -43,7 +44,7 @@ Compare with `aisdlc metrics intents compare --a knowledge=repolens --b knowledg
 
 ### Workflow Summary
 
-```
+```text
 START
   │
   ▼
@@ -174,7 +175,7 @@ git checkout -b feat/253_jwt_authentication
 
 ### Branch Naming Convention
 
-```
+```text
 <type>/<issue-number>_<short-description>
 ```
 
@@ -234,7 +235,7 @@ mvn test -pl backend-api -Dtest=YourNewTestClass
 
 ### Test Structure
 
-```
+```text
 src/test/java/com/licensis/notaire/
 ├── unit/
 │   └── service/UserServiceTest.java
@@ -242,7 +243,7 @@ src/test/java/com/licensis/notaire/
 │   └── api/UserControllerIntegrationTest.java
 └── TestBase.java
 
-testing/e2e/
+$NOTAIRE_TESTING_ROOT/e2e/
 └── tests/
     └── users.spec.ts
 ```
@@ -315,8 +316,8 @@ mvn test -pl backend-api
 mvn jacoco:check -pl backend-api
 mvn verify -pl backend-api
 
-# E2E (frontend must be running)
-cd testing/e2e && npx playwright test
+# E2E (frontend must be running; clone notaire-testing and set NOTAIRE_TESTING_ROOT)
+cd "$NOTAIRE_TESTING_ROOT/e2e" && npx playwright test
 ```
 
 ### Quality Gates
@@ -324,7 +325,7 @@ cd testing/e2e && npx playwright test
 | Check | Threshold |
 |-------|-----------|
 | Unit + Integration tests | All must pass |
-| Coverage | ≥ 80% (JaCoCo) |
+| Coverage | JaCoCo ≥ 85% lines / 70% branches; Vitest ≥ 87% statements / 79% branches / 85% functions / 88% lines |
 | Checkstyle | No violations |
 | SpotBugs | No warnings |
 | E2E Playwright | All must pass |
@@ -344,6 +345,7 @@ Closes #253"
 ```
 
 **DO NOT**:
+
 - ❌ Commit without tests
 - ❌ Commit broken code
 - ❌ Leave commented-out code
@@ -374,7 +376,8 @@ git push -u origin feat/253_jwt_authentication
 ## Step 9: Create Pull Request
 
 ### PR Title
-```
+
+```text
 [#253] feat: add user authentication with JWT
 ```
 
@@ -389,7 +392,7 @@ git push -u origin feat/253_jwt_authentication
 - [ ] Unit tests added/updated
 - [ ] Integration tests pass
 - [ ] E2E Playwright tests pass
-- [ ] Coverage ≥ 80%
+- [ ] Coverage meets the JaCoCo and Vitest floors in `.claude/rules/code-quality.md`
 
 ## Documentation
 - [ ] Docs updated
@@ -439,9 +442,9 @@ mvn test -pl backend-api -Dtest=YourTest  # must FAIL
 # 4. Refactor (KIS, SRP, remove dead code)
 mvn checkstyle:check -pl backend-api
 
-# 5. Run all tests
+# 5. Run all tests (set NOTAIRE_TESTING_ROOT to a notaire-testing checkout)
 mvn verify -pl backend-api
-cd testing/e2e && npx playwright test
+cd "$NOTAIRE_TESTING_ROOT/e2e" && npx playwright test
 
 # 6. Commit
 git commit -m "feat(scope): description

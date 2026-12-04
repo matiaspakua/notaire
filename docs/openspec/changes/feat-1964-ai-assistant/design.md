@@ -122,13 +122,13 @@ Facts measured on `main` @ `10e3f3a06` (2026-10-28):
 
 | Scenario (spec) | Test level | Test class / file |
 |-----------------|------------|-------------------|
-| Assistant disabled by default | integration + E2E | `AssistantStatusIntegrationTest`, `testing/e2e/tests/assistant.spec.ts` |
-| Model server down | integration + E2E | `AssistantUnavailableIntegrationTest`, `assistant.spec.ts` |
+| Assistant disabled by default | integration + E2E | `AssistantStatusIntegrationTest`, `$NOTAIRE_TESTING_ROOT/e2e/tests/assistant.spec.ts` |
+| Model server down | integration + E2E | `AssistantUnavailableIntegrationTest`, `assistant.spec.ts` in notaire-testing |
 | Remote endpoint refused | unit | `AssistantEndpointGuardTest` |
 | Ask about the management on screen | integration (stub model) + E2E | `AssistantChatSseIntegrationTest`, `assistant.spec.ts` |
 | User stops the answer | unit (frontend) + integration | `assistantStream.test.ts`, `AssistantChatSseIntegrationTest` |
 | Data the REST API denies is denied to the assistant | unit + integration | `NotaireToolAdvisorTest` (tool × role matrix), `AssistantToolAuthorizationIntegrationTest` |
-| Prompt injection inside a document | unit + eval | `AssistantPromptTemplateTest`, `testing/assistant-evals/injection/*.yaml` |
+| Prompt injection inside a document | unit + eval | `AssistantPromptTemplateTest`, `$NOTAIRE_TESTING_ROOT/assistant-evals/injection/*.yaml` |
 | Proposed action needs confirmation | unit + E2E (phase 3) | `NotaireToolAdvisorTest`, `assistant-proposal.spec.ts` |
 | Interaction is audited without content | integration | `AssistantAuditIntegrationTest`, `AssistantObservationContentTest` |
 | Conversation belongs to its owner | integration | `AssistantConversationOwnershipIntegrationTest` |
@@ -150,19 +150,19 @@ Facts measured on `main` @ `10e3f3a06` (2026-10-28):
 - Existing tests affected: `HexagonArchitectureTest` (new context must pass all rules, baseline does not
   grow), `SecurityAndCorsConfig` tests (new path rules), OpenAPI staleness test, BFF route tests.
 - Full suite command: `mvn verify -pl backend-api`
-- HTTP/Bruno API suite: `bash integration-test/scripts/test.sh` (new `assistant/` collection, stub model)
+- HTTP suite: `bash "$NOTAIRE_TESTING_ROOT/scripts/test.sh"` (new assistant HTTP checks, stub model); Bruno remains in `backend-api/api-test/`
 - Legacy paths at risk: none; the assistant only reads through hexagonal inbound ports.
 
 ## Playwright Strategy
 
-- Specs to add/update under `testing/e2e/tests/`: `assistant.spec.ts` (phase 1),
+- Specs to add/update under `$NOTAIRE_TESTING_ROOT/e2e/tests/`: `assistant.spec.ts` (phase 1),
   `assistant-proposal.spec.ts` (phase 3).
 - Golden path covered: open the panel on a management page, context chip, streamed answer from the stub
   model, citation link opens the record.
 - Edge / error paths covered: Stop, unavailable state, disabled flag hides the panel, 429 rate limit,
   keyboard-only use and `aria-live` announcements.
 - Viewports: 320px (mobile) / 768px (tablet) / 1024px (desktop)
-- Command: `cd testing/e2e && npx playwright test`
+- Command: `cd "$NOTAIRE_TESTING_ROOT/e2e" && npx playwright test`
 
 ## Deployment Strategy
 

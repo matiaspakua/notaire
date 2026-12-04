@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { artifactFacts } from "@/lib/artifact-facts";
@@ -11,7 +11,7 @@ import { LIFECYCLE_PHASES } from "@/lib/ai-sdlc-content";
 
 const ROOT = path.resolve(__dirname, "..", "..");
 
-describe("engineering artifacts page (#2067)", () => {
+describe.skipIf(!existsSync(path.join(ROOT, "framework", "ai-sdlc", ".git")))("engineering artifacts page (#2067)", () => {
   const facts = artifactFacts();
 
   it("reads the use-case count from the folder, not from the page", () => {

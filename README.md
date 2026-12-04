@@ -17,7 +17,7 @@
 [![Frontend CI](https://github.com/matiaspakua/notaire/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/matiaspakua/notaire/actions/workflows/frontend-ci.yml)
 [![Playwright E2E](https://github.com/matiaspakua/notaire/actions/workflows/playwright-e2e.yml/badge.svg)](https://github.com/matiaspakua/notaire/actions/workflows/playwright-e2e.yml)
 [![Trivy](https://img.shields.io/badge/Security-Trivy-%231904DA?logo=trivy&logoColor=white)](https://trivy.dev/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 Migration of a Java 1.6 / Swing monolith to a modern architecture:
 REST API (Spring Boot 4) + web frontend (Next.js 16), with CI/CD and
@@ -97,15 +97,29 @@ notaire/
 │   └── 000-archive/       # Historical or superseded documentation
 ├── infra/                 # git submodule → matiaspakua/infrastructure (observability, deploy, k6)
 ├── security/              # git submodule → matiaspakua/notaire-security (gates, policy, program docs)
-├── testing/               # stub → matiaspakua/notaire-testing (reusable workflow pins)
+├── testing/               # in-tree stub; CI workflows pin matiaspakua/notaire-testing
 ├── framework/
-│   └── ai-sdlc/           # git submodule → draclab/ai_sdlc @ aisdlc-v1.1.0
+│   ├── ai-sdlc/           # git submodule → draclab/ai_sdlc @ aisdlc-v1.1.0
+│   └── repolens/          # git submodule → draclab/repolens @ repolens-v0.9.1
 ├── github-page/           # Informational/portfolio site (Next.js, deployed to GitHub Pages)
 ├── docs/openspec/               # SDLC specifications (schema notaire-sdlc)
 ├── docker-compose.yml      # Development stack (published ports, pgAdmin)
 ├── docker-compose.prod.yml # Production stack (#1044; only the reverse proxy on the host)
 ├── CONSTITUTION.md         # Highest authority for the development process
 └── CLAUDE.md / AGENTS.md   # Guide for AI agents
+```
+
+The product split is four repositories: this `notaire` checkout plus `infrastructure`,
+`notaire-security`, and `notaire-testing`. `infra` and `security` are pinned product gitlinks;
+`notaire-testing` is a workflow-pinned QA satellite, not a gitlink. The checkout also carries two
+framework/tool gitlinks, `framework/ai-sdlc` and `framework/repolens`. Clone with
+`--recurse-submodules` to initialize all four gitlinks. For local Playwright or coverage scripts,
+clone the QA satellite and set `NOTAIRE_TESTING_ROOT` to its checkout.
+
+```bash
+git clone --recurse-submodules https://github.com/matiaspakua/notaire.git
+git clone https://github.com/matiaspakua/notaire-testing.git
+export NOTAIRE_TESTING_ROOT="$(cd notaire-testing && pwd)"
 ```
 
 ## 🧰 Technology stack
@@ -144,7 +158,7 @@ cd notaire
 #   git submodule update --init --recursive
 cp .env.example .env
 bash workspace/stack/start.sh          # starts PostgreSQL + backend
-bash scripts/health.sh         # checks that everything is up
+curl -fsS http://localhost:8080/actuator/health
 ```
 
 ### In development (without Docker for the app/frontend)
@@ -256,7 +270,7 @@ commit (Conventional Commits, `Closes #<issue>`) → `workspace/sdlc/preflight.s
 
 ## 📄 License
 
-Distributed under the **MIT License**. See [LICENSE](LICENSE).
+Distributed under the **MIT License**.
 
 ---
 

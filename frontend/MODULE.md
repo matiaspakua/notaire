@@ -6,7 +6,7 @@
 
 ## Contract (what other modules may rely on)
 
-- The pages and routes users see, exercised by `testing/e2e`
+- The pages and routes users see, exercised by Playwright in the notaire-testing satellite (`$NOTAIRE_TESTING_ROOT/e2e`)
 - Image `notaire-frontend`
 
 ## Seams (what this module reads from outside)

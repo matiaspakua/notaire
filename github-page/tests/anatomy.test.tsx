@@ -25,7 +25,7 @@ function pathsIn(where: string): string[] {
     .filter((t) => t.includes("/"));
 }
 
-describe("Anatomy figures (#2089)", () => {
+describe.skipIf(!existsSync(path.join(ROOT, "framework", "ai-sdlc", ".git")))("Anatomy figures (#2089)", () => {
   it.each(FIGURES.map((f) => [f.id, f] as const))("%s is a dense machine, not a diagram", (_id, fig) => {
     expect(fig.svg.match(/class="iso-solid"/g)?.length ?? 0).toBeGreaterThanOrEqual(60);
     expect(fig.steps.length).toBeGreaterThanOrEqual(6);

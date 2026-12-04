@@ -2,7 +2,7 @@
 
 **Purpose:** Pin for the QA satellite. Playwright E2E, database V&V and the coverage tools live in [matiaspakua/notaire-testing](https://github.com/matiaspakua/notaire-testing). This folder is a stub (`README.md`, this contract, `verify.sh`). Notaire does not vendor the suites.
 
-**Verify:** `bash testing/verify.sh` (workflow pin). For a local run, clone the satellite and set `NOTAIRE_TESTING_ROOT`.
+**Verify:** `bash testing/verify.sh` (workflow pin). This stub is in the notaire repository; for local suites, clone the separate satellite and set `NOTAIRE_TESTING_ROOT` to its checkout.
 
 ## Contract (what other modules may rely on)
 

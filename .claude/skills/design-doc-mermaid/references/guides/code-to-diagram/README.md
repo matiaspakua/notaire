@@ -36,12 +36,12 @@ This master guide explains how to analyze source code and configuration files to
 
 | Framework | Language | Architecture Style | Example Guide |
 |-----------|----------|-------------------|---------------|
-| **Spring Boot** | Java | Annotation-driven, layered | [Spring Boot Guide](../../examples/spring-boot/README.md) |
-| **FastAPI** | Python | Async, dependency injection | [FastAPI Guide](../../examples/fastapi/README.md) |
-| **React** | JavaScript/TypeScript | Component-based, state management | [React Guide](../../examples/react/README.md) |
-| **Express.js** | JavaScript/TypeScript | Middleware chain, routes | [Node.js Guide](../../examples/node-webapp/README.md) |
-| **Java Servlet** | Java | MVC Model 2, filters | [Java Servlet Guide](../../examples/java-webapp/README.md) |
-| **Python ETL** | Python | Data pipelines, transformations | [Python ETL Guide](../../examples/python-etl/README.md) |
+| **Spring Boot** | Java | Annotation-driven, layered | Spring Boot Guide |
+| **FastAPI** | Python | Async, dependency injection | FastAPI Guide |
+| **React** | JavaScript/TypeScript | Component-based, state management | React Guide |
+| **Express.js** | JavaScript/TypeScript | Middleware chain, routes | Node.js Guide |
+| **Java Servlet** | Java | MVC Model 2, filters | Java Servlet Guide |
+| **Python ETL** | Python | Data pipelines, transformations | Python ETL Guide |
 
 ---
 
@@ -86,21 +86,25 @@ grep -r "express()\|app.use" .
 ### Step 3: Extract Key Information
 
 **For Architecture Diagrams:**
+
 - Directory/package names → Components
 - Import/dependency statements → Relationships
 - Annotations/decorators → Component roles
 
 **For Deployment Diagrams:**
+
 - `application.yml`, `docker-compose.yml` → Services
 - Port configurations → Network connections
 - Environment variables → External dependencies
 
 **For Sequence Diagrams:**
+
 - Method signatures → Participants
 - Method calls → Messages
 - Return statements → Responses
 
 **For Activity Diagrams:**
+
 - Conditional statements (`if`, `switch`) → Decision nodes
 - Loops (`for`, `while`) → Loop nodes
 - Function calls → Activities
@@ -217,7 +221,7 @@ sequenceDiagram
     Controller-->>-Client: 200 OK + JSON
 ```
 
-**Full Guide:** [Spring Boot Examples](../../examples/spring-boot/README.md)
+**Full Guide:** Spring Boot Examples
 
 ---
 
@@ -284,7 +288,7 @@ sequenceDiagram
     Endpoint-->>-Client: 201 Created + JSON
 ```
 
-**Full Guide:** [FastAPI Examples](../../examples/fastapi/README.md)
+**Full Guide:** FastAPI Examples
 
 ---
 
@@ -353,7 +357,7 @@ sequenceDiagram
     Component->>User: Render ContactTable
 ```
 
-**Full Guide:** [React Examples](../../examples/react/README.md)
+**Full Guide:** React Examples
 
 ---
 
@@ -412,7 +416,7 @@ flowchart TD
     Success --> End
 ```
 
-**Full Guide:** [Node.js/Express Examples](../../examples/node-webapp/README.md)
+**Full Guide:** Node.js/Express Examples
 
 ---
 
@@ -469,7 +473,7 @@ graph TB
     AuthFilter --> ContactServlet
 ```
 
-**Full Guide:** [Java Servlet Examples](../../examples/java-webapp/README.md)
+**Full Guide:** Java Servlet Examples
 
 ---
 
@@ -540,7 +544,7 @@ flowchart LR
     Success --> End2([Pipeline Success])
 ```
 
-**Full Guide:** [Python ETL Examples](../../examples/python-etl/README.md)
+**Full Guide:** Python ETL Examples
 
 ---
 
@@ -593,6 +597,7 @@ graph TD
 #### 1. Layered Architecture (MVC)
 
 **Code Indicators:**
+
 - Directories: `controllers/`, `services/`, `repositories/` or `dao/`
 - Clear separation between presentation, business, and data layers
 
@@ -624,6 +629,7 @@ graph TB
 #### 2. Microservices
 
 **Code Indicators:**
+
 - Multiple independent `main()` or entry points
 - Service discovery configuration (Consul, Eureka)
 - Inter-service HTTP clients or message queue publishers/consumers
@@ -635,6 +641,7 @@ graph TB
 #### 3. Event-Driven
 
 **Code Indicators:**
+
 - Message queue consumers/producers (Kafka, RabbitMQ, SQS)
 - Event handler methods (`@EventListener`, `@Subscribe`)
 - Async message processing
@@ -646,6 +653,7 @@ graph TB
 #### 4. CQRS (Command Query Responsibility Segregation)
 
 **Code Indicators:**
+
 - Separate read and write models
 - Command handlers and query handlers
 - Event sourcing (event store)
@@ -670,13 +678,15 @@ Don't try to diagram everything at once:
 ### 2. **Use Framework Examples as Templates**
 
 Don't reinvent patterns. If you're analyzing a Spring Boot app:
-1. Load [Spring Boot Guide](../../examples/spring-boot/README.md)
+
+1. Load the Spring Boot Guide
 2. Find similar code patterns
 3. Adapt the Mermaid template to your specific code
 
 ### 3. **Include Technology Stack**
 
 Always label:
+
 - Programming language & version
 - Framework & version
 - Database technology
@@ -702,6 +712,7 @@ python scripts/mermaid_to_image.py diagram.mmd output.png
 ### 6. **Use Semantic Unicode Symbols**
 
 Refer to [Unicode Symbols Guide](../unicode-symbols/guide.md) for:
+
 - 👤 Users/actors
 - ⚙️ Services
 - 💾 Databases
@@ -726,19 +737,23 @@ graph TB
 ### ❌ Pitfall 1: Mixing Abstraction Levels
 
 **Bad:**
+
 ```mermaid
 graph TB
     UserService --> Database
     UserService --> UserRepository.findById
 ```
+
 ❌ Mixing component (UserService) with method call (findById)
 
 **Good:**
+
 ```mermaid
 graph TB
     UserService --> UserRepository
     UserRepository --> Database
 ```
+
 ✅ Consistent abstraction level (components)
 
 ### ❌ Pitfall 2: Overloading Diagrams
@@ -746,23 +761,28 @@ graph TB
 **Bad:** One diagram showing 20+ components
 
 **Good:** Multiple focused diagrams:
+
 - Architecture diagram (10-12 components)
 - Separate sequence diagram for each key flow
 
 ### ❌ Pitfall 3: Missing Communication Protocols
 
 **Bad:**
+
 ```mermaid
 graph TB
     ServiceA --> ServiceB
 ```
+
 ❌ How do they communicate?
 
 **Good:**
+
 ```mermaid
 graph TB
     ServiceA -->|REST API<br/>HTTPS<br/>JSON| ServiceB
 ```
+
 ✅ Protocol specified
 
 ### ❌ Pitfall 4: Ignoring Error Paths
@@ -770,6 +790,7 @@ graph TB
 **Bad:** Only showing happy path
 
 **Good:** Create separate diagrams for:
+
 - Main success flow
 - Validation errors
 - System errors
@@ -780,6 +801,7 @@ graph TB
 **Bad:** Diagram created once, never updated
 
 **Good:**
+
 - Store diagrams with code (e.g., `docs/diagrams/`)
 - Update during code reviews
 - Validate with team during architecture reviews
@@ -852,17 +874,18 @@ flowchart TD
 ---
 
 **Related Resources:**
+
 - [Activity Diagrams Guide](../diagrams/activity-diagrams.md)
 - [Architecture Diagrams Guide](../diagrams/architecture-diagrams.md)
 - [Deployment Diagrams Guide](../diagrams/deployment-diagrams.md)
 - [Sequence Diagrams Guide](../diagrams/sequence-diagrams.md)
 - [Unicode Symbols Reference](../unicode-symbols/guide.md)
-- [Spring Boot Examples](../../examples/spring-boot/README.md)
-- [FastAPI Examples](../../examples/fastapi/README.md)
-- [React Examples](../../examples/react/README.md)
-- [Node.js Examples](../../examples/node-webapp/README.md)
-- [Java Servlet Examples](../../examples/java-webapp/README.md)
-- [Python ETL Examples](../../examples/python-etl/README.md)
+- Spring Boot Examples
+- FastAPI Examples
+- React Examples
+- Node.js Examples
+- Java Servlet Examples
+- Python ETL Examples
 
 ---
 

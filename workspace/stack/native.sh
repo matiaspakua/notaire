@@ -16,15 +16,16 @@
 #   bash workspace/stack/native.sh status   exit 0 only when all three answer
 #   bash workspace/stack/native.sh env      print the variables the test suites read
 #
-# Then:  cd testing/e2e && npx playwright test --project=smoke
+# Then:  cd "$NOTAIRE_TESTING_ROOT/e2e" && npx playwright test --project=smoke
 #        cd backend-api/api-test && npx @usebruno/cli run --env Development --env-var token="$TOKEN"
-#        psql -h localhost -U notaire -d notaire -v exporter=notaire_exporter -f testing/database/checks/10_history.sql
+#        psql -h localhost -U notaire -d notaire -v exporter=notaire_exporter -f "$NOTAIRE_TESTING_ROOT/database/checks/10_history.sql"
 #
 # State (PID files, logs) lives in $NOTAIRE_NATIVE_DIR (default ~/.cache/notaire-native).
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 STATE="${NOTAIRE_NATIVE_DIR:-$HOME/.cache/notaire-native}"
+TESTING_ROOT="${NOTAIRE_TESTING_ROOT:-$REPO_ROOT/testing}"
 
 JWT_SECRET='ci-e2e-only-jwt-secret-do-not-use-in-prod-!!'
 ACTUATOR_USER=ci-e2e-actuator-user
@@ -153,7 +154,7 @@ playwright_shims() {
         mkdir -p /opt/google/chrome 2>/dev/null && ln -sfn "$chromium/chrome" /opt/google/chrome/chrome 2>/dev/null \
             || say "native: could not link the chrome channel (needs write access to /opt/google)"
     fi
-    local manifest="$REPO_ROOT/testing/e2e/node_modules/playwright-core/browsers.json"
+    local manifest="$TESTING_ROOT/e2e/node_modules/playwright-core/browsers.json"
     [ -f "$manifest" ] || return 0
     local wanted installed
     wanted="$(python3 -c "import json,sys;print(next(b['revision'] for b in json.load(open(sys.argv[1]))['browsers'] if b['name']=='chromium-headless-shell'))" "$manifest" 2>/dev/null)"

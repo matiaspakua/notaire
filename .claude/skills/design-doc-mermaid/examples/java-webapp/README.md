@@ -24,7 +24,7 @@ This guide shows how to extract Mermaid diagrams from traditional Java servlet-b
 
 ### Java Source Code Structure
 
-```
+```text
 src/main/java/com/example/
 ├── controller/              # Servlets (Controller layer)
 │   ├── ContactServlet.java
@@ -71,6 +71,7 @@ src/main/webapp/
 ### Mapping to Architecture Diagram
 
 **Pattern Recognition:**
+
 - `controller/` → Servlet classes handling HTTP requests (Controller)
 - `service/` → Business logic classes (Service)
 - `dao/` → Database access classes (DAO/Repository)
@@ -301,6 +302,7 @@ public class ContactServlet extends HttpServlet {
 ### Mapping to Deployment Diagram
 
 **Pattern Recognition:**
+
 - `<servlet>` tags → Web application components
 - `<filter>` tags → Request/response interceptors
 - `<context-param>` → Application configuration
@@ -543,6 +545,7 @@ public class AuthenticationFilter implements Filter {
 ### Mapping to Sequence Diagram
 
 **Pattern Recognition:**
+
 - Filter chain execution order
 - Servlet request dispatch pattern
 - Service layer method calls
@@ -775,6 +778,7 @@ public class AuthenticationFilter implements Filter {
 ### Mapping to Activity Diagram
 
 **Pattern Recognition:**
+
 - Filter chain execution order (from web.xml)
 - `chain.doFilter()` invocation points
 - Early return patterns (redirect, error response)
@@ -990,6 +994,7 @@ public class Tag {
 ### Mapping to ER Diagram
 
 **Pattern Recognition:**
+
 - `@Entity` → Database table
 - `@Id` + `@GeneratedValue` → Primary key (auto-increment)
 - `@Column(unique = true)` → Unique constraint
@@ -1068,7 +1073,7 @@ erDiagram
 
 Always separate concerns:
 
-```
+```text
 Controller (Servlet) → Service → DAO → Database
 ```
 
@@ -1196,6 +1201,7 @@ Use semantic Unicode symbols consistently:
 | `@Entity`, `@OneToMany`, `@ManyToMany` | ER Diagram | JPA annotations to table relationships |
 
 **Token Efficiency:**
+
 - This guide: ~8,000 words
 - Loaded on-demand only when user mentions "Java servlet", "JSP", or "Java webapp"
 - Reduces token usage by 75% compared to loading all framework examples at once
@@ -1203,11 +1209,13 @@ Use semantic Unicode symbols consistently:
 ---
 
 **Related Examples:**
-- [Spring Boot → Mermaid](../spring-boot/README.md) - Modern Spring Boot patterns
-- [FastAPI → Mermaid](../fastapi/README.md) - Python async patterns
-- [Node.js/Express → Mermaid](../node-webapp/README.md) - JavaScript patterns
+
+- Spring Boot → Mermaid — Modern Spring Boot patterns
+- FastAPI → Mermaid — Python async patterns
+- Node.js/Express → Mermaid — JavaScript patterns
 
 **Guides:**
-- [Activity Diagrams](../../guides/diagrams/activity-diagrams.md)
-- [Deployment Diagrams](../../guides/diagrams/deployment-diagrams.md)
-- [Unicode Symbols](../../guides/unicode-symbols/guide.md)
+
+- Activity Diagrams
+- Deployment Diagrams
+- Unicode Symbols

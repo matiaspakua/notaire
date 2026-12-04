@@ -316,14 +316,14 @@ if [ "$START_FRONTEND" = true ]; then
     STEP=$((STEP + 1))
     echo -e "${GREEN}✓ Backend stack is up. Start the web client with:${NC}"
     echo -e "  ${YELLOW}cd frontend && npm install && npm run dev${NC}"
-    echo -e "  UI E2E: ${YELLOW}cd testing/e2e && npx playwright test${NC}"
+    echo -e "  UI E2E: ${YELLOW}set NOTAIRE_TESTING_ROOT to a notaire-testing checkout, then cd \"\$NOTAIRE_TESTING_ROOT/e2e\" && npx playwright test${NC}"
     echo ""
 fi
 
 echo -e "${BLUE}Useful Commands:${NC}"
 echo -e "  View logs:        ${YELLOW}bash workspace/stack/logs.sh [backend|frontend|postgres|pgadmin]${NC}"
 echo -e "  Stop services:    ${YELLOW}bash workspace/stack/stop.sh${NC}"
-echo -e "  Run tests:        ${YELLOW}bash testing/scripts/test.sh${NC}"
+echo -e "  Run tests:        ${YELLOW}bash \"\$NOTAIRE_TESTING_ROOT/scripts/test.sh\"${NC}"
 if [ "$WITH_ADMIN" = true ]; then
     echo -e "  pgAdmin setup:   ${YELLOW}bash workspace/stack/setup-pgadmin.sh${NC}"
 fi

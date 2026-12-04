@@ -62,13 +62,13 @@ Phase 2 (v0.5) and phase 3 (v0.6) are planned in the issue; their tasks are adde
 - [ ] 6.1 `mvn test -pl backend-api` — unit + integration
 - [ ] 6.2 `mvn jacoco:check -pl backend-api` — coverage ratchet floor
 - [ ] 6.3 `mvn verify -pl backend-api` — all quality gates (Checkstyle, SpotBugs)
-- [ ] 6.4 `bash integration-test/scripts/test.sh` — HTTP/Bruno API suite
+- [ ] 6.4 `bash "$NOTAIRE_TESTING_ROOT/scripts/test.sh"` — HTTP suite (Bruno remains in `backend-api/api-test/`)
 - [ ] 6.5 No `@Disabled` or skipped tests without documented, approved justification
 
 ## 7. Ejecutar Playwright
 
 - [ ] 7.1 Add/update the E2E specs listed in design.md — Playwright Strategy
-- [ ] 7.2 `cd testing/e2e && npx playwright test` — all green
+- [ ] 7.2 `cd "$NOTAIRE_TESTING_ROOT/e2e" && npx playwright test` — all green
 - [ ] 7.3 Verify the affected screens at 320px, 768px and 1024px
 - [ ] 7.4 If the change has no UI surface, record "n/a — no UI surface" here with the reason
 

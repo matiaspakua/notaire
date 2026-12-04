@@ -51,12 +51,12 @@ inputs, outputs, owners, and gates — so Dev, Sec, Ops, and QA stay synchronize
 | Vitest | `frontend/src/**/*.test.*` | `npm test` | `frontend-ci.yml` |
 | Bruno | `backend-api/api-test` | `bru` / preflight `--full` | `playwright-e2e.yml` |
 | OpenAPI contract | `backend-api/openapi` | `oasdiff` via preflight | `openapi-contract.yml` |
-| Playwright E2E | `testing/e2e` | `bash testing/scripts/run.sh e2e` | `playwright-e2e.yml` |
-| HTTP black-box | `testing/integration` | `run.sh integration` | preflight `--full` only |
-| Database V&V | `testing/database` | `run.sh database` | `database-vv.yml` |
+| Playwright E2E | `notaire-testing/e2e` | `cd "$NOTAIRE_TESTING_ROOT/e2e" && npx playwright test` | pinned reusable workflow `playwright-e2e.yml` |
+| HTTP black-box | `notaire-testing/integration` | `bash "$NOTAIRE_TESTING_ROOT/scripts/run.sh" integration` | preflight `--full` only |
+| Database V&V | `notaire-testing/database` | `bash "$NOTAIRE_TESTING_ROOT/scripts/run.sh" database` | pinned reusable workflow `database-vv.yml` |
 | k6 | `infra/performance/k6` | infra scripts | `performance-test.yml` |
 | DAST ZAP | security catalog | `run_gates.py` / pipeline | `dast-zap.yml` |
-| Process / inventory | `workspace/sdlc`, `testing/tests` | `preflight.sh` | `sdlc-process.yml` + preflight |
+| Process / inventory | `workspace/sdlc`, `workspace/tests` | `preflight.sh` | `sdlc-process.yml` + preflight |
 
 ---
 
@@ -69,7 +69,7 @@ docs/300-development/303-testing/     ← process knowledge (MTP, patterns, matr
   INVENTORY.md                        ← stub; full report = INVENTORY.generated.md (local/docs-build)
   CU-API-MATRIX.csv                   ← CU ↔ API ↔ Bruno
   test-cases/                         ← optional TC-* narratives
-testing/                              ← black-box automation module
+testing/                              ← workflow-pin stub; black-box suites in notaire-testing
 backend-api/.../unit|integration      ← white-box automation
 frontend/src/**/*.test.*              ← component automation
 ```

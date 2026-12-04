@@ -255,7 +255,7 @@ def main() -> int:
     ap.add_argument("--results-dir", type=Path, default=RESULTS)
     ap.add_argument("--output", type=Path, default=OUTPUT)
     args = ap.parse_args()
-    if not args.results_dir.is_dir():
+    if not args.results_dir.is_dir() or not (ROOT / "framework" / "repolens" / ".git").exists():
         print("skip: framework/repolens not initialised; keeping the committed snapshot")
         return 0
     if args.check:

@@ -18,7 +18,7 @@ Complete the task with the fewest tokens, fewest tool calls, and smallest safe c
 
 Every task MUST follow this order. No exceptions.
 
-```
+```text
 0. Verify Issue + Use Case → 1. Create Branch → 1.5 Move IN PROGRESS →
 2. TDD (failing tests) → 3. Implement → 4. Refactor (KIS/SRP) →
 5. Run ALL tests → 6. Commit → 7. Push → 8. Update Docs → 9. PR + Close Issue
@@ -81,7 +81,7 @@ mvn spotbugs:check -pl backend-api -DskipSpotBugs=false
 
 ```bash
 mvn verify -pl backend-api                 # unit + integration + quality gates
-cd testing/e2e && npx playwright test         # E2E
+cd "$NOTAIRE_TESTING_ROOT/e2e" && npx playwright test  # E2E
 ```
 
 ### Step 6 — Commit
@@ -139,8 +139,8 @@ mvn test -pl backend-api
 mvn test -pl backend-api -Dtest=ClassName
 mvn jacoco:check -pl backend-api           # coverage ≥ 80%
 mvn verify -pl backend-api                 # all quality checks
-bash testing/scripts/test.sh                                # HTTP integration (needs running API)
-cd testing/e2e && npx playwright test         # E2E
+bash "$NOTAIRE_TESTING_ROOT/scripts/test.sh"              # HTTP integration (needs running API)
+cd "$NOTAIRE_TESTING_ROOT/e2e" && npx playwright test     # E2E
 ```
 
 ### Code Quality
@@ -170,12 +170,14 @@ mvn spotbugs:check -pl backend-api -DskipSpotBugs=false
 | `config` | Spring configuration beans |
 
 **Key rules**:
+
 - New code → use `repository`, not `jpa`.
 - DTOs named `DtoEntityName` (e.g., `DtoLoginUser`).
 - REST URLs: `/api/v1/resource` (plural nouns).
 - DB schema source of truth: Flyway migrations (init-db archived at `docs/000-archive/init-db/`).
 
 **Frontend**: `frontend/src/` — Next.js 16, React 19, TypeScript, Tailwind CSS.
+
 - Theme: `src/theme/tokens.ts` — single source of truth, no hardcoded values.
 - Forms: `FormContainer → FormSection → FormField` pattern from `src/theme/form-patterns.tsx`.
 
@@ -197,13 +199,14 @@ mvn spotbugs:check -pl backend-api -DskipSpotBugs=false
 4. Config/manifests only if needed
 
 Hard limits:
+
 - Max 3 files before first edit unless blocked.
 - Max 200 lines at a time unless structure requires more.
 - Search first on large files; read matched region only.
 
 ### Output Format
 
-```
+```text
 outcome: fixed | partial | blocked
 root cause: one sentence
 changed files: [list]

@@ -20,7 +20,7 @@ The project uses the following code quality tools:
 ### SonarQube new-code and SCM (#1680)
 
 The quality gate judges **new code** only. `infra/scripts/run-sonar.sh` must mount
-the monorepo (so `.git` is visible) and set `sonar.scm.provider=git` for the
+the notaire checkout (so `.git` is visible) and set `sonar.scm.provider=git` for the
 frontend scanner container. Mounting only `frontend/` leaves SCM undetected, so
 Community treats the whole tree as new and the gate fails with legacy
 violations. Backend analysis forces `-Dsonar.projectKey=notaire-backend` so the

@@ -57,6 +57,7 @@ set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$REPO_ROOT" || exit 1
+TESTING_ROOT="${NOTAIRE_TESTING_ROOT:-$REPO_ROOT/testing}"
 
 WITH_INFRA=0
 REQUIRE_SONAR=0
@@ -255,8 +256,8 @@ DASHBOARD="$REPORT_DIR/index.html"
         echo "<li><a href=\"file://$REPO_ROOT/backend-api/target/spotbugsXml.xml\">Backend bug patterns (SpotBugs XML)</a></li>"
     [ -f "$REPORT_DIR/eslint-report.html" ] && \
         echo "<li><a href=\"file://$REPORT_DIR/eslint-report.html\">Frontend lint (ESLint)</a></li>"
-    [ -f "$REPO_ROOT/testing/e2e/playwright-report/index.html" ] && \
-        echo "<li><a href=\"file://$REPO_ROOT/testing/e2e/playwright-report/index.html\">E2E tests (Playwright)</a></li>"
+    [ -f "$TESTING_ROOT/e2e/playwright-report/index.html" ] && \
+        echo "<li><a href=\"file://$TESTING_ROOT/e2e/playwright-report/index.html\">E2E tests (Playwright)</a></li>"
     [ -f "$REPORT_DIR/security/index.html" ] && \
         echo "<li><a href=\"file://$REPORT_DIR/security/index.html\">Security cases</a></li>"
     [ -f "$REPORT_DIR/security-dast/index.html" ] && \

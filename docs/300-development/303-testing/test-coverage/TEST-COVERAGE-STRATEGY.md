@@ -6,9 +6,9 @@ Comprehensive test coverage measurement and automated reporting across all layer
 
 | Layer | Type | Enforced floor | Aspirational |
 |-------|------|----------------|--------------|
-| Backend (Java) | JaCoCo Lines | **80%** (`pom.xml`) | 80% |
-| Backend (Java) | JaCoCo Branches | **65%** (`pom.xml`) | 80% |
-| Frontend (React) | Vitest | raise-only **14/9/10/14** (stmt/branch/fn/line) | 80% (#1246) |
+| Backend (Java) | JaCoCo Lines | **85%** (`pom.xml`) | >90% target |
+| Backend (Java) | JaCoCo Branches | **70%** (`pom.xml`) | >90% target |
+| Frontend (React) | Vitest | raise-only **87/79/85/88** (stmt/branch/fn/line) | >90% target (#2046) |
 | E2E (UI) | Playwright | TS-nnnn naming + critical CU coverage | — |
 | API | Bruno (YAML suite) | CU-API matrix drift guard | 100% endpoints |
 
@@ -24,10 +24,10 @@ Live suite volumes: [`../INVENTORY.md`](../INVENTORY.md). API status:
 - Runs daily at 02:00 UTC
 - Publishes reports to GitHub Pages
 
-**Coverage Script** (`testing/scripts/generate-coverage-report.sh`):
+**Coverage Script** (`notaire-testing/scripts/generate-coverage-report.sh`):
 
 ```bash
-bash testing/scripts/generate-coverage-report.sh
+bash "$NOTAIRE_TESTING_ROOT/scripts/generate-coverage-report.sh"
 ```
 
 ## Backend Testing (Spring Boot + JaCoCo)
@@ -59,8 +59,8 @@ open coverage/index.html
 
 ### Thresholds (raise-only, #976)
 
-Enforced floor in `frontend/vitest.config.ts` (as of 2026-10-03): **14%**
-statements / **9%** branches / **10%** functions / **14%** lines. Raise as
+Enforced floor in `frontend/vitest.config.ts`: **87%** statements / **79%**
+branches / **85%** functions / **88%** lines. Raise as
 coverage improves; never lower without ADR/exception. Policy and root-cause
 note for the historical <6% branch failure: `.claude/rules/code-quality.md`
 and [`FRONTEND-TESTING-GUIDE.md`](../FRONTEND-TESTING-GUIDE.md). Guard test:
@@ -71,14 +71,14 @@ and [`FRONTEND-TESTING-GUIDE.md`](../FRONTEND-TESTING-GUIDE.md). Guard test:
 ### Running Tests
 
 ```bash
-cd testing/e2e
+cd "$NOTAIRE_TESTING_ROOT/e2e"
 npm test
 npm run test:headed   # watch mode
 ```
 
 ### Coverage
 
-- 33 spec files under `testing/e2e/tests/`, mostly one per Caso de Uso (`cuNN-*.spec.ts`)
+- Playwright specs under `$NOTAIRE_TESTING_ROOT/e2e/tests/`, mostly one per Caso de Uso (`TS-nnnn-*.spec.ts`)
 - Full stack must be running (`bash workspace/stack/start.sh`)
 
 ## API Testing (Bruno)

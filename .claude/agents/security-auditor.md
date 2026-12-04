@@ -65,7 +65,7 @@ or `codeql.yml`. Module grants are enforced by `RoleModuleAuthorizationFilter`
 
 ### Dependency Vulnerabilities
 
-- [ ] Trivy scan clean (`bash testing/scripts/test.sh` or `trivy fs .`).
+- [ ] Trivy scan clean (`bash "$NOTAIRE_TESTING_ROOT/scripts/test.sh"` or `trivy fs .`).
 - [ ] No known CVEs in `pom.xml` dependencies.
 - [ ] No outdated libraries with active exploits.
 
@@ -88,7 +88,7 @@ or `codeql.yml`. Module grants are enforced by `RoleModuleAuthorizationFilter`
 
 ## Reporting Format
 
-```
+```markdown
 ## Security Issues Found
 
 1. [SEVERITY] File:Line — Description

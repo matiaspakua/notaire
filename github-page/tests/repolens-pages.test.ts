@@ -18,7 +18,7 @@ function loadJson(name: string) {
   };
 }
 
-describe("RepoLens Pages showcase (#2315)", () => {
+describe.skipIf(!existsSync(path.join(REPO, "framework", "repolens", ".git")))("RepoLens Pages showcase (#2315)", () => {
   it("registers /ai-sdlc/repolens/ in Act IV after Results", () => {
     const learned = FACTORY_ACTS[3].pages.map((p) => p.href);
     expect(learned).toContain("/ai-sdlc/results/");

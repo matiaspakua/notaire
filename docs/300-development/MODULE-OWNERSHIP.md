@@ -1,11 +1,11 @@
-# Module Ownership Map (Monorepo — Phase 0)
+# Module Ownership Map — Four-Repository Topology and Pinned Boundaries
 
-> **Status:** Authoritative for in-repo boundaries.  
+> **Status:** Authoritative for Notaire module boundaries and pinned repository locations.  
 > **Source of truth:** [`workspace/modules.yaml`](../../workspace/modules.yaml) (ADR-026).  
-> **Topology parent:** [#1445](https://github.com/matiaspakua/notaire/issues/1445) (live Owner umbrella; replaces closed [#1197](https://github.com/matiaspakua/notaire/issues/1197)) / [ADR-024](../200-architecture/202-ADR/ADR-024-repository-topology.md) — **no sibling repositories yet**.  
+> **Topology:** The four product repositories are `notaire`, `infrastructure`, `notaire-security`, and `notaire-testing`. `infra` and `security` are product gitlinks; `notaire-testing` is workflow-pinned. `framework/ai-sdlc` and `framework/repolens` are additional pinned tool gitlinks. See [ADR-024](../200-architecture/202-ADR/ADR-024-repository-topology.md) and [the split assessment](REPO-SPLIT-ASSESSMENT.md).  
 > **Use Case:** CU76.
 
-Each top-level module has one responsibility, one fleet, a `MODULE.md` contract, and a
+Each manifest module has one responsibility, one fleet, a `MODULE.md` contract, and a
 `verify.sh` that checks that module only. The Foreman discovers modules with:
 
 ```bash
@@ -17,27 +17,30 @@ python3 workspace/modules.py verify <module>|--all
 ## Dependency map
 
 ```mermaid
-flowchart TB
-  subgraph product [Product]
+flowchart LR
+  subgraph notaire [notaire — primary repository]
+    subgraph product [Product]
     BE[backend-api]
     FE[frontend]
-  end
-  subgraph platform [Platform]
-    INF[infra]
-    SEC[security]
-  end
-  subgraph assurance [Assurance]
-    QA[testing]
-  end
-  subgraph knowledge [Knowledge]
+    end
+    subgraph control [Control plane and knowledge]
     DOC[docs]
-  end
-  subgraph ai [AI optional]
-    LAI[local-ai]
-  end
-  subgraph control [Control plane]
     CTR[contracts]
     WS[workspace]
+    LAI[local-ai]
+    end
+    subgraph stubs [Repository-local stubs]
+    QA[testing workflow pins]
+    end
+  end
+  subgraph gitlinks [Framework/tool gitlink dependencies]
+    INF[infra]
+    SEC[security]
+    KIT[framework/ai-sdlc]
+    REP[framework/repolens]
+  end
+  subgraph satellite [notaire-testing — workflow-pinned QA satellite]
+    E2E[Playwright / database V&V / QA scripts]
   end
   FE --> BE
   INF --> BE
@@ -51,21 +54,27 @@ flowchart TB
   WS --> DOC
   WS --> CTR
   WS --> SEC
+  WS --> KIT
+  WS --> REP
+  QA -. workflows .-> E2E
 ```
 
 ## Modules
 
-| Module | Path | Fleet | Responsibility | Verify | Depends on |
-|--------|------|-------|----------------|--------|------------|
-| backend-api | `backend-api/` | backend | REST API, business rules, persistence, Flyway | `bash backend-api/verify.sh` | — |
-| frontend | `frontend/` | frontend | Next.js web client (HTTP to API only) | `bash frontend/verify.sh` | backend-api |
-| infra | `infra/` | infrastructure | Observability, quality stack, K8s, k6 | `bash infra/verify.sh` | backend-api |
-| testing | `testing/` | qa | Black-box E2E, smoke, database V&V | `bash testing/verify.sh` | backend-api, frontend |
-| local-ai | `local-ai/` | ai | Local AI SDLC engine (not Cursor Cloud fleet) | `bash local-ai/verify.sh` | — |
-| docs | `docs/` | knowledge | Business + architecture knowledge; OpenSpec root | `bash docs/verify.sh` | — |
-| security | `security/` | security | Rulesets-as-code and security control map | `bash security/verify.sh` | — |
-| contracts | `contracts/` | foreman | Seams between modules and contract guards | `bash contracts/verify.sh` | — |
-| workspace | `workspace/` | foreman | Unifier, manifest, cross-module guards (+ `.github`) | `bash workspace/verify.sh` | all others |
+| Module | Path | Repository boundary | Fleet | Responsibility | Verify | Depends on |
+|--------|------|---------------------|-------|----------------|--------|------------|
+| backend-api | `backend-api/` | Notaire in-tree | backend | REST API, business rules, persistence, Flyway | `bash backend-api/verify.sh` | — |
+| frontend | `frontend/` | Notaire in-tree | frontend | Next.js web client (HTTP to API only) | `bash frontend/verify.sh` | backend-api |
+| infra | `infra/` | `infrastructure` git submodule | infrastructure | Observability, quality stack, K8s, k6 | `bash infra/verify.sh` | backend-api |
+| testing | `testing/` | Notaire stub; workflows pin `notaire-testing` | qa | QA satellite contract and workflow pins | `bash testing/verify.sh` | backend-api, frontend |
+| local-ai | `local-ai/` | Notaire in-tree | ai | Local AI SDLC engine (not Cursor Cloud fleet) | `bash local-ai/verify.sh` | — |
+| ai-sdlc-framework | `framework/ai-sdlc/` | `draclab/ai_sdlc` git submodule | ai | Stack-agnostic AI SDLC kit | `bash framework/ai-sdlc/verify.sh` | — |
+| factory-dashboard | `framework/ai-sdlc/factory-dashboard/` | Inside ai-sdlc submodule | ai | Optional factory dashboard | `bash framework/ai-sdlc/factory-dashboard/verify.sh` | ai-sdlc-framework |
+| repolens | `framework/repolens/` | `draclab/repolens` git submodule | ai | Local code knowledge graph | `bash framework/repolens/verify.sh` | — |
+| docs | `docs/` | Notaire in-tree | knowledge | Business + architecture knowledge; OpenSpec root | `bash docs/verify.sh` | — |
+| security | `security/` | `notaire-security` git submodule | security | Rulesets-as-code and security control map | `bash security/verify.sh` | — |
+| contracts | `contracts/` | Notaire in-tree | foreman | Seams between modules and contract guards | `bash contracts/verify.sh` | — |
+| workspace | `workspace/` | Notaire in-tree | foreman | Unifier, manifest, cross-module guards (+ `.github`) | `bash workspace/verify.sh` | all others |
 
 Retired (not a live module): `notaire-shared` — ADR-025 / #1255. DTOs live in `backend-api`.
 
@@ -77,9 +86,12 @@ reads all modules.
 
 ## Relationship to extraction
 
-ADR-024 Phase 0 stays inside this map. Satellites (`notaire-infra`, then `local-ai`, then
-`testing`) extract only behind the seven gates in [REPO-SPLIT-PLAN.md](REPO-SPLIT-PLAN.md).
-`notaire-docs`, `notaire-security`, and `notaire-workspace` are **not now**.
+The four product repositories are Notaire, infrastructure, notaire-security, and notaire-testing;
+the two framework gitlinks are additional shared-tool dependencies. The four gitlinks are pinned by
+`.gitmodules` and the release table in `AGENTS.md`. The `testing/` directory remains a small in-tree workflow
+contract; QA suites live in `notaire-testing` and are checked out separately when local
+test commands need them. Optional gitlinks may be uninitialised; `workspace/modules.py`
+reports their module checks as skips rather than failures.
 
 ## Public rendering
 

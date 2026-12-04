@@ -49,7 +49,7 @@
 
 - Existing tests affected:
 - Full suite command: `mvn verify -pl backend-api`
-- HTTP/Bruno API suite: `bash integration-test/scripts/test.sh`
+- HTTP suite: `bash "$NOTAIRE_TESTING_ROOT/scripts/test.sh"` (Bruno remains in `backend-api/api-test/`)
 - Legacy paths at risk (e.g. `jpa` package, `frontend-swing`):
 
 ## Playwright Strategy
@@ -57,11 +57,11 @@
 <!-- Mandatory for any UI change. If this change has no UI surface, write
      "n/a - no UI surface" and justify it in one line; do not delete the section. -->
 
-- Specs to add/update under `testing/e2e/tests/`:
+- Specs to add/update under `$NOTAIRE_TESTING_ROOT/e2e/tests/`:
 - Golden path covered:
 - Edge / error paths covered:
 - Viewports: 320px (mobile) / 768px (tablet) / 1024px (desktop)
-- Command: `cd testing/e2e && npx playwright test`
+- Command: `cd "$NOTAIRE_TESTING_ROOT/e2e" && npx playwright test`
 
 ## Deployment Strategy
 

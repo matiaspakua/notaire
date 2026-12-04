@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { FRAMEWORK_COMMANDS } from "@/lib/ai-sdlc-content";
@@ -7,7 +7,7 @@ import { loadFactoryNow, readInventory, readPluginAllow } from "@/lib/factory-st
 
 const ROOT = path.resolve(__dirname, "../..");
 
-describe("factory status on main (#2201)", () => {
+describe.skipIf(!existsSync(path.join(ROOT, "framework", "ai-sdlc", ".git")))("factory status on main (#2201)", () => {
   const profile = readFileSync(path.join(ROOT, ".aisdlc/aisdlc.toml"), "utf8");
   const inventory = readFileSync(path.join(ROOT, ".aisdlc/migration-inventory.toml"), "utf8");
 

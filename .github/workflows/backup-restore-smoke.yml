@@ -20,14 +20,23 @@ jobs:
     name: Backup restore smoke (gated on #256)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      INFRA_SCRIPTS: infra/scripts
 
     steps:
       - uses: actions/checkout@v7
+      - name: Initialize submodules
+        uses: ./.github/actions/checkout-with-submodules
+        with:
+          token: ${{ secrets.SUBMODULES_READ_TOKEN }}
+        env:
+          SUBMODULES_SSH_KEY: ${{ secrets.SUBMODULES_SSH_KEY }}
+          REPOLENS_SUBMODULE_SSH_KEY: ${{ secrets.REPOLENS_SUBMODULE_SSH_KEY }}
 
       - name: Gate on #256 backup tooling
         id: gate
         run: |
-          SENTINEL="infra/scripts/backup-postgres.sh"
+          SENTINEL="$INFRA_SCRIPTS/backup-postgres.sh"
           if [ ! -f "$SENTINEL" ]; then
             echo "blocked=true" >> "$GITHUB_OUTPUT"
             echo "::notice title=Backup restore skipped::blocked on #256 — backup tooling absent ($SENTINEL not yet present). No restore was performed (skip, not a false-green restore)."
@@ -48,19 +57,19 @@ jobs:
         if: steps.gate.outputs.blocked != 'true'
         run: |
           set -euo pipefail
-          # Enabled only when infra/scripts/backup-postgres.sh exists (#256).
-          bash infra/scripts/backup-postgres.sh
+          # Enabled only when the infra submodule's backup-postgres.sh exists (#256).
+          bash "$INFRA_SCRIPTS/backup-postgres.sh"
           # Expected companion restore entrypoint from #256 (or follow-up).
-          if [ -f scripts/restore-postgres.sh ]; then
-            bash scripts/restore-postgres.sh
+          if [ -f "$INFRA_SCRIPTS/restore-postgres.sh" ]; then
+            bash "$INFRA_SCRIPTS/restore-postgres.sh"
           else
-            echo "::error::backup-postgres.sh exists but scripts/restore-postgres.sh is missing"
+            echo "::error::backup-postgres.sh exists but $INFRA_SCRIPTS/restore-postgres.sh is missing"
             exit 1
           fi
           # Smoke: restored DB answers a trivial query via documented helper or psql.
-          if [ -f scripts/backup-restore-smoke.sh ]; then
-            bash scripts/backup-restore-smoke.sh
+          if [ -f "$INFRA_SCRIPTS/backup-restore-smoke.sh" ]; then
+            bash "$INFRA_SCRIPTS/backup-restore-smoke.sh"
           else
-            echo "::error::scripts/backup-restore-smoke.sh missing after #256 enablement"
+            echo "::error::$INFRA_SCRIPTS/backup-restore-smoke.sh missing after #256 enablement"
             exit 1
           fi

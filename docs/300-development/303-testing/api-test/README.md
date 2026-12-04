@@ -1,8 +1,8 @@
 # Notaire API — HTTP Tests
 
 Manual checks for the Notaire REST API with `curl`. The automated script lives
-in `testing/integration/http/test-all-endpoints-v2.sh` and runs with
-`bash testing/scripts/run.sh integration` (see
+in `$NOTAIRE_TESTING_ROOT/integration/http/test-all-endpoints-v2.sh` and runs with
+`bash "$NOTAIRE_TESTING_ROOT/scripts/run.sh" integration` (see
 [`testing/README.md`](../../../../testing/README.md)). Every command in this
 document assumes the backend is running at `http://localhost:8080`.
 
@@ -20,7 +20,7 @@ and [`COVERAGE.md`](../../../../backend-api/api-test/COVERAGE.md).
 
 ```bash
 # Full integration suite (against a running stack)
-bash testing/scripts/run.sh integration
+bash "$NOTAIRE_TESTING_ROOT/scripts/run.sh" integration
 ```
 
 ## Swagger

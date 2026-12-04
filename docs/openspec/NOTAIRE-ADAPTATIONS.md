@@ -452,9 +452,9 @@ operations:
           ▼
   GATE 3 — PR-ready
   mvn test -pl backend-api                  # unit + integration
-  mvn jacoco:check -pl backend-api          # coverage ratchet ≥ 70% line / 25% branch
+  mvn jacoco:check -pl backend-api          # coverage ratchet ≥ 85% line / 70% branch
   mvn verify -pl backend-api                # Checkstyle + SpotBugs
-  cd testing/e2e && npx playwright test        # E2E (when the UI changes)
+  cd "$NOTAIRE_TESTING_ROOT/e2e" && npx playwright test  # E2E (when the UI changes)
   Actualizar documentación permanente       # docs/, README.md, CHANGELOG.md
   bash workspace/sdlc/preflight.sh --fix           # mirrors every CI gate
   bash workspace/sdlc/run_pipeline.sh              # final pre-PR gate (HTML dashboard)
@@ -544,7 +544,7 @@ cd frontend && npx vitest run <new-test>
 | Integration (backend) | Testcontainers / H2 | `src/test/java/.../integration/` | 60-75% |
 | Component (frontend) | Vitest + React Testing Library | `frontend/src/**/*.test.tsx` | 60-75% line |
 | API Contract | Bruno | `backend-api/api-test/` | 80-100% of endpoints |
-| E2E | Playwright | `testing/e2e/tests/TS-nnnn-*.spec.ts` | 1+ per Use Case (Caso de Uso) |
+| E2E | Playwright | `$NOTAIRE_TESTING_ROOT/e2e/tests/TS-nnnn-*.spec.ts` | 1+ per Use Case (Caso de Uso) |
 
 **Conventions**:
 
@@ -563,7 +563,7 @@ cd frontend && npx vitest run <new-test>
 **Conditions** (none of them may fail):
 
 - [ ] Full suite green: unit + integration + regression + E2E
-- [ ] Coverage at or above the ratchet floor (JaCoCo: 70% line / 25% branch; Vitest: 75% line)
+- [ ] Coverage at or above the ratchet floors (JaCoCo: 85% line / 70% branch; Vitest: 87% statements / 79% branches / 85% functions / 88% lines)
 - [ ] Playwright green for UI changes
 - [ ] Checkstyle with no violations
 - [ ] Spotless formatted
@@ -587,11 +587,11 @@ cd frontend && npx eslint src                     # ESLint
 cd frontend && npx vitest run --coverage          # Vitest + coverage
 
 # E2E (requires a running stack)
-cd testing/e2e && npx playwright test                # every test
-cd testing/e2e && npx playwright test --reporter=html  # with an HTML report
+cd "$NOTAIRE_TESTING_ROOT/e2e" && npx playwright test               # every test
+cd "$NOTAIRE_TESTING_ROOT/e2e" && npx playwright test --reporter=html # with an HTML report
 
 # API tests
-bash testing/scripts/test.sh                      # Bruno / HTTP suite
+bash "$NOTAIRE_TESTING_ROOT/scripts/test.sh"     # HTTP suite; Bruno remains in backend-api/api-test
 
 # Java format (Spotless — NOT in mvn verify, requires an explicit call)
 mvn spotless:check -pl backend-api                # verify
@@ -620,12 +620,12 @@ bash workspace/sdlc/run_pipeline.sh                      # REQUIRED before openi
 
 | Tool | Config | Ratchet/Target | Where it is enforced |
 |------|--------|----------------|----------------------|
-| JaCoCo | `pom.xml` | 70% line / 25% branch (floor); 80%/80% (target) | `mvn verify`, `ci.yml` job `coverage` |
+| JaCoCo | `pom.xml` | 85% line / 70% branch (raise-only floor) | `mvn verify`, `ci.yml` job `coverage` |
 | Checkstyle | `backend-api/checkstyle.xml` | 0 violations (warn in CI) | `mvn checkstyle:check`, `pr-validation.yml` |
 | SpotBugs | `backend-api/spotbugs-exclude.xml` | report-only | `ci.yml` job `code-quality` |
 | Spotless | `pom.xml` (unbound from the lifecycle) | 0 errors (BLOCKING) | `mvn spotless:check`, `pr-validation.yml` Code Lint |
 | ESLint | `frontend/eslint.config.mjs` | 0 errors | `frontend-ci.yml` |
-| Vitest | `frontend/vitest.config.ts` | 75% line | `frontend-ci.yml` |
+| Vitest | `frontend/vitest.config.ts` | 87% statements / 79% branches / 85% functions / 88% lines | `frontend-ci.yml` |
 | Trivy | built-in | HIGH+CRITICAL reported | `ci.yml` job `security`, `cd.yml` |
 | markdownlint | ratchet vs `origin/main` | only `.md` files on the branch | `run_pipeline.sh` (local) |
 
@@ -738,8 +738,8 @@ Implementation        opsx:apply                                      Gate 2→3
                       .claude/commands/opsx/apply.md
 
 Coverage              JaCoCo (mvn jacoco:check)                       Gate 3
-                      70% line / 25% branch (floor); 80% (target)
-                      Vitest --coverage (75% line, frontend)
+                      85% line / 70% branch (raise-only floor)
+                      Vitest --coverage (87/79/85/88, frontend)
 
 Code style            Checkstyle (checkstyle.xml)                     Gate 3
                       Spotless (mvn spotless:check — unbound)
@@ -748,9 +748,9 @@ Code style            Checkstyle (checkstyle.xml)                     Gate 3
 Static analysis       SpotBugs (spotbugs-exclude.xml)                 Gate 3
                       Trivy (filesystem + Docker image)
 
-E2E                   Playwright (testing/e2e/tests/)                 Gate 3
+E2E                   Playwright ($NOTAIRE_TESTING_ROOT/e2e/tests/)    Gate 3
                       Bruno (backend-api/api-test/)
-                      npx playwright test
+                      cd "$NOTAIRE_TESTING_ROOT/e2e" && npx playwright test
 
 Local preflight       bash workspace/sdlc/preflight.sh [--fix/--fast/--full] Gate 3
                       (pre-push hook installed by install-git-hooks.sh)
@@ -1157,7 +1157,7 @@ Lanes run in parallel while they do not share files:
 | `backend-test` | `backend-api/src/test` (unit/integration) | `mvn test`, `mvn verify -Ppg-integration` |
 | `frontend` | `frontend/src` | `npx tsc`, ESLint, Vitest |
 | `api-contract` | `backend-api/api-test/` (Bruno) | `npx @usebruno/cli run` |
-| `e2e` | `testing/e2e/tests` | Playwright |
+| `e2e` | `$NOTAIRE_TESTING_ROOT/e2e/tests` | Playwright |
 | `docs` | `docs/`, `docs/openspec/` | markdown-lint, `validate-sdlc-plan.sh` |
 
 Parallelization rules (derived from Constitution §5 "Sub-agent delegation is

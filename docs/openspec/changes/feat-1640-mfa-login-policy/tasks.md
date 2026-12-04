@@ -46,13 +46,13 @@
 - [x] 6.1 `mvn test -pl backend-api` — unit + integration
 - [x] 6.2 `mvn jacoco:check -pl backend-api` — coverage ratchet floor
 - [x] 6.3 `mvn verify -pl backend-api` — all quality gates (Checkstyle, SpotBugs)
-- [x] 6.4 `bash integration-test/scripts/test.sh` — HTTP/Bruno API suite
+- [x] 6.4 `bash "$NOTAIRE_TESTING_ROOT/scripts/test.sh"` — HTTP suite (Bruno remains in `backend-api/api-test/`)
 - [x] 6.5 No `@Disabled` or skipped tests without documented, approved justification
 
 ## 7. Ejecutar Playwright
 
 - [x] 7.1 Add/update the E2E specs listed in design.md — Playwright Strategy
-- [x] 7.2 `cd testing/e2e && npx playwright test` — all green
+- [x] 7.2 `cd "$NOTAIRE_TESTING_ROOT/e2e" && npx playwright test` — all green
 - [x] 7.3 Verify the affected screens at 320px, 768px and 1024px
 - [x] 7.4 If the change has no UI surface, record "n/a — no UI surface" here with the reason
 

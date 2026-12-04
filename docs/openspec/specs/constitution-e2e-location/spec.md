@@ -8,7 +8,7 @@ Keep the Constitution consistent with the repository after the Playwright suite 
 
 ### Requirement: The Constitution names the real Playwright location
 
-`CONSTITUTION.md` MUST refer to the Playwright suite as living in `testing/e2e` and MUST NOT mention
+`CONSTITUTION.md` MUST refer to the Playwright suite as living in the `notaire-testing` satellite and MUST NOT mention
 `frontend/tests/e2e` or `cd frontend && npx playwright`.
 
 #### Scenario: No stale Playwright path in the Constitution
@@ -19,7 +19,7 @@ Keep the Constitution consistent with the repository after the Playwright suite 
 #### Scenario: The E2E command points at testing/e2e
 
 - **WHEN** step 15 of the workflow is read
-- **THEN** the command is `cd testing/e2e && npx playwright test`
+- **THEN** the command is `cd "$NOTAIRE_TESTING_ROOT/e2e" && npx playwright test`
 
 #### Scenario: Agent rule files stay consistent
 

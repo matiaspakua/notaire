@@ -100,12 +100,16 @@ fi
 
 # --- Playwright browsers for preflight --full (#2217 / CU76) ---
 # Install from each package dir so browser revisions match that package's Playwright
-# major (github-page ≠ testing/e2e ≠ frontend). e2e mobile (iPhone SE) needs WebKit.
-(
-  cd testing/e2e
-  if [ -f package-lock.json ]; then npm ci; else npm install; fi
-  npx playwright install --with-deps chromium webkit
-)
+# major (github-page ≠ notaire-testing/e2e ≠ frontend). e2e mobile (iPhone SE) needs WebKit.
+if [ -n "${NOTAIRE_TESTING_ROOT:-}" ] && [ -d "$NOTAIRE_TESTING_ROOT/e2e" ]; then
+  (
+    cd "$NOTAIRE_TESTING_ROOT/e2e"
+    if [ -f package-lock.json ]; then npm ci; else npm install; fi
+    npx playwright install --with-deps chromium webkit
+  )
+else
+  echo "skipping E2E browser install; set NOTAIRE_TESTING_ROOT to a notaire-testing clone"
+fi
 (
   cd github-page
   if [ -f package-lock.json ]; then npm ci; else npm install; fi

@@ -57,7 +57,7 @@ Saving the card.
 | Component | Notes | Verify |
 |-----------|-------|--------|
 | `frontend/node_modules` | `cd frontend && npm ci` in install or first boot | `test -d frontend/node_modules` |
-| Playwright browsers | `.cursor/install.sh` installs from each package dir: `frontend` chromium; `testing/e2e` chromium + webkit (mobile / iPhone SE); `github-page` chromium (pages smoke). Revisions follow each package's Playwright major (#2217). | `ls ~/.cache/ms-playwright`; `cd testing/e2e && npx playwright --version` |
+| Playwright browsers | `.cursor/install.sh` installs from each package dir: `frontend` chromium; `$NOTAIRE_TESTING_ROOT/e2e` chromium + webkit (mobile / iPhone SE, when the satellite is cloned); `github-page` chromium (pages smoke). Revisions follow each package's Playwright major (#2217). | `ls ~/.cache/ms-playwright`; `cd "$NOTAIRE_TESTING_ROOT/e2e" && npx playwright --version` |
 | Bruno / API collection | Collection under `backend-api/api-test/`; CLI `bru` ≥4.2.0 on PATH from install | `bru --version`; collection present |
 | markdownlint-cli2 | Via frontend deps for docs lint | `frontend/node_modules/.bin/markdownlint-cli2 --version` |
 

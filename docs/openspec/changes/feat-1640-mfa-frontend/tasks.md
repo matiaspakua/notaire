@@ -53,7 +53,7 @@
 ## 7. Ejecutar Playwright
 
 - [x] 7.1 Added `TS-0046-mfa-totp-enrol-login.spec.ts` and `setup/totp.ts` (typecheck and lint clean)
-- [ ] 7.2 `cd testing/e2e && npx playwright test` — NOT RUN in the authoring sandbox (no backend stack); must run on a stack before merge
+- [ ] 7.2 `cd "$NOTAIRE_TESTING_ROOT/e2e" && npx playwright test` — NOT RUN in the authoring sandbox (no backend stack); must run on a stack before merge
 - [ ] 7.3 Verify the affected screens at 320px, 768px and 1024px
 - [ ] 7.4 If the change has no UI surface, record "n/a — no UI surface" here with the reason
 

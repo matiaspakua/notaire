@@ -78,12 +78,17 @@ notaire/
 ├── backend-api/                # REST API (Spring Boot) — Maven reactor module
 │   ├── src/main/java/
 │   └── pom.xml
-├── frontend/                    # Web client (Next.js) — active development
+├── frontend/                   # Web client (Next.js) — active development
+├── infra/, security/           # Pinned git submodules
+├── framework/                  # Pinned ai-sdlc and RepoLens git submodules
+├── testing/                    # In-tree workflow stub for the QA satellite
 └── pom.xml                      # Parent POM (backend-api only)
 ```
 
 Swing Robot E2E under `testing/e2e-swing/` is hard-deprecated (#811); active UI
-E2E is Playwright (`cd testing/e2e && npm test`).
+E2E lives in the separate `notaire-testing` repository. Clone `notaire` with
+`--recurse-submodules`, then set `NOTAIRE_TESTING_ROOT` to a clone of the QA
+satellite and run `cd "$NOTAIRE_TESTING_ROOT/e2e" && npm test`.
 
 ## Development commands
 

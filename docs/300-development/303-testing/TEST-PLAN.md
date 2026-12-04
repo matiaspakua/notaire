@@ -339,7 +339,7 @@ Logical case examples (not complete catalog):
 
 | Evidence | Location |
 |----------|----------|
-| Playwright HTML / traces | `testing/e2e/playwright-report/`, Actions artifacts |
+| Playwright HTML / traces | `$NOTAIRE_TESTING_ROOT/e2e/playwright-report/`, Actions artifacts |
 | JaCoCo / Vitest | `backend-api/target/site/jacoco/`, `frontend/coverage/` |
 | Bruno | `backend-api/api-test/COVERAGE.md` |
 | Pipeline dashboard | `reports/pipeline/<ts>/` via `run_pipeline.sh` |

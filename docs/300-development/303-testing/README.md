@@ -13,6 +13,8 @@ python3 workspace/sdlc/validate-testing-inventory.py
 ```
 
 Black-box runners and how-to guides: [`testing/README.md`](../../../testing/README.md).
+The QA suites live in the separate `notaire-testing` repository; set
+`NOTAIRE_TESTING_ROOT` to that checkout for local E2E and database V&V runs.
 
 ```text
 Unit → Integration → API (Bruno) → Frontend (Vitest) → E2E UI (Playwright, TS-nnnn)
@@ -38,9 +40,9 @@ Unit → Integration → API (Bruno) → Frontend (Vitest) → E2E UI (Playwrigh
 ```bash
 mvn test -pl backend-api
 cd frontend && npm test
-bash testing/scripts/run.sh database
+bash "$NOTAIRE_TESTING_ROOT/scripts/run.sh" database
 bash workspace/stack/start.sh   # then:
-bash testing/scripts/run.sh e2e
+bash "$NOTAIRE_TESTING_ROOT/scripts/run.sh" e2e
 bash workspace/sdlc/preflight.sh          # pull-request gate
 bash workspace/sdlc/preflight.sh --all    # release gate: every suite, server-backed included
 ```

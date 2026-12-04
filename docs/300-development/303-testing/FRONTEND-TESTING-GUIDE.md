@@ -7,7 +7,7 @@
 | Layer | Tool | Config file |
 |-------|------|-------------|
 | Unit tests | Vitest + React Testing Library | `frontend/vitest.config.ts` |
-| E2E tests | Playwright | `testing/e2e/playwright.config.ts` |
+| E2E tests | Playwright | `notaire-testing/e2e/playwright.config.ts` (set `NOTAIRE_TESTING_ROOT` locally) |
 | Test setup | `@testing-library/jest-dom` | `frontend/src/tests/setup.ts` |
 
 ## Running Tests
@@ -20,10 +20,10 @@ npm run test             # watch mode
 npm run test:run         # single run (CI)
 ```
 
-E2E tests are not part of `frontend/`; they live in `testing/e2e` (requires backend on :8080 + frontend on :3000):
+E2E tests are not part of `frontend/`; they live in the separate `notaire-testing` repository (requires backend on :8080 + frontend on :3000). Set `NOTAIRE_TESTING_ROOT` to that checkout:
 
 ```bash
-cd testing/e2e
+cd "$NOTAIRE_TESTING_ROOT/e2e"
 npm test                 # run all E2E
 npm run test:headed      # with browser visible
 ```
@@ -32,7 +32,7 @@ npm run test:headed      # with browser visible
 
 All unit tests live under `frontend/src/tests/unit/` (19 files):
 
-```
+```text
 src/tests/unit/
 ├── api-client.test.ts               # Authorization header propagation (issue #552)
 ├── auth-store.test.ts               # Zustand auth store (login, logout, isAdmin)
@@ -55,7 +55,9 @@ src/tests/unit/
 └── workflow-viewer.test.tsx         # WorkflowViewer node styling (issue #613)
 ```
 
-**Total: 244 unit tests across 19 files (all passing as of 2026-08-19)**
+### Unit test inventory
+
+The list above is an orientation snapshot. Run `npm run test:run` from `frontend/` for the live suite result.
 
 ### Writing a New Unit Test
 
@@ -108,7 +110,7 @@ describe("MyComponent", () => {
 
 ## E2E Test Structure
 
-All Playwright E2E tests live under `testing/e2e/tests/` (plus `gherkin-helpers.ts`
+All Playwright E2E tests live under `$NOTAIRE_TESTING_ROOT/e2e/tests/` (plus `gherkin-helpers.ts`
 shared step helpers, `reporters/`, and `setup/`). Current specs use `TS-nnnn-*.spec.ts`
 names. Retired filenames such as `cu01-presupuesto.spec.ts`,
 `cu17-18-personas-clientes.spec.ts`, and `presupuestos.spec.ts` stay as history.
@@ -215,12 +217,13 @@ starts as part of the job — no local setup is needed to run in CI. Unlike the 
 unit-test/build gates, a failing E2E test blocks the PR.
 
 To run E2E locally:
+
 ```bash
 # Terminal 1: Start full stack
 docker-compose up -d
 
 # Terminal 2: Run E2E
-cd testing/e2e
+cd "$NOTAIRE_TESTING_ROOT/e2e"
 npm test
 ```
 
@@ -229,6 +232,7 @@ npm test
 Unit tests use mocked data via `vi.mock()` and direct object construction. E2E tests rely on the backend's seeded test data (initial Flyway migrations).
 
 Key default test data:
+
 - Seeded user (`V2__initial_data.sql`, renamed by `V37`): login name `admin`,
   password `admin` (plaintext login value; stored as BCrypt after V52 / #1762), stored type
   `Escribano`. Live columns are `users.username`, `users.password`, and
@@ -255,17 +259,15 @@ Coverage is reported via the Vitest `@vitest/coverage-v8` provider configured in
 
 ### Raise-only ratchet floor (#976, CU76)
 
-Global thresholds in `vitest.config.ts` are an **enforced raise-only floor**
-(same policy as backend JaCoCo). As of 2026-10-03 (measured on `main` @
-`68dc2cac`: Statements 15.09% / Branches 10.52% / Functions 11.97% / Lines
-15.55%):
+Global thresholds in `vitest.config.ts` are **enforced raise-only floors**
+(same policy as backend JaCoCo). The current floors are:
 
 | Metric | Floor |
 |--------|-------|
-| Statements | 14% |
-| Branches | 9% |
-| Functions | 10% |
-| Lines | 14% |
+| Statements | 87% |
+| Branches | 79% |
+| Functions | 85% |
+| Lines | 88% |
 
 **How to ratchet:** re-measure with `npx vitest run --coverage`, set each floor
 strictly below the measured percentage (≥1pp headroom), update the comment dates

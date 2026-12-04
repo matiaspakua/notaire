@@ -34,7 +34,9 @@ class RepoSplitAssessmentTest(unittest.TestCase):
         text = self.text()
         for command in (
             "python3 workspace/modules.py verify --all", "mvn -q test", "markdownlint",
-            "bash infrastructure/verify.sh", "bash notaire-security/verify.sh", "bash notaire-testing/verify.sh",
+            "cd ../infrastructure && bash verify.sh",
+            "cd ../notaire-security && bash verify.sh",
+            "cd ../notaire-testing && bash verify.sh",
         ):
             self.assertIn(command, text)
         self.assertIn("uninitialised", text.lower())
