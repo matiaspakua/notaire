@@ -211,19 +211,34 @@ class BrokenPathsCheckerTest(unittest.TestCase):
 
     def test_every_reference_classified_exactly_once(self):
         self.write("exists.md", "exists\n")
-        self.write("mix.md", "[valid](exists.md)\n[missing](missing.md)\n[url](https://example.invalid)\n[anchor](#part)\n")
+        self.write("encoded dir/file.md", "exists\n")
+        self.write(
+            "mix.md",
+            "[valid](exists.md)\n"
+            "[encoded](encoded%20dir/file.md)\n"
+            "[missing](missing.md)\n"
+            "`[inline](inline-missing.md)`\n"
+            "[outside](../outside.md)\n"
+            "[url](https://example.invalid)\n"
+            "[anchor](#part)\n"
+            "```sh\ncd missing/dir\n```\n",
+        )
         self.commit("reference classifications")
         result = self.run_checker("--json")
         self.assertEqual(1, result.returncode, result.stdout + result.stderr)
         records = json.loads(result.stdout)
         targets = [record["target"] for record in records]
-        self.assertEqual(["missing.md"], targets)
+        self.assertEqual(["missing.md", "missing/dir"], sorted(targets))
         self.assertEqual(len(targets), len(set(targets)), "each extracted reference has one classification")
 
     def test_decoding_is_identity_without_percent(self):
-        self.write("present.md", "present\n")
-        self.write("guide.md", "[present](present.md)\n")
-        self.commit("plain link")
+        for name in ["present.md", "sub/a-b_c.md", "docs/guide123.md"]:
+            self.write(name, "present\n")
+        self.write(
+            "guide.md",
+            "[1](present.md)\n[2](sub/a-b_c.md)\n[3](docs/guide123.md)\n",
+        )
+        self.commit("plain links")
         self.assertEqual(0, self.run_checker("--json").returncode)
 
     def test_workspace_verify_runs_checker_test_first(self):

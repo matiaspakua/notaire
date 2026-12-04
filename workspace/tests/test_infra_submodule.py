@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import configparser
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "workspace"))
+import modules  # noqa: E402
+
 GITMODULES = ROOT / ".gitmodules"
 INFRA = ROOT / "infra"
 
@@ -33,6 +37,7 @@ class InfraSubmoduleTest(unittest.TestCase):
         mode = out.split()[0]
         self.assertEqual("160000", mode, f"infra must be a submodule gitlink, got: {out}")
 
+    @unittest.skipUnless(modules.submodule_ready(ROOT, "infra"), "infra submodule not initialised")
     def test_module_verify_path_exists(self) -> None:
         self.assertTrue((INFRA / "verify.sh").is_file())
         self.assertTrue((INFRA / "docs" / "SYSTEM-CONTRACT.md").is_file())

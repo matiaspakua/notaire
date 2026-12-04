@@ -94,6 +94,23 @@ class GenerateRepoLensBenchTest(unittest.TestCase):
             self.assertFalse(mod.write(mod.build(), out), "regenerate and commit the snapshot")
             self.assertEqual(committed.read_bytes(), out.read_bytes())
 
+    def test_skips_without_submodule_and_keeps_snapshot(self):
+        import subprocess
+        import sys
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "repolens-bench-snapshot.json"
+            out.write_text('{"keep": true}\n', encoding="utf-8")
+            missing_results = Path(tmp) / "missing-results"
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT), "--results-dir", str(missing_results), "--output", str(out)],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertIn("skip: framework/repolens not initialised; keeping the committed snapshot", result.stdout)
+            self.assertEqual('{"keep": true}\n', out.read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()

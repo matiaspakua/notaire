@@ -55,6 +55,26 @@ class RunSelfTestsTest(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertIn("2 files", result.stdout)
 
+    def test_missing_directory_is_reported_as_skipped(self):
+        missing = self.root / "does-not-exist"
+        result = self.run_runner(self.suite("a", {"test_a.py": PASS}), missing)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn("skip", result.stdout.lower())
+        self.assertIn("does-not-exist", result.stdout)
+
+    def test_summary_sums_test_counts(self):
+        two_tests = (
+            "import unittest\n\nclass T(unittest.TestCase):\n"
+            "    def test_1(self): self.assertTrue(True)\n"
+            "    def test_2(self): self.assertTrue(True)\n"
+        )
+        result = self.run_runner(
+            self.suite("a", {"test_a.py": PASS}),
+            self.suite("b", {"test_b.py": two_tests}),
+        )
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn("3 tests", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

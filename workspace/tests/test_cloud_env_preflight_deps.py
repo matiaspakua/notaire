@@ -35,9 +35,9 @@ class CloudEnvPreflightDepsTest(unittest.TestCase):
         """Scenario: install.sh installs e2e chromium and webkit."""
         self.assertRegex(
             self.install,
-            r"cd testing/e2e[\s\S]*?playwright install --with-deps[^\n]*chromium[^\n]*webkit"
-            r"|cd testing/e2e[\s\S]*?playwright install --with-deps[^\n]*webkit[^\n]*chromium",
-            "install.sh must install chromium+webkit under testing/e2e",
+            r'cd "\$NOTAIRE_TESTING_ROOT/e2e"[\s\S]*?playwright install --with-deps[^\n]*chromium[^\n]*webkit'
+            r'|cd "\$NOTAIRE_TESTING_ROOT/e2e"[\s\S]*?playwright install --with-deps[^\n]*webkit[^\n]*chromium',
+            "install.sh must install chromium+webkit under $NOTAIRE_TESTING_ROOT/e2e",
         )
 
     def test_install_sh_installs_github_page_chromium(self) -> None:
@@ -53,7 +53,7 @@ class CloudEnvPreflightDepsTest(unittest.TestCase):
         self.assertRegex(self.checklist, r"python3-venv|ensurepip", re.IGNORECASE)
         self.assertRegex(self.checklist, r"webkit", re.IGNORECASE)
         self.assertRegex(self.checklist, r"github-page", re.IGNORECASE)
-        self.assertRegex(self.checklist, r"testing/e2e", re.IGNORECASE)
+        self.assertRegex(self.checklist, r"NOTAIRE_TESTING_ROOT/e2e", re.IGNORECASE)
 
 
 if __name__ == "__main__":
