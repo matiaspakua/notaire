@@ -126,13 +126,24 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 workspace/sdlc/check-product-version-coherence.py
 
+      - name: Install Playwright CLI for testing/ process ratchets
+        if: ${{ !cancelled() }}
+        working-directory: testing/e2e
+        run: npm ci --ignore-scripts
+
       - name: Process script and harness self-tests
         if: ${{ !cancelled() }}
         run: |
-          PYTHONPATH=framework/ai-sdlc python3 workspace/sdlc/run_self_tests.py \
-            local-ai/sdlc/tests framework/ai-sdlc/tests workspace/tests contracts/tests \
-            security/tests infra/tests docs/tests backend-api/tools/tests
+          python3 -m unittest discover -s local-ai/sdlc/tests
+          python3 -m unittest discover -s framework/ai-sdlc/tests
+          python3 -m unittest discover -s workspace/tests
           python3 -m unittest workspace.sdlc.test_milestone_policy
+          python3 -m unittest discover -s contracts/tests
+          python3 -m unittest discover -s security/tests
+          python3 -m unittest discover -s infra/tests
+          python3 -m unittest discover -s testing/tests
+          python3 -m unittest discover -s docs/tests
+          python3 -m unittest discover -s backend-api/tools/tests
 
       - name: CU-API matrix validation
         if: ${{ !cancelled() }}
@@ -181,13 +192,24 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 workspace/sdlc/check-openspec-archive-hygiene.py --inventory-only
 
+      - name: Install Playwright CLI for testing/ process ratchets
+        if: ${{ !cancelled() }}
+        working-directory: testing/e2e
+        run: npm ci --ignore-scripts
+
       - name: Process script and harness self-tests
         if: ${{ !cancelled() }}
         run: |
-          PYTHONPATH=framework/ai-sdlc python3 workspace/sdlc/run_self_tests.py \
-            local-ai/sdlc/tests framework/ai-sdlc/tests workspace/tests contracts/tests \
-            security/tests infra/tests docs/tests backend-api/tools/tests
+          python3 -m unittest discover -s local-ai/sdlc/tests
+          python3 -m unittest discover -s framework/ai-sdlc/tests
+          python3 -m unittest discover -s workspace/tests
           python3 -m unittest workspace.sdlc.test_milestone_policy
+          python3 -m unittest discover -s contracts/tests
+          python3 -m unittest discover -s security/tests
+          python3 -m unittest discover -s infra/tests
+          python3 -m unittest discover -s testing/tests
+          python3 -m unittest discover -s docs/tests
+          python3 -m unittest discover -s backend-api/tools/tests
 
       - name: CU-API matrix validation
         if: ${{ !cancelled() }}

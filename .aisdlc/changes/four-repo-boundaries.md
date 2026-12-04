@@ -340,17 +340,18 @@ Nothing under `infra/`, `security/` or `framework/`, and no Java or `frontend/sr
 ### Workflow changes — reference fixes, not gate removals (APR-327 rationale)
 
 APR-327 flagged the three workflow files as "judge-owned" because a stage changed what judges it. The plan
-settles the question here: all three changes are **reference fixes mandated by the acceptance criteria**, not
-removals of gates or quality checks. The factory may apply the changes; they should not be reverted.
+records what the **build stage** will do to them; the files are at their base state at plan time (the Green
+stage's edits were reverted per APR-332). All three planned changes are **reference fixes mandated by the
+acceptance criteria**, not removals of gates or quality checks.
 
-| File | What changed | What did NOT change |
-|------|-------------|---------------------|
-| `sdlc-process.yml` | Deleted two "Install Playwright CLI for testing/" steps (working-directory `testing/e2e`, which does not exist). Replaced nine serial `python3 -m unittest discover` lines (including `testing/tests`, which does not exist) with one `run_self_tests.py` call covering the same directories minus `testing/tests`, plus `PYTHONPATH=framework/ai-sdlc`. | The self-test step still runs. No gate step is removed. The `unittest discover` replacement runs more tests in parallel, not fewer. |
-| `test-coverage-report.yml` | Replaced `bash testing/scripts/generate-coverage-report.sh` (path moved to notaire-testing) with a checkout of `matiaspakua/notaire-testing` at the pinned SHA and `bash "$NOTAIRE_TESTING_ROOT/scripts/generate-coverage-report.sh"`. | The coverage-report step still runs. The script's logic is unchanged; only the checkout location moved to the external repository. |
-| `backup-restore-smoke.yml` | Added submodule initialisation so `infra/scripts/backup-postgres.sh` can exist. Updated the three script paths from `scripts/` (which does not exist) to `infra/scripts/` via a job-level `INFRA_SCRIPTS` variable. | The gate step (`Gate on #256`) is unchanged line for line. The `blocked=true` early-exit path is preserved. No quality check is weakened. |
+| File | Planned change (build stage) | What will NOT change |
+|------|------------------------------|----------------------|
+| `sdlc-process.yml` | Delete two "Install Playwright CLI for testing/" steps (working-directory `testing/e2e`, which does not exist). Replace nine serial `python3 -m unittest discover` lines (including `testing/tests`, which does not exist) with one `run_self_tests.py` call covering the same directories minus `testing/tests`, plus `PYTHONPATH=framework/ai-sdlc`. | The self-test step still runs. No gate step is removed. The `unittest discover` replacement runs more tests in parallel, not fewer. |
+| `test-coverage-report.yml` | Replace `bash testing/scripts/generate-coverage-report.sh` (path moved to notaire-testing) with a checkout of `matiaspakua/notaire-testing` at the pinned SHA and `bash "$NOTAIRE_TESTING_ROOT/scripts/generate-coverage-report.sh"`. | The coverage-report step still runs. The script's logic is unchanged; only the checkout location moves to the external repository. |
+| `backup-restore-smoke.yml` | Add submodule initialisation so `infra/scripts/backup-postgres.sh` can exist. Update the three script paths from `scripts/` (which does not exist) to `infra/scripts/` via a job-level `INFRA_SCRIPTS` variable. | The gate step (`Gate on #256`) is unchanged line for line. The `blocked=true` early-exit path is preserved. No quality check is weakened. |
 
-Evidence: `git diff f867dde6dccb..HEAD -- .github/workflows/` confirms these are the only edits; the diff
-contains no deletion of a gate step, no `if: false`, and no coverage floor change.
+The build stage's review must confirm that its diff of the three files contains no deletion of a gate step,
+no `if: false`, and no coverage floor change.
 
 ## Engineering rules at stake (for the build and the review)
 
