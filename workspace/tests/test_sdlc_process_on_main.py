@@ -48,8 +48,9 @@ class SdlcProcessOnMainTest(unittest.TestCase):
         job = self.workflow["jobs"]["main-health"]
         self.assertEqual(job.get("if"), "github.event_name != 'pull_request'")
         commands = run_lines(job)
+        # Suites run via run_self_tests.py (parallel, one process per file, B16/B10).
         for suite in ("local-ai/sdlc/tests", "workspace/tests", "security/tests", "docs/tests"):
-            self.assertIn(f"unittest discover -s {suite}", commands)
+            self.assertIn(suite, commands)
         self.assertIn("check-openspec-archive-hygiene.py --inventory-only", commands)
         self.assertIn("validate-sdlc-plan.sh", commands)
 

@@ -116,7 +116,8 @@ class WiringTest(unittest.TestCase):
         # Direct top-level ratchet/skills runs would skip record_stage; CI may still call them.
         self.assertNotRegex(text, r'(?m)^run "baseline ratchet')
         self.assertNotRegex(text, r'(?m)^run "skills catalog lint"')
-        self.assertIn("python3 -m unittest discover -s framework/ai-sdlc/tests", text)
+        # Kit tests run via run_self_tests.py (parallel, one process per file, B16/B10).
+        self.assertIn("framework/ai-sdlc/tests", text)
 
     def test_signal_stage_records_evidence_ledger(self):
         ledger = REPO_ROOT / ".aisdlc" / "evidence" / "ledger.jsonl"
@@ -137,7 +138,8 @@ class WiringTest(unittest.TestCase):
         runs = "\n".join(step.get("run", "") for step in process_steps("process-checks"))
         self.assertIn('ratchet --base "$BASE_SHA"', runs)
         self.assertIn("aisdlc --profile .aisdlc/aisdlc.toml skills", runs)
-        self.assertIn("python3 -m unittest discover -s framework/ai-sdlc/tests", runs)
+        # Kit tests run via run_self_tests.py (parallel, one process per file, B16/B10).
+        self.assertIn("framework/ai-sdlc/tests", runs)
 
     def test_main_health_has_origin_main_for_base_scoped_tests(self):
         """#2440: on a tag run the checkout had no origin/main, so the signal and committer tests failed."""
@@ -150,7 +152,8 @@ class WiringTest(unittest.TestCase):
     def test_main_health_runs_kit_tests_and_skills_lint(self):
         runs = "\n".join(step.get("run", "") for step in process_steps("main-health"))
         self.assertIn("aisdlc --profile .aisdlc/aisdlc.toml skills", runs)
-        self.assertIn("python3 -m unittest discover -s framework/ai-sdlc/tests", runs)
+        # Kit tests run via run_self_tests.py (parallel, one process per file, B16/B10).
+        self.assertIn("framework/ai-sdlc/tests", runs)
 
     def test_evidence_ledger_is_not_committed(self):
         self.assertIn(".aisdlc/evidence/", (REPO_ROOT / ".gitignore").read_text(encoding="utf-8"))

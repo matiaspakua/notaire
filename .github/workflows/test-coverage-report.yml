@@ -33,8 +33,16 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
+      - uses: actions/checkout@v7
+        with:
+          repository: matiaspakua/notaire-testing
+          ref: 99a91245caefbd950d0864b4332168f8f5f757fa
+          path: .notaire-testing
+
       - name: Run test coverage script
-        run: bash testing/scripts/generate-coverage-report.sh
+        env:
+          NOTAIRE_TESTING_ROOT: ${{ github.workspace }}/.notaire-testing
+        run: bash "$NOTAIRE_TESTING_ROOT/scripts/generate-coverage-report.sh"
 
       - name: Upload coverage artifacts
         uses: actions/upload-artifact@v7

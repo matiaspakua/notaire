@@ -23,6 +23,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: true
 
       - name: Gate on #256 backup tooling
         id: gate
@@ -46,21 +48,23 @@ jobs:
 
       - name: Run backup → restore → smoke
         if: steps.gate.outputs.blocked != 'true'
+        env:
+          INFRA_SCRIPTS: infra/scripts
         run: |
           set -euo pipefail
           # Enabled only when infra/scripts/backup-postgres.sh exists (#256).
-          bash infra/scripts/backup-postgres.sh
+          bash "$INFRA_SCRIPTS/backup-postgres.sh"
           # Expected companion restore entrypoint from #256 (or follow-up).
-          if [ -f scripts/restore-postgres.sh ]; then
-            bash scripts/restore-postgres.sh
+          if [ -f "$INFRA_SCRIPTS/restore-postgres.sh" ]; then
+            bash "$INFRA_SCRIPTS/restore-postgres.sh"
           else
-            echo "::error::backup-postgres.sh exists but scripts/restore-postgres.sh is missing"
+            echo "::error::backup-postgres.sh exists but $INFRA_SCRIPTS/restore-postgres.sh is missing"
             exit 1
           fi
           # Smoke: restored DB answers a trivial query via documented helper or psql.
-          if [ -f scripts/backup-restore-smoke.sh ]; then
-            bash scripts/backup-restore-smoke.sh
+          if [ -f "$INFRA_SCRIPTS/backup-restore-smoke.sh" ]; then
+            bash "$INFRA_SCRIPTS/backup-restore-smoke.sh"
           else
-            echo "::error::scripts/backup-restore-smoke.sh missing after #256 enablement"
+            echo "::error::$INFRA_SCRIPTS/backup-restore-smoke.sh missing after #256 enablement"
             exit 1
           fi
