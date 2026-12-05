@@ -7,15 +7,15 @@ Notaire pins reusable workflows (do not vendor a second copy of the suites):
 ```yaml
 jobs:
   e2e:
-    uses: matiaspakua/notaire-testing/.github/workflows/e2e.yml@99a91245caefbd950d0864b4332168f8f5f757fa
+    uses: matiaspakua/notaire-testing/.github/workflows/e2e.yml@1d7e6a19c99eff084b76b068f4a9c7bb6197168b
     with:
       app-ref: ${{ github.sha }}
-      testing-ref: 99a91245caefbd950d0864b4332168f8f5f757fa
+      testing-ref: 1d7e6a19c99eff084b76b068f4a9c7bb6197168b
   database-vv:
-    uses: matiaspakua/notaire-testing/.github/workflows/database-vv.yml@99a91245caefbd950d0864b4332168f8f5f757fa
+    uses: matiaspakua/notaire-testing/.github/workflows/database-vv.yml@1d7e6a19c99eff084b76b068f4a9c7bb6197168b
     with:
       app-ref: ${{ github.sha }}
-      testing-ref: 99a91245caefbd950d0864b4332168f8f5f757fa
+      testing-ref: 1d7e6a19c99eff084b76b068f4a9c7bb6197168b
 ```
 
 ## Local development

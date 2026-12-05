@@ -120,6 +120,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
+      # infra/ and security/ are submodules since the four-repository split (#2512, #2514):
+      # without them the version coherence and the security gates read missing files (#2520).
+      # Both are public: no token, and the private framework/ kits are not needed here.
+      - name: Init infra and security submodules
+        run: git submodule update --init --depth 1 infra security
+
       - name: Set up JDK
         uses: actions/setup-java@v6
         with:
@@ -160,6 +166,12 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+
+      # infra/ and security/ are submodules since the four-repository split (#2512, #2514):
+      # without them the version coherence and the security gates read missing files (#2520).
+      # Both are public: no token, and the private framework/ kits are not needed here.
+      - name: Init infra and security submodules
+        run: git submodule update --init --depth 1 infra security
 
       - name: Set up JDK
         uses: actions/setup-java@v6
@@ -207,6 +219,12 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+
+      # infra/ and security/ are submodules since the four-repository split (#2512, #2514):
+      # without them the version coherence and the security gates read missing files (#2520).
+      # Both are public: no token, and the private framework/ kits are not needed here.
+      - name: Init infra and security submodules
+        run: git submodule update --init --depth 1 infra security
 
       - name: Set up JDK
         uses: actions/setup-java@v6
@@ -264,6 +282,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
+      # infra/ and security/ are submodules since the four-repository split (#2512, #2514):
+      # without them the version coherence and the security gates read missing files (#2520).
+      # Both are public: no token, and the private framework/ kits are not needed here.
+      - name: Init infra and security submodules
+        run: git submodule update --init --depth 1 infra security
+
       - name: Set up JDK
         uses: actions/setup-java@v6
         with:
@@ -312,6 +336,12 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+
+      # infra/ and security/ are submodules since the four-repository split (#2512, #2514):
+      # without them the version coherence and the security gates read missing files (#2520).
+      # Both are public: no token, and the private framework/ kits are not needed here.
+      - name: Init infra and security submodules
+        run: git submodule update --init --depth 1 infra security
 
       - name: Enforce secret-detection policy
         run: |
@@ -386,6 +416,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
+      # infra/ and security/ are submodules since the four-repository split (#2512, #2514):
+      # without them the version coherence and the security gates read missing files (#2520).
+      # Both are public: no token, and the private framework/ kits are not needed here.
+      - name: Init infra and security submodules
+        run: git submodule update --init --depth 1 infra security
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
         with:
@@ -450,6 +486,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
+      # infra/ and security/ are submodules since the four-repository split (#2512, #2514):
+      # without them the version coherence and the security gates read missing files (#2520).
+      # Both are public: no token, and the private framework/ kits are not needed here.
+      - name: Init infra and security submodules
+        run: git submodule update --init --depth 1 infra security
+
       - name: Set up JDK
         uses: actions/setup-java@v6
         with:
@@ -494,6 +536,12 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+
+      # infra/ and security/ are submodules since the four-repository split (#2512, #2514):
+      # without them the version coherence and the security gates read missing files (#2520).
+      # Both are public: no token, and the private framework/ kits are not needed here.
+      - name: Init infra and security submodules
+        run: git submodule update --init --depth 1 infra security
 
       - name: Download all artifacts
         uses: actions/download-artifact@v8
