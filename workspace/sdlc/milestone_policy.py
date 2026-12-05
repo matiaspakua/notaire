@@ -21,6 +21,7 @@ CONTROL_PLANE = "v0.9 · Factory control plane (2027-03)"
 PRODUCTION_LINE = "v0.10 · Factory production line & delivery gates (2027-03)"
 EVIDENCE = "v0.11 · Factory evidence & kit-only SDLC (2027-03)"
 KIT_EXTRACTION = "v0.12 · Factory kit extraction (2027-03)"
+FOUR_REPOSITORY = "v0.13 · Four-repository delivery (2027-03)"
 GA = "v1.0 · GA: legacy-free (2027-04)"
 BACKLOG = "Backlog · Unscheduled"
 CATALOG = "Catalog · Requirements & use cases"
@@ -43,7 +44,7 @@ HISTORY_Q3 = "H · 2026 Q3 cohort: product build & UI/UX"
 HISTORY_Q4 = "H · 2026 Q4 cohort: cloud AI SDLC"
 
 SCHEDULED = (RELEASE, FRONTEND, QUALITY, PLATFORM, AI_FACTORY, OBSERVABLE_FACTORY, CONTROL_PLANE, PRODUCTION_LINE, EVIDENCE,
-             KIT_EXTRACTION, GA)
+             KIT_EXTRACTION, FOUR_REPOSITORY, GA)
 CONTINUOUS = (BACKLOG, CATALOG)
 SHIPPED = (V01, V02)
 HISTORY_STAGES = (H0, H1, H2, H3, H4, H5, H6, H7, H8)
@@ -185,6 +186,7 @@ MILESTONE_WINDOW = {
     PRODUCTION_LINE: ("2027-03-01", "2027-03-31"),
     EVIDENCE: ("2027-03-01", "2027-03-31"),
     KIT_EXTRACTION: ("2027-03-01", "2027-03-31"),
+    FOUR_REPOSITORY: ("2027-03-01", "2027-03-31"),
     GA: ("2027-04-01", "2027-04-30"),
 }
 ROADMAP_WINDOW = {title: MILESTONE_WINDOW[title] for title in SCHEDULED}
@@ -229,7 +231,11 @@ MILESTONE_DESCRIPTION = {
     KIT_EXTRACTION: _describe("the AI SDLC kit is self-contained and ready for its own repository",
                               "v0.12.z cuts, 2027-03-01 → 2027-03-31",
                               "#2456 slices 3-7 (#2459–#2463): process gates, OpenSpec plugin, tracker policy, preflight engine, docs",
-                              "workspace/sdlc holds only Notaire policy and shims; the kit extracts with its tests green", GA),
+                              "workspace/sdlc holds only Notaire policy and shims; the kit extracts with its tests green", FOUR_REPOSITORY),
+    FOUR_REPOSITORY: _describe("one release moves the product and its satellite pins together across the four repositories",
+                               "v0.13.z cuts, 2027-03-01 → 2027-03-31",
+                               "#2526, #2528 release cut, CD and satellite pins (infrastructure, notaire-security, notaire-testing)",
+                               "a release cut needs no hand-made satellite change; CD runs green on the tag", GA),
     GA: _describe("general availability with no legacy code", "v1.0.z cuts, 2027-04-01 → 2027-04-30",
                   "#899 Phase 6 deprecation, legacy packages removed, Owner GA decision",
                   "Owner tags v1.0.0", "next minor train"),

@@ -77,6 +77,7 @@ Backlog, Catalog and the cohorts use a one-line purpose instead.
 | `v0.10 · Factory production line & delivery gates (2027-03)` | 2027-03 | production-line dashboard, step inputs and outputs, stack lock, change-aware preflight |
 | `v0.11 · Factory evidence & kit-only SDLC (2027-03)` | 2027-03 | aisdlc-only process checks, one-command evidence refresh, RepoLens explainer |
 | `v0.12 · Factory kit extraction (2027-03)` | 2027-03 | kit self-contained: process gates, OpenSpec plugin, tracker policy, preflight engine move into aisdlc |
+| `v0.13 · Four-repository delivery (2027-03)` | 2027-03 | one release moves the product and its satellite pins (infrastructure, notaire-security, notaire-testing) together |
 | `v1.0 · GA: legacy-free (2027-04)` | 2027-04 | Phase 6, Owner GA decision |
 | `Backlog · Unscheduled` | – | unscheduled work |
 | `Catalog · Requirements & use cases` | – | requirement anchors |
