@@ -62,7 +62,7 @@
 - [x] 8.3 n/a — release-please owns CHANGELOG
 - [x] 8.4 n/a — no superseded permanent docs to archive (stubs/links replace moved program docs)
 - [x] 8.5 Confirm no information was duplicated — permanent docs remain the single source of truth
-- [ ] 8.6 `bash workspace/sdlc/preflight.sh` — mirrors the pull-request gate
+- [x] 8.6 `bash workspace/sdlc/preflight.sh` — mirrors the pull-request gate
 
 ## 9. Commits atómicos
 

@@ -45,6 +45,12 @@ jobs:
           ref: release-please--branches--main--components--notaire
           token: ${{ github.token }}
 
+      # infra/ and security/ are submodules since the four-repository split (#2512, #2514): the version coherence reads
+      # infra/ (#2526). Both are public: no token.
+      - name: Init infra and security submodules
+        if: steps.release.outputs.pr
+        run: git submodule update --init --depth 1 infra security
+
       - name: Sync OpenAPI info.version on the release branch
         if: steps.release.outputs.pr
         run: |

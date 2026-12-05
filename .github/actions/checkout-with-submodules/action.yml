@@ -22,7 +22,9 @@ runs:
         TOKEN: ${{ inputs.token }}
       run: |
         set -euo pipefail
-        git config --local url."https://x-access-token:${TOKEN}@github.com/".insteadOf "https://github.com/"
+        # --global: git submodule update clones each submodule with a new git clone, which does not read this
+        # repository's --local config, so a --local rewrite never put the token in the URL (#2526). The runner is ephemeral.
+        git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf "https://github.com/"
         git submodule sync --recursive
         git submodule update --init --recursive
 
