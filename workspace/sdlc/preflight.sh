@@ -559,7 +559,7 @@ if [ "$MODE_FULL" = "1" ] && touches stack && [ "$STACK_READY" = "1" ]; then
                     unset PLAYWRIGHT_BROWSERS_PATH
                 fi
             fi
-            cd \"$TESTING_ROOT/e2e\" && ./node_modules/.bin/playwright test
+            cd "$NOTAIRE_TESTING_ROOT/e2e" && ./node_modules/.bin/playwright test
         '
 
         # Mirrors playwright-e2e.yml's "API Tests (Bruno)" job: fetch a JWT up
@@ -579,7 +579,10 @@ if [ "$MODE_FULL" = "1" ] && touches stack && [ "$STACK_READY" = "1" ]; then
     fi
 
     if docker info >/dev/null 2>&1; then
-        run "database v&v suite" bash -c '"$TESTING_ROOT/scripts/run.sh" database'  # run.sh database
+        # MIGRATIONS_DIR: the suite's default (<testing>/../backend-api) holds only when testing/ sits inside this repository,
+        # as in database-vv.yml; a sibling checkout of notaire-testing needs this repository's migrations named (#2523).
+        run "database v&v suite" env MIGRATIONS_DIR="$REPO_ROOT/backend-api/src/main/resources/db/migration" \
+            bash -c '"$NOTAIRE_TESTING_ROOT/scripts/run.sh" database'  # run.sh database
     else
         fail "database v&v suite: docker not running — start Docker; GitHub will not run this on the pull request"
     fi
