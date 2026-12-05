@@ -33,6 +33,11 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
+      # infra/ and security/ are submodules since the four-repository split (#2512, #2514): the version coherence reads
+      # infra/ (#2526). Both are public: no token.
+      - name: Init infra and security submodules
+        run: git submodule update --init --depth 1 infra security
+
       - name: Product version coherence
         run: |
           set -euo pipefail

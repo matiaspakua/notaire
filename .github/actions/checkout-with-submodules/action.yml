@@ -22,6 +22,9 @@ runs:
         TOKEN: ${{ inputs.token }}
       run: |
         set -euo pipefail
+        # actions/checkout persists GITHUB_TOKEN as an Authorization header for github.com; git sends it instead of the
+        # token in the rewritten URL, and GITHUB_TOKEN cannot read the private draclab kits (#2526).
+        git config --local --unset-all http.https://github.com/.extraheader || true
         git config --local url."https://x-access-token:${TOKEN}@github.com/".insteadOf "https://github.com/"
         git submodule sync --recursive
         git submodule update --init --recursive
