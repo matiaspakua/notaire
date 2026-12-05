@@ -8,20 +8,20 @@ export const SATELLITES = [
   {
     name: "infrastructure",
     url: "https://github.com/matiaspakua/infrastructure",
-    pin: "infra-v1.0.1",
+    pin: "infra-v1.0.2",
     how: "git submodule at infra/",
   },
   {
     name: "notaire-security",
     url: "https://github.com/matiaspakua/notaire-security",
-    pin: "security-v1.0.1",
+    pin: "security-v1.0.2",
     how: "git submodule at security/",
   },
   {
     name: "notaire-testing",
     url: "https://github.com/matiaspakua/notaire-testing",
-    pin: "testing-v1.0.1",
-    how: "reusable workflows pinned by SHA (= testing-v1.0.1)",
+    pin: "testing-v1.0.2",
+    how: "reusable workflows pinned by SHA (= testing-v1.0.2)",
   },
   {
     name: "ai_sdlc",
@@ -94,19 +94,19 @@ export const MODULES = [
   {
     name: "infra",
     fleet: "infrastructure",
-    responsibility: "Submodule of matiaspakua/infrastructure @ infra-v1.0.1 — observability, Kustomize, k6",
+    responsibility: "Submodule of matiaspakua/infrastructure @ infra-v1.0.2 — observability, Kustomize, k6",
     verify: "bash infra/verify.sh",
   },
   {
     name: "testing",
     fleet: "qa",
-    responsibility: "Pin of matiaspakua/notaire-testing @ testing-v1.0.1 — E2E / DB V&V via reusable workflows",
+    responsibility: "Pin of matiaspakua/notaire-testing @ testing-v1.0.2 — E2E / DB V&V via reusable workflows",
     verify: "python3 workspace/tests/test_testing_workflow_pin.py",
   },
   {
     name: "security",
     fleet: "security",
-    responsibility: "Submodule of matiaspakua/notaire-security @ security-v1.0.1 — gates, policy, program docs",
+    responsibility: "Submodule of matiaspakua/notaire-security @ security-v1.0.2 — gates, policy, program docs",
     verify: "bash security/verify.sh",
   },
   {
