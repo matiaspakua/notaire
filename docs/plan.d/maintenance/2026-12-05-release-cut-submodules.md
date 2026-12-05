@@ -7,9 +7,10 @@ same check after a plain checkout.
 
 - `release-please.yml` and `cd.yml` initialise `infra` and `security` (public, no token) before the check, as `ci.yml`
   does since #2520.
-- `checkout-with-submodules` drops the `http.https://github.com/.extraheader` that actions/checkout persists before it
-  rewrites URLs with `SUBMODULES_READ_TOKEN`: git sent GITHUB_TOKEN's header, which cannot read the private
-  `draclab/ai_sdlc` and `draclab/repolens`, and the clone asked for a username (deploy-github-page, sdlc-process).
+- `checkout-with-submodules` sets its URL rewrite with `SUBMODULES_READ_TOKEN` in the `--global` config: `git submodule
+  update` clones each submodule with a new `git clone`, which does not read the superproject's `--local` config, so the
+  token never reached the URL and the clone of the private `draclab/ai_sdlc` and `draclab/repolens` asked for a username
+  (deploy-github-page on every run, aisdlc-kit run 47518931864, sdlc-process).
 
 ## As built
 
