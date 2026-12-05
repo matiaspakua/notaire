@@ -5,6 +5,55 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.0](https://github.com/matiaspakua/notaire/compare/v0.11.0...v0.12.0) (2026-12-05)
+
+
+### Features
+
+* **docs:** LikeC4 architecture model with a Mermaid generator ([ed10bed](https://github.com/matiaspakua/notaire/commit/ed10bed4b587e7939d779df9fbbb131235b7105c)), closes [#2483](https://github.com/matiaspakua/notaire/issues/2483)
+* **docs:** observability view and the report, ruleset findings in the model ([93ce8ff](https://github.com/matiaspakua/notaire/commit/93ce8ff096e873eb434b2164de77f96d20c30ed7)), closes [#2483](https://github.com/matiaspakua/notaire/issues/2483)
+* **pages:** apply_milestone_policy --snapshot writes the roadmap snapshot read-only (Refs [#2475](https://github.com/matiaspakua/notaire/issues/2475)) ([8711429](https://github.com/matiaspakua/notaire/commit/8711429b4f2b642393faca38e2166b4869dcffac))
+* **pages:** architecture model page and model views on the docs pages ([3d224eb](https://github.com/matiaspakua/notaire/commit/3d224eb2cddd212e8c247d5cb86c010c078cce22)), closes [#2483](https://github.com/matiaspakua/notaire/issues/2483)
+* **pages:** every page localises its text, accessibility labels and late-rendered content (Refs [#2475](https://github.com/matiaspakua/notaire/issues/2475)) ([7b21b23](https://github.com/matiaspakua/notaire/commit/7b21b23d514abc3b069cbf042fe2c148d58f58b5))
+* **pages:** metrics.json carries the enforced coverage floors, the owner target and the configured AI tools (Refs [#2475](https://github.com/matiaspakua/notaire/issues/2475)) ([28cf51c](https://github.com/matiaspakua/notaire/commit/28cf51c719f1a82bc5a7f93c3ca1940982c16317))
+* **pages:** refresh --history also writes the delivery metrics and the roadmap snapshot (Refs [#2475](https://github.com/matiaspakua/notaire/issues/2475)) ([4e44e98](https://github.com/matiaspakua/notaire/commit/4e44e98875bcbb42d39b9f55ee225ecb09825c2a))
+* **pages:** Spanish for 660 text fragments the audit found still in English (Refs [#2475](https://github.com/matiaspakua/notaire/issues/2475)) ([9acf411](https://github.com/matiaspakua/notaire/commit/9acf41105baa2dbd1cb8a3161da1b263f48b03d3))
+* **pages:** Spanish for figure descriptions, table headers and the second-pass gaps (Refs [#2475](https://github.com/matiaspakua/notaire/issues/2475)) ([c51da2b](https://github.com/matiaspakua/notaire/commit/c51da2b51bf8e1375bc01baeb4372f6e9c90be9b))
+* **pages:** Spanish for the metrics page labels (Refs [#2475](https://github.com/matiaspakua/notaire/issues/2475)) ([3a7334c](https://github.com/matiaspakua/notaire/commit/3a7334c29e900f974fdddedfb25c223ebc869a81))
+* **sdlc:** build files select their own preflight groups ([8794abf](https://github.com/matiaspakua/notaire/commit/8794abfbd0b33ea8d200728a5e8ffc04aa8d3f56)), closes [#2497](https://github.com/matiaspakua/notaire/issues/2497)
+* **sdlc:** the pre-push hook runs the fast pull-request gate; preflight records its pass ([2e5e68a](https://github.com/matiaspakua/notaire/commit/2e5e68a6dbcca9a9f04097d0c6ceef0671cb79f1)), closes [#2493](https://github.com/matiaspakua/notaire/issues/2493)
+
+
+### Bug Fixes
+
+* **ci:** check out the submodules in the version-tag CI and pin the v1.0.2 fleet ([#2520](https://github.com/matiaspakua/notaire/issues/2520)) ([5c4dbff](https://github.com/matiaspakua/notaire/commit/5c4dbffa6f8e11d1302181faa01da307a27b8f5b))
+* **ci:** initialise only the public infra and security submodules in ci.yml ([#2520](https://github.com/matiaspakua/notaire/issues/2520)) ([81903c3](https://github.com/matiaspakua/notaire/commit/81903c360e4c73bb321a3f44598db7859968d415))
+* **ci:** metrics.json stays valid when the GitHub search API fails ([7fae561](https://github.com/matiaspakua/notaire/commit/7fae561acba50314d76a6880f8af0185cf378e46)), closes [#2507](https://github.com/matiaspakua/notaire/issues/2507)
+* **ci:** the release cut and CD initialise infra/ before the coherence check ([#2527](https://github.com/matiaspakua/notaire/issues/2527)) ([6c9b75c](https://github.com/matiaspakua/notaire/commit/6c9b75cc5e2c002f155bc2495aa82915959efcc5))
+* **ci:** version-tag CI checks out the submodules; v1.0.2 fleet pins; Pages CVEs ([#2520](https://github.com/matiaspakua/notaire/issues/2520)) ([9ac4829](https://github.com/matiaspakua/notaire/commit/9ac4829c20d696d7d74ecc38a331e5200c3ab29d))
+* **docs:** the model generator writes checkout-independent finding ids ([54e2cf1](https://github.com/matiaspakua/notaire/commit/54e2cf1dcf3937796d638f0613a6ffb18049664a)), closes [#2483](https://github.com/matiaspakua/notaire/issues/2483)
+* **infra:** production wires the MFA key, the MFA policy and the secure cookie ([ddbbce5](https://github.com/matiaspakua/notaire/commit/ddbbce5c378099438a5f2835c14c7c76647573b8)), closes [#2488](https://github.com/matiaspakua/notaire/issues/2488)
+* **infra:** the ingress forwards only the actuator health endpoints ([9e568e4](https://github.com/matiaspakua/notaire/commit/9e568e451d6451d07dfe6dfc2dd80fdd19db3f8d)), closes [#2487](https://github.com/matiaspakua/notaire/issues/2487)
+* **pages:** count the pinned E2E specs when NOTAIRE_TESTING_ROOT has no e2e/ ([#2520](https://github.com/matiaspakua/notaire/issues/2520)) ([57d8704](https://github.com/matiaspakua/notaire/commit/57d8704c4461ab6589ce8ceba8751705aef1661a))
+* **pages:** figure and table descriptions translate (their keys carried the audit's marker); Spanish for short labels (Refs [#2475](https://github.com/matiaspakua/notaire/issues/2475)) ([e35a14d](https://github.com/matiaspakua/notaire/commit/e35a14dc531caad420127c596511e6efe4cc56d0))
+* **pages:** release history shows the 0.11.0 release (Refs [#2473](https://github.com/matiaspakua/notaire/issues/2473)) ([5645a6a](https://github.com/matiaspakua/notaire/commit/5645a6a828d084fd838acd70ddf699ead21ef92d))
+* **pages:** the factory line has 17 stations (Refs [#2475](https://github.com/matiaspakua/notaire/issues/2475)) ([36d8c42](https://github.com/matiaspakua/notaire/commit/36d8c42c2322ec1ef1fbc77e5aa202568e62a175))
+* **pages:** the home page's then-and-now table reads in Spanish, live counts included (Refs [#2475](https://github.com/matiaspakua/notaire/issues/2475)) ([718f810](https://github.com/matiaspakua/notaire/commit/718f8102a673bf0853c9c90f94488c5064b64c90))
+* **pages:** the JaCoCo floor is 85% line / 70% branch (Refs [#2475](https://github.com/matiaspakua/notaire/issues/2475)) ([ab4c9e0](https://github.com/matiaspakua/notaire/commit/ab4c9e08a1a01bc8acabf03f984ebab765375e92))
+* **pages:** the numbers page reads its floors, target and AI tools from metrics.json, not typed values (Refs [#2475](https://github.com/matiaspakua/notaire/issues/2475)) ([8cf03a3](https://github.com/matiaspakua/notaire/commit/8cf03a3df0108502f7ee839747c4ac94caf53aa5))
+* **pages:** the PR sequence diagram renders again (a semicolon ended its last message) (Refs [#2475](https://github.com/matiaspakua/notaire/issues/2475)) ([04617f0](https://github.com/matiaspakua/notaire/commit/04617f075e12df83c2235461585bcf6c2ba51d77))
+* **release:** register the v0.13 train before cutting 0.12.0 ([#2529](https://github.com/matiaspakua/notaire/issues/2529)) ([03668a2](https://github.com/matiaspakua/notaire/commit/03668a26aec3dc9c430ecc2f9a7643438b3b2f2e)), closes [#2528](https://github.com/matiaspakua/notaire/issues/2528)
+* **release:** v0.11 factory evidence train and the next v0.12 kit extraction train (Refs [#2473](https://github.com/matiaspakua/notaire/issues/2473)) ([8ed6943](https://github.com/matiaspakua/notaire/commit/8ed6943a05e970f3e1609a9df04e14ceed1dae81))
+* **sdlc:** release gate runs against a sibling notaire-testing checkout ([#2524](https://github.com/matiaspakua/notaire/issues/2524)) ([bff94da](https://github.com/matiaspakua/notaire/commit/bff94da2a8c161ebcc7f1b33d4e423f1983030fc)), closes [#2523](https://github.com/matiaspakua/notaire/issues/2523)
+* **sdlc:** the preflight Pages build checks and builds the architecture model ([81b16d2](https://github.com/matiaspakua/notaire/commit/81b16d2de4dbb8b2db676bf748e4f5176e4536bf)), closes [#2483](https://github.com/matiaspakua/notaire/issues/2483)
+* **topology:** adapt process tests after testing extract ([71d3caa](https://github.com/matiaspakua/notaire/commit/71d3caab7042b31908201ed3c901e2c08ddadeb5))
+* **topology:** protected paths, infra pin, and OpenSpec archive ([#2512](https://github.com/matiaspakua/notaire/issues/2512)) ([71f86a6](https://github.com/matiaspakua/notaire/commit/71f86a6f4cddba23a97859a1d5211b7f2a92c6a5))
+
+
+### Performance Improvements
+
+* **sdlc:** process self-tests run one file per process, in parallel ([a165243](https://github.com/matiaspakua/notaire/commit/a165243d0b09e93ed38406f86051136be277bc86)), closes [#2502](https://github.com/matiaspakua/notaire/issues/2502)
+
 ## [0.11.0](https://github.com/matiaspakua/notaire/compare/v0.10.0...v0.11.0) (2026-11-23)
 
 
