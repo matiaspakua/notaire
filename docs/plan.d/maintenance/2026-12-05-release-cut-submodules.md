@@ -11,9 +11,15 @@ same check after a plain checkout.
   update` clones each submodule with a new `git clone`, which does not read the superproject's `--local` config, so the
   token never reached the URL and the clone of the private `draclab/ai_sdlc` and `draclab/repolens` asked for a username
   (deploy-github-page on every run, aisdlc-kit run 47518931864, sdlc-process).
+- With its kits cloned, sdlc-process's Main Health reached three checks the split had broken: `npm ci` in `testing/e2e`
+  and `unittest discover -s testing/tests` (both moved to notaire-testing, #2514; dropped from both jobs), and the
+  OpenSpec change `chore-2514-security-testing-extract`, still active after #2514 closed (archived; its specs promoted).
 
 ## As built
 
 - Test: `workspace/tests/test_workflows_init_infra_for_coherence.py` — every job that runs
   `check-product-version-coherence.py` initialises `infra` first; it failed on `cd.yml: release-identity` and
   `release-please.yml: release-please` without the fix.
+- Test: `workspace/tests/test_workflows_name_existing_dirs.py` — every `working-directory` and `unittest discover -s`
+  of a workflow names a directory of this repository (submodule paths skipped); it failed on `sdlc-process.yml:
+  testing/e2e` and `testing/tests` without the fix.
