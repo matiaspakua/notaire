@@ -121,14 +121,10 @@ jobs:
         uses: actions/checkout@v7
 
       # infra/ and security/ are submodules since the four-repository split (#2512, #2514):
-      # without them the version coherence and the security gates read missing files.
-      - name: Init submodules
-        uses: ./.github/actions/checkout-with-submodules
-        with:
-          token: ${{ secrets.SUBMODULES_READ_TOKEN }}
-        env:
-          SUBMODULES_SSH_KEY: ${{ secrets.SUBMODULES_SSH_KEY }}
-          REPOLENS_SUBMODULE_SSH_KEY: ${{ secrets.REPOLENS_SUBMODULE_SSH_KEY }}
+      # without them the version coherence and the security gates read missing files (#2520).
+      # Both are public: no token, and the private framework/ kits are not needed here.
+      - name: Init infra and security submodules
+        run: git submodule update --init --depth 1 infra security
 
       - name: Set up JDK
         uses: actions/setup-java@v6
@@ -172,14 +168,10 @@ jobs:
         uses: actions/checkout@v7
 
       # infra/ and security/ are submodules since the four-repository split (#2512, #2514):
-      # without them the version coherence and the security gates read missing files.
-      - name: Init submodules
-        uses: ./.github/actions/checkout-with-submodules
-        with:
-          token: ${{ secrets.SUBMODULES_READ_TOKEN }}
-        env:
-          SUBMODULES_SSH_KEY: ${{ secrets.SUBMODULES_SSH_KEY }}
-          REPOLENS_SUBMODULE_SSH_KEY: ${{ secrets.REPOLENS_SUBMODULE_SSH_KEY }}
+      # without them the version coherence and the security gates read missing files (#2520).
+      # Both are public: no token, and the private framework/ kits are not needed here.
+      - name: Init infra and security submodules
+        run: git submodule update --init --depth 1 infra security
 
       - name: Set up JDK
         uses: actions/setup-java@v6
@@ -229,14 +221,10 @@ jobs:
         uses: actions/checkout@v7
 
       # infra/ and security/ are submodules since the four-repository split (#2512, #2514):
-      # without them the version coherence and the security gates read missing files.
-      - name: Init submodules
-        uses: ./.github/actions/checkout-with-submodules
-        with:
-          token: ${{ secrets.SUBMODULES_READ_TOKEN }}
-        env:
-          SUBMODULES_SSH_KEY: ${{ secrets.SUBMODULES_SSH_KEY }}
-          REPOLENS_SUBMODULE_SSH_KEY: ${{ secrets.REPOLENS_SUBMODULE_SSH_KEY }}
+      # without them the version coherence and the security gates read missing files (#2520).
+      # Both are public: no token, and the private framework/ kits are not needed here.
+      - name: Init infra and security submodules
+        run: git submodule update --init --depth 1 infra security
 
       - name: Set up JDK
         uses: actions/setup-java@v6
@@ -295,14 +283,10 @@ jobs:
         uses: actions/checkout@v7
 
       # infra/ and security/ are submodules since the four-repository split (#2512, #2514):
-      # without them the version coherence and the security gates read missing files.
-      - name: Init submodules
-        uses: ./.github/actions/checkout-with-submodules
-        with:
-          token: ${{ secrets.SUBMODULES_READ_TOKEN }}
-        env:
-          SUBMODULES_SSH_KEY: ${{ secrets.SUBMODULES_SSH_KEY }}
-          REPOLENS_SUBMODULE_SSH_KEY: ${{ secrets.REPOLENS_SUBMODULE_SSH_KEY }}
+      # without them the version coherence and the security gates read missing files (#2520).
+      # Both are public: no token, and the private framework/ kits are not needed here.
+      - name: Init infra and security submodules
+        run: git submodule update --init --depth 1 infra security
 
       - name: Set up JDK
         uses: actions/setup-java@v6
@@ -354,14 +338,10 @@ jobs:
         uses: actions/checkout@v7
 
       # infra/ and security/ are submodules since the four-repository split (#2512, #2514):
-      # without them the version coherence and the security gates read missing files.
-      - name: Init submodules
-        uses: ./.github/actions/checkout-with-submodules
-        with:
-          token: ${{ secrets.SUBMODULES_READ_TOKEN }}
-        env:
-          SUBMODULES_SSH_KEY: ${{ secrets.SUBMODULES_SSH_KEY }}
-          REPOLENS_SUBMODULE_SSH_KEY: ${{ secrets.REPOLENS_SUBMODULE_SSH_KEY }}
+      # without them the version coherence and the security gates read missing files (#2520).
+      # Both are public: no token, and the private framework/ kits are not needed here.
+      - name: Init infra and security submodules
+        run: git submodule update --init --depth 1 infra security
 
       - name: Enforce secret-detection policy
         run: |
@@ -437,14 +417,10 @@ jobs:
         uses: actions/checkout@v7
 
       # infra/ and security/ are submodules since the four-repository split (#2512, #2514):
-      # without them the version coherence and the security gates read missing files.
-      - name: Init submodules
-        uses: ./.github/actions/checkout-with-submodules
-        with:
-          token: ${{ secrets.SUBMODULES_READ_TOKEN }}
-        env:
-          SUBMODULES_SSH_KEY: ${{ secrets.SUBMODULES_SSH_KEY }}
-          REPOLENS_SUBMODULE_SSH_KEY: ${{ secrets.REPOLENS_SUBMODULE_SSH_KEY }}
+      # without them the version coherence and the security gates read missing files (#2520).
+      # Both are public: no token, and the private framework/ kits are not needed here.
+      - name: Init infra and security submodules
+        run: git submodule update --init --depth 1 infra security
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
@@ -511,14 +487,10 @@ jobs:
         uses: actions/checkout@v7
 
       # infra/ and security/ are submodules since the four-repository split (#2512, #2514):
-      # without them the version coherence and the security gates read missing files.
-      - name: Init submodules
-        uses: ./.github/actions/checkout-with-submodules
-        with:
-          token: ${{ secrets.SUBMODULES_READ_TOKEN }}
-        env:
-          SUBMODULES_SSH_KEY: ${{ secrets.SUBMODULES_SSH_KEY }}
-          REPOLENS_SUBMODULE_SSH_KEY: ${{ secrets.REPOLENS_SUBMODULE_SSH_KEY }}
+      # without them the version coherence and the security gates read missing files (#2520).
+      # Both are public: no token, and the private framework/ kits are not needed here.
+      - name: Init infra and security submodules
+        run: git submodule update --init --depth 1 infra security
 
       - name: Set up JDK
         uses: actions/setup-java@v6
@@ -566,14 +538,10 @@ jobs:
         uses: actions/checkout@v7
 
       # infra/ and security/ are submodules since the four-repository split (#2512, #2514):
-      # without them the version coherence and the security gates read missing files.
-      - name: Init submodules
-        uses: ./.github/actions/checkout-with-submodules
-        with:
-          token: ${{ secrets.SUBMODULES_READ_TOKEN }}
-        env:
-          SUBMODULES_SSH_KEY: ${{ secrets.SUBMODULES_SSH_KEY }}
-          REPOLENS_SUBMODULE_SSH_KEY: ${{ secrets.REPOLENS_SUBMODULE_SSH_KEY }}
+      # without them the version coherence and the security gates read missing files (#2520).
+      # Both are public: no token, and the private framework/ kits are not needed here.
+      - name: Init infra and security submodules
+        run: git submodule update --init --depth 1 infra security
 
       - name: Download all artifacts
         uses: actions/download-artifact@v8
