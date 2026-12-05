@@ -147,9 +147,11 @@ export function artifactFacts(): ArtifactFacts {
     testCases: files(PATHS.testCases, (n) => /^TC-\d+/.test(n)),
     e2eSpecs:
       files(PATHS.e2e, (n) => n.endsWith(".spec.ts")) ??
+      // A NOTAIRE_TESTING_ROOT without e2e/ (the testing/ stub, as preflight sets it) falls back to the pinned facts.
       (process.env.NOTAIRE_TESTING_ROOT
         ? filesAbs(path.join(process.env.NOTAIRE_TESTING_ROOT, "e2e"), (n) => n.endsWith(".spec.ts"))
-        : testingFleetFacts.e2eSpecCount),
+        : null) ??
+      testingFleetFacts.e2eSpecCount,
     brunoRequests: existsSync(at(PATHS.bruno)) ? bruno().requests : null,
     strideEntries: matches(PATHS.strideRegister, /^\s*- id: SR-/gm),
     securityRequirements: distinct(PATHS.authThreatModel, /SR-\d+/g),

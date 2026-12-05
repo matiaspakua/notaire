@@ -2,6 +2,7 @@ import { readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { artifactFacts } from "@/lib/artifact-facts";
+import testingFleetFacts from "@/lib/testing-fleet-facts.json";
 import { READING_PATH, STAGES } from "@/lib/artifacts-content";
 import { DOCS_PAGES, search } from "@/lib/site";
 import { cardsFor, DRAWERS, pullFor } from "@/components/figures/cabinet/geometry";
@@ -23,6 +24,17 @@ describe("engineering artifacts page (#2067)", () => {
     for (const [key, value] of Object.entries(facts)) expect(value, key).not.toBeNull();
     expect(facts.functionalRequirements).toBeLessThanOrEqual(facts.requirements ?? 0);
     expect(facts.sadSections).toBe(12);
+  });
+
+  it("#2520: a NOTAIRE_TESTING_ROOT without e2e/ (the testing/ stub preflight sets) still counts the pinned E2E specs", () => {
+    const before = process.env.NOTAIRE_TESTING_ROOT;
+    process.env.NOTAIRE_TESTING_ROOT = path.join(ROOT, "testing");
+    try {
+      expect(artifactFacts().e2eSpecs).toBe(testingFleetFacts.e2eSpecCount);
+    } finally {
+      if (before === undefined) delete process.env.NOTAIRE_TESTING_ROOT;
+      else process.env.NOTAIRE_TESTING_ROOT = before;
+    }
   });
 
   it("tells nine stages, one per cabinet drawer, each backed by a count", () => {
