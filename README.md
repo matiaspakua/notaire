@@ -206,9 +206,9 @@ plan, failing tests first, gates and evidence:
   [`draclab/ai_sdlc`](https://github.com/draclab/ai_sdlc) pinned to tag `aisdlc-v1.1.0`
   (adopter profile stays in [`.aisdlc/aisdlc.toml`](.aisdlc/aisdlc.toml)).
 - **Infrastructure** — git submodule [`infra/`](infra/README.md) →
-  [`matiaspakua/infrastructure`](https://github.com/matiaspakua/infrastructure) @ `infra-v1.0.2`;
+  [`matiaspakua/infrastructure`](https://github.com/matiaspakua/infrastructure) @ `infra-v1.0.3`;
   Notaire publishes [`ops/system.yaml`](ops/system.yaml) and runtime metrics/logs/traces
-  ([system contract](https://github.com/matiaspakua/infrastructure/blob/infra-v1.0.2/docs/SYSTEM-CONTRACT.md)).
+  ([system contract](https://github.com/matiaspakua/infrastructure/blob/infra-v1.0.3/docs/SYSTEM-CONTRACT.md)).
 - **Security fleet** — git submodule [`security/`](security/README.md) →
   [`matiaspakua/notaire-security`](https://github.com/matiaspakua/notaire-security) @ `security-v1.0.2`;
   threat models stay under [`docs/200-architecture/206-security/`](docs/200-architecture/206-security/).

@@ -89,7 +89,7 @@ After clone or pull: `git submodule update --init --recursive`.
 
 | Path | Product | Release pin |
 |------|---------|-------------|
-| `infra/` | https://github.com/matiaspakua/infrastructure | tag `infra-v1.0.2` |
+| `infra/` | https://github.com/matiaspakua/infrastructure | tag `infra-v1.0.3` |
 | `security/` | https://github.com/matiaspakua/notaire-security | tag `security-v1.0.2` |
 | `framework/ai-sdlc/` | https://github.com/draclab/ai_sdlc | tag `aisdlc-v1.1.0` |
 | `framework/repolens/` | https://github.com/draclab/repolens | tag `repolens-v0.9.1` |
