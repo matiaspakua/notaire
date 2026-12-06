@@ -1,4 +1,4 @@
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md) — §6 Quality Gates,
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md) — §6 Quality Gates,
 > §7 Testing Rules, §11 Release Rules.
 
 ## Context
@@ -49,7 +49,7 @@
 
 - Existing tests affected:
 - Full suite command: `mvn verify -pl backend-api`
-- HTTP/Bruno API suite: `bash integration-test/scripts/test.sh`
+- HTTP/Bruno API suite: `cd backend-api/api-test && npx @usebruno/cli run --env Development`
 - Legacy paths at risk (e.g. `jpa` package, `frontend-swing`):
 
 ## Playwright Strategy
@@ -57,11 +57,11 @@
 <!-- Mandatory for any UI change. If this change has no UI surface, write
      "n/a - no UI surface" and justify it in one line; do not delete the section. -->
 
-- Specs to add/update under `testing/e2e/tests/`:
+- Specs to add/update under `$NOTAIRE_TESTING_ROOT/e2e/tests/`:
 - Golden path covered:
 - Edge / error paths covered:
 - Viewports: 320px (mobile) / 768px (tablet) / 1024px (desktop)
-- Command: `cd testing/e2e && npx playwright test`
+- Command: `cd "$NOTAIRE_TESTING_ROOT/e2e" && npx playwright test` (`BASE_URL` defaults to `http://localhost:3000`)
 
 ## Deployment Strategy
 

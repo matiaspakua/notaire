@@ -51,9 +51,9 @@ inputs, outputs, owners, and gates — so Dev, Sec, Ops, and QA stay synchronize
 | Vitest | `frontend/src/**/*.test.*` | `npm test` | `frontend-ci.yml` |
 | Bruno | `backend-api/api-test` | `bru` / preflight `--full` | `playwright-e2e.yml` |
 | OpenAPI contract | `backend-api/openapi` | `oasdiff` via preflight | `openapi-contract.yml` |
-| Playwright E2E | `testing/e2e` | `bash testing/scripts/run.sh e2e` | `playwright-e2e.yml` |
-| HTTP black-box | `testing/integration` | `run.sh integration` | preflight `--full` only |
-| Database V&V | `testing/database` | `run.sh database` | `database-vv.yml` |
+| Playwright E2E | `notaire-testing/e2e` | `bash "$NOTAIRE_TESTING_ROOT/scripts/run.sh" e2e` | `playwright-e2e.yml` |
+| HTTP black-box | `notaire-testing/integration` | `run.sh integration` | preflight `--full` only |
+| Database V&V | `notaire-testing/database` | `run.sh database` | `database-vv.yml` |
 | k6 | `infra/performance/k6` | infra scripts | `performance-test.yml` |
 | DAST ZAP | security catalog | `run_gates.py` / pipeline | `dast-zap.yml` |
 | Process / inventory | `workspace/sdlc`, `testing/tests` | `preflight.sh` | `sdlc-process.yml` + preflight |
