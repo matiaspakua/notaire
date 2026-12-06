@@ -1,7 +1,7 @@
 // La fábrica AI SDLC y RepoLens son sistemas distintos del producto.
 // El contrato está en .aisdlc/aisdlc.toml, AGENTS.md y workspace/modules.yaml.
-// El código de los submódulos draclab/ai_sdlc y draclab/repolens no fue legible
-// al escribir el modelo: lo interno lleva #todo.
+// Lo interno sale de framework/ai-sdlc y framework/repolens (main materializado:
+// aisdlc 4e7e64c6, repolens 160aa82b).
 
 model {
   // trace: framework/ai-sdlc
@@ -17,10 +17,33 @@ model {
       link https://github.com/matiaspakua/notaire/blob/main/.aisdlc/aisdlc.toml
     }
 
+    // trace: framework/ai-sdlc/bin/aisdlc
     cli = tool "CLI aisdlc" {
-      #todo
-      description "El perfil invoca framework/ai-sdlc/bin/aisdlc. El árbol del submódulo no estuvo disponible en este entorno."
-      link https://github.com/matiaspakua/notaire/blob/main/AGENTS.md
+      technology "Python 3.11, solo stdlib"
+      description "framework/ai-sdlc/bin/aisdlc. doctor, gate, ratchet, skills, budget, foreman, evidence y serve. No se instala: el entrypoint agrega el kit al path."
+      link https://github.com/draclab/ai_sdlc/blob/main/bin/aisdlc
+
+      // trace: framework/ai-sdlc/aisdlc/gates.py
+      gates = component "Gates del perfil" {
+        technology "aisdlc/gates.py, ratchet.py, skills.py"
+        description "gate corre una etapa. ratchet solo achica baselines. skills lintea el catálogo. budget mide el contexto siempre cargado."
+        link https://github.com/draclab/ai_sdlc/blob/main/aisdlc/gates.py
+      }
+
+      // trace: framework/ai-sdlc/aisdlc/serve.py
+      // trace: framework/ai-sdlc/openapi
+      serve = container "aisdlc serve" {
+        technology "HTTP, OpenAPI 3.1"
+        description "Servidor del contrato openapi/aisdlc-factory.openapi.yaml. El tablero no llama al CLI: habla con este HTTP."
+        link https://github.com/draclab/ai_sdlc/blob/main/aisdlc/serve.py
+      }
+
+      // trace: framework/ai-sdlc/aisdlc/foreman.py
+      foreman = component "Foreman" {
+        technology "aisdlc/foreman.py"
+        description "plan, route y claim leen los knobs de las etapas. claim rechaza el despacho si el intake falla y intake.required es true. No ejecuta agentes."
+        link https://github.com/draclab/ai_sdlc/blob/main/aisdlc/foreman.py
+      }
     }
 
     evidence = artifact "Ledger de evidencia" {
@@ -33,10 +56,24 @@ model {
       link https://github.com/matiaspakua/notaire/blob/main/local-ai/MODULE.md
     }
 
+    // trace: framework/ai-sdlc/factory-dashboard/src/server
+    // trace: framework/ai-sdlc/factory-dashboard/src/ui
     dashboard = webapp "Tablero de la fábrica" {
-      #todo
-      description "Módulo factory-dashboard del kit, sobre el contrato aisdlc serve y RepoLens. El código del submódulo no estuvo disponible."
-      link https://github.com/matiaspakua/notaire/blob/main/workspace/modules.yaml
+      technology "Node, fuera del núcleo stdlib"
+      description "factory-dashboard. Solo HTTP: aisdlc serve y la API de RepoLens. No lee el worktree ni guarda el token en el browser."
+      link https://github.com/draclab/ai_sdlc/blob/main/factory-dashboard/MODULE.md
+
+      server = component "Proxy del tablero" {
+        technology "src/server/upstream.ts"
+        description "Reenvía /api/factory/* al kit y lee conocimiento. Las escrituras piden X-Dashboard-CSRF. DELETE reenvía If-Match."
+        link https://github.com/draclab/ai_sdlc/blob/main/factory-dashboard/src/server/upstream.ts
+      }
+
+      ui = component "Vistas" {
+        technology "src/ui/views"
+        description "Overview, Runs, Projects, Knowledge, Metrics, IntentMetrics, Catalogs y Coach."
+        link https://github.com/draclab/ai_sdlc/blob/main/factory-dashboard/src/ui/App.tsx
+      }
     }
 
     openspec = gate "Gate 1 OpenSpec" {
@@ -57,10 +94,28 @@ model {
     description "Submódulo framework/repolens. Repositorio draclab/repolens. Grafo local de conocimiento del código. No tiene consumidor en el producto en runtime."
     link https://github.com/matiaspakua/notaire/blob/main/AGENTS.md
 
+    // trace: framework/repolens/bin/repolens
     cli = tool "CLI repolens" {
-      #todo
-      description "AGENTS.md fija framework/repolens/bin/repolens: search si no se conoce el símbolo, impact para callers, miss cuando se cae a rg. El árbol del submódulo no estuvo disponible."
-      link https://github.com/matiaspakua/notaire/blob/main/AGENTS.md
+      technology "Python, SQLite"
+      description "framework/repolens/bin/repolens, versión 0.9.1. search si no se conoce el símbolo, impact para callers, miss cuando se cae a rg."
+      link https://github.com/draclab/repolens/blob/main/bin/repolens
+
+      // trace: framework/repolens/repolens/indexer.py
+      // trace: framework/repolens/repolens/extractors
+      index = component "Índice" {
+        technology "indexer.py, extractors/, linker.py, embed.py"
+        description "Extrae código, tests y docs, arma aristas tipadas y embeddings, y los guarda en .repolens/graph.db."
+        link https://github.com/draclab/repolens/blob/main/repolens/indexer.py
+      }
+
+      // trace: framework/repolens/repolens/engine.py
+      // trace: framework/repolens/repolens/mcp_server.py
+      // trace: framework/repolens/repolens/api.py
+      query = component "Consulta" {
+        technology "engine.py, api.py, mcp_server.py"
+        description "search híbrido (léxico, semántico y grafo), impact, path, outline y snippet. MCP por stdio y HTTP en serve."
+        link https://github.com/draclab/repolens/blob/main/repolens/engine.py
+      }
     }
 
     knowledge = artifact "Proveedor de conocimiento" {
@@ -78,8 +133,11 @@ model {
   aiSdlc.profile -> aiSdlc.preflight "Exige la gate local antes del push"
   aiSdlc.profile -> aiSdlc.evidence "Anota la corrida"
   aiSdlc.localHarness -> localModel "Habla con oMLX en el Mac"
-  aiSdlc.dashboard -> repolens.knowledge "Lee el grafo, cuando el tablero está presente" {
-    #todo
+  aiSdlc.dashboard.server -> aiSdlc.cli.serve "Proxy /api/factory" {
+    technology "HTTP"
+  }
+  aiSdlc.dashboard.server -> repolens.cli.query "GET de conocimiento, solo lectura" {
+    technology "HTTP"
   }
   aiSdlc -> notaire "Cambia el producto, no corre dentro de él"
   aiSdlc.profile -[retrieves]-> repolens.knowledge "plan, red y pre-pr"

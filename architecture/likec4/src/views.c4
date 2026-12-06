@@ -217,7 +217,7 @@ views {
 
   view factory {
     title "Fábrica AI SDLC"
-    description "El kit, el perfil de Notaire y RepoLens. Lo punteado no se pudo leer del submódulo."
+    description "El kit, el perfil de Notaire y RepoLens. El CLI aisdlc, aisdlc serve, el tablero y el índice de RepoLens salen del código de los submódulos."
     include
       agent,
       aiSdlc.*,
@@ -299,7 +299,7 @@ views {
 
   dynamic view intentLoop {
     title "Bucle de intención con RepoLens"
-    description "Issue, Gate 1, retrieval con RepoLens, test que falla, preflight y pull request. El CLI de RepoLens y el del kit llevan todo donde el submódulo no se pudo leer."
+    description "Issue, Gate 1, retrieval con RepoLens, test que falla, preflight y pull request."
     agent -> github.issues "Abre o toma el Issue con su caso de uso"
     agent -> aiSdlc.openspec "Gate 1: propuesta, specs, diseño y tareas"
     agent -> repolens.cli "search si no conoce el símbolo; impact para callers"
