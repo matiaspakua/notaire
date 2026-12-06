@@ -1,4 +1,4 @@
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md) — §5 Official SDLC
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md) — §5 Official SDLC
 > Workflow, §6 Quality Gates. Groups 1-12 are **mandatory**: a plan that omits one
 > is incomplete and `workspace/sdlc/validate-sdlc-plan.sh` will reject it. Add
 > change-specific work inside group 4; do not renumber the mandatory groups.
@@ -45,13 +45,13 @@
 - [ ] 6.1 `mvn test -pl backend-api` — unit + integration
 - [ ] 6.2 `mvn jacoco:check -pl backend-api` — coverage ratchet floor
 - [ ] 6.3 `mvn verify -pl backend-api` — all quality gates (Checkstyle, SpotBugs)
-- [ ] 6.4 `bash integration-test/scripts/test.sh` — HTTP/Bruno API suite
+- [ ] 6.4 `cd backend-api/api-test && npx @usebruno/cli run --env Development` — Bruno API suite
 - [ ] 6.5 No `@Disabled` or skipped tests without documented, approved justification
 
 ## 7. Ejecutar Playwright
 
 - [ ] 7.1 Add/update the E2E specs listed in design.md — Playwright Strategy
-- [ ] 7.2 `cd testing/e2e && npx playwright test` — all green
+- [ ] 7.2 `cd "$NOTAIRE_TESTING_ROOT/e2e" && npx playwright test` — all green (`BASE_URL` defaults to `http://localhost:3000`)
 - [ ] 7.3 Verify the affected screens at 320px, 768px and 1024px
 - [ ] 7.4 If the change has no UI surface, record "n/a — no UI surface" here with the reason
 

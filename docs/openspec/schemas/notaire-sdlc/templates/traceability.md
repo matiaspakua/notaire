@@ -1,6 +1,6 @@
 # Traceability
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md) — P4 Traceability.
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md) — P4 Traceability.
 > This is the change's ledger. It is created during planning with the upstream
 > links filled in, and completed as the change moves through the gates. Rows below
 > Tasks stay `pending` until the corresponding step actually happens — never

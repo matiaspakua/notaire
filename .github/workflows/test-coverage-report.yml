@@ -21,6 +21,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: actions/checkout@v7
+        with:
+          repository: matiaspakua/notaire-testing
+          ref: 382701cbc3bd2cb3922aef4863f23ca7ac328738
+          path: notaire-testing
+
       - uses: actions/setup-java@v6
         with:
           java-version: '26'
@@ -34,7 +40,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Run test coverage script
-        run: bash testing/scripts/generate-coverage-report.sh
+        run: bash notaire-testing/scripts/generate-coverage-report.sh
 
       - name: Upload coverage artifacts
         uses: actions/upload-artifact@v7
