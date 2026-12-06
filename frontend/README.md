@@ -44,7 +44,7 @@ npm run openapi:types:check  # Fail if committed generated types are stale (CI)
 
 API types: see [`docs/200-architecture/203-design/FRONTEND-OPENAPI-TYPES.md`](../docs/200-architecture/203-design/FRONTEND-OPENAPI-TYPES.md).
 
-Playwright E2E is not part of this module: see [`testing/e2e`](../testing/e2e) (`cd testing/e2e && npm test`).
+Playwright E2E is not part of this module. The suites live in [matiaspakua/notaire-testing](https://github.com/matiaspakua/notaire-testing) (`NOTAIRE_TESTING_ROOT`, directory `e2e/`).
 
 ## Modules Implemented
 
