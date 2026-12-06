@@ -96,7 +96,7 @@ jobs:
         working-directory: docs/200-architecture/210-architecture-model
         run: |
           npm run validate
-          node --test scripts/
+          node --test 'scripts/*.test.mjs'
           npm run check
 
       - name: Typecheck
