@@ -26,6 +26,26 @@ if [ ! -f .env ]; then
   sed -i 's|^JWT_SECRET=.*|JWT_SECRET=cloud-agent-dev-jwt-secret-at-least-32-bytes-ok|' .env
 fi
 
+# Mint the actuator scrape password before Compose reads .env. start-infra.sh
+# replaces a change-me placeholder later; if the API is already running with
+# the placeholder, Prometheus gets HTTP 401 on /actuator/prometheus.
+if [ -f infra/scripts/ensure-actuator-credentials.sh ]; then
+  bash infra/scripts/ensure-actuator-credentials.sh .env
+else
+  current="$(grep -E '^ACTUATOR_PASSWORD=' .env | tail -1 | cut -d= -f2- | tr -d '\r' || true)"
+  case "$current" in
+    ""|change-me*)
+      generated="$(openssl rand -hex 24)"
+      tmp="$(mktemp)"
+      grep -vE '^ACTUATOR_PASSWORD=' .env > "$tmp" || true
+      printf 'ACTUATOR_PASSWORD=%s\n' "$generated" >> "$tmp"
+      cat "$tmp" > .env
+      rm -f "$tmp"
+      grep -qE '^ACTUATOR_USER=' .env || printf 'ACTUATOR_USER=notaire-metrics\n' >> .env
+      ;;
+  esac
+fi
+
 export COMPOSE_FILE=docker-compose.yml:docker-compose.cloud.yml
 docker compose --env-file .env up -d postgres backend frontend
 
