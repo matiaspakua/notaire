@@ -217,6 +217,18 @@ class ReleasePleaseCanOpenPrTest(unittest.TestCase):
         self.assertEqual("steps.release.outputs.pr", steps[gate].get("if"))
         self.assertIn('--tag "v$VERSION"', steps[gate]["run"])
 
+    def test_release_job_pins_infra_when_the_staging_overlay_lags(self):
+        """The cut reads the infra submodule. Release Please cannot bump that overlay, so the job moves the gitlink to infrastructure main when its newTag is the version being cut. Run 47649824668 failed with overlay 0.11.0 against 0.12.0."""
+        wf = load_yaml(os.path.join(WORKFLOWS_DIR, "release-please.yml"))
+        steps = wf["jobs"]["release-please"]["steps"]
+        pin = next(s for s in steps if s.get("name") == "Pin infra to the staging overlay for this release")
+        gate = next(i for i, s in enumerate(steps) if "check-product-version-coherence.py" in s.get("run", ""))
+        self.assertLess(steps.index(pin), gate)
+        self.assertEqual("steps.release.outputs.pr", pin.get("if"))
+        self.assertIn("newTag", pin["run"])
+        self.assertIn("matiaspakua/infrastructure", pin["run"])
+        self.assertIn("git push origin HEAD:release-please--branches--main--components--notaire", pin["run"])
+
     def test_runbook_documents_actions_pr_setting(self):
         text = read_text(os.path.join(REPO_ROOT, "docs", "300-development", "RELEASE.md"))
         self.assertIn("Allow GitHub", text)
