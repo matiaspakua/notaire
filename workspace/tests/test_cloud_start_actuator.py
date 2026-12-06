@@ -26,6 +26,11 @@ class CloudStartActuatorTest(unittest.TestCase):
         compose = self.text.index("docker compose --env-file .env up")
         self.assertLess(ensure, compose)
 
+    def test_ensures_mfa_key_before_compose_up(self):
+        ensure = self.text.index("ensure-mfa-encryption-key.sh")
+        compose = self.text.index("docker compose --env-file .env up")
+        self.assertLess(ensure, compose)
+
     def test_readme_points_playwright_at_the_testing_repository(self):
         readme = (REPO_ROOT / "frontend" / "README.md").read_text(encoding="utf-8")
         self.assertNotIn("../testing/e2e", readme)

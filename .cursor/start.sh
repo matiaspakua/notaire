@@ -29,6 +29,10 @@ fi
 # Mint the actuator scrape password before Compose reads .env. start-infra.sh
 # replaces a change-me placeholder later; if the API is already running with
 # the placeholder, Prometheus gets HTTP 401 on /actuator/prometheus.
+if [ -f infra/scripts/ensure-mfa-encryption-key.sh ]; then
+  bash infra/scripts/ensure-mfa-encryption-key.sh .env
+fi
+
 if [ -f infra/scripts/ensure-actuator-credentials.sh ]; then
   bash infra/scripts/ensure-actuator-credentials.sh .env
 else
