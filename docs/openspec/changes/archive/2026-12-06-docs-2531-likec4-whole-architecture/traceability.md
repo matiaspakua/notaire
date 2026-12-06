@@ -19,7 +19,7 @@ Issue → Specification → Tasks → Commits → PR → Merge → Release
 | Specification | `docs/openspec/changes/docs-2531-likec4-whole-architecture/` | written |
 | Branch | `cursor/docs-2531-likec4-architecture-915c` | pushed |
 | Tasks | `tasks.md` | 9/12 groups done; PR, deploy and smoke pending |
-| Commits | `799c7b7d3` model; wiring commit follows | in progress |
+| Commits | `799c7b7d3` model; `0d3f1f324` pages and docs | committed |
 | Pull Request | pending | pending |
 | CI run | pending | pending |
 | Merge commit | pending | pending |
