@@ -56,6 +56,7 @@ export const TRANSLATED_ROUTES = [
   "/docs/artifacts/",
   "/docs/architecture/",
   "/docs/architecture/model/",
+  "/docs/architecture/code/",
   "/docs/engineering/",
   "/docs/testing/",
   "/docs/releases/",

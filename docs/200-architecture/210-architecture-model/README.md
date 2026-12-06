@@ -1,6 +1,11 @@
 # Architecture model (LikeC4)
 
-The single source of the Notaire architecture views
+The Mermaid copies embedded in the docs are still generated from this folder
+([ADR-033](../202-ADR/ADR-033-likec4-architecture-model.md)). The model of the
+whole system after the repository split, including the flows, lives in
+[`architecture/likec4`](../../../architecture/likec4/README.md).
+
+This folder remains the source of those Mermaid copies
 ([ADR-033](../202-ADR/ADR-033-likec4-architecture-model.md), issue #2483). The model is written from the code, not from older diagrams; each gap found while writing it is tagged
 `#finding` and links its GitHub Issue.
 
@@ -26,7 +31,7 @@ npm run validate          # syntax and semantics
 npm run dev               # live preview at http://localhost:5173
 npm run generate          # .mmd files, github-page/lib/architecture-model.json, doc blocks
 npm run check             # exit 1 when a generated copy drifted
-node --test scripts/      # generator unit tests
+node --test scripts/mermaid.test.mjs   # generator unit tests (#2530: Node 22 rejects a directory)
 ```
 
 `python3 docs/tests/test_architecture_model.py` (in `docs/verify.sh`) checks the same copies without Node.

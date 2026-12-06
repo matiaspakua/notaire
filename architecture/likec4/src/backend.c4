@@ -1,0 +1,357 @@
+// Hexágono del backend. Paquete raíz com.licensis.notaire.
+// Cada // trace: es un paquete real bajo application/usecase o adapter/in/web.
+
+model {
+  extend notaire.backend {
+    inbound = layer "Adaptadores de entrada" {
+      description "adapter.in.web. Controladores delgados. Solo llaman puertos de entrada."
+      link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/adapter/in/web
+
+      // trace: backend-api/src/main/java/com/licensis/notaire/adapter/in/web/user
+      userController = component "UserController" {
+        technology "POST /api/v1/users/login, /login/mfa y /logout"
+        description "Login, segundo factor y revocación. La cookie la arma AuthCookieService."
+        link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/java/com/licensis/notaire/adapter/in/web/user/UserController.java
+      }
+
+      // trace: backend-api/src/main/java/com/licensis/notaire/adapter/in/web/management
+      managementController = component "ManagementController" {
+        technology "POST /api/v1/managements y /managements/complete-case"
+        description "El alta completa crea el trámite y la carpeta. El archivo es POST /{id}/archive."
+        link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/java/com/licensis/notaire/adapter/in/web/management/ManagementController.java
+      }
+
+      // trace: backend-api/src/main/java/com/licensis/notaire/adapter/in/web/procedure
+      folderController = component "ProcedureFolderController" {
+        technology "PUT /api/v1/procedure-folders/{id}/wait"
+        description "Pone la carpeta en espera con un motivo. No archiva la gestión."
+        link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/java/com/licensis/notaire/adapter/in/web/procedure/ProcedureFolderController.java
+      }
+
+      // trace: backend-api/src/main/java/com/licensis/notaire/adapter/in/web/report
+      reportController = component "ReportController" {
+        technology "GET /api/v1/reports"
+        description "Informes PDF: presupuesto, libro de índices, DDJJ, minuta, recibo y el resto del controlador."
+        link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/java/com/licensis/notaire/adapter/in/web/report/ReportController.java
+      }
+
+      // trace: backend-api/src/main/java/com/licensis/notaire/adapter/in/web/audit
+      // trace: backend-api/src/main/java/com/licensis/notaire/adapter/in/web/budget
+      // trace: backend-api/src/main/java/com/licensis/notaire/adapter/in/web/concept
+      // trace: backend-api/src/main/java/com/licensis/notaire/adapter/in/web/copy
+      // trace: backend-api/src/main/java/com/licensis/notaire/adapter/in/web/deed
+      // trace: backend-api/src/main/java/com/licensis/notaire/adapter/in/web/document
+      // trace: backend-api/src/main/java/com/licensis/notaire/adapter/in/web/folio
+      // trace: backend-api/src/main/java/com/licensis/notaire/adapter/in/web/history
+      // trace: backend-api/src/main/java/com/licensis/notaire/adapter/in/web/identification
+      // trace: backend-api/src/main/java/com/licensis/notaire/adapter/in/web/item
+      // trace: backend-api/src/main/java/com/licensis/notaire/adapter/in/web/mfa
+      // trace: backend-api/src/main/java/com/licensis/notaire/adapter/in/web/notebook
+      // trace: backend-api/src/main/java/com/licensis/notaire/adapter/in/web/payment
+      // trace: backend-api/src/main/java/com/licensis/notaire/adapter/in/web/person
+      // trace: backend-api/src/main/java/com/licensis/notaire/adapter/in/web/property
+      // trace: backend-api/src/main/java/com/licensis/notaire/adapter/in/web/registrationdraft
+      // trace: backend-api/src/main/java/com/licensis/notaire/adapter/in/web/substitution
+      // trace: backend-api/src/main/java/com/licensis/notaire/adapter/in/web/support
+      // trace: backend-api/src/main/java/com/licensis/notaire/adapter/in/web/testimony
+      // trace: backend-api/src/main/java/com/licensis/notaire/adapter/in/web/workflow
+      web = component "Resto de controladores REST" {
+        technology "Spring MVC"
+        description "Un paquete por contexto además de los cuatro que los flujos dinámicos nombran."
+        link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/adapter/in/web
+      }
+
+      errors = component "Manejador de errores" {
+        technology "GlobalExceptionHandler"
+        description "Traduce excepciones de dominio al contrato de error. No devuelve el stack."
+        link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/java/com/licensis/notaire/config/GlobalExceptionHandler.java
+      }
+    }
+
+    security = layer "Cadena de seguridad" {
+      #security
+      description "SecurityAndCorsConfig: cadena de actuator y cadena de /api, sin sesión de servidor."
+      link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/java/com/licensis/notaire/config/SecurityAndCorsConfig.java
+
+      jwtFilter = control "Filtro JWT" {
+        technology "JwtAuthenticationFilter y JwtTokenService"
+        description "Lee el token de la cookie httpOnly o del header Bearer, y comprueba firma, vencimiento y revocación."
+        link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/java/com/licensis/notaire/config/JwtAuthenticationFilter.java
+      }
+
+      authCookie = control "Cookie de sesión" {
+        technology "AuthCookieService"
+        description "Set-Cookie httpOnly de nombre notaire-auth-token. El logout la borra."
+        link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/java/com/licensis/notaire/config/AuthCookieService.java
+      }
+
+      tokenRevocation = control "Revocación" {
+        technology "TokenRevocationService"
+        description "El logout persiste el JWT en revoked_tokens (Flyway V43) antes de que expire."
+        link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/java/com/licensis/notaire/config/TokenRevocationService.java
+      }
+
+      rateLimit = control "Cupo de la API" {
+        technology "ApiRateLimitFilter"
+        description "2000 pedidos por 60 segundos, por usuario autenticado o por IP si es anónimo. Ventana en api_rate_windows (V55)."
+        link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/java/com/licensis/notaire/security/ApiRateLimitFilter.java
+      }
+
+      moduleAuthz = control "Autorización por módulo" {
+        technology "RoleModuleAuthorizationFilter"
+        description "Cada ruta de la API pertenece a un módulo. El rol tiene que tener ese permiso."
+        link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/java/com/licensis/notaire/security/RoleModuleAuthorizationFilter.java
+      }
+
+      mfaGate = control "Paso MFA" {
+        technology "TokenLoginMfaGate y TOTP"
+        description "Con política ENFORCE, escribano y administrador completan TOTP antes del JWT de sesión. El default del producto es OPTIONAL."
+        link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/java/com/licensis/notaire/adapter/in/web/user/TokenLoginMfaGate.java
+      }
+
+      lockout = control "Bloqueo de login" {
+        technology "LoginAttemptService"
+        description "Bloquea tras intentos fallidos. Es distinto del cupo de la API."
+        link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/java/com/licensis/notaire/security/LoginAttemptService.java
+      }
+
+      csrf = control "CSRF" {
+        technology "Spring Security CSRF"
+        description "La sesión por cookie manda el header del token XSRF."
+        link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/java/com/licensis/notaire/config/SecurityAndCorsConfig.java
+      }
+
+      actuatorChain = control "Cadena de actuator" {
+        technology "HTTP Basic, orden 1"
+        description "health e info son públicos. El resto de actuator pide la credencial compartida."
+        link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/java/com/licensis/notaire/config/SecurityAndCorsConfig.java
+      }
+
+      credentialsGuard = control "Guardia de credenciales" {
+        technology "ProductionCredentialsGuard"
+        description "En producción no arranca con secretos por defecto o débiles."
+        link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/java/com/licensis/notaire/config/ProductionCredentialsGuard.java
+      }
+    }
+
+    application = layer "Aplicación" {
+      description "Puertos de entrada, casos de uso y puertos de salida. La transacción vive en el caso de uso."
+      link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/application
+
+      slices = layer "Casos de uso" {
+        description "Un paquete por contexto bajo application/usecase."
+
+        // trace: backend-api/src/main/java/com/licensis/notaire/application/usecase/management
+        management = component "Gestión" {
+          technology "ManagementWriteService"
+          description "Alta simple, alta completa y archivo. El alta simple no crea carpeta."
+          link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/java/com/licensis/notaire/application/usecase/management/ManagementWriteService.java
+        }
+
+        // trace: backend-api/src/main/java/com/licensis/notaire/application/usecase/procedure
+        procedure = component "Trámite y carpeta" {
+          technology "ProcedureFolderWriteService"
+          description "Genera la carpeta al confirmar el trámite y la pasa a espera."
+          link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/application/usecase/procedure
+        }
+
+        // trace: backend-api/src/main/java/com/licensis/notaire/application/usecase/workflow
+        workflow = component "Workflow" {
+          description "Grafo de estados de la gestión (CU83). El archivo transiciona a Archivada."
+          link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/application/usecase/workflow
+        }
+
+        // trace: backend-api/src/main/java/com/licensis/notaire/application/usecase/history
+        history = component "Historial" {
+          description "Bitácora de estados de la gestión."
+          link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/application/usecase/history
+        }
+
+        // trace: backend-api/src/main/java/com/licensis/notaire/application/usecase/person
+        person = component "Persona" {
+          link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/application/usecase/person
+        }
+
+        // trace: backend-api/src/main/java/com/licensis/notaire/application/usecase/user
+        user = component "Usuario" {
+          technology "AuthenticateUserService"
+          description "Comprueba la contraseña en el login."
+          link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/application/usecase/user
+        }
+
+        // trace: backend-api/src/main/java/com/licensis/notaire/application/usecase/mfa
+        mfa = component "MFA" {
+          description "Enrolamiento y verificación TOTP."
+          link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/application/usecase/mfa
+        }
+
+        // trace: backend-api/src/main/java/com/licensis/notaire/application/usecase/document
+        document = component "Documento" {
+          link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/application/usecase/document
+        }
+
+        // trace: backend-api/src/main/java/com/licensis/notaire/application/usecase/budget
+        budget = component "Presupuesto" {
+          link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/application/usecase/budget
+        }
+
+        // trace: backend-api/src/main/java/com/licensis/notaire/application/usecase/payment
+        payment = component "Pago" {
+          link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/application/usecase/payment
+        }
+
+        // trace: backend-api/src/main/java/com/licensis/notaire/application/usecase/deed
+        deed = component "Escritura" {
+          link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/application/usecase/deed
+        }
+
+        // trace: backend-api/src/main/java/com/licensis/notaire/application/usecase/folio
+        folio = component "Folio" {
+          link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/application/usecase/folio
+        }
+
+        // trace: backend-api/src/main/java/com/licensis/notaire/application/usecase/notebook
+        notebook = component "Cuaderno" {
+          link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/application/usecase/notebook
+        }
+
+        // trace: backend-api/src/main/java/com/licensis/notaire/application/usecase/testimony
+        testimony = component "Testimonio" {
+          link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/application/usecase/testimony
+        }
+
+        // trace: backend-api/src/main/java/com/licensis/notaire/application/usecase/report
+        report = component "Informes" {
+          technology "GenerateReportsUseCase"
+          description "Puerto de entrada de los PDF."
+          link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/application/usecase/report
+        }
+
+        // trace: backend-api/src/main/java/com/licensis/notaire/application/usecase/property
+        property = component "Inmueble" {
+          link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/application/usecase/property
+        }
+
+        // trace: backend-api/src/main/java/com/licensis/notaire/application/usecase/registrationdraft
+        registrationdraft = component "Minuta de inscripción" {
+          link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/application/usecase/registrationdraft
+        }
+
+        // trace: backend-api/src/main/java/com/licensis/notaire/application/usecase/audit
+        audit = component "Auditoría" {
+          link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/application/usecase/audit
+        }
+
+        // trace: backend-api/src/main/java/com/licensis/notaire/application/usecase/catalog
+        catalog = component "Catálogo" {
+          link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/application/usecase/catalog
+        }
+
+        // trace: backend-api/src/main/java/com/licensis/notaire/application/usecase/concept
+        concept = component "Concepto" {
+          link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/application/usecase/concept
+        }
+
+        // trace: backend-api/src/main/java/com/licensis/notaire/application/usecase/copy
+        copy = component "Copia" {
+          link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/application/usecase/copy
+        }
+
+        // trace: backend-api/src/main/java/com/licensis/notaire/application/usecase/identification
+        identification = component "Identificación" {
+          link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/application/usecase/identification
+        }
+
+        // trace: backend-api/src/main/java/com/licensis/notaire/application/usecase/item
+        item = component "Ítem" {
+          link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/application/usecase/item
+        }
+
+        // trace: backend-api/src/main/java/com/licensis/notaire/application/usecase/substitution
+        substitution = component "Suplencia" {
+          link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/application/usecase/substitution
+        }
+      }
+    }
+
+    domain = layer "Dominio" {
+      description "domain.<contexto>: Java sin Spring. El estado persistente sigue en las entidades business."
+      link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/domain
+
+      model = component "Modelo de dominio" {
+        description "Reglas y excepciones por contexto. Las entidades JPA viven en business."
+        link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/domain
+      }
+    }
+
+    outbound = layer "Adaptadores de salida" {
+      description "Persistencia, PDF y cifrado. Las entidades JPA siguen en business y los repositorios Spring Data en repository."
+      link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/adapter/out
+
+      managementOps = component "ManagementOpsAdapter" {
+        description "Persiste la gestión, el trámite y, en el alta completa, pide la carpeta."
+        link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/java/com/licensis/notaire/adapter/out/persistence/management/ManagementOpsAdapter.java
+      }
+
+      archiveDebt = component "Archivo y deuda" {
+        technology "ManagementArchiveDebtService"
+        description "Si hay una carpeta en Espera y no se confirmó, responde conflicto. Si se confirma, archiva la gestión y todas las carpetas."
+        link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/java/com/licensis/notaire/adapter/out/persistence/management/ManagementArchiveDebtService.java
+      }
+
+      folderService = component "Carpetas de trámite" {
+        technology "ProcedureFolderService"
+        description "generateFolderForProcedure deja la carpeta Activa. putOnHold la pasa a Espera con el motivo."
+        link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/java/com/licensis/notaire/adapter/out/persistence/procedure/ProcedureFolderService.java
+      }
+
+      reportService = component "ReportService" {
+        description "Arma el documento del informe y se lo pasa al renderizador."
+        link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/java/com/licensis/notaire/adapter/out/report/ReportService.java
+      }
+
+      pdfBox = component "Render PDF" {
+        technology "Apache PDFBox"
+        description "PdfBoxReportRenderer implementa ReportRenderer. No usa OpenPDF ni iText."
+        link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/java/com/licensis/notaire/adapter/out/pdf/PdfBoxReportRenderer.java
+      }
+
+      persistence = component "Entidades y repositorios" {
+        technology "JPA en business, Spring Data en repository"
+        description "El paquete jpa ya no existe. ArchUnit vigila que no vuelva."
+        link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/java/com/licensis/notaire/business
+      }
+
+      totpCipher = control "Cifrado TOTP" {
+        technology "AES-256-GCM"
+        description "El secreto TOTP se guarda cifrado con NOTAIRE_MFA_ENCRYPTION_KEY."
+        link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/java/com/licensis/notaire/adapter/out/security/AesGcmSecretCipherAdapter.java
+      }
+    }
+
+    crosscutting = layer "Transversal" {
+      audit = component "Auditoría" {
+        technology "AuditAspect"
+        description "Escribe audit_records. Un trigger rechaza UPDATE, DELETE y TRUNCATE."
+        link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/java/com/licensis/notaire/audit/AuditAspect.java
+      }
+    }
+
+    inbound.userController -> security.mfaGate "Login"
+    security.jwtFilter -> security.tokenRevocation "Rechaza un JWT revocado"
+    security.mfaGate -> outbound.totpCipher "Descifra el secreto TOTP"
+    security.rateLimit -> inbound.web "Deja pasar si hay cupo"
+    inbound.managementController -> application.slices.management "Comando validado"
+    application.slices.management -> outbound.managementOps "Persiste"
+    outbound.managementOps -> outbound.folderService "Carpeta Activa en el alta completa"
+    inbound.folderController -> application.slices.procedure "Poner en espera"
+    application.slices.procedure -> outbound.folderService "Estado Espera"
+    inbound.managementController -> outbound.archiveDebt "Archivar"
+    inbound.reportController -> application.slices.report "Pide el PDF"
+    application.slices.report -> outbound.reportService "Arma el documento"
+    outbound.reportService -> outbound.pdfBox "Renderiza"
+    outbound.persistence -[sql]-> notaire.database "JDBC"
+    outbound.managementOps -[sql]-> notaire.database "INSERT de la gestión"
+    crosscutting.audit -[sql]-> notaire.database "Append del audit log"
+  }
+}

@@ -44,6 +44,14 @@ export default function DocsArchitecturePage() {
             Every view of the architecture model, and its findings
           </Link>
         </p>
+        <p className="text-sm text-neutral-600">
+          <Link
+            href="/docs/architecture/code/"
+            className="font-semibold text-brand-700 underline decoration-brand-700/30 underline-offset-2 hover:decoration-current"
+          >
+            Whole architecture after the repository split
+          </Link>
+        </p>
       </section>
 
       <section className="grid sm:grid-cols-2 gap-4">

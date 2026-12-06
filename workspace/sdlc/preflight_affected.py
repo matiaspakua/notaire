@@ -18,7 +18,7 @@ GROUPS = {
     "backend": ("backend-api/", "contracts/", "pom.xml"),
     "frontend": ("frontend/",),
     "testing": ("testing/",),
-    "pages": ("github-page/", "docs/", "CHANGELOG.md", "release/", "workspace/release/"),
+    "pages": ("github-page/", "docs/", "architecture/", "CHANGELOG.md", "release/", "workspace/release/"),
     "stack": ("backend-api/", "frontend/", "testing/", "infra/", "contracts/", "workspace/stack/", "docker-compose",
               "Dockerfile", "pom.xml"),
     "kit": ("framework/ai-sdlc/", "local-ai/", ".aisdlc/"),

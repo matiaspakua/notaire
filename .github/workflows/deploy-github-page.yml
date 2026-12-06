@@ -49,6 +49,7 @@ jobs:
             github-page/package-lock.json
             frontend/package-lock.json
             docs/200-architecture/210-architecture-model/package-lock.json
+            architecture/likec4/package-lock.json
 
       - uses: actions/setup-java@v6
         with:
@@ -208,6 +209,10 @@ jobs:
         working-directory: docs/200-architecture/210-architecture-model
         run: npm ci
 
+      - name: Install the whole-architecture model (LikeC4, #2531)
+        working-directory: architecture/likec4
+        run: npm ci
+
       - name: Build static site
         working-directory: github-page
         run: npm run build
@@ -221,6 +226,10 @@ jobs:
       - name: Build the LikeC4 architecture site into the export (#2483)
         working-directory: github-page
         run: npm run build:model
+
+      - name: Build the whole-architecture LikeC4 site into the export (#2531)
+        working-directory: github-page
+        run: npm run build:architecture
 
       - name: Validate build output
         working-directory: github-page

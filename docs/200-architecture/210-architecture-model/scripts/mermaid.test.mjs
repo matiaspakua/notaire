@@ -1,4 +1,6 @@
-// Unit tests for the LikeC4 computed view -> Mermaid conversion (#2483). Run: node --test scripts/
+// Unit tests for the LikeC4 computed view -> Mermaid conversion (#2483).
+// Run: node --test scripts/mermaid.test.mjs
+// Node 22 rejects `node --test scripts/` (a directory) with MODULE_NOT_FOUND (#2530).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 

@@ -1,0 +1,88 @@
+// La fábrica AI SDLC y RepoLens son sistemas distintos del producto.
+// El contrato está en .aisdlc/aisdlc.toml, AGENTS.md y workspace/modules.yaml.
+// El código de los submódulos draclab/ai_sdlc y draclab/repolens no fue legible
+// al escribir el modelo: lo interno lleva #todo.
+
+model {
+  // trace: framework/ai-sdlc
+  // trace: framework/ai-sdlc/factory-dashboard
+  // trace: local-ai
+  aiSdlc = system "Fábrica AI SDLC" {
+    description "Kit draclab/ai_sdlc, adoptado por Notaire con el perfil .aisdlc/aisdlc.toml. No reemplaza la Constitución: la ejecuta."
+    link https://github.com/matiaspakua/notaire/blob/main/.aisdlc/aisdlc.toml
+
+    profile = artifact "Perfil de Notaire" {
+      technology ".aisdlc/aisdlc.toml"
+      description "Tracker de Issues, OpenSpec en docs/openspec/changes, commits convencionales, TDD y etapas plan, red, pre-push y pre-pr."
+      link https://github.com/matiaspakua/notaire/blob/main/.aisdlc/aisdlc.toml
+    }
+
+    cli = tool "CLI aisdlc" {
+      #todo
+      description "El perfil invoca framework/ai-sdlc/bin/aisdlc. El árbol del submódulo no estuvo disponible en este entorno."
+      link https://github.com/matiaspakua/notaire/blob/main/AGENTS.md
+    }
+
+    evidence = artifact "Ledger de evidencia" {
+      description ".aisdlc/evidence. El perfil lo declara como cadena de hashes verificable con aisdlc evidence verify."
+      link https://github.com/matiaspakua/notaire/blob/main/.aisdlc/aisdlc.toml
+    }
+
+    localHarness = tool "Motor local" {
+      description "local-ai: foreman.sh, oMLX y Codex en el Mac. El producto no lo importa."
+      link https://github.com/matiaspakua/notaire/blob/main/local-ai/MODULE.md
+    }
+
+    dashboard = webapp "Tablero de la fábrica" {
+      #todo
+      description "Módulo factory-dashboard del kit, sobre el contrato aisdlc serve y RepoLens. El código del submódulo no estuvo disponible."
+      link https://github.com/matiaspakua/notaire/blob/main/workspace/modules.yaml
+    }
+
+    openspec = gate "Gate 1 OpenSpec" {
+      technology "openspec validate --strict y validate-sdlc-plan.sh"
+      description "Issue, caso de uso, propuesta, specs, diseño y tareas antes del código. El CLI se corre desde docs/."
+      link https://github.com/matiaspakua/notaire/blob/main/docs/openspec/NOTAIRE-ADAPTATIONS.md
+    }
+
+    preflight = gate "Preflight" {
+      technology "workspace/sdlc/preflight.sh"
+      description "Gate del pull request. --all es la gate del release. GitHub no reejecuta el producto en el pull request."
+      link https://github.com/matiaspakua/notaire/blob/main/workspace/sdlc/preflight.sh
+    }
+  }
+
+  // trace: framework/repolens
+  repolens = system "RepoLens" {
+    description "Submódulo framework/repolens. Repositorio draclab/repolens. Grafo local de conocimiento del código. No tiene consumidor en el producto en runtime."
+    link https://github.com/matiaspakua/notaire/blob/main/AGENTS.md
+
+    cli = tool "CLI repolens" {
+      #todo
+      description "AGENTS.md fija framework/repolens/bin/repolens: search si no se conoce el símbolo, impact para callers, miss cuando se cae a rg. El árbol del submódulo no estuvo disponible."
+      link https://github.com/matiaspakua/notaire/blob/main/AGENTS.md
+    }
+
+    knowledge = artifact "Proveedor de conocimiento" {
+      technology "[knowledge] provider = repolens"
+      description "El perfil engancha el CLI. Las etapas plan, red y pre-pr declaran mcp = repolens."
+      link https://github.com/matiaspakua/notaire/blob/main/.aisdlc/aisdlc.toml
+    }
+  }
+
+  agent -> aiSdlc.profile "Sigue el perfil" {
+    navigateTo intentLoop
+  }
+  aiSdlc.cli -> aiSdlc.profile "Lee"
+  aiSdlc.profile -> aiSdlc.openspec "Exige Gate 1"
+  aiSdlc.profile -> aiSdlc.preflight "Exige la gate local antes del push"
+  aiSdlc.profile -> aiSdlc.evidence "Anota la corrida"
+  aiSdlc.localHarness -> localModel "Habla con oMLX en el Mac"
+  aiSdlc.dashboard -> repolens.knowledge "Lee el grafo, cuando el tablero está presente" {
+    #todo
+  }
+  aiSdlc -> notaire "Cambia el producto, no corre dentro de él"
+  aiSdlc.profile -[retrieves]-> repolens.knowledge "plan, red y pre-pr"
+  repolens.cli -[retrieves]-> notaire "Indexa el worktree"
+  repolens.cli -> github.issues "No reemplaza al tracker"
+}

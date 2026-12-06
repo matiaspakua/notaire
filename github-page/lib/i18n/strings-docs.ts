@@ -1,6 +1,27 @@
 /** Spanish for the remaining technical-docs pages (#2202). */
 import { pair } from "./es";
 
+pair("Architecture as code", "Arquitectura como código");
+pair(
+  "One LikeC4 model draws the whole system: the split repositories, the containers, the modules, and the flows.",
+  "Un modelo LikeC4 dibuja todo el sistema: los repositorios separados, los contenedores, los módulos y los flujos.",
+);
+pair("Open the interactive architecture", "Abrir la arquitectura interactiva");
+pair("How to change a diagram", "Cómo cambiar un diagrama");
+pair(
+  "Edit the files in architecture/likec4. Run the preview, then validate and check drift before you push.",
+  "Edita los archivos en architecture/likec4. Ejecuta la vista previa, después valida y revisa la deriva antes de subir.",
+);
+pair(
+  "The folder README, in Spanish, has the commands. A gap that the code did not confirm is tagged todo.",
+  "El README de la carpeta, en español, tiene los comandos. Lo que el código no confirmó lleva la etiqueta todo.",
+);
+pair(
+  "LikeC4 model of the whole system after the repository split, with the flows.",
+  "El modelo LikeC4 de todo el sistema después del split, con los flujos.",
+);
+pair("Whole architecture after the repository split", "Toda la arquitectura después de separar los repositorios");
+
 pair("Technical docs · Glossary", "Documentación técnica · Glosario");
 pair("Every term, in plain words", "Cada término, en palabras simples");
 pair(

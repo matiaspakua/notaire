@@ -19,7 +19,7 @@ business, architecture, and development.
 1. **Business**: [Use cases](100-business/102-use-cases/) — what the system does and for whom.
 2. **Lifecycle**: [CICLO-DE-VIDA.md](200-architecture/203-design/CICLO-DE-VIDA.md) — states, sequences, and C4 views of the product. The case walkthrough is [GESTION.md](200-architecture/203-design/GESTION.md). The coherence assessment is [EVALUACION-DOCUMENTACION.md](100-business/EVALUACION-DOCUMENTACION.md).
 3. **Method**: [INGENIERIA.md](300-development/INGENIERIA.md) — artifacts, traceability, and processes. The catalog check is [EVALUACION-INGENIERIA.md](300-development/EVALUACION-INGENIERIA.md).
-4. **Architecture**: [SAD](200-architecture/201-SAD/sad.md) — the full arc42 view of the system.
+4. **Architecture**: [SAD](200-architecture/201-SAD/sad.md) — the full arc42 view of the system. The living model is [architecture/likec4](../architecture/likec4/README.md) (LikeC4, CU76).
 5. **Development**: [`CLAUDE.md`](../CLAUDE.md) and [`CONSTITUTION.md`](../CONSTITUTION.md) — the mandatory workflow for any code change.
 6. **Delivery**: [GitHub organization](github/README.md) — where the work is tracked and how it is labeled.
 

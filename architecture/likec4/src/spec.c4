@@ -1,0 +1,171 @@
+// Vocabulario del modelo de arquitectura de Notaire (#2531, CU76).
+// Cada kind, tag y tipo de relación que usan los demás archivos se declara aquí.
+
+specification {
+  element person {
+    notation "Persona"
+    style {
+      shape person
+      color green
+    }
+  }
+
+  element system {
+    notation "Sistema"
+    style {
+      color primary
+    }
+  }
+
+  element external {
+    notation "Sistema externo"
+    style {
+      color muted
+    }
+  }
+
+  element container {
+    notation "Contenedor"
+    style {
+      color primary
+    }
+  }
+
+  element webapp {
+    notation "Aplicación web"
+    style {
+      shape browser
+      color primary
+    }
+  }
+
+  element database {
+    notation "Base de datos"
+    style {
+      shape storage
+      color indigo
+    }
+  }
+
+  element layer {
+    notation "Capa"
+    style {
+      color secondary
+    }
+  }
+
+  element component {
+    notation "Componente"
+    style {
+      shape component
+      color sky
+    }
+  }
+
+  element module {
+    notation "Módulo del repositorio"
+    style {
+      shape rectangle
+      color slate
+    }
+  }
+
+  element control {
+    notation "Control de seguridad"
+    style {
+      shape rectangle
+      color red
+    }
+  }
+
+  element boundary {
+    notation "Límite de confianza"
+    style {
+      shape rectangle
+      color amber
+    }
+  }
+
+  element artifact {
+    notation "Artefacto"
+    style {
+      shape document
+      color amber
+    }
+  }
+
+  element suite {
+    notation "Suite de pruebas"
+    style {
+      shape rectangle
+      color green
+    }
+  }
+
+  element gate {
+    notation "Gate"
+    style {
+      shape queue
+      color amber
+    }
+  }
+
+  element tool {
+    notation "Herramienta"
+    style {
+      shape rectangle
+      color gray
+    }
+  }
+
+  deploymentNode environment {
+    notation "Entorno"
+    style {
+      color gray
+    }
+  }
+
+  deploymentNode network {
+    notation "Red"
+    style {
+      color slate
+    }
+  }
+
+  deploymentNode host {
+    notation "Host"
+  }
+
+  deploymentNode pod {
+    notation "Carga Kubernetes"
+  }
+
+  relationship http {
+    technology "HTTP/JSON"
+  }
+
+  relationship sql {
+    technology "JDBC"
+    line dashed
+  }
+
+  relationship telemetry {
+    color amber
+    line dotted
+  }
+
+  relationship verifies {
+    color green
+    line dotted
+  }
+
+  relationship retrieves {
+    color secondary
+    line dotted
+  }
+
+  tag todo
+  tag planned
+  tag finding
+  tag security
+}
