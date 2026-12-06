@@ -256,7 +256,7 @@ commit (Conventional Commits, `Closes #<issue>`) → `workspace/sdlc/preflight.s
 
 ## 📄 License
 
-Distributed under the **MIT License**. See [LICENSE](LICENSE).
+Todos los derechos reservados — proyecto propietario.
 
 ---
 
