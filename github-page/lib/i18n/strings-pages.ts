@@ -838,13 +838,12 @@ pair("REST API + Swagger UI. JWT auth, PDF reports, audit aspect", "API REST + S
 pair("SAST, code smells, coverage gating. Community Edition, auto-provisioned", "SAST, code smells, gate de cobertura. Community Edition, aprovisionado automáticamente");
 pair("Active Alert Rules", "Reglas de alerta activas");
 
-// The RepoLens lines are the first line of each CHANGELOG bullet at the pinned
-// framework/repolens commit (lib/repolens-release.ts). The page renders them with <T>.
+// First changelog bullet at the pinned RepoLens commit (lib/repolens-release.ts).
+// The other bullets name an external product, so they stay untranslated; the page
+// still renders every bullet with <T>.
 pair("Satellite products", "Productos satélite");
 pair("Release tags pin the versions Notaire consumes. Workflow pins for QA use the commit SHA that the testing tag names.", "Los tags de release fijan las versiones que Notaire consume. Los pins de workflow de QA usan el SHA del commit que nombra el tag de testing.");
 pair("Product-level E2E and database V&V live in", "La E2E de producto y la V&V de base de datos viven en");
 pair("), pinned from Notaire workflows (#2515). Bruno and the PostgreSQL integration suite stay with the backend module (#1190).", "), fijado desde los workflows de Notaire (#2515). Bruno y la suite de integración con PostgreSQL quedan con el módulo del backend (#1190).");
 pair("Login and MFA challenge (production wires the MFA key, policy and COOKIE_SECURE)", "Login y desafío MFA (producción conecta la clave MFA, la política y COOKIE_SECURE)");
 pair("A release reaches every installed repolens by itself. The daily check of `doctor` and `serve` now installs a newer", "Una versión llega sola a cada repolens instalado. El chequeo diario de `doctor` y `serve` ahora instala una más nueva");
-pair("`docs/RELEASING.md`: the release cycle of repolens, from the milestone in Factory Control to the update of every", "`docs/RELEASING.md`: el ciclo de publicación de repolens, desde el hito en Factory Control hasta la actualización de cada");
-pair("A contract test of the CLI surface Factory Control calls (#11).", "Un test de contrato de la superficie de CLI que llama Factory Control (#11).");
