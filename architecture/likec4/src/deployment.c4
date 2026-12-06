@@ -1,0 +1,116 @@
+// Topología de despliegue. Fuentes: docker-compose.yml, docker-compose.prod.yml,
+// docker-compose.cloud.yml e infra/deploy/kustomize (base y overlay staging).
+
+deployment {
+  environment dev "Desarrollo (Docker Compose)" {
+    description "docker-compose.yml en la máquina de desarrollo. La red de observabilidad se une a la de la app."
+
+    network appNet "notary-network" {
+      host frontendHost "notaire-frontend :3000" {
+        instanceOf notaire.frontend
+      }
+      host backendHost "notary-backend :8080" {
+        instanceOf notaire.backend
+      }
+      host dbHost "notary-postgres :5432" {
+        technology "postgres:16.15, volumen postgres_data"
+        instanceOf notaire.database
+      }
+      host pgadminHost "notary-pgadmin :5050" {
+        instanceOf notaire.pgadmin
+      }
+    }
+
+    network opsNet "devsecops-network" {
+      description "infra/observability/docker-compose.yml."
+
+      host collectorHost "otel-collector" {
+        instanceOf infrastructure.otelCollector
+      }
+      host promHost "prometheus :9090" {
+        instanceOf infrastructure.prometheus
+        instanceOf infrastructure.alertmanager
+      }
+      host logsHost "loki :3100 y promtail" {
+        instanceOf infrastructure.loki
+      }
+      host tracesHost "tempo" {
+        instanceOf infrastructure.tempo
+      }
+      host grafanaHost "grafana" {
+        instanceOf infrastructure.grafana
+      }
+      host exportersHost "exportadores" {
+        instanceOf infrastructure.exporters
+      }
+      host sonarHost "sonarqube y sonar-db" {
+        instanceOf infrastructure.sonarqube
+      }
+      host homerHost "homer :8888" {
+        instanceOf infrastructure.homer
+        instanceOf infrastructure.securityReports
+      }
+    }
+  }
+
+  environment prod "Producción (docker-compose.prod.yml)" {
+    description "Un host. El proxy es el único puerto publicado. Las imágenes salen de GHCR. Sin pgAdmin."
+
+    network edge "Borde público" {
+      host proxyHost "notary-reverse-proxy :80" {
+        technology "nginx:1.27.5-alpine"
+        instanceOf notaire.ingress
+      }
+    }
+
+    network private "notary-network, sin puertos de host" {
+      host feHost "frontend" {
+        technology "ghcr.io/matiaspakua/notaire/frontend"
+        instanceOf notaire.frontend
+      }
+      host beHost "backend" {
+        technology "ghcr.io/matiaspakua/notaire/backend"
+        instanceOf notaire.backend
+      }
+      host pgHost "postgres" {
+        technology "postgres:16.15, volumen postgres_data"
+        instanceOf notaire.database
+      }
+    }
+  }
+
+  environment staging "Staging (Kustomize)" {
+    description "infra/deploy/kustomize/overlays/staging, namespace notaire. El base espeja el compose de producción."
+
+    network cluster "namespace notaire" {
+      pod proxyPod "reverse-proxy, Service LoadBalancer :80" {
+        instanceOf notaire.ingress
+      }
+      pod fePod "frontend, ClusterIP :3000" {
+        instanceOf notaire.frontend
+      }
+      pod bePod "backend, ClusterIP :8080" {
+        instanceOf notaire.backend
+      }
+      pod pgPod "postgres, ClusterIP :5432" {
+        #finding
+        description "Los datos van a emptyDir: se pierden al reiniciar el pod. Issue 2489."
+        link https://github.com/matiaspakua/notaire/issues/2489
+        instanceOf notaire.database
+      }
+    }
+  }
+
+  environment cloud "Cursor Cloud (docker-compose.cloud.yml)" {
+    description "Override para Docker anidado. Los cuatro servicios usan la red del host y 127.0.0.1. No es un entorno de oficina."
+
+    network hostNet "network_mode host" {
+      host cloudHost "127.0.0.1" {
+        instanceOf notaire.frontend
+        instanceOf notaire.backend
+        instanceOf notaire.database
+        instanceOf notaire.pgadmin
+      }
+    }
+  }
+}

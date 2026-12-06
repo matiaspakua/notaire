@@ -1,0 +1,69 @@
+// Disciplina de seguridad (CU78). Los controles de la petición viven en el backend.
+// Aquí están los límites de confianza y los artefactos STRIDE, LINDDUN y Threat Dragon.
+// Esos artefactos están en el producto, no en el submódulo security.
+
+model {
+  trust = boundary "Límites de confianza" {
+    description "Cuatro zonas. El diagrama de detalle es trust-boundaries.puml y el modelo Threat Dragon."
+    link https://github.com/matiaspakua/notaire/blob/main/docs/200-architecture/206-security/diagrams/trust-boundaries.puml
+
+    browser = boundary "Navegador" {
+      description "El JWT de la UI viaja en cookie httpOnly. El JSON de login también trae el token para clientes de API (SR-12)."
+      link https://github.com/matiaspakua/notaire/blob/main/docs/200-architecture/206-security/API-AUTHENTICATION-GUIDE.md
+    }
+
+    office = boundary "BFF de la oficina" {
+      description "Next.js termina la cookie y reenvía /api/v1. El navegador no conoce BACKEND_URL."
+      link https://github.com/matiaspakua/notaire/blob/main/frontend/src/lib/backend-proxy.ts
+    }
+
+    api = boundary "API autenticada" {
+      description "JWT, cupo, módulo del rol y MFA. Un inquilino por escribanía (ADR-029)."
+      link https://github.com/matiaspakua/notaire/blob/main/docs/200-architecture/206-security/THREAT-MODEL-SYSTEM.md
+    }
+
+    data = boundary "Datos notariales" {
+      description "PostgreSQL. El exportador entra con un rol de solo lectura. El audit log es append-only."
+      link https://github.com/matiaspakua/notaire/blob/main/docs/200-architecture/206-security/THREAT-MODEL-SYSTEM.md
+    }
+  }
+
+  extend notaire {
+    threats = artifact "Modelo de amenazas del sistema" {
+      description "Registro del producto. El catálogo de security/ exige que estos nombres sigan presentes."
+      link https://github.com/matiaspakua/notaire/blob/main/docs/200-architecture/206-security/THREAT-MODEL-SYSTEM.md
+
+      stride = artifact "STRIDE" {
+        technology "SR-11 a SR-18 en THREAT-MODEL-SYSTEM.md"
+        description "Filas del registro: IDOR intra-inquilino aceptado, cookie httpOnly, cupo de API, MFA, actuator y el resto de SR."
+        link https://github.com/matiaspakua/notaire/blob/main/docs/200-architecture/206-security/THREAT-MODEL-SYSTEM.md
+      }
+
+      linddun = artifact "LINDDUN" {
+        technology "LD-1 a LD-9"
+        description "Privacidad de persona, testimonio, folio y documento presentado. LD-4, LD-5 y LD-9 siguen abiertos en el registro."
+        link https://github.com/matiaspakua/notaire/blob/main/docs/200-architecture/206-security/THREAT-MODEL-SYSTEM.md
+      }
+
+      threatDragon = artifact "Threat Dragon" {
+        technology "notaire-system.threat-dragon.json"
+        description "Un elemento por activo del registro STRIDE. Los id de amenaza son los SR."
+        link https://github.com/matiaspakua/notaire/blob/main/docs/200-architecture/206-security/threat-model/notaire-system.threat-dragon.json
+      }
+    }
+  }
+
+  notary -> trust.browser "Usa el navegador"
+  trust.browser -> notaire.frontend.edge.proxy "HTTPS"
+  notaire.frontend.edge.bff -> trust.office "La cookie no sale del BFF hacia el script"
+  trust.office -> notaire.backend.security.jwtFilter "Reenvía la cookie"
+  notaire.backend.security.jwtFilter -> trust.api "Token válido y no revocado"
+  trust.api -> notaire.backend.security.rateLimit "Cupo"
+  notaire.backend.security.moduleAuthz -> trust.data "Solo el módulo concedido"
+  trust.data -> notaire.database "JDBC del backend"
+  notaire.threats.stride -> trust "Nombra estas zonas"
+  notaire.threats.linddun -> notaire.database "Datos de persona, folio y documento"
+  notaire.threats.threatDragon -> notaire.threats.stride "Mismos SR, en el diagrama"
+  notaireSecurity.catalog -> notaire.threats "Exige STRIDE, LINDDUN y los SR"
+  notaire.ingress -> notaire.backend.security.actuatorChain "Solo reenvía /actuator/health"
+}
