@@ -23,8 +23,10 @@ security, observability, DevSecOps, and deployment.
 ## Entry point
 
 The [SAD](201-SAD/sad.md) is the root document: context, constraints, building-block
-and runtime views, and links to the ADRs and diagrams that apply. The domain state
-lifecycle is in [CICLO-DE-VIDA.md](203-design/CICLO-DE-VIDA.md). The case
+and runtime views, and links to the ADRs and diagrams that apply. The diagrams
+that stay current are generated from the LikeC4 model in
+[`architecture/likec4`](../../architecture/likec4/README.md) (CU76, issue #2531).
+The domain state lifecycle is in [CICLO-DE-VIDA.md](203-design/CICLO-DE-VIDA.md). The case
 walkthrough is in [GESTION.md](203-design/GESTION.md).
 
 ## Source of truth for the database schema
