@@ -17,9 +17,7 @@ ROOT_DOCS = ("README.md", "AGENTS.md", "CLAUDE.md", "CONSTITUTION.md", "CHANGELO
 SKIPPED_DIRS = ("docs/000-archive", "docs/openspec/changes/archive", "docs/openspec/schemas")
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)")
 FENCE = re.compile(r"```.*?```", re.DOTALL)
-EXEMPT_REASONS = {
-    ("README.md", "LICENSE"): "no license file yet; choosing one is the Owner's decision (issue #1226)",
-}
+EXEMPT_REASONS = {}
 
 
 def active_documents():
