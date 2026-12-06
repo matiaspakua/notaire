@@ -5,11 +5,11 @@ Four fleets evolve Notaire without mutually blocking merges. Topology after #251
 | Fleet | Repository | Release pin | How Notaire consumes it |
 |-------|------------|-------------|-------------------------|
 | Product | `matiaspakua/notaire` | product tags `v*` | Application, Bruno, pg-integration, unit tests, root GitHub security controls |
-| Infrastructure | `matiaspakua/infrastructure` | `infra-v1.0.2` | Submodule `infra/` + `ops/system.yaml` |
-| Security | `matiaspakua/notaire-security` | `security-v1.0.2` | Submodule `security/` + fleet contract |
-| QA | `matiaspakua/notaire-testing` | `testing-v1.0.2` | Reusable workflows pinned by SHA (= that tag) with `app-ref` |
-| AI SDLC kit | `draclab/ai_sdlc` | `aisdlc-v1.1.0` | Submodule `framework/ai-sdlc` |
-| RepoLens | `draclab/repolens` | `repolens-v0.9.1` | Submodule `framework/repolens` |
+| Infrastructure | `matiaspakua/infrastructure` | `infra-v1.1.0` | Submodule `infra/` + `ops/system.yaml` |
+| Security | `matiaspakua/notaire-security` | `security-v1.0.3` | Submodule `security/` + fleet contract |
+| QA | `matiaspakua/notaire-testing` | `testing-v1.0.2` | Reusable workflows pinned by SHA (= that tag) with `app-ref`. `testing-v1.1.0` is not published |
+| AI SDLC kit | `draclab/ai_sdlc` | `47d0f074` (main, 1.2.0, no tag) | Submodule `framework/ai-sdlc` |
+| RepoLens | `draclab/repolens` | `6f6a74cd` (main, 0.12.0, no tag) | Submodule `framework/repolens` |
 
 ```mermaid
 flowchart TB

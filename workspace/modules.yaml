@@ -35,7 +35,7 @@ modules:
     depends_on: []
   ai-sdlc-framework:
     path: framework/ai-sdlc
-    responsibility: git submodule of draclab/ai_sdlc @ aisdlc-v1.1.0 — stack-agnostic aisdlc kit; knows no adopter
+    responsibility: git submodule of draclab/ai_sdlc @ 47d0f074 (main, kit 1.2.0, no git tag) — stack-agnostic aisdlc kit; knows no adopter
     fleet: ai
     verify: bash framework/ai-sdlc/verify.sh
     depends_on: []
@@ -47,7 +47,7 @@ modules:
     depends_on: [ai-sdlc-framework]
   repolens:
     path: framework/repolens
-    responsibility: git submodule of draclab/repolens @ repolens-v0.9.1 — local code knowledge graph for AI agents; no product consumer
+    responsibility: git submodule of draclab/repolens @ 6f6a74cd (main, 0.12.0, no git tag) — local code knowledge graph for AI agents; no product consumer
     fleet: ai
     verify: bash framework/repolens/verify.sh
     depends_on: []

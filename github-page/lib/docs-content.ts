@@ -8,13 +8,13 @@ export const SATELLITES = [
   {
     name: "infrastructure",
     url: "https://github.com/matiaspakua/infrastructure",
-    pin: "infra-v1.0.2",
+    pin: "infra-v1.1.0",
     how: "git submodule at infra/",
   },
   {
     name: "notaire-security",
     url: "https://github.com/matiaspakua/notaire-security",
-    pin: "security-v1.0.2",
+    pin: "security-v1.0.3",
     how: "git submodule at security/",
   },
   {
@@ -26,13 +26,13 @@ export const SATELLITES = [
   {
     name: "ai_sdlc",
     url: "https://github.com/draclab/ai_sdlc",
-    pin: "aisdlc-v1.1.0",
+    pin: "47d0f074 (main, 1.2.0)",
     how: "git submodule at framework/ai-sdlc/",
   },
   {
     name: "repolens",
     url: "https://github.com/draclab/repolens",
-    pin: "repolens-v0.9.1",
+    pin: "6f6a74cd (main, 0.12.0)",
     how: "git submodule at framework/repolens/",
   },
 ] as const;
@@ -94,7 +94,7 @@ export const MODULES = [
   {
     name: "infra",
     fleet: "infrastructure",
-    responsibility: "Submodule of matiaspakua/infrastructure @ infra-v1.0.2 — observability, Kustomize, k6",
+    responsibility: "Submodule of matiaspakua/infrastructure @ infra-v1.1.0 — observability, Kustomize, k6",
     verify: "bash infra/verify.sh",
   },
   {
@@ -106,19 +106,19 @@ export const MODULES = [
   {
     name: "security",
     fleet: "security",
-    responsibility: "Submodule of matiaspakua/notaire-security @ security-v1.0.2 — gates, policy, program docs",
+    responsibility: "Submodule of matiaspakua/notaire-security @ security-v1.0.3 — gates, policy, program docs",
     verify: "bash security/verify.sh",
   },
   {
     name: "ai-sdlc-framework",
     fleet: "ai",
-    responsibility: "Submodule of draclab/ai_sdlc @ aisdlc-v1.1.0 — stack-agnostic kit",
+    responsibility: "Submodule of draclab/ai_sdlc @ 47d0f074 (main, 1.2.0) — stack-agnostic kit",
     verify: "bash framework/ai-sdlc/verify.sh",
   },
   {
     name: "repolens",
     fleet: "ai",
-    responsibility: "Submodule of draclab/repolens @ repolens-v0.9.1 — local code knowledge graph",
+    responsibility: "Submodule of draclab/repolens @ 6f6a74cd (main, 0.12.0) — local code knowledge graph",
     verify: "bash framework/repolens/verify.sh",
   },
   {
