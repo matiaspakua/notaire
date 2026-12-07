@@ -258,6 +258,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+* **api:** the image uses Serial GC, `MaxRAMPercentage=30`, and a 192m metaspace cap so the 1 GiB container holds a smaller resident set (Refs #2549)
 * **submodules:** pin `security` to `security-v1.0.4` (`f586a6dacb92eb28eca848e159807b7e54eb2191`). The register now records the 12 hour absolute session (Refs #2547)
 * **api:** an integration matrix allows and denies every `ApiModulePathRegistry` module, and an Escribano still cannot call user, role or audit administration (Refs #2006)
 * **fleet:** `AGENTS.md` and the cloud environment checklist name `NOTAIRE_GH_SECRET` as a draclab-only git insteadOf. The value is not stored (Refs #2562)
