@@ -258,6 +258,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+* **stack:** `native.sh` connects as the initdb superuser (the OS user when not root) and creates the `notaire` role and database even when PostgreSQL is already up (Refs #2546)
 * **testing:** pin the reusable E2E and database workflows to `testing-v1.1.0` (`769896822a658bd5d87a8b0b91054977ca617a6c`) (Refs #2554)
 * **submodules:** pin `infra` to `infra-v1.1.0`, `security` to `security-v1.0.3`, `framework/ai-sdlc` to main `47d0f074` (kit 1.2.0, no git tag) and `framework/repolens` to main `6f6a74cd` (0.12.0, no git tag). At that change `testing-v1.1.0` was not on the remote (Refs #2551)
 * **frontend:** the workflow editor runs on `@xyflow/react` 13 (`NodeChangeset.applyTo`); Dependabot proposes its majors again (Refs #2441)
