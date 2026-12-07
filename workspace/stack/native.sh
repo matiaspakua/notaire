@@ -66,6 +66,15 @@ as_pg_user() {
     if [ "$(id -u)" -eq 0 ]; then su postgres -c "$*"; else bash -c "$*"; fi
 }
 
+# initdb -A trust names the superuser after the OS account when not root (#2546).
+pg_superuser() {
+    if [ "$(id -u)" -eq 0 ]; then
+        printf 'postgres\n'
+    else
+        id -un
+    fi
+}
+
 pg_running() {
     local bin
     bin="$(pg_bin)" || return 1
@@ -73,27 +82,30 @@ pg_running() {
 }
 
 pg_up() {
-    local bin data
+    local bin data super
     bin="$(pg_bin)"
     [ -n "$bin" ] || fail "PostgreSQL server binaries not found under /usr/lib/postgresql"
     data="$(pg_data)"
-    pg_running && return 0
-    if [ ! -d "$data" ]; then
-        mkdir -p "$data"
-        [ "$(id -u)" -eq 0 ] && chown postgres:postgres "$data"
-        as_pg_user "$bin/initdb -D $data -A trust -E UTF8 --locale=C.UTF-8" >/dev/null || fail "initdb failed"
+    super="$(pg_superuser)"
+    if ! pg_running; then
+        if [ ! -d "$data" ]; then
+            mkdir -p "$data"
+            [ "$(id -u)" -eq 0 ] && chown postgres:postgres "$data"
+            as_pg_user "$bin/initdb -D $data -A trust -E UTF8 --locale=C.UTF-8" >/dev/null || fail "initdb failed"
+        fi
+        as_pg_user "$bin/pg_ctl -D $data -o '-p 5432 -k /tmp' -l $(pg_log) start" >/dev/null \
+            || fail "PostgreSQL did not start (see $(pg_log))"
+        touch "$STATE/pg.started"
+        for _ in $(seq 1 20); do
+            psql -h localhost -U "$super" -tAc 'select 1' >/dev/null 2>&1 && break
+            sleep 1
+        done
     fi
-    as_pg_user "$bin/pg_ctl -D $data -o '-p 5432 -k /tmp' -l $(pg_log) start" >/dev/null \
-        || fail "PostgreSQL did not start (see $(pg_log))"
-    touch "$STATE/pg.started"
-    for _ in $(seq 1 20); do
-        psql -h localhost -U postgres -tAc 'select 1' >/dev/null 2>&1 && break
-        sleep 1
-    done
-    psql -h localhost -U postgres -tAc "select 1 from pg_roles where rolname='$DB_USER'" | grep -q 1 \
-        || psql -h localhost -U postgres -qc "create role $DB_USER login superuser password '$DB_PASSWORD'" || fail "role"
-    psql -h localhost -U postgres -tAc "select 1 from pg_database where datname='$DB_USER'" | grep -q 1 \
-        || psql -h localhost -U postgres -qc "create database $DB_USER owner $DB_USER" || fail "database"
+    # Always ensure the application role, including when the server was already up (#2546).
+    psql -h localhost -U "$super" -tAc "select 1 from pg_roles where rolname='$DB_USER'" | grep -q 1 \
+        || psql -h localhost -U "$super" -qc "create role $DB_USER login superuser password '$DB_PASSWORD'" || fail "role"
+    psql -h localhost -U "$super" -tAc "select 1 from pg_database where datname='$DB_USER'" | grep -q 1 \
+        || psql -h localhost -U "$super" -qc "create database $DB_USER owner $DB_USER" || fail "database"
 }
 
 backend_jar() {
