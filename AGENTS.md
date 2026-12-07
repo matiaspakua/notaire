@@ -89,11 +89,11 @@ After clone or pull: `git submodule update --init --recursive`.
 
 | Path | Product | Release pin |
 |------|---------|-------------|
-| `infra/` | https://github.com/matiaspakua/infrastructure | tag `infra-v1.0.2` |
-| `security/` | https://github.com/matiaspakua/notaire-security | tag `security-v1.0.2` |
-| `framework/ai-sdlc/` | https://github.com/draclab/ai_sdlc | tag `aisdlc-v1.1.0` |
-| `framework/repolens/` | https://github.com/draclab/repolens | tag `repolens-v0.9.1` |
-| (workflows) | https://github.com/matiaspakua/notaire-testing | tag `testing-v1.0.2` (callers pin the matching SHA) |
+| `infra/` | https://github.com/matiaspakua/infrastructure | tag `infra-v1.1.0` (`4122adb40c1b904a0ee8c02d38542819ff9a918d`) |
+| `security/` | https://github.com/matiaspakua/notaire-security | tag `security-v1.0.3` (`128865f4a6208eb0d4a5c1a28980e05b703efde7`) |
+| `framework/ai-sdlc/` | https://github.com/draclab/ai_sdlc | `main` `47d0f074a8c1d0b58ea4e324ca974e328090aded` (kit 1.2.0; no git tag after `aisdlc-v1.1.0`) |
+| `framework/repolens/` | https://github.com/draclab/repolens | `main` `6f6a74cd05e75ceb4cb1d4ceae73d5d86bf26cab` (0.12.0; no git tag) |
+| (workflows) | https://github.com/matiaspakua/notaire-testing | tag `testing-v1.0.2` (callers pin the matching SHA). `testing-v1.1.0` is not on the remote |
 Notaire publishes [`ops/system.yaml`](ops/system.yaml) so infrastructure can manage the system
 (metrics/logs/traces + descriptor). Kit releases are owned by `draclab/ai_sdlc`, not this repo.
 Four-fleet sync: [`docs/300-development/MULTI-TEAM-CONTRACT.md`](docs/300-development/MULTI-TEAM-CONTRACT.md).
