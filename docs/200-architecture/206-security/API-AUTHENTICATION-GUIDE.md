@@ -56,7 +56,7 @@ Signing algorithm: **HS256** (HMAC-SHA256).
 ```yaml
 jwt:
   secret: ${JWT_SECRET}
-  expiration-ms: 86400000  # 24 hours
+  expiration-ms: 43200000  # 12 hours (ASVS 3.3.2 / #2547)
 ```
 
 `jwt.secret` has **no default** — the application fails fast at startup
