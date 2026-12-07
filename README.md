@@ -213,7 +213,7 @@ plan, failing tests first, gates and evidence:
   [`matiaspakua/notaire-security`](https://github.com/matiaspakua/notaire-security) @ `security-v1.0.3`;
   threat models stay under [`docs/200-architecture/206-security/`](docs/200-architecture/206-security/).
 - **QA fleet** — [`matiaspakua/notaire-testing`](https://github.com/matiaspakua/notaire-testing) @
-  `testing-v1.0.2` via pinned reusable workflows (`testing/README.md` stub); Bruno/pg-integration stay here.
+  `testing-v1.1.0` (`769896822a658bd5d87a8b0b91054977ca617a6c`) via pinned reusable workflows (`testing/README.md` stub); Bruno/pg-integration stay here.
 - **Multi-team contract** — [`docs/300-development/MULTI-TEAM-CONTRACT.md`](docs/300-development/MULTI-TEAM-CONTRACT.md).
 - **AI SDLC Factory** — [`framework/ai-sdlc/factory-dashboard/`](framework/ai-sdlc/factory-dashboard/README.md):
   the factory drawn as a production line. Each station shows its gates and cost, plus what the

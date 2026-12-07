@@ -12,7 +12,7 @@ const LAYERS: [string, string, string][] = [
   ["Unit", "backend-api, frontend", "mvn test · npm test (Vitest)"],
   ["Integration (H2, Testcontainers)", "backend-api", "mvn test -pl backend-api -am"],
   ["API (Bruno)", "backend-api/api-test", "npx @usebruno/cli run . -r --env Development"],
-  ["E2E (Playwright)", "matiaspakua/notaire-testing (pin)", "reusable e2e.yml @ testing-v1.0.2"],
+  ["E2E (Playwright)", "matiaspakua/notaire-testing (pin)", "reusable e2e.yml @ testing-v1.1.0"],
   ["Database V&V", "matiaspakua/notaire-testing (pin)", "reusable database-vv.yml"],
 ];
 
@@ -44,7 +44,7 @@ export default function DocsTestingPage() {
           backend: src("backend-api/src/test/"),
           frontend: src("frontend/src/"),
           bruno: src("backend-api/api-test/"),
-          e2e: "https://github.com/matiaspakua/notaire-testing/tree/testing-v1.0.2/e2e",
+          e2e: "https://github.com/matiaspakua/notaire-testing/tree/testing-v1.1.0/e2e",
         }}
       />
       <Table
@@ -56,7 +56,7 @@ export default function DocsTestingPage() {
         <a className="text-brand-700 underline" href="https://github.com/matiaspakua/notaire-testing">
           matiaspakua/notaire-testing
         </a>{" "}
-        (@ <Code>testing-v1.0.2</Code>), pinned from Notaire workflows (#2515). Bruno and the PostgreSQL
+        (@ <Code>testing-v1.1.0</Code>), pinned from Notaire workflows (#2515). Bruno and the PostgreSQL
         integration suite stay with the backend module (#1190).
       </p>
 
