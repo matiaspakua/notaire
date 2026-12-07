@@ -258,6 +258,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+* **api:** an integration matrix allows and denies every `ApiModulePathRegistry` module, and an Escribano still cannot call user, role or audit administration (Refs #2006)
 * **api:** production logs a warning when `NOTAIRE_MFA_POLICY` is `OPTIONAL` or `OFF`. The default stays `OPTIONAL`; the production checklist is `ENFORCE` (Refs #1640)
 * **stack:** the cloud compose override sends OTLP metrics and traces to `127.0.0.1:4318` so host networking can reach the collector (Refs #2544)
 * **api:** the default JWT lifetime and session cookie are 12 hours (`43200000` ms / `43200` s), matching ASVS 3.3.2 absolute lifetime (Refs #2547)
