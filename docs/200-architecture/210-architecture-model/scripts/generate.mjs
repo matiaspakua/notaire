@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 
 import { LikeC4 } from "likec4";
 
-import { toMermaid } from "./mermaid.mjs";
+import { mergedRelationOrder, toMermaid } from "./mermaid.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const MODEL = path.resolve(HERE, "..");
@@ -42,10 +42,6 @@ function text(value) {
   return typeof value === "string" ? value : (value.txt ?? value.md ?? "");
 }
 
-function depth(fqn) {
-  return fqn.split(".").length;
-}
-
 async function loadModel() {
   const likec4 = await LikeC4.fromWorkspace(MODEL, { logger: false });
   if (likec4.hasErrors()) {
@@ -66,12 +62,13 @@ function relationResolver(model) {
   return {
     title: (id) => find(id)?.title ?? null,
     // The relation drawn between the shallowest elements names a merged edge best.
+    // Ties use source and target ids. LikeC4 relationship ids hash the checkout path.
     order: (ids) =>
       [...ids].sort((a, b) => {
         const ra = find(a);
         const rb = find(b);
-        if (!ra || !rb) return 0;
-        return depth(ra.source.id) + depth(ra.target.id) - (depth(rb.source.id) + depth(rb.target.id));
+        if (!ra || !rb) return String(a).localeCompare(String(b));
+        return mergedRelationOrder(ra, rb);
       }),
   };
 }

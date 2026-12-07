@@ -134,11 +134,11 @@ flowchart TB
   delivery_tests_unit -. "Domain rules" .-> notaire_backend_domain
   notaire_backend_application -- "Applies rules of" --> notaire_backend_domain
   delivery_tests_integration -. "Filter chains" .-> notaire_backend_security
-  notaire_backend_security -- "Login and MFA use cases (+1)" --> notaire_backend_application
+  notaire_backend_security -- "Records failed logins (+1)" --> notaire_backend_application
   delivery_tests_integration -. "Persistence and reports" .-> notaire_backend_outbound
   notaire_backend_security -- "Decrypts the TOTP secret" --> notaire_backend_outbound
   notaire_backend_outbound -- "Implements (+3)" --> notaire_backend_application
-  notaire_backend_outbound -- "Maps to and from (+1)" --> notaire_backend_domain
+  notaire_backend_outbound -- "Holds the rules of (+1)" --> notaire_backend_domain
   delivery_tests_bruno -. "REST contract" .-> notaire_backend_inbound
   notaire_backend_security -- "Granted module" --> notaire_backend_inbound
   notaire_backend_inbound -- "Calls" --> notaire_backend_application
@@ -208,7 +208,7 @@ flowchart TB
   delivery_workflows_scheduled -- "Runs" --> delivery_tests
   delivery_gates_preflight -- "Runs the local security gate" --> delivery_securityScans
   delivery_workflows_ci -- "Runs" --> delivery_securityScans
-  delivery_workflows_securityWf -- "Runs CodeQL (+1)" --> delivery_securityScans
+  delivery_workflows_securityWf -- "Runs ZAP (+1)" --> delivery_securityScans
   delivery_workflows_cd -- "Signs and attaches SBOM" --> delivery_securityScans
   delivery_workflows_cd -- "Pushes images" --> github_ghcr
   delivery_workflows_pagesWf -- "Deploys" --> github_pages

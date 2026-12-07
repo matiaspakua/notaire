@@ -39,7 +39,7 @@ flowchart TB
   delivery_workflows_scheduled -- "Runs" --> delivery_tests
   delivery_gates_preflight -- "Runs the local security gate" --> delivery_securityScans
   delivery_workflows_ci -- "Runs" --> delivery_securityScans
-  delivery_workflows_securityWf -- "Runs CodeQL (+1)" --> delivery_securityScans
+  delivery_workflows_securityWf -- "Runs ZAP (+1)" --> delivery_securityScans
   delivery_workflows_cd -- "Signs and attaches SBOM" --> delivery_securityScans
   delivery_workflows_cd -- "Pushes images" --> github_ghcr
   delivery_workflows_pagesWf -- "Deploys" --> github_pages

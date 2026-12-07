@@ -60,6 +60,23 @@ function nodeClass(node) {
   return `c_${node.color ?? "primary"}`;
 }
 
+/**
+ * Shallowest merged relation wins. Equal depth must not follow LikeC4's relationship id:
+ * that id hashes the checkout path, so a worktree would rename the diagram.
+ * @param {{ source: { id: string }, target: { id: string }, title?: string }} left
+ * @param {{ source: { id: string }, target: { id: string }, title?: string }} right
+ */
+export function mergedRelationOrder(left, right) {
+  const depth = (id) => id.split(".").length;
+  const byDepth = depth(left.source.id) + depth(left.target.id) - (depth(right.source.id) + depth(right.target.id));
+  if (byDepth !== 0) return byDepth;
+  const bySource = left.source.id.localeCompare(right.source.id);
+  if (bySource !== 0) return bySource;
+  const byTarget = left.target.id.localeCompare(right.target.id);
+  if (byTarget !== 0) return byTarget;
+  return (left.title ?? "").localeCompare(right.title ?? "");
+}
+
 function edgeLabel(edge, relationTitle) {
   const merged = !edge.label || edge.label === "[...]";
   if (!merged) return clean(edge.label);
