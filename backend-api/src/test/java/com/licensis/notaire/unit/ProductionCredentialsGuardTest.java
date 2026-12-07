@@ -1,12 +1,22 @@
 package com.licensis.notaire.unit;
 
-import com.licensis.notaire.config.ProductionCredentialsGuard;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
-
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.util.List;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.slf4j.LoggerFactory;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import com.licensis.notaire.config.ProductionCredentialsGuard;
+
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 
 @DisplayName("ProductionCredentialsGuard (issues #565, #651, #1044)")
 class ProductionCredentialsGuardTest {
@@ -147,6 +157,38 @@ class ProductionCredentialsGuardTest {
         ProductionCredentialsGuard guard = guardWith("production");
 
         assertThatCode(guard::validateCredentials).doesNotThrowAnyException();
+    }
+
+    @Test
+    @DisplayName("Should warn when production leaves MFA OPTIONAL and stay quiet for ENFORCE (#1640)")
+    void shouldWarnWhenProductionMfaIsOptional() {
+        ProductionCredentialsGuard optional = guardWith("production");
+        ReflectionTestUtils.setField(optional, "mfaPolicy", "OPTIONAL");
+        List<ILoggingEvent> optionalEvents = capture(optional::validateCredentials);
+        assertThat(optionalEvents).anyMatch(event -> event.getLevel() == Level.WARN
+                && event.getFormattedMessage().contains("NOTAIRE_MFA_POLICY=ENFORCE"));
+
+        ProductionCredentialsGuard enforced = guardWith("production");
+        ReflectionTestUtils.setField(enforced, "mfaPolicy", "ENFORCE");
+        assertThat(capture(enforced::validateCredentials))
+                .noneMatch(event -> event.getFormattedMessage().contains("NOTAIRE_MFA_POLICY=ENFORCE"));
+
+        ProductionCredentialsGuard development = guardWith("development");
+        ReflectionTestUtils.setField(development, "mfaPolicy", "OPTIONAL");
+        assertThat(capture(development::validateCredentials)).isEmpty();
+    }
+
+    private static List<ILoggingEvent> capture(Runnable action) {
+        Logger logger = (Logger) LoggerFactory.getLogger(ProductionCredentialsGuard.class);
+        ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            action.run();
+            return List.copyOf(appender.list);
+        } finally {
+            logger.detachAppender(appender);
+        }
     }
 
     @Test
