@@ -258,6 +258,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+* **stack:** the cloud compose override sends OTLP metrics and traces to `127.0.0.1:4318` so host networking can reach the collector (Refs #2544)
 * **api:** the default JWT lifetime and session cookie are 12 hours (`43200000` ms / `43200` s), matching ASVS 3.3.2 absolute lifetime (Refs #2547)
 * **frontend:** the image defines a HEALTHCHECK that probes `http://localhost:3000/` with the same interval, timeout, start period and retries as compose (Refs #2548)
 * **stack:** `native.sh` connects as the initdb superuser (the OS user when not root) and creates the `notaire` role and database even when PostgreSQL is already up (Refs #2546)
