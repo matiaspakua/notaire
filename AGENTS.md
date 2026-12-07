@@ -93,7 +93,7 @@ After clone or pull: `git submodule update --init --recursive`.
 | `security/` | https://github.com/matiaspakua/notaire-security | tag `security-v1.0.3` (`128865f4a6208eb0d4a5c1a28980e05b703efde7`) |
 | `framework/ai-sdlc/` | https://github.com/draclab/ai_sdlc | `main` `47d0f074a8c1d0b58ea4e324ca974e328090aded` (kit 1.2.0; no git tag after `aisdlc-v1.1.0`) |
 | `framework/repolens/` | https://github.com/draclab/repolens | `main` `6f6a74cd05e75ceb4cb1d4ceae73d5d86bf26cab` (0.12.0; no git tag) |
-| (workflows) | https://github.com/matiaspakua/notaire-testing | tag `testing-v1.0.2` (callers pin the matching SHA). `testing-v1.1.0` is not on the remote |
+| (workflows) | https://github.com/matiaspakua/notaire-testing | tag `testing-v1.1.0` (`769896822a658bd5d87a8b0b91054977ca617a6c`) |
 Notaire publishes [`ops/system.yaml`](ops/system.yaml) so infrastructure can manage the system
 (metrics/logs/traces + descriptor). Kit releases are owned by `draclab/ai_sdlc`, not this repo.
 Four-fleet sync: [`docs/300-development/MULTI-TEAM-CONTRACT.md`](docs/300-development/MULTI-TEAM-CONTRACT.md).

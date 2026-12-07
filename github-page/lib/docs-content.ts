@@ -20,8 +20,8 @@ export const SATELLITES = [
   {
     name: "notaire-testing",
     url: "https://github.com/matiaspakua/notaire-testing",
-    pin: "testing-v1.0.2",
-    how: "reusable workflows pinned by SHA (= testing-v1.0.2)",
+    pin: "testing-v1.1.0",
+    how: "reusable workflows pinned by SHA (= testing-v1.1.0)",
   },
   {
     name: "ai_sdlc",
@@ -100,7 +100,7 @@ export const MODULES = [
   {
     name: "testing",
     fleet: "qa",
-    responsibility: "Pin of matiaspakua/notaire-testing @ testing-v1.0.2 — E2E / DB V&V via reusable workflows",
+    responsibility: "Pin of matiaspakua/notaire-testing @ testing-v1.1.0 — E2E / DB V&V via reusable workflows",
     verify: "python3 workspace/tests/test_testing_workflow_pin.py",
   },
   {

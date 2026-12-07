@@ -258,7 +258,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-* **submodules:** pin `infra` to `infra-v1.1.0`, `security` to `security-v1.0.3`, `framework/ai-sdlc` to main `47d0f074` (kit 1.2.0, no git tag) and `framework/repolens` to main `6f6a74cd` (0.12.0, no git tag). `testing-v1.1.0` is not on the remote, so the testing workflows stay at `testing-v1.0.2` (Refs #2551)
+* **testing:** pin the reusable E2E and database workflows to `testing-v1.1.0` (`769896822a658bd5d87a8b0b91054977ca617a6c`) (Refs #2554)
+* **submodules:** pin `infra` to `infra-v1.1.0`, `security` to `security-v1.0.3`, `framework/ai-sdlc` to main `47d0f074` (kit 1.2.0, no git tag) and `framework/repolens` to main `6f6a74cd` (0.12.0, no git tag). At that change `testing-v1.1.0` was not on the remote (Refs #2551)
 * **frontend:** the workflow editor runs on `@xyflow/react` 13 (`NodeChangeset.applyTo`); Dependabot proposes its majors again (Refs #2441)
 * **pages:** polish RepoLens AI Factory page — ranking pipeline FlowDiagram, chart entry motion and focus tooltips, scroll reveals; honors prefers-reduced-motion; Cytoscape HTTP explorer left unchanged (Refs #2318)
 
