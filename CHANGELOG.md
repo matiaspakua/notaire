@@ -258,6 +258,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+* **frontend:** the image defines a HEALTHCHECK that probes `http://localhost:3000/` with the same interval, timeout, start period and retries as compose (Refs #2548)
 * **stack:** `native.sh` connects as the initdb superuser (the OS user when not root) and creates the `notaire` role and database even when PostgreSQL is already up (Refs #2546)
 * **stack:** `start.sh` keeps waiting for the API when `compose up` reports the backend unhealthy before Flyway finishes, then starts the frontend; the backend healthcheck `start_period` is 180s, the same budget as that wait (Refs #2550)
 * **testing:** pin the reusable E2E and database workflows to `testing-v1.1.0` (`769896822a658bd5d87a8b0b91054977ca617a6c`) (Refs #2554)
