@@ -99,6 +99,12 @@ Notaire publishes [`ops/system.yaml`](ops/system.yaml) so infrastructure can man
 Four-fleet sync: [`docs/300-development/MULTI-TEAM-CONTRACT.md`](docs/300-development/MULTI-TEAM-CONTRACT.md).
 Local QA suites: set `NOTAIRE_TESTING_ROOT` to a clone of `notaire-testing` (see `testing/README.md`).
 
+`NOTAIRE_GH_SECRET` is a classic PAT for private `draclab` checkouts only. Never print it, log it, or commit it, and do not replace the `matiaspakua` insteadOf. Configure git with:
+
+```bash
+git config --global url."https://x-access-token:${NOTAIRE_GH_SECRET}@github.com/draclab/".insteadOf "https://github.com/draclab/"
+```
+
 ## AI SDLC framework (#1958)
 
 Stack-agnostic kit submodule `framework/ai-sdlc/` (Notaire profile `.aisdlc/aisdlc.toml`):
