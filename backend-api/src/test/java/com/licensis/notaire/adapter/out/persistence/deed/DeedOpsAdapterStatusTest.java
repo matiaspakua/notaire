@@ -55,4 +55,20 @@ class DeedOpsAdapterStatusTest {
         assertThat(result).isInstanceOf(SaveResult.Created.class);
         assertThat(((SaveResult.Created) result).view().status()).isEqualTo("Sin Firmar");
     }
+
+    @Test
+    @DisplayName("create copies idFolio onto the deed before save (CU86)")
+    void createCopiesFolioIdBeforeSave() {
+        when(deedService.save(any(Deed.class))).thenAnswer(invocation -> {
+            Deed saved = invocation.getArgument(0);
+            saved.setIdDeed(7);
+            return saved;
+        });
+
+        adapter.create(new DeedCommand(1, null, null, null, null, null, null, 15));
+
+        ArgumentCaptor<Deed> captor = ArgumentCaptor.forClass(Deed.class);
+        verify(deedService).save(captor.capture());
+        assertThat(captor.getValue().getIdFolio()).isEqualTo(15);
+    }
 }
