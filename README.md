@@ -210,7 +210,7 @@ plan, failing tests first, gates and evidence:
   Notaire publishes [`ops/system.yaml`](ops/system.yaml) and runtime metrics/logs/traces
   ([system contract](https://github.com/matiaspakua/infrastructure/blob/infra-v1.1.0/docs/SYSTEM-CONTRACT.md)).
 - **Security fleet** — git submodule [`security/`](security/README.md) →
-  [`matiaspakua/notaire-security`](https://github.com/matiaspakua/notaire-security) @ `security-v1.0.3`;
+  [`matiaspakua/notaire-security`](https://github.com/matiaspakua/notaire-security) @ `security-v1.0.4`;
   threat models stay under [`docs/200-architecture/206-security/`](docs/200-architecture/206-security/).
 - **QA fleet** — [`matiaspakua/notaire-testing`](https://github.com/matiaspakua/notaire-testing) @
   `testing-v1.1.0` (`769896822a658bd5d87a8b0b91054977ca617a6c`) via pinned reusable workflows (`testing/README.md` stub); Bruno/pg-integration stay here.
