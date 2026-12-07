@@ -258,6 +258,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+* **api:** the image uses Serial GC, `MaxRAMPercentage=30`, and a 192m metaspace cap so the 1 GiB container holds a smaller resident set (Refs #2549)
 * **fleet:** `AGENTS.md` and the cloud environment checklist name `NOTAIRE_GH_SECRET` as a draclab-only git insteadOf. The value is not stored (Refs #2562)
 * **api:** production logs a warning when `NOTAIRE_MFA_POLICY` is `OPTIONAL` or `OFF`. The default stays `OPTIONAL`; the production checklist is `ENFORCE` (Refs #1640)
 * **stack:** the cloud compose override sends OTLP metrics and traces to `127.0.0.1:4318` so host networking can reach the collector (Refs #2544)
