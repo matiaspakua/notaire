@@ -259,6 +259,10 @@ only works with the default container names. `workspace/stack/start.sh` defaults
 only for intentional parallel stacks. `docker-compose.prod.yml` and
 `docker-compose.cloud.yml` are not affected.
 
+`docker-compose.cloud.yml` puts the app on the host network. OpenTelemetry then
+uses `http://127.0.0.1:4318/v1/metrics` and `http://127.0.0.1:4318/v1/traces`
+(#2544). The bridge file still defaults to `devsecops-otel-collector`.
+
 ### docker-compose.prod.yml (production entrypoint — issue #1044)
 
 - **Services**: `postgres`, `backend`, `frontend`, `reverse-proxy` (**no pgAdmin**)
