@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.licensis.notaire.application.port.in.testimony.QueryTestimonyMovementsUseCase;
 import com.licensis.notaire.application.port.out.testimony.TestimonyMovementOpsPort;
 import com.licensis.notaire.application.port.out.testimony.TestimonyMovementOpsPort.PageResult;
-import com.licensis.notaire.dto.DtoTestimonyMovement;
+import com.licensis.notaire.domain.testimony.TestimonyMovementView;
 
 /**
  * Read-side use case for testimony movements — delegates to {@link TestimonyMovementOpsPort}
@@ -26,7 +26,7 @@ public class TestimonyMovementQueryUseCaseService implements QueryTestimonyMovem
 
     @Override
     @Transactional(readOnly = true)
-    public List<DtoTestimonyMovement> findAll() {
+    public List<TestimonyMovementView> findAll() {
         return ops.findAll();
     }
 
@@ -38,7 +38,7 @@ public class TestimonyMovementQueryUseCaseService implements QueryTestimonyMovem
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<DtoTestimonyMovement> findById(Integer id) {
+    public Optional<TestimonyMovementView> findById(Integer id) {
         return ops.findById(id);
     }
 }

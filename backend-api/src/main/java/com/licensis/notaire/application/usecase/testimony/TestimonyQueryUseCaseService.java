@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.licensis.notaire.application.port.in.testimony.QueryTestimoniesUseCase;
 import com.licensis.notaire.application.port.out.testimony.TestimonyOpsPort;
-import com.licensis.notaire.dto.DtoTestimony;
+import com.licensis.notaire.domain.testimony.TestimonyView;
 
 /**
  * Read-side use case for testimonies — delegates to {@link TestimonyOpsPort} (issue #1783).
@@ -24,13 +24,13 @@ public class TestimonyQueryUseCaseService implements QueryTestimoniesUseCase {
 
     @Override
     @Transactional(readOnly = true)
-    public List<DtoTestimony> findAll() {
+    public List<TestimonyView> findAll() {
         return ops.findAll();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<DtoTestimony> findById(Integer id) {
+    public Optional<TestimonyView> findById(Integer id) {
         return ops.findById(id);
     }
 }

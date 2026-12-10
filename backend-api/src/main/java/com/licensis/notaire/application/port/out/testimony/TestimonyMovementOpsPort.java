@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.licensis.notaire.application.usecase.testimony.TestimonyReentry;
-import com.licensis.notaire.dto.DtoTestimonyMovement;
+import com.licensis.notaire.domain.testimony.TestimonyMovementView;
 
 /**
  * Outbound persistence/ops port for testimony movements (issue #1787).
@@ -13,7 +13,7 @@ import com.licensis.notaire.dto.DtoTestimonyMovement;
 public interface TestimonyMovementOpsPort {
 
     sealed interface SaveResult {
-        record Created(DtoTestimonyMovement dto) implements SaveResult {}
+        record Created(TestimonyMovementView dto) implements SaveResult {}
 
         record Updated() implements SaveResult {}
 
@@ -33,25 +33,25 @@ public interface TestimonyMovementOpsPort {
         record Conflict(String message) implements DeleteResult {}
     }
 
-    List<DtoTestimonyMovement> findAll();
+    List<TestimonyMovementView> findAll();
 
-    record PageResult(java.util.List<DtoTestimonyMovement> content, long totalElements) {}
+    record PageResult(java.util.List<TestimonyMovementView> content, long totalElements) {}
 
     PageResult findPage(int page, int size, String sort);
 
-    Optional<DtoTestimonyMovement> findById(Integer id);
+    Optional<TestimonyMovementView> findById(Integer id);
 
-    SaveResult create(DtoTestimonyMovement dto);
+    SaveResult create(TestimonyMovementView dto);
 
-    SaveResult update(Integer id, DtoTestimonyMovement dto);
+    SaveResult update(Integer id, TestimonyMovementView dto);
 
     DeleteResult delete(Integer id);
 
-    DtoTestimonyMovement registerEntry(Integer idTestimony);
+    TestimonyMovementView registerEntry(Integer idTestimony);
 
-    DtoTestimonyMovement registerInscription(Integer idTestimony);
+    TestimonyMovementView registerInscription(Integer idTestimony);
 
-    DtoTestimonyMovement withdraw(Integer idTestimony, int cardNumber);
+    TestimonyMovementView withdraw(Integer idTestimony, int cardNumber);
 
-    DtoTestimonyMovement reenter(Integer idTestimony, TestimonyReentry reentry);
+    TestimonyMovementView reenter(Integer idTestimony, TestimonyReentry reentry);
 }

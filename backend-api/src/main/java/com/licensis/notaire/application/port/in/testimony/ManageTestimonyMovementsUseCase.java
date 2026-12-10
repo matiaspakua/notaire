@@ -3,24 +3,24 @@ package com.licensis.notaire.application.port.in.testimony;
 import com.licensis.notaire.application.port.out.testimony.TestimonyMovementOpsPort.DeleteResult;
 import com.licensis.notaire.application.port.out.testimony.TestimonyMovementOpsPort.SaveResult;
 import com.licensis.notaire.application.usecase.testimony.TestimonyReentry;
-import com.licensis.notaire.dto.DtoTestimonyMovement;
+import com.licensis.notaire.domain.testimony.TestimonyMovementView;
 
 /**
  * Write-side inbound port for testimony movements (issue #1787).
  */
 public interface ManageTestimonyMovementsUseCase {
 
-    SaveResult create(DtoTestimonyMovement dto);
+    SaveResult create(TestimonyMovementView dto);
 
-    SaveResult update(Integer id, DtoTestimonyMovement dto);
+    SaveResult update(Integer id, TestimonyMovementView dto);
 
     DeleteResult delete(Integer id);
 
-    DtoTestimonyMovement registerEntry(Integer idTestimony);
+    TestimonyMovementView registerEntry(Integer idTestimony);
 
-    DtoTestimonyMovement registerInscription(Integer idTestimony);
+    TestimonyMovementView registerInscription(Integer idTestimony);
 
-    DtoTestimonyMovement withdraw(Integer idTestimony, int cardNumber);
+    TestimonyMovementView withdraw(Integer idTestimony, int cardNumber);
 
-    DtoTestimonyMovement reenter(Integer idTestimony, TestimonyReentry reentry);
+    TestimonyMovementView reenter(Integer idTestimony, TestimonyReentry reentry);
 }

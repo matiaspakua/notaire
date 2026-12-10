@@ -6,7 +6,7 @@ import com.licensis.notaire.application.port.in.testimony.ManageTestimoniesUseCa
 import com.licensis.notaire.application.port.out.testimony.TestimonyOpsPort;
 import com.licensis.notaire.application.port.out.testimony.TestimonyOpsPort.DeleteResult;
 import com.licensis.notaire.application.port.out.testimony.TestimonyOpsPort.SaveResult;
-import com.licensis.notaire.dto.DtoTestimony;
+import com.licensis.notaire.domain.testimony.TestimonyView;
 
 /**
  * Write-side use case for testimonies — delegates to {@link TestimonyOpsPort} (issue #1783).
@@ -21,12 +21,12 @@ public class TestimonyWriteService implements ManageTestimoniesUseCase {
     }
 
     @Override
-    public SaveResult create(DtoTestimony dto) {
+    public SaveResult create(TestimonyView dto) {
         return ops.create(dto);
     }
 
     @Override
-    public SaveResult update(Integer id, DtoTestimony dto) {
+    public SaveResult update(Integer id, TestimonyView dto) {
         return ops.update(id, dto);
     }
 
@@ -36,12 +36,12 @@ public class TestimonyWriteService implements ManageTestimoniesUseCase {
     }
 
     @Override
-    public DtoTestimony generate(Integer idDeed) {
+    public TestimonyView generate(Integer idDeed) {
         return ops.generate(idDeed);
     }
 
     @Override
-    public DtoTestimony verify(Integer id, boolean flagged, String notes) {
+    public TestimonyView verify(Integer id, boolean flagged, String notes) {
         return ops.verify(id, flagged, notes);
     }
 }

@@ -250,8 +250,8 @@ class SimpleControllersTest {
             when(query.findPage(org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt(),
                     org.mockito.ArgumentMatchers.any())).thenReturn(
                             new com.licensis.notaire.application.port.out.testimony.TestimonyMovementOpsPort.PageResult(
-                                    List.of(buildDto()), 1));
-            when(query.findById(1)).thenReturn(Optional.of(buildDto()));
+                                    List.of(TestimonyMovementController.toView(buildDto())), 1));
+            when(query.findById(1)).thenReturn(Optional.of(TestimonyMovementController.toView(buildDto())));
             when(query.findById(2)).thenReturn(Optional.empty());
             mvc.perform(get("/api/v1/testimony-movements")).andExpect(status().isOk());
             mvc.perform(get("/api/v1/testimony-movements/1")).andExpect(status().isOk());
@@ -264,7 +264,7 @@ class SimpleControllersTest {
             DtoTestimonyMovement dto = buildDto();
             when(manage.create(any())).thenReturn(
                     new com.licensis.notaire.application.port.out.testimony.TestimonyMovementOpsPort.SaveResult.Created(
-                            dto));
+                            TestimonyMovementController.toView(dto)));
             when(manage.update(eq(1), any())).thenReturn(
                     new com.licensis.notaire.application.port.out.testimony.TestimonyMovementOpsPort.SaveResult.Updated());
             when(manage.update(eq(2), any())).thenReturn(
@@ -516,8 +516,8 @@ class SimpleControllersTest {
             com.licensis.notaire.dto.DtoDeed deed = new com.licensis.notaire.dto.DtoDeed();
             deed.setIdDeed(5);
             dto.setDeed(deed);
-            when(query.findAll()).thenReturn(List.of(dto));
-            when(query.findById(1)).thenReturn(Optional.of(dto));
+            when(query.findAll()).thenReturn(List.of(TestimonyController.toView(dto)));
+            when(query.findById(1)).thenReturn(Optional.of(TestimonyController.toView(dto)));
             when(query.findById(2)).thenReturn(Optional.empty());
 
             mvc.perform(get("/api/v1/testimonies")).andExpect(status().isOk());
@@ -525,7 +525,8 @@ class SimpleControllersTest {
             mvc.perform(get("/api/v1/testimonies/2")).andExpect(status().isNotFound());
 
             when(manage.create(any())).thenReturn(
-                    new com.licensis.notaire.application.port.out.testimony.TestimonyOpsPort.SaveResult.Created(dto));
+                    new com.licensis.notaire.application.port.out.testimony.TestimonyOpsPort.SaveResult.Created(
+                            TestimonyController.toView(dto)));
             when(manage.update(eq(1), any())).thenReturn(
                     new com.licensis.notaire.application.port.out.testimony.TestimonyOpsPort.SaveResult.Updated());
             when(manage.update(eq(2), any())).thenReturn(
