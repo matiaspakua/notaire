@@ -159,7 +159,7 @@ class SimpleControllersTest {
         @Test
         @DisplayName("GET all and by id and by management should work")
         void getEndpoints() throws Exception {
-            var summary = new com.licensis.notaire.dto.DtoHistorySummary(1, null, null, null, null, null);
+            var summary = new com.licensis.notaire.domain.history.HistorySummaryView(1, null, null, null, null, null);
             when(query.findAll(anyInt(), anyInt(), any()))
                     .thenReturn(new com.licensis.notaire.application.port.out.history.HistoryOpsPort.PageResult(
                             List.of(summary), 0, 20, 1));
@@ -176,7 +176,7 @@ class SimpleControllersTest {
         @DisplayName("POST/PUT/DELETE should cover happy paths")
         void writeEndpoints() throws Exception {
             String body = "{\"notes\":\"n\",\"managementStatusId\":1,\"managementId\":2}";
-            var summary = new com.licensis.notaire.dto.DtoHistorySummary(1, null, "n", 2, 1, null);
+            var summary = new com.licensis.notaire.domain.history.HistorySummaryView(1, null, "n", 2, 1, null);
             when(manage.create(any())).thenReturn(
                     new com.licensis.notaire.application.port.out.history.HistoryOpsPort.SaveResult.Created(summary));
             when(manage.update(eq(1), any())).thenReturn(

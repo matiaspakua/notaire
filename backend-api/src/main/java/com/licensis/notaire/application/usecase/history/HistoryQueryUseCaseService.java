@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.licensis.notaire.application.port.in.history.QueryHistoriesUseCase;
 import com.licensis.notaire.application.port.out.history.HistoryOpsPort;
 import com.licensis.notaire.application.port.out.history.HistoryOpsPort.PageResult;
-import com.licensis.notaire.dto.DtoHistorySummary;
+import com.licensis.notaire.domain.history.HistorySummaryView;
 
 /**
  * Read-side use case for management history — delegates to {@link HistoryOpsPort} (issue #1775).
@@ -31,13 +31,13 @@ public class HistoryQueryUseCaseService implements QueryHistoriesUseCase {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<DtoHistorySummary> findById(Integer id) {
+    public Optional<HistorySummaryView> findById(Integer id) {
         return ops.findById(id);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<DtoHistorySummary> findByManagementId(Integer idManagement) {
+    public List<HistorySummaryView> findByManagementId(Integer idManagement) {
         return ops.findByManagementId(idManagement);
     }
 }
