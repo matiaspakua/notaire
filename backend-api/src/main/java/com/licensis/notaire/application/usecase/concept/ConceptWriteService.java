@@ -6,7 +6,7 @@ import com.licensis.notaire.application.port.in.concept.ManageConceptsUseCase;
 import com.licensis.notaire.application.port.out.concept.ConceptOpsPort;
 import com.licensis.notaire.application.port.out.concept.ConceptOpsPort.DeleteResult;
 import com.licensis.notaire.application.port.out.concept.ConceptOpsPort.SaveResult;
-import com.licensis.notaire.dto.DtoConcept;
+import com.licensis.notaire.domain.concept.ConceptView;
 
 /**
  * Write-side use case for concepts — delegates to {@link ConceptOpsPort} (issue #1815).
@@ -21,12 +21,12 @@ public class ConceptWriteService implements ManageConceptsUseCase {
     }
 
     @Override
-    public SaveResult create(DtoConcept dto) {
+    public SaveResult create(ConceptView dto) {
         return ops.create(dto);
     }
 
     @Override
-    public SaveResult update(Integer id, DtoConcept dto) {
+    public SaveResult update(Integer id, ConceptView dto) {
         return ops.update(id, dto);
     }
 

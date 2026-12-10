@@ -70,7 +70,7 @@ class ConceptControllerTest {
     @Test
     @DisplayName("GET /api/v1/concepts should return 200 with mapped DTOs")
     void shouldReturnAllConcepts() throws Exception {
-        when(queryConcepts.findAll()).thenReturn(List.of(buildDto()));
+        when(queryConcepts.findAll()).thenReturn(List.of(ConceptController.toView(buildDto())));
         mockMvc.perform(get("/api/v1/concepts"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].idConcept").value(1))
@@ -80,7 +80,7 @@ class ConceptControllerTest {
     @Test
     @DisplayName("GET /api/v1/concepts/{id} should return 200 when found")
     void shouldReturnConceptByIdWhenFound() throws Exception {
-        when(queryConcepts.findById(1)).thenReturn(Optional.of(buildDto()));
+        when(queryConcepts.findById(1)).thenReturn(Optional.of(ConceptController.toView(buildDto())));
         mockMvc.perform(get("/api/v1/concepts/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.idConcept").value(1));
@@ -106,7 +106,7 @@ class ConceptControllerTest {
     @Test
     @DisplayName("POST /api/v1/concepts should return 201 when created")
     void shouldCreateConcept() throws Exception {
-        when(manageConcepts.create(any())).thenReturn(new SaveResult.Created(buildDto()));
+        when(manageConcepts.create(any())).thenReturn(new SaveResult.Created(ConceptController.toView(buildDto())));
         mockMvc.perform(post("/api/v1/concepts")
                         .contentType("application/json")
                         .content(mapper.writeValueAsString(buildDto())))
