@@ -55,6 +55,9 @@ class AffectedGroupsTest(unittest.TestCase):
         groups = self.mod.groups(["docs/README.md"])
         self.assertEqual({"pages"}, groups)
 
+    def test_an_architecture_model_change_runs_pages(self):
+        self.assertEqual({"pages"}, self.mod.groups(["architecture/likec4/src/views.c4"]))
+
     def test_a_release_record_runs_pages(self):
         self.assertIn("pages", self.mod.groups(["CHANGELOG.md"]))
         self.assertIn("pages", self.mod.groups(["workspace/release/product_release.py"]))
@@ -108,6 +111,8 @@ class PagesSectionTest(unittest.TestCase):
         self.assertIn("npm run check", pages)
         self.assertLess(pages.index(f"{model}/node_modules"), pages.index("npm run build:model"))
         self.assertLess(pages.index("npm run build:model"), pages.index("check-links.mjs"))
+        self.assertLess(pages.index("npm run build:architecture"), pages.index("check-links.mjs"))
+        self.assertIn("architecture/likec4", pages)
 
 
 if __name__ == "__main__":

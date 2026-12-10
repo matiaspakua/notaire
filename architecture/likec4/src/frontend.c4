@@ -1,0 +1,228 @@
+// Hexágono del frontend. ADR-030. Los contextos son los directorios de frontend/src/core.
+
+model {
+  extend notaire.frontend {
+    edge = layer "Borde del servidor" {
+      description "Route handlers de Next. El navegador no llama al backend directo."
+      link https://github.com/matiaspakua/notaire/tree/main/frontend/src/app/api
+
+      proxy = component "Proxy de borde" {
+        technology "frontend/src/proxy.ts"
+        description "Deja pasar /login y /api. Las cookies de UX redirigen al resto. No es el JWT."
+        link https://github.com/matiaspakua/notaire/blob/main/frontend/src/proxy.ts
+      }
+
+      bff = component "BFF /api/v1" {
+        technology "backend-proxy.ts"
+        description "Reenvía Cookie y Set-Cookie hacia BACKEND_URL. El JWT httpOnly lo pone el backend."
+        link https://github.com/matiaspakua/notaire/blob/main/frontend/src/lib/backend-proxy.ts
+      }
+
+      otlp = component "Ingreso OTLP" {
+        technology "POST /api/otlp/v1/traces"
+        description "El navegador exporta trazas aquí. El servidor las reenvía al collector."
+        link https://github.com/matiaspakua/notaire/blob/main/frontend/src/app/api/otlp/v1/traces/route.ts
+      }
+    }
+
+    ui = layer "Páginas" {
+      description "App Router. No hay grupos (auth) ni (dashboard)."
+      link https://github.com/matiaspakua/notaire/tree/main/frontend/src/app
+
+      loginPage = component "Login" {
+        technology "src/app/login/page.tsx"
+        description "Envía usuario y contraseña. Ignora el token del JSON: la sesión es la cookie."
+        link https://github.com/matiaspakua/notaire/blob/main/frontend/src/app/login/page.tsx
+      }
+
+      managementPage = component "Gestiones" {
+        technology "src/app/dashboard/managements/page.tsx"
+        description "Alta completa, archivo y carpeta en espera."
+        link https://github.com/matiaspakua/notaire/blob/main/frontend/src/app/dashboard/managements/page.tsx
+      }
+
+      reportsPage = component "Informes" {
+        technology "src/app/dashboard/reports/page.tsx"
+        description "Pide los PDF y los descarga como bytes."
+        link https://github.com/matiaspakua/notaire/blob/main/frontend/src/app/dashboard/reports/page.tsx
+      }
+    }
+
+    adapters = layer "Adaptadores HTTP" {
+      description "src/adapters/http. Único lugar que habla HTTP fuera del borde."
+      link https://github.com/matiaspakua/notaire/tree/main/frontend/src/adapters/http
+
+      authGateway = component "Auth HTTP" {
+        technology "auth-http-gateway.ts"
+        description "POST /users/login y POST /users/logout."
+        link https://github.com/matiaspakua/notaire/blob/main/frontend/src/adapters/http/auth/auth-http-gateway.ts
+      }
+
+      managementGateway = component "Gestiones HTTP" {
+        technology "management-http-gateway.ts"
+        description "POST /managements/complete-case, POST /managements/{id}/archive y PUT /procedure-folders/{id}/wait."
+        link https://github.com/matiaspakua/notaire/blob/main/frontend/src/adapters/http/management/management-http-gateway.ts
+      }
+
+      reportGateway = component "Informes HTTP" {
+        technology "protocol-report-http-gateway.ts"
+        description "GET de bytes sobre /reports."
+        link https://github.com/matiaspakua/notaire/blob/main/frontend/src/adapters/http/protocol-report/protocol-report-http-gateway.ts
+      }
+    }
+
+    core = layer "Núcleo" {
+      description "src/core/<contexto>/{domain,application}. Un directorio por contexto."
+      link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core
+
+      // trace: frontend/src/core/audit
+      audit = component "audit" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/audit
+      }
+      // trace: frontend/src/core/auth
+      auth = component "auth" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/auth
+      }
+      // trace: frontend/src/core/auxiliary-protocol
+      auxiliaryProtocol = component "auxiliary-protocol" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/auxiliary-protocol
+      }
+      // trace: frontend/src/core/budget
+      budget = component "budget" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/budget
+      }
+      // trace: frontend/src/core/budget-template
+      budgetTemplate = component "budget-template" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/budget-template
+      }
+      // trace: frontend/src/core/concept
+      concept = component "concept" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/concept
+      }
+      // trace: frontend/src/core/copy
+      copy = component "copy" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/copy
+      }
+      // trace: frontend/src/core/deed
+      deed = component "deed" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/deed
+      }
+      // trace: frontend/src/core/document-cost-template
+      documentCostTemplate = component "document-cost-template" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/document-cost-template
+      }
+      // trace: frontend/src/core/document-reentry
+      documentReentry = component "document-reentry" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/document-reentry
+      }
+      // trace: frontend/src/core/document-type
+      documentType = component "document-type" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/document-type
+      }
+      // trace: frontend/src/core/external-entity-document
+      externalEntityDocument = component "external-entity-document" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/external-entity-document
+      }
+      // trace: frontend/src/core/folio
+      folio = component "folio" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/folio
+      }
+      // trace: frontend/src/core/folio-type
+      folioType = component "folio-type" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/folio-type
+      }
+      // trace: frontend/src/core/identification-type
+      identificationType = component "identification-type" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/identification-type
+      }
+      // trace: frontend/src/core/item
+      item = component "item" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/item
+      }
+      // trace: frontend/src/core/management
+      management = component "management" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/management
+      }
+      // trace: frontend/src/core/management-status
+      managementStatus = component "management-status" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/management-status
+      }
+      // trace: frontend/src/core/mfa
+      mfa = component "mfa" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/mfa
+      }
+      // trace: frontend/src/core/notebook
+      notebook = component "notebook" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/notebook
+      }
+      // trace: frontend/src/core/payment
+      payment = component "payment" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/payment
+      }
+      // trace: frontend/src/core/person
+      person = component "person" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/person
+      }
+      // trace: frontend/src/core/procedure-template
+      procedureTemplate = component "procedure-template" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/procedure-template
+      }
+      // trace: frontend/src/core/procedure-type
+      procedureType = component "procedure-type" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/procedure-type
+      }
+      // trace: frontend/src/core/property
+      property = component "property" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/property
+      }
+      // trace: frontend/src/core/protocol-report
+      protocolReport = component "protocol-report" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/protocol-report
+      }
+      // trace: frontend/src/core/registration-draft
+      registrationDraft = component "registration-draft" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/registration-draft
+      }
+      // trace: frontend/src/core/role
+      role = component "role" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/role
+      }
+      // trace: frontend/src/core/submitted-document
+      submittedDocument = component "submitted-document" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/submitted-document
+      }
+      // trace: frontend/src/core/substitution
+      substitution = component "substitution" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/substitution
+      }
+      // trace: frontend/src/core/testimony
+      testimony = component "testimony" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/testimony
+      }
+      // trace: frontend/src/core/testimony-movement
+      testimonyMovement = component "testimony-movement" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/testimony-movement
+      }
+      // trace: frontend/src/core/user
+      user = component "user" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/user
+      }
+      // trace: frontend/src/core/workflow
+      workflow = component "workflow" {
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core/workflow
+      }
+    }
+
+    ui.loginPage -> core.auth "caso de uso de login"
+    core.auth -> adapters.authGateway "puerto HTTP"
+    adapters.authGateway -[http]-> edge.bff "POST /api/v1/users/..."
+    ui.managementPage -> core.management "alta, archivo y espera"
+    core.management -> adapters.managementGateway "puerto HTTP"
+    adapters.managementGateway -[http]-> edge.bff "POST y PUT /api/v1"
+    ui.reportsPage -> core.protocolReport "pide el informe"
+    core.protocolReport -> adapters.reportGateway "bytes"
+    adapters.reportGateway -[http]-> edge.bff "GET /api/v1/reports"
+    edge.bff -[http]-> notaire.backend "BACKEND_URL"
+    edge.otlp -[telemetry]-> infrastructure.otelCollector "Reenvía las trazas del navegador"
+  }
+}

@@ -114,7 +114,9 @@ export default function RepoLensPage() {
         <p className="mt-3 font-mono text-sm text-slate-900 dark:text-slate-100">repolens {release.version}</p>
         <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
           {release.highlights.map((line) => (
-            <li key={line}>{line}</li>
+            <li key={line}>
+              <T text={line} />
+            </li>
           ))}
         </ul>
       </RevealSection>

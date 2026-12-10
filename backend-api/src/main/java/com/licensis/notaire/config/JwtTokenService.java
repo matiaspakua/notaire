@@ -25,7 +25,7 @@ public class JwtTokenService {
     @Value("${jwt.secret}")
     private String secretKey;
 
-    @Value("${jwt.expiration-ms:86400000}")
+    @Value("${jwt.expiration-ms:43200000}")
     private long expirationMs;
 
     @PostConstruct

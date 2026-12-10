@@ -1,8 +1,10 @@
-// Unit tests for the LikeC4 computed view -> Mermaid conversion (#2483). Run: node --test scripts/
+// Unit tests for the LikeC4 computed view -> Mermaid conversion (#2483).
+// Run: node --test scripts/mermaid.test.mjs
+// Node 22 rejects `node --test scripts/` (a directory) with MODULE_NOT_FOUND (#2530).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { toMermaid, mermaidId } from "./mermaid.mjs";
+import { mergedRelationOrder, toMermaid, mermaidId } from "./mermaid.mjs";
 
 const node = (id, extra = {}) => ({
   id,
@@ -109,6 +111,21 @@ test("labels never carry characters that break Mermaid", () => {
   const out = toMermaid(elementView([node("a", { title: 'Say "hi"; bye' }), node("b")], [edge("a", "b", "x; y")]));
   assert.doesNotMatch(out, /;/);
   assert.match(out, /Say 'hi', bye/);
+});
+
+test("equal-depth merged relations follow source id, not the checkout-hashed relationship id", () => {
+  const backend = {
+    source: { id: "notaire.backend" },
+    target: { id: "observability.otelCollector" },
+    title: "OTLP traces",
+  };
+  const frontend = {
+    source: { id: "notaire.frontend" },
+    target: { id: "observability.otelCollector" },
+    title: "Browser traces via /api/otlp",
+  };
+  assert.ok(mergedRelationOrder(backend, frontend) < 0);
+  assert.ok(mergedRelationOrder(frontend, backend) > 0);
 });
 
 test("merged edges show the first relation and how many more", () => {

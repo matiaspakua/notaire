@@ -93,7 +93,7 @@ Bruno API collection (`backend-api/api-test/`) — not just the legacy
 `testing/integration/http/` cURL suite, which `--full` also still runs as an extra local
 smoke check with no corresponding CI job.
 
-`--full` also runs the database V&V suite (`bash testing/scripts/run.sh database`, Docker only, no
+`--full` also runs the database V&V suite (`bash "$NOTAIRE_TESTING_ROOT/scripts/run.sh" database`, Docker only, no
 running stack needed), the local mirror of `.github/workflows/database-vv.yml`.
 
 `bash workspace/sdlc/preflight.sh` (without `--fast`) also runs three report-only

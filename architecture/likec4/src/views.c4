@@ -1,0 +1,336 @@
+// Vistas. Los id son estables: el sitio y el chequeo de deriva los nombran.
+
+views {
+  style element.tag = #todo {
+    color muted
+    border dotted
+  }
+  style element.tag = #planned {
+    color muted
+    border dotted
+  }
+  style element.tag = #finding {
+    color red
+    border dashed
+  }
+
+  view index {
+    title "Paisaje"
+    description "Repos del split: producto, infraestructura, seguridad, pruebas y la fábrica con RepoLens."
+    include
+      notary, clerk, admin, operator, agent,
+      notaire, infrastructure, notaireSecurity, notaireTesting,
+      aiSdlc, repolens, github, localModel
+  }
+
+  view context {
+    title "Contexto del sistema"
+    description "Quién usa Notaire en runtime y de qué sistemas externos depende. La fábrica no corre dentro del producto."
+    include
+      notary, clerk, admin, operator,
+      notaire, infrastructure, github, localModel,
+      notaireSecurity, notaireTesting
+  }
+
+  view containers of notaire {
+    title "Contenedores"
+    description "Bloques de runtime de Notaire y la observabilidad que los rodea."
+    include
+      *,
+      notary, clerk, admin,
+      infrastructure.otelCollector, infrastructure.prometheus, infrastructure.grafana,
+      localModel
+    exclude
+      notaire.docsModule, notaire.contractsModule, notaire.workspaceModule,
+      notaire.suites, notaire.threats,
+      aiSdlc, repolens, notaireTesting, notaireSecurity
+  }
+
+  view backend of notaire.backend {
+    title "Backend"
+    description "Capas del hexágono y los casos de uso."
+    include
+      *,
+      notaire.frontend.edge.bff,
+      notaire.database
+  }
+
+  view modManagement {
+    title "Componentes: gestión"
+    description "Alta completa, carpeta y archivo. CU02, CU16 y CU85."
+    include
+      clerk,
+      notaire.frontend.ui.managementPage,
+      notaire.frontend.core.management,
+      notaire.frontend.adapters.managementGateway,
+      notaire.frontend.edge.bff,
+      notaire.backend.inbound.managementController,
+      notaire.backend.inbound.folderController,
+      notaire.backend.application.slices.management,
+      notaire.backend.application.slices.procedure,
+      notaire.backend.application.slices.workflow,
+      notaire.backend.application.slices.history,
+      notaire.backend.outbound.managementOps,
+      notaire.backend.outbound.archiveDebt,
+      notaire.backend.outbound.folderService,
+      notaire.database
+  }
+
+  view modPeople {
+    title "Componentes: personas y usuarios"
+    description "Persona, usuario, identificación y MFA."
+    include
+      admin, notary,
+      notaire.frontend.core.person,
+      notaire.frontend.core.user,
+      notaire.frontend.core.auth,
+      notaire.frontend.core.mfa,
+      notaire.frontend.core.role,
+      notaire.backend.application.slices.person,
+      notaire.backend.application.slices.user,
+      notaire.backend.application.slices.mfa,
+      notaire.backend.application.slices.identification,
+      notaire.backend.inbound.userController,
+      notaire.backend.security,
+      notaire.database
+  }
+
+  view modDocuments {
+    title "Componentes: documentos"
+    description "Documentos presentados, copias, ítems y testimonios."
+    include
+      clerk,
+      notaire.frontend.core.submittedDocument,
+      notaire.frontend.core.documentType,
+      notaire.frontend.core.documentReentry,
+      notaire.frontend.core.copy,
+      notaire.frontend.core.item,
+      notaire.frontend.core.testimony,
+      notaire.backend.application.slices.document,
+      notaire.backend.application.slices.copy,
+      notaire.backend.application.slices.item,
+      notaire.backend.application.slices.testimony,
+      notaire.database
+  }
+
+  view modProtocol {
+    title "Componentes: protocolo"
+    description "Escritura, folio, cuaderno, inmueble y minuta."
+    include
+      notary,
+      notaire.frontend.core.deed,
+      notaire.frontend.core.folio,
+      notaire.frontend.core.notebook,
+      notaire.frontend.core.property,
+      notaire.frontend.core.registrationDraft,
+      notaire.backend.application.slices.deed,
+      notaire.backend.application.slices.folio,
+      notaire.backend.application.slices.notebook,
+      notaire.backend.application.slices.property,
+      notaire.backend.application.slices.registrationdraft,
+      notaire.database
+  }
+
+  view modMoney {
+    title "Componentes: presupuesto y pago"
+    description "Presupuesto, conceptos y pagos."
+    include
+      clerk,
+      notaire.frontend.core.budget,
+      notaire.frontend.core.payment,
+      notaire.frontend.core.concept,
+      notaire.backend.application.slices.budget,
+      notaire.backend.application.slices.payment,
+      notaire.backend.application.slices.concept,
+      notaire.database
+  }
+
+  view modReports {
+    title "Componentes: informes PDF"
+    description "Del botón en Informes hasta PDFBox. CU24 y el resto de GET /api/v1/reports."
+    include
+      notary,
+      notaire.frontend.ui.reportsPage,
+      notaire.frontend.core.protocolReport,
+      notaire.frontend.adapters.reportGateway,
+      notaire.frontend.edge.bff,
+      notaire.backend.inbound.reportController,
+      notaire.backend.application.slices.report,
+      notaire.backend.outbound.reportService,
+      notaire.backend.outbound.pdfBox,
+      notaire.database
+  }
+
+  view modAuth {
+    title "Componentes: autenticación"
+    description "Cookie httpOnly, JWT, cupo, MFA y revocación. CU84."
+    include
+      notary,
+      notaire.frontend.ui.loginPage,
+      notaire.frontend.edge.proxy,
+      notaire.frontend.edge.bff,
+      notaire.frontend.adapters.authGateway,
+      notaire.frontend.core.auth,
+      notaire.backend.inbound.userController,
+      notaire.backend.security.*,
+      notaire.backend.outbound.totpCipher,
+      notaire.database
+  }
+
+  view frontend of notaire.frontend {
+    title "Frontend"
+    description "Borde, páginas, adaptadores HTTP y contextos del núcleo."
+    include
+      *,
+      notaire.backend,
+      notary
+  }
+
+  view security {
+    title "Seguridad"
+    description "Límites de confianza, controles y los artefactos STRIDE, LINDDUN y Threat Dragon. CU78."
+    include
+      notary,
+      trust.*,
+      notaire.ingress,
+      notaire.frontend.edge.*,
+      notaire.backend.security.*,
+      notaire.backend.outbound.totpCipher,
+      notaire.threats.*,
+      notaireSecurity.catalog,
+      notaire.database
+  }
+
+  view testing {
+    title "Pruebas"
+    description "Qué suite ejercita qué contenedor. CU76."
+    include
+      notaire.suites.*,
+      notaireTesting.*,
+      infrastructure.k6,
+      notaire.frontend,
+      notaire.backend,
+      notaire.database,
+      notaire.ingress,
+      github.pages
+  }
+
+  view factory {
+    title "Fábrica AI SDLC"
+    description "El kit, el perfil de Notaire y RepoLens. El CLI aisdlc, aisdlc serve, el tablero y el índice de RepoLens salen del código de los submódulos."
+    include
+      agent,
+      aiSdlc.*,
+      repolens.*,
+      github.issues,
+      notaire,
+      localModel
+  }
+
+  dynamic view loginJwt {
+    title "Login, JWT y revocación"
+    description "POST /api/v1/users/login, el segundo factor si la política lo pide, la cookie httpOnly y el logout que revoca el JWT. CU84."
+    notary -> notaire.frontend.ui.loginPage "Usuario y contraseña"
+    notaire.frontend.ui.loginPage -> notaire.frontend.adapters.authGateway "login()"
+    notaire.frontend.adapters.authGateway -> notaire.frontend.edge.bff "POST /api/v1/users/login"
+    notaire.frontend.edge.bff -> notaire.backend.inbound.userController "Reenvía el cuerpo"
+    notaire.backend.inbound.userController -> notaire.backend.security.mfaGate "Credenciales"
+    notaire.backend.security.mfaGate -> notaire.backend.security.lockout "Intentos y contraseña"
+    notaire.backend.security.mfaGate -> notaire.backend.outbound.totpCipher "Si hay TOTP, descifra y verifica"
+    notaire.backend.inbound.userController -> notaire.backend.security.authCookie "Set-Cookie httpOnly y JWT en el JSON"
+    notaire.backend.security.jwtFilter -> notaire.backend.security.tokenRevocation "Cada pedido posterior consulta revoked_tokens"
+    notary -> notaire.frontend.edge.bff "POST /api/v1/users/logout"
+    notaire.frontend.edge.bff -> notaire.backend.inbound.userController "Logout"
+    notaire.backend.inbound.userController -> notaire.backend.security.tokenRevocation "Revoca el JWT"
+    notaire.backend.security.tokenRevocation -> notaire.database "INSERT revoked_tokens"
+    notaire.backend.inbound.userController -> notaire.backend.security.authCookie "Borra la cookie"
+  }
+
+  dynamic view createManagement {
+    title "Alta de gestión"
+    description "La pantalla confirma el caso completo: gestión, trámite y carpeta Activa. El POST /managements sin complete-case no crea carpeta."
+    clerk -> notaire.frontend.ui.managementPage "Confirma el caso"
+    notaire.frontend.ui.managementPage -> notaire.frontend.core.management "caso de uso"
+    notaire.frontend.core.management -> notaire.frontend.adapters.managementGateway "POST /managements/complete-case"
+    notaire.frontend.adapters.managementGateway -> notaire.frontend.edge.bff "Con la cookie"
+    notaire.frontend.edge.bff -> notaire.backend.security.jwtFilter "Reenvía"
+    notaire.backend.security.jwtFilter -> notaire.backend.security.rateLimit "Token vigente"
+    notaire.backend.security.rateLimit -> notaire.backend.security.moduleAuthz "Dentro del cupo"
+    notaire.backend.security.moduleAuthz -> notaire.backend.inbound.managementController "Módulo concedido"
+    notaire.backend.inbound.managementController -> notaire.backend.application.slices.management "createCompleteCase"
+    notaire.backend.application.slices.management -> notaire.backend.outbound.managementOps "Valida y persiste"
+    notaire.backend.outbound.managementOps -> notaire.backend.outbound.folderService "generateFolderForProcedure, estado Activa"
+    notaire.backend.outbound.folderService -> notaire.database "INSERT de la carpeta"
+  }
+
+  dynamic view archiveOnHold {
+    title "Archivo con carpeta en espera"
+    description "Poner la carpeta en espera es otro pedido. Archivar sin confirmar choca si queda alguna en Espera. Confirmar archiva la gestión y todas las carpetas. CU16 y CU85."
+    clerk -> notaire.frontend.ui.managementPage "Pone la carpeta en espera"
+    notaire.frontend.ui.managementPage -> notaire.frontend.adapters.managementGateway "PUT /procedure-folders/{id}/wait"
+    notaire.frontend.adapters.managementGateway -> notaire.backend.inbound.folderController "Motivo"
+    notaire.backend.inbound.folderController -> notaire.backend.application.slices.procedure "putOnHold"
+    notaire.backend.application.slices.procedure -> notaire.backend.outbound.folderService "Estado Espera"
+    clerk -> notaire.frontend.ui.managementPage "Archiva sin confirmar"
+    notaire.frontend.ui.managementPage -> notaire.backend.inbound.managementController "POST /managements/{id}/archive?confirmado=false"
+    notaire.backend.inbound.managementController -> notaire.backend.outbound.archiveDebt "Hay una carpeta en Espera: conflicto"
+    clerk -> notaire.frontend.ui.managementPage "Archiva confirmando"
+    notaire.frontend.ui.managementPage -> notaire.backend.inbound.managementController "confirmado=true"
+    notaire.backend.inbound.managementController -> notaire.backend.outbound.archiveDebt "Transición a Archivada"
+    notaire.backend.outbound.archiveDebt -> notaire.backend.outbound.folderService "Todas las carpetas pasan a Archivada"
+    notaire.backend.outbound.archiveDebt -> notaire.database "Guarda gestión y carpetas"
+  }
+
+  dynamic view pdfReport {
+    title "Informe PDF"
+    description "El libro de índices (CU24) usa el mismo camino que el resto de GET /api/v1/reports: ReportService y PDFBox."
+    notary -> notaire.frontend.ui.reportsPage "Pide el libro de índices"
+    notaire.frontend.ui.reportsPage -> notaire.frontend.core.protocolReport "caso de uso"
+    notaire.frontend.core.protocolReport -> notaire.frontend.adapters.reportGateway "GET /api/v1/reports/index-book"
+    notaire.frontend.adapters.reportGateway -> notaire.frontend.edge.bff "Pide los bytes"
+    notaire.frontend.edge.bff -> notaire.backend.security.jwtFilter "Cookie"
+    notaire.backend.security.jwtFilter -> notaire.backend.inbound.reportController "Autenticado"
+    notaire.backend.inbound.reportController -> notaire.backend.application.slices.report "GenerateReportsUseCase"
+    notaire.backend.application.slices.report -> notaire.backend.outbound.reportService "Arma el documento"
+    notaire.backend.outbound.reportService -> notaire.database "Lee folios y escrituras"
+    notaire.backend.outbound.reportService -> notaire.backend.outbound.pdfBox "Render PDFBox"
+    notaire.backend.outbound.pdfBox -> notaire.frontend.ui.reportsPage "application/pdf"
+  }
+
+  dynamic view intentLoop {
+    title "Bucle de intención con RepoLens"
+    description "Issue, Gate 1, retrieval con RepoLens, test que falla, preflight y pull request."
+    agent -> github.issues "Abre o toma el Issue con su caso de uso"
+    agent -> aiSdlc.openspec "Gate 1: propuesta, specs, diseño y tareas"
+    agent -> repolens.cli "search si no conoce el símbolo; impact para callers"
+    repolens.cli -> notaire "Lee el worktree y devuelve archivos"
+    agent -> notaire.backend "Escribe el test que falla y después el código"
+    agent -> aiSdlc.preflight "preflight.sh antes del push"
+    aiSdlc.preflight -> github.actions "El pull request espera checks. El CI de producto corre en el tag"
+    agent -> aiSdlc.evidence "La corrida queda en el ledger"
+  }
+
+  deployment view dev {
+    title "Despliegue: desarrollo"
+    description "docker-compose.yml más el compose de observabilidad."
+    include dev.**
+  }
+
+  deployment view prod {
+    title "Despliegue: producción"
+    description "docker-compose.prod.yml. El proxy es el único puerto publicado."
+    include prod.**
+  }
+
+  deployment view staging {
+    title "Despliegue: staging"
+    description "Kustomize, overlay staging, namespace notaire."
+    include staging.**
+  }
+
+  deployment view cloud {
+    title "Despliegue: Cursor Cloud"
+    description "docker-compose.cloud.yml. Red del host para Docker anidado."
+    include cloud.**
+  }
+}

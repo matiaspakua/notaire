@@ -102,6 +102,8 @@ const FACTORY_PAGES: Record<string, { en: string; es: string; summaryEs: string 
   "/docs/business/": { en: "Business", es: "Negocio", summaryEs: "Requisitos, casos de uso, actores y manuales." },
   "/docs/modules/": { en: "Modules", es: "Módulos", summaryEs: "Dueños y límites de cada módulo." },
   "/docs/architecture/": { en: "Architecture", es: "Arquitectura", summaryEs: "Contexto del sistema, cada ADR y el SAD." },
+  "/docs/architecture/model/": { en: "Architecture model", es: "Modelo de arquitectura", summaryEs: "El modelo LikeC4 del sistema, cada vista y los hallazgos." },
+  "/docs/architecture/code/": { en: "Architecture as code", es: "Arquitectura como código", summaryEs: "El modelo LikeC4 de todo el sistema después del split, con los flujos." },
   "/docs/hexagonal/": { en: "Hexagonal architecture", es: "Arquitectura hexagonal", summaryEs: "Puertos, adaptadores y casos de uso." },
   "/docs/database/": { en: "Database & Flyway", es: "Base de datos y Flyway", summaryEs: "El esquema PostgreSQL versionado por Flyway." },
   "/docs/api/": { en: "API contract & Bruno", es: "Contrato de API y Bruno", summaryEs: "El contrato OpenAPI y la suite Bruno." },

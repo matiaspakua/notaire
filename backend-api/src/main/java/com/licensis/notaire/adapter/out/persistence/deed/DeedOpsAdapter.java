@@ -138,6 +138,8 @@ public class DeedOpsAdapter implements DeedOpsPort {
         deed.setDateRegistration(command.dateRegistration());
         deed.setRegistrationEntryNumber(command.registrationEntryNumber());
         deed.setNotes(command.notes());
+        // Transient input. Numbering validation reads it inside save, before linkFolio.
+        deed.setIdFolio(command.idFolio());
     }
 
     private void linkFolio(Deed deed, Integer idFolio) {

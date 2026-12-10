@@ -13,6 +13,9 @@ TESTING = ROOT / "testing"
 PIN = re.compile(
     r"uses:\s*matiaspakua/notaire-testing/\.github/workflows/(e2e|database-vv)\.yml@[0-9a-f]{7,40}"
 )
+# Peeled commit of tag testing-v1.1.0.
+PIN_SHA = "769896822a658bd5d87a8b0b91054977ca617a6c"
+OLD_SHA = "1d7e6a19c99eff084b76b068f4a9c7bb6197168b"
 
 
 class TestingWorkflowPinTest(unittest.TestCase):
@@ -22,6 +25,8 @@ class TestingWorkflowPinTest(unittest.TestCase):
             self.assertIsNotNone(PIN.search(text), f"{path.name} must pin notaire-testing by SHA")
             self.assertIn("app-ref:", text)
             self.assertIn("testing-ref:", text)
+            self.assertIn(PIN_SHA, text)
+            self.assertNotIn(OLD_SHA, text)
 
     def test_local_testing_tree_is_stub_only(self) -> None:
         self.assertTrue((TESTING / "README.md").is_file())

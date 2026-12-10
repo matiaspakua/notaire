@@ -74,7 +74,7 @@ class WiringTest(unittest.TestCase):
         self.assertIn("ai-sdlc-framework", modules)
         self.assertEqual("framework/ai-sdlc", modules["ai-sdlc-framework"]["path"])
 
-    def test_framework_is_submodule_pinned_to_aisdlc_v1_1_0(self):
+    def test_framework_is_submodule_pinned_to_owner_approved_main(self):
         import configparser
         import subprocess
 
@@ -85,20 +85,23 @@ class WiringTest(unittest.TestCase):
         paths = {parser[s].get("path"): parser[s].get("url") for s in parser.sections()}
         self.assertIn("framework/ai-sdlc", paths)
         self.assertIn("draclab/ai_sdlc", paths["framework/ai-sdlc"])
-        mode = subprocess.check_output(
+        recorded = subprocess.check_output(
             ["git", "ls-files", "-s", "framework/ai-sdlc"],
             cwd=REPO_ROOT,
             text=True,
-        ).split()[0]
-        self.assertEqual("160000", mode)
-        version = (KIT / "aisdlc" / "__init__.py").read_text(encoding="utf-8")
-        self.assertIn('__version__ = "1.1.0"', version)
-        tags = subprocess.check_output(
-            ["git", "describe", "--tags", "--exact-match"],
+        ).split()
+        self.assertEqual("160000", recorded[0])
+        # main tip that reports 1.2.0 and includes ai_sdlc#1. No git tag exists for it.
+        expected = "47d0f074a8c1d0b58ea4e324ca974e328090aded"
+        self.assertEqual(expected, recorded[1])
+        checked_out = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"],
             cwd=KIT,
             text=True,
         ).strip()
-        self.assertEqual("aisdlc-v1.1.0", tags)
+        self.assertEqual(expected, checked_out)
+        version = (KIT / "aisdlc" / "__init__.py").read_text(encoding="utf-8")
+        self.assertIn('__version__ = "1.2.0"', version)
 
     def test_profile_declares_signal_stage(self):
         """#2159: cheap signal stage = ratchet + skills so preflight can record evidence."""

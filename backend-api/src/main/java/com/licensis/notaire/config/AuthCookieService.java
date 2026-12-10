@@ -22,7 +22,7 @@ public class AuthCookieService {
     @Value("${auth.cookie.secure:false}")
     private boolean secure;
 
-    @Value("${auth.cookie.max-age-seconds:86400}")
+    @Value("${auth.cookie.max-age-seconds:43200}")
     private long maxAgeSeconds;
 
     public String cookieName() {

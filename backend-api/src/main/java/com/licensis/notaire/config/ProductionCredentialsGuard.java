@@ -1,6 +1,8 @@
 package com.licensis.notaire.config;
 
 import jakarta.annotation.PostConstruct;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -12,6 +14,7 @@ import java.util.Set;
 @Component
 public class ProductionCredentialsGuard {
 
+    private static final Logger log = LoggerFactory.getLogger(ProductionCredentialsGuard.class);
     private static final String PRODUCTION_ENVIRONMENT = "production";
     private static final String INSECURE_DEFAULT_VALUE = "admin";
     private static final int MIN_ACTUATOR_PASSWORD_LENGTH = 16;
@@ -56,6 +59,10 @@ public class ProductionCredentialsGuard {
     @Value("${postgres.exporter.password:}")
     private String exporterPassword;
 
+    /** ADR-032 default stays OPTIONAL. Production should set ENFORCE (#1640 option A). */
+    @Value("${notaire.mfa.policy:OPTIONAL}")
+    private String mfaPolicy;
+
     @PostConstruct
     public void validateCredentials() {
         if (!PRODUCTION_ENVIRONMENT.equalsIgnoreCase(environment)) {
@@ -79,6 +86,15 @@ public class ProductionCredentialsGuard {
             throw new IllegalStateException(
                     "Insecure credentials detected in production: " + String.join(", ", insecureProperties)
                     + ". Set private values before starting the application in this environment.");
+        }
+        warnIfMfaNotEnforced();
+    }
+
+    private void warnIfMfaNotEnforced() {
+        if (mfaPolicy == null || "OPTIONAL".equalsIgnoreCase(mfaPolicy.trim()) || "OFF".equalsIgnoreCase(mfaPolicy.trim())) {
+            log.warn("Production MFA policy is {}. Set NOTAIRE_MFA_POLICY=ENFORCE so ADMIN and NOTARY must enrol. "
+                    + "OPTIONAL is the upgrade-safe default and does not require a second factor.",
+                    mfaPolicy == null ? "OPTIONAL" : mfaPolicy.trim());
         }
     }
 

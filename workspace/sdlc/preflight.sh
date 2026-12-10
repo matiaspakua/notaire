@@ -98,6 +98,8 @@ e2e eslint                      UI E2E Tests (Playwright)        playwright-e2e.
 pages typecheck/lint/vitest     Pages build, tests and links     pages-ci.yml       (BLOCKING; #1970)
 pages build + link check        Pages build, tests and links     pages-ci.yml       (BLOCKING; #1970)
 pages playwright + axe  (--full) Pages build, tests and links    pages-ci.yml       (needs Chromium; #1970)
+architecture drift              Pages build                      pages-ci.yml       (BLOCKING; #2531)
+whole architecture model valid  Pages build                      pages-ci.yml       (BLOCKING; #2531)
 http integration suite (--full) (legacy cURL smoke; no CI job)   n/a
 database v&v suite      (--full) Database V&V                    database-vv.yml    (needs Docker, not the stack)
 playwright e2e          (--full) UI E2E Tests (Playwright)       playwright-e2e.yml
@@ -208,6 +210,10 @@ fi
 # Engineering Constitution: every active OpenSpec change must carry a complete
 # SDLC plan (CONSTITUTION.md §5, §6). Cheap and fails fast, so it runs first.
 run "sdlc plan validation" bash workspace/sdlc/validate-sdlc-plan.sh
+
+# The whole-architecture LikeC4 model (#2531). Drift is a file compare: no npm install.
+run "architecture drift" node architecture/likec4/scripts/drift-check.mjs
+run "architecture drift tests" node --test architecture/likec4/scripts/drift-check.test.mjs
 
 run "product version coherence" python3 workspace/sdlc/check-product-version-coherence.py
 
@@ -484,7 +490,13 @@ if [ ! -d docs/200-architecture/210-architecture-model/node_modules ]; then
     echo "installing the LikeC4 architecture model (npm ci)…"
     (cd docs/200-architecture/210-architecture-model && npm ci) >/dev/null 2>&1 || warn "npm ci failed (architecture model)"
 fi
-run "architecture model generated" bash -c "cd docs/200-architecture/210-architecture-model && node --test scripts/ && npm run check"
+run "architecture model generated" bash -c "cd docs/200-architecture/210-architecture-model && node --test scripts/mermaid.test.mjs && npm run check"
+# The whole-architecture site (#2531) is published under /architecture/.
+if [ ! -d architecture/likec4/node_modules ]; then
+    echo "installing the whole-architecture LikeC4 model (npm ci)…"
+    (cd architecture/likec4 && npm ci) >/dev/null 2>&1 || warn "npm ci failed (architecture/likec4)"
+fi
+run "whole architecture model valid" bash -c "cd architecture/likec4 && npm run validate"
 run "pages typecheck" bash -c "cd github-page && ./node_modules/.bin/tsc --noEmit"
 run "pages eslint" bash -c "cd github-page && ./node_modules/.bin/eslint ."
 if [ "$MODE_FAST" = "0" ]; then
@@ -492,7 +504,7 @@ if [ "$MODE_FAST" = "0" ]; then
     # Match pages-ci.yml (#1985): the export links to /notaire/demo/, so the demo
     # must be built into out/ before check-links runs; the same for /notaire/architecture-model/ (#2483).
     # npm run build (not bare next build) so prebuild refreshes releases.json (#2270).
-    run "pages build + link check" bash -c "cd github-page && npm run build && npm run build:demo && npm run build:model && node scripts/check-links.mjs out"
+    run "pages build + link check" bash -c "cd github-page && npm run build && npm run build:demo && npm run build:model && npm run build:architecture && node scripts/check-links.mjs out"
     if [ "$MODE_FULL" = "1" ]; then
         run "pages playwright + axe" bash -c "cd github-page && ./node_modules/.bin/playwright test"
     else

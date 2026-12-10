@@ -56,7 +56,7 @@ Signing algorithm: **HS256** (HMAC-SHA256).
 ```yaml
 jwt:
   secret: ${JWT_SECRET}
-  expiration-ms: 86400000  # 24 hours
+  expiration-ms: 43200000  # 12 hours (ASVS 3.3.2 / #2547)
 ```
 
 `jwt.secret` has **no default** — the application fails fast at startup
@@ -125,6 +125,10 @@ boolean valid = jwtTokenService.isValid(token);
 `notaire.mfa.policy` (`NOTAIRE_MFA_POLICY`) is `OFF`, `OPTIONAL` (default) or `ENFORCE`. `ENFORCE` also needs
 `NOTAIRE_MFA_ENCRYPTION_KEY` (startup fails without it) and applies to the roles in `notaire.mfa.required-roles`
 (default `ADMIN,NOTARY`). `OFF` is the break-glass switch if locked out.
+
+Production checklist (#1640, ADR-032 decision 8): set `NOTAIRE_MFA_POLICY=ENFORCE`. The shipped default stays
+`OPTIONAL` so an upgrade does not lock out an admin who has not enrolled. In `ENVIRONMENT=production`,
+`ProductionCredentialsGuard` logs a warning when the policy is `OPTIONAL` or `OFF` and does not refuse to start.
 
 After a valid password, `POST /api/v1/users/login` returns one of three bodies:
 

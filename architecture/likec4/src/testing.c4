@@ -1,0 +1,60 @@
+// Qué suite ejercita qué contenedor (CU76).
+// Bruno, JUnit, Vitest y pg-integration se quedan en el producto.
+// Playwright, la integración HTTP y el V&V de base están en notaire-testing.
+
+model {
+  extend notaire {
+    suites = layer "Suites del producto" {
+      // trace: testing
+      description "Viven en este repositorio. El README de testing/ apunta al otro repo para el resto."
+      link https://github.com/matiaspakua/notaire/blob/main/testing/README.md
+
+      junit = suite "JUnit del backend" {
+        technology "JUnit 5"
+        description "Casos de uso, dominio, adaptadores y seguridad, sin levantar el servidor, bajo backend-api/src/test."
+        link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/test/java
+      }
+
+      archunit = suite "Arquitectura" {
+        technology "ArchUnit"
+        description "Reglas del hexágono, ciclos entre casos de uso y el paquete jpa que no puede volver."
+        link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/test/java/com/licensis/notaire/architecture
+      }
+
+      pgIntegration = suite "Integración PostgreSQL" {
+        technology "Spring Boot Test y Testcontainers"
+        description "pg-integration corre contra un PostgreSQL real. Sigue en el producto."
+        link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/test/java/com/licensis/notaire/integration
+      }
+
+      vitest = suite "Vitest" {
+        technology "Vitest y Testing Library"
+        description "Núcleo, adaptadores, páginas y los límites de importación del frontend."
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/tests/unit
+      }
+
+      bruno = suite "Bruno" {
+        technology "Bruno CLI"
+        description "Colección en backend-api/api-test, contrastada con la matriz CU/API."
+        link https://github.com/matiaspakua/notaire/tree/main/backend-api/api-test
+      }
+
+      pagesSmoke = suite "Humo de Pages" {
+        technology "Playwright y axe"
+        description "github-page/e2e recorre el sitio público a 375 y 1280. No es el E2E del producto."
+        link https://github.com/matiaspakua/notaire/tree/main/github-page/e2e
+      }
+    }
+  }
+
+  notaire.suites.junit -[verifies]-> notaire.backend.application "Casos de uso"
+  notaire.suites.archunit -[verifies]-> notaire.backend "Límites del hexágono"
+  notaire.suites.pgIntegration -[verifies]-> notaire.backend "Cadenas de Spring y Flyway"
+  notaire.suites.pgIntegration -[verifies]-> notaire.database "PostgreSQL real"
+  notaire.suites.vitest -[verifies]-> notaire.frontend "Núcleo y UI"
+  notaire.suites.bruno -[verifies]-> notaire.backend "HTTP /api/v1"
+  notaire.suites.pagesSmoke -[verifies]-> github.pages "El sitio publicado"
+  notaireTesting.e2e -[verifies]-> notaire.frontend.ui "Flujos de la escribanía"
+  notaireTesting.httpIntegration -[verifies]-> notaire.backend.security "Login y 401"
+  infrastructure.k6 -[verifies]-> notaire.ingress "Carga"
+}

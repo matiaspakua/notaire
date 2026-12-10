@@ -1,13 +1,20 @@
 {
-  "productVersion": "0.11.0",
-  "train": "v0.11 · Factory evidence & kit-only SDLC (2027-03)",
-  "tag": "v0.11.0",
+  "productVersion": "0.12.0",
+  "train": "v0.12 · Factory kit extraction (2027-03)",
+  "tag": "v0.12.0",
   "components": {
-    "backend": "0.11.0",
-    "frontend": "0.11.0",
+    "backend": "0.12.0",
+    "frontend": "0.12.0",
     "databaseSchema": "55"
   },
   "releases": [
+    {
+      "version": "0.12.0",
+      "date": "2026-12-06",
+      "tag": "v0.12.0",
+      "train": "v0.12 · Factory kit extraction (2027-03)",
+      "url": "https://github.com/matiaspakua/notaire/releases/tag/v0.12.0"
+    },
     {
       "version": "0.11.0",
       "date": "2026-11-23",

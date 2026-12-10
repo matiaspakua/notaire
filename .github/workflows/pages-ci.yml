@@ -79,6 +79,7 @@ jobs:
             github-page/package-lock.json
             frontend/package-lock.json
             docs/200-architecture/210-architecture-model/package-lock.json
+            architecture/likec4/package-lock.json
 
       - name: Install
         run: npm ci
@@ -96,8 +97,16 @@ jobs:
         working-directory: docs/200-architecture/210-architecture-model
         run: |
           npm run validate
-          node --test 'scripts/*.test.mjs'
+          node --test scripts/mermaid.test.mjs
           npm run check
+
+      - name: Install the whole-architecture LikeC4 model
+        working-directory: architecture/likec4
+        run: npm ci
+
+      - name: Whole architecture model is valid
+        working-directory: architecture/likec4
+        run: npm run check
 
       - name: Typecheck
         run: npm run typecheck
@@ -121,6 +130,9 @@ jobs:
 
       - name: Build the LikeC4 architecture site into the export
         run: npm run build:model
+
+      - name: Build the whole-architecture LikeC4 site into the export
+        run: npm run build:architecture
 
       - name: Internal link check
         run: npm run check:links

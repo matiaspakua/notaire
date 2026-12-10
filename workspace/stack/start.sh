@@ -206,8 +206,16 @@ echo -e "${GREEN}✓ Containers cleaned up${NC}\n"
 echo -e "${YELLOW}Step $STEP: Starting Docker Compose services...${NC}"
 STEP=$((STEP + 1))
 
-DC_ARGS="up -d --build"
-$DC_CMD $DC_ARGS
+# `up -d` returns 1 when the frontend's depends_on sees the API unhealthy
+# before Flyway finishes (#2550). restart: unless-stopped can still recover
+# the process. The actuator loop below is the exit condition, not this call.
+set +e
+$DC_CMD up -d --build
+compose_rc=$?
+set -e
+if [ "$compose_rc" -ne 0 ]; then
+    echo -e "${YELLOW}compose up exited $compose_rc. A healthcheck can flip before Flyway finishes; the waits below decide the script exit.${NC}"
+fi
 
 echo -e "${YELLOW}Step $STEP: Waiting for services to be ready...${NC}"
 STEP=$((STEP + 1))
@@ -254,6 +262,10 @@ for i in {1..90}; do
     echo "  Waiting for Backend API... ($i/90)"
     sleep 2
 done
+
+# The first `up` can return before creating the frontend when the API
+# healthcheck flaps (#2550). The API is UP now, so create the frontend.
+$DC_CMD up -d frontend
 
 # Check pgAdmin if enabled
 if [ "$WITH_ADMIN" = true ]; then

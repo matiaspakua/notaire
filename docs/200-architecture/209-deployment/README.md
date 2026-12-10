@@ -259,12 +259,16 @@ only works with the default container names. `workspace/stack/start.sh` defaults
 only for intentional parallel stacks. `docker-compose.prod.yml` and
 `docker-compose.cloud.yml` are not affected.
 
+`docker-compose.cloud.yml` puts the app on the host network. OpenTelemetry then
+uses `http://127.0.0.1:4318/v1/metrics` and `http://127.0.0.1:4318/v1/traces`
+(#2544). The bridge file still defaults to `devsecops-otel-collector`.
+
 ### docker-compose.prod.yml (production entrypoint — issue #1044)
 
 - **Services**: `postgres`, `backend`, `frontend`, `reverse-proxy` (**no pgAdmin**)
 - **Host ports**: only the reverse proxy (`:80`); postgres/backend/frontend stay on the Docker network
 - **Secrets**: required via `${VAR:?...}` — compose fails fast if `.env` is incomplete; no `admin` defaults
-- **MFA and session cookie** (#2488): `NOTAIRE_MFA_ENCRYPTION_KEY` is required (`infra/scripts/ensure-mfa-encryption-key.sh .env` writes one); `NOTAIRE_MFA_POLICY` defaults to `OPTIONAL` (ADR-032); `COOKIE_SECURE` defaults to `true` because TLS terminates in front of the proxy (set `false` only on a plain-HTTP lab). The Kustomize base reads the key from `notaire-secrets`
+- **MFA and session cookie** (#2488): `NOTAIRE_MFA_ENCRYPTION_KEY` is required (`infra/scripts/ensure-mfa-encryption-key.sh .env` writes one); the shipped default of `NOTAIRE_MFA_POLICY` stays `OPTIONAL` (ADR-032) so an upgrade does not lock out an unenrolled admin. Production checklist (#1640): set `NOTAIRE_MFA_POLICY=ENFORCE`. `ProductionCredentialsGuard` warns, and does not refuse to start, when production is left on `OPTIONAL` or `OFF`. `COOKIE_SECURE` defaults to `true` because TLS terminates in front of the proxy (set `false` only on a plain-HTTP lab). The Kustomize base reads the key from `notaire-secrets`
 - **Backend**: `ENVIRONMENT=production` (activates `ProductionCredentialsGuard`); least-privilege env (no Grafana/pgAdmin/exporter credential keys); `SPRING_FLYWAY_BASELINE_ON_MIGRATE=false`
 - **Proxy config**: `infra/deploy/kustomize/base/nginx.conf` — `/` → frontend, `/api/` and `/actuator/` → backend
 - **TLS**: terminate TLS in front of this proxy (or extend the nginx config); see [HTTPS-TLS-RUNBOOK.md](../206-security/HTTPS-TLS-RUNBOOK.md) (#254)

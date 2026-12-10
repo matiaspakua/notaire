@@ -51,6 +51,40 @@ jobs:
         if: steps.release.outputs.pr
         run: git submodule update --init --depth 1 infra security
 
+      # Release Please cannot edit the infra submodule. The coherence gate compares the staging
+      # overlay newTag with the version being cut (run 47649824668: overlay 0.11.0, cut 0.12.0).
+      # Move the gitlink to infrastructure main when that overlay already publishes this version.
+      - name: Pin infra to the staging overlay for this release
+        if: steps.release.outputs.pr
+        run: |
+          set -euo pipefail
+          VERSION="$(jq -r '."."' .release-please-manifest.json)"
+          overlay=infra/deploy/kustomize/overlays/staging/kustomization.yaml
+          read_tag() {
+            grep -E 'newTag:' "$1" | head -1 | sed -E 's/.*newTag:[[:space:]]*([^[:space:]#]+).*/\1/'
+          }
+          current="$(read_tag "$overlay")"
+          if [ "$current" = "$VERSION" ]; then
+            echo "staging overlay already $VERSION"
+            exit 0
+          fi
+          git -C infra fetch --depth 1 https://github.com/matiaspakua/infrastructure.git main
+          git -C infra checkout FETCH_HEAD
+          fetched="$(read_tag "$overlay")"
+          if [ "$fetched" != "$VERSION" ]; then
+            echo "infrastructure main overlay is ${fetched}, release needs ${VERSION}" >&2
+            exit 1
+          fi
+          git add infra
+          if git diff --cached --quiet; then
+            echo "infra gitlink unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(release): pin infra so the staging overlay deploys ${VERSION}" -- infra
+          git push origin HEAD:release-please--branches--main--components--notaire
+
       - name: Sync OpenAPI info.version on the release branch
         if: steps.release.outputs.pr
         run: |

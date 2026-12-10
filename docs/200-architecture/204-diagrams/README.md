@@ -18,7 +18,8 @@ work. The architecture PlantUML files that the model replaced (`architecture-leg
 
 | View | Location |
 |------|----------|
-| Architecture model (14+ views, interactive) | [`210-architecture-model/`](../210-architecture-model/README.md), Pages `/docs/architecture/model/` and `/architecture-model/` |
+| Whole architecture after the repository split (landscape, flows, deployment, security, testing, factory) | [`architecture/likec4/`](../../../architecture/likec4/README.md), Pages `/docs/architecture/code/` and `/architecture/` |
+| Architecture model that feeds the Mermaid copies (ADR-033) | [`210-architecture-model/`](../210-architecture-model/README.md), Pages `/docs/architecture/model/` and `/architecture-model/` |
 | Domain lifecycles (states, sequences, components) | [`CICLO-DE-VIDA.md`](../203-design/CICLO-DE-VIDA.md) |
 | Module ownership / dependencies | [`docs/300-development/MODULE-OWNERSHIP.md`](../../300-development/MODULE-OWNERSHIP.md) |
 
