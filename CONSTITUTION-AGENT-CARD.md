@@ -17,7 +17,9 @@
    required checks are green + `check-heavy-ci.sh` exits 0; the Owner merges
    Constitution, `sdlc-exception` and harness PRs; Workers never merge.
 6. **Archive in the PR (#1623):** a PR archives the OpenSpec change it implements
-   (`openspec archive <c> --yes`) unless the change sets `multi_pr: true`.
+   unless the change sets `multi_pr: true`. One command validates, archives, lints
+   and commits, and it fails on a dangling link to that change (#2503):
+   `python3 workspace/sdlc/finish_openspec_change.py <change> --issue <n> --test <name>`.
 7. **Flyway** is schema source of truth; never edit applied migrations.
 8. **Docs are part of Done**; no secrets in git; design-system tokens on frontend.
 9. **KISS**, bounded **Boy Scout**, and **self-improve while delivering**
