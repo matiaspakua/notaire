@@ -7,10 +7,10 @@ import java.util.Optional;
 import com.licensis.notaire.application.port.out.management.ManagementOpsPort.CompleteCaseView;
 import com.licensis.notaire.application.port.out.management.ManagementOpsPort.ManagementView;
 import com.licensis.notaire.application.port.out.management.ManagementOpsPort.PageResult;
-import com.licensis.notaire.dto.DtoHistorySummary;
-import com.licensis.notaire.dto.DtoManagementCaseSummary;
-import com.licensis.notaire.dto.DtoManagementFinancialSummary;
-import com.licensis.notaire.dto.DtoManagementSummary;
+import com.licensis.notaire.domain.history.HistorySummaryView;
+import com.licensis.notaire.domain.management.ManagementCaseSummaryView;
+import com.licensis.notaire.domain.management.ManagementFinancialSummaryView;
+import com.licensis.notaire.domain.management.ManagementSummaryView;
 
 /**
  * Read-side inbound port for deed managements (issue #1772).
@@ -19,24 +19,24 @@ public interface QueryManagementsUseCase {
 
     PageResult findAll(int page, int size, String sort);
 
-    Optional<DtoManagementSummary> findById(Integer id);
+    Optional<ManagementSummaryView> findById(Integer id);
 
-    Optional<DtoManagementSummary> findByNumber(int number);
+    Optional<ManagementSummaryView> findByNumber(int number);
 
     List<ManagementView> findByClientPersonId(Integer idPerson);
 
-    Optional<DtoHistorySummary> findCurrentStatus(Integer id);
+    Optional<HistorySummaryView> findCurrentStatus(Integer id);
 
     Optional<CompleteCaseView> findCompleteCase(Integer id);
 
-    Optional<List<DtoHistorySummary>> findHistory(Integer id);
+    Optional<List<HistorySummaryView>> findHistory(Integer id);
 
     /** Lightweight status name for transition HTTP mapping. */
     Optional<String> findCurrentStatusName(Integer id);
 
-    DtoManagementCaseSummary getCaseSummary(Integer id);
+    ManagementCaseSummaryView getCaseSummary(Integer id);
 
-    DtoManagementFinancialSummary getFinancialSummary(Integer id);
+    ManagementFinancialSummaryView getFinancialSummary(Integer id);
 
     BigDecimal calculatePendingBalance(Integer id);
 }

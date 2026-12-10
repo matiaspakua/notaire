@@ -29,7 +29,7 @@ import com.licensis.notaire.application.port.in.management.TransitionManagementU
 import com.licensis.notaire.application.port.in.workflow.DocumentReentryUseCase;
 import com.licensis.notaire.application.port.in.workflow.QueryWorkflowTraceUseCase;
 import com.licensis.notaire.application.port.out.management.ManagementOpsPort.CompleteCaseResult;
-import com.licensis.notaire.dto.DtoManagementSummary;
+import com.licensis.notaire.domain.management.ManagementSummaryView;
 import com.licensis.notaire.testing.RequirementCoverage;
 
 @RequirementCoverage({"CU02"})
@@ -82,7 +82,7 @@ class ManagementCreateCompleteCaseControllerTest {
     @Test
     @DisplayName("POST /managements/complete-case returns 201 with the created management summary")
     void shouldCreateCompleteCase() throws Exception {
-        var summary = new DtoManagementSummary(7, 42, "Deed", new Date(), "Draft", 1, "note");
+        var summary = new ManagementSummaryView(7, 42, "Deed", new Date(), "Draft", 1, "note");
         when(manageManagements.createCompleteCase(any())).thenReturn(new CompleteCaseResult.Created(summary));
 
         mockMvc.perform(post("/api/v1/managements/complete-case")
@@ -125,7 +125,7 @@ class ManagementCreateCompleteCaseControllerTest {
     @DisplayName("POST /managements/complete-case returns 200 with an empty body when the port reports Updated")
     void shouldReturnEmptyOkWhenUpdated() throws Exception {
         when(manageManagements.createCompleteCase(any()))
-                .thenReturn(new CompleteCaseResult.Updated(new DtoManagementSummary(1, 1, "x", null, null, 0, null)));
+                .thenReturn(new CompleteCaseResult.Updated(new ManagementSummaryView(1, 1, "x", null, null, 0, null)));
 
         mockMvc.perform(post("/api/v1/managements/complete-case")
                         .contentType(MediaType.APPLICATION_JSON)

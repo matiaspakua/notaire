@@ -4,6 +4,9 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -30,6 +33,10 @@ import com.licensis.notaire.business.Person;
 import com.licensis.notaire.business.Procedure;
 import com.licensis.notaire.business.ProcedureType;
 import com.licensis.notaire.business.Property;
+import com.licensis.notaire.domain.history.HistorySummaryView;
+import com.licensis.notaire.domain.management.ManagementCaseSummaryView;
+import com.licensis.notaire.domain.management.ManagementFinancialSummaryView;
+import com.licensis.notaire.domain.management.ManagementSummaryView;
 import com.licensis.notaire.domain.management.ManagementArchiveConflictException;
 import com.licensis.notaire.exception.NotaireException;
 import com.licensis.notaire.repository.BudgetRepository;
@@ -48,6 +55,25 @@ import com.licensis.notaire.repository.PropertyRepository;
 public class ManagementOpsAdapter implements ManagementOpsPort {
 
     private static final Logger log = LoggerFactory.getLogger(ManagementOpsAdapter.class);
+    private static final ObjectMapper JSON = new ObjectMapper()
+            .registerModule(new JavaTimeModule())
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+
+    static ManagementSummaryView toView(DtoManagementSummary dto) {
+        return JSON.convertValue(dto, ManagementSummaryView.class);
+    }
+
+    static HistorySummaryView toView(DtoHistorySummary dto) {
+        return JSON.convertValue(dto, HistorySummaryView.class);
+    }
+
+    static ManagementCaseSummaryView toView(DtoManagementCaseSummary dto) {
+        return JSON.convertValue(dto, ManagementCaseSummaryView.class);
+    }
+
+    static ManagementFinancialSummaryView toView(DtoManagementFinancialSummary dto) {
+        return JSON.convertValue(dto, ManagementFinancialSummaryView.class);
+    }
 
     private final DeedManagementRepository repository;
     private final HistoryRepository historyRepository;
@@ -259,7 +285,7 @@ public class ManagementOpsAdapter implements ManagementOpsPort {
         saveProcedure(management, deps);
         statusLogService.registerStatus(management, null);
         return new CompleteCaseResult.Created(
-                managementQueryService.findById(management.getIdManagement()).orElseThrow());
+                toView(managementQueryService.findById(management.getIdManagement()).orElseThrow()));
     }
 
     @Override
@@ -291,7 +317,7 @@ public class ManagementOpsAdapter implements ManagementOpsPort {
         }
         registerStatusChangeIfNeeded(management, previousStatusId);
         return new CompleteCaseResult.Updated(
-                managementQueryService.findById(management.getIdManagement()).orElseThrow());
+                toView(managementQueryService.findById(management.getIdManagement()).orElseThrow()));
     }
 
     @Override
@@ -376,14 +402,14 @@ public class ManagementOpsAdapter implements ManagementOpsPort {
 
     @Override
     @Transactional(readOnly = true)
-    public DtoManagementCaseSummary getCaseSummary(Integer id) {
-        return managementCaseSummaryService.getSummary(id);
+    public ManagementCaseSummaryView getCaseSummary(Integer id) {
+        return toView(managementCaseSummaryService.getSummary(id));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public DtoManagementFinancialSummary getFinancialSummary(Integer id) {
-        return managementFinancialSummaryService.getSummary(id);
+    public ManagementFinancialSummaryView getFinancialSummary(Integer id) {
+        return toView(managementFinancialSummaryService.getSummary(id));
     }
 
     @Override
@@ -398,7 +424,9 @@ public class ManagementOpsAdapter implements ManagementOpsPort {
         Sort springSort = parseSort(sort);
         var pageable = PageRequest.of(Math.max(page, 0), size > 0 ? size : 20, springSort);
         var result = managementQueryService.findAll(pageable);
-        return new PageResult(result.getContent(), result.getNumber(), result.getSize(), result.getTotalElements());
+        return new PageResult(
+                result.getContent().stream().map(ManagementOpsAdapter::toView).toList(),
+                result.getNumber(), result.getSize(), result.getTotalElements());
     }
 
     /** Parses {@code property} or {@code property,asc|desc}; default newest-first (#1340). */
@@ -423,14 +451,14 @@ public class ManagementOpsAdapter implements ManagementOpsPort {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<DtoManagementSummary> findById(Integer id) {
-        return managementQueryService.findById(id);
+    public Optional<ManagementSummaryView> findById(Integer id) {
+        return managementQueryService.findById(id).map(ManagementOpsAdapter::toView);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<DtoManagementSummary> findByNumber(int number) {
-        return managementQueryService.findByNumber(number);
+    public Optional<ManagementSummaryView> findByNumber(int number) {
+        return managementQueryService.findByNumber(number).map(ManagementOpsAdapter::toView);
     }
 
     @Override
@@ -443,7 +471,7 @@ public class ManagementOpsAdapter implements ManagementOpsPort {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<DtoHistorySummary> findCurrentStatus(Integer id) {
+    public Optional<HistorySummaryView> findCurrentStatus(Integer id) {
         Optional<DeedManagement> managementOpt = repository.findById(id);
         if (managementOpt.isEmpty()) {
             return Optional.empty();
@@ -452,20 +480,21 @@ public class ManagementOpsAdapter implements ManagementOpsPort {
         if (!historyRows.isEmpty()) {
             return historyRows.stream()
                     .max(HistoryOrder.CHRONOLOGICAL)
-                    .map(HistoryMapper::toDto);
+                    .map(HistoryMapper::toDto)
+                    .map(ManagementOpsAdapter::toView);
         }
         DeedManagement management = managementOpt.get();
         ManagementStatus status = management.getFkIdManagementStatus();
         if (status == null) {
             return Optional.empty();
         }
-        return Optional.of(new DtoHistorySummary(
+        return Optional.of(toView(new DtoHistorySummary(
                 null,
                 new Date(),
                 null,
                 management.getIdManagement(),
                 status.getIdManagementStatus(),
-                status.getName()));
+                status.getName())));
     }
 
     @Override
@@ -497,12 +526,13 @@ public class ManagementOpsAdapter implements ManagementOpsPort {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<List<DtoHistorySummary>> findHistory(Integer id) {
+    public Optional<List<HistorySummaryView>> findHistory(Integer id) {
         if (!repository.existsById(id)) {
             return Optional.empty();
         }
-        List<DtoHistorySummary> history = statusLogService.getHistory(id).stream()
+        List<HistorySummaryView> history = statusLogService.getHistory(id).stream()
                 .map(HistoryMapper::toDto)
+                .map(ManagementOpsAdapter::toView)
                 .toList();
         return Optional.of(history);
     }

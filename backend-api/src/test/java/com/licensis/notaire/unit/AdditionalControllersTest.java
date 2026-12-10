@@ -159,10 +159,12 @@ class AdditionalControllersTest {
                     .setControllerAdvice(new com.licensis.notaire.config.GlobalExceptionHandler())
                     .build();
 
-            var summary = new com.licensis.notaire.dto.DtoManagementSummary(1, 10, "Management", new Date(), null, 0, null);
+            var summary = new com.licensis.notaire.domain.management.ManagementSummaryView(
+                    1, 10, "Management", new Date(), null, 0, null);
             var view = new com.licensis.notaire.application.port.out.management.ManagementOpsPort.ManagementView(
                     1, 10, "Management", new Date(), null, 99, null, null, 0);
-            var history = new com.licensis.notaire.dto.DtoHistorySummary(1, new Date(), null, 1, null, null);
+            var history = new com.licensis.notaire.domain.history.HistorySummaryView(
+                    1, new Date(), null, 1, null, null);
             when(query.findAll(anyInt(), anyInt(), any()))
                     .thenReturn(new com.licensis.notaire.application.port.out.management.ManagementOpsPort.PageResult(
                             List.of(summary), 0, 20, 1));
