@@ -4,9 +4,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.licensis.notaire.adapter.in.web.audit.AuditRecordController;
 import com.licensis.notaire.application.port.in.audit.QueryAuditRecordsUseCase;
 import com.licensis.notaire.application.port.out.audit.AuditRecordOpsPort.PageResult;
-import com.licensis.notaire.dto.DtoPerson;
-import com.licensis.notaire.dto.DtoAuditRecord;
-import com.licensis.notaire.dto.DtoUser;
+import com.licensis.notaire.domain.audit.AuditRecordView;
+import com.licensis.notaire.domain.audit.AuditRecordView.PersonView;
+import com.licensis.notaire.domain.audit.AuditRecordView.UserView;
 import com.licensis.notaire.business.AuditRecord;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -47,7 +47,7 @@ class AuditRecordControllerTest {
 
     private MockMvc mockMvc;
     private ObjectMapper objectMapper;
-    private DtoAuditRecord sampleDto;
+    private AuditRecordView sampleView;
     private AuditRecord sampleEntity;
 
     @BeforeEach
@@ -56,24 +56,12 @@ class AuditRecordControllerTest {
         mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
         objectMapper = new ObjectMapper();
 
-        DtoPerson person = new DtoPerson();
-        person.setId(10);
-        person.setFirstName("Admin");
-        person.setLastName("System");
-
-        DtoUser user = new DtoUser();
-        user.setIdUser(1);
-        user.setName("admin");
-        user.setType("Escribano");
-        user.setStatus(true);
-        user.setPersons(person);
-
-        sampleDto = new DtoAuditRecord();
-        sampleDto.setIdAuditRecord(100);
-        sampleDto.setOperationDetail("Listing query of deeds");
-        sampleDto.setModule("Deeds");
-        sampleDto.setDate(new Date());
-        sampleDto.setUsers(user);
+        sampleView = new AuditRecordView(
+                100,
+                "Listing query of deeds",
+                "Deeds",
+                new Date(),
+                new UserView(1, "admin", "Escribano", true, new PersonView(10, "Admin", "System")));
 
         sampleEntity = new AuditRecord();
         sampleEntity.setIdAuditRecord(100);
@@ -82,14 +70,14 @@ class AuditRecordControllerTest {
         sampleEntity.setDate(new Date());
     }
 
-    private PageResult pageOf(DtoAuditRecord dto) {
-        return new PageResult(List.of(dto), 0, 20, 1, 1, true, true);
+    private PageResult pageOf(AuditRecordView view) {
+        return new PageResult(List.of(view), 0, 20, 1, 1, true, true);
     }
 
     @Test
     @DisplayName("Should return a list of DTOs without pagination params")
     void shouldReturnFlatListWhenNoPaginationParams() throws Exception {
-        when(queryAuditRecords.findAll()).thenReturn(List.of(sampleDto));
+        when(queryAuditRecords.findAll()).thenReturn(List.of(sampleView));
 
         mockMvc.perform(get("/api/v1/audit-log"))
                 .andExpect(status().isOk())
@@ -103,7 +91,7 @@ class AuditRecordControllerTest {
     @Test
     @DisplayName("Should return a paginated response when page parameter is provided")
     void shouldReturnPagedResponseWhenPageProvided() throws Exception {
-        when(queryAuditRecords.search(isNull(), isNull(), isNull(), isNull(), eq(0), eq(20), anyString())).thenReturn(pageOf(sampleDto));
+        when(queryAuditRecords.search(isNull(), isNull(), isNull(), isNull(), eq(0), eq(20), anyString())).thenReturn(pageOf(sampleView));
 
         mockMvc.perform(get("/api/v1/audit-log?page=0&size=20"))
                 .andExpect(status().isOk())
@@ -119,7 +107,7 @@ class AuditRecordControllerTest {
     @Test
     @DisplayName("Should filter by module when module param is set with pagination")
     void shouldFilterByModuleWhenParamSet() throws Exception {
-        when(queryAuditRecords.search(eq("Deeds"), isNull(), isNull(), isNull(), eq(0), eq(20), anyString())).thenReturn(pageOf(sampleDto));
+        when(queryAuditRecords.search(eq("Deeds"), isNull(), isNull(), isNull(), eq(0), eq(20), anyString())).thenReturn(pageOf(sampleView));
 
         mockMvc.perform(get("/api/v1/audit-log?page=0&size=20&module=Deeds"))
                 .andExpect(status().isOk())
@@ -132,7 +120,7 @@ class AuditRecordControllerTest {
     @Test
     @DisplayName("Should filter by idUser when idUser param is set with pagination")
     void shouldFilterByIdUserWhenParamSet() throws Exception {
-        when(queryAuditRecords.search(isNull(), eq(1), isNull(), isNull(), eq(0), eq(20), anyString())).thenReturn(pageOf(sampleDto));
+        when(queryAuditRecords.search(isNull(), eq(1), isNull(), isNull(), eq(0), eq(20), anyString())).thenReturn(pageOf(sampleView));
 
         mockMvc.perform(get("/api/v1/audit-log?page=0&size=20&idUser=1"))
                 .andExpect(status().isOk())
@@ -144,7 +132,7 @@ class AuditRecordControllerTest {
     @Test
     @DisplayName("Should return the audit record by id when found")
     void shouldReturnRecordByIdWhenFound() throws Exception {
-        when(queryAuditRecords.findById(100)).thenReturn(Optional.of(sampleDto));
+        when(queryAuditRecords.findById(100)).thenReturn(Optional.of(sampleView));
 
         mockMvc.perform(get("/api/v1/audit-log/100"))
                 .andExpect(status().isOk())
@@ -163,7 +151,7 @@ class AuditRecordControllerTest {
     @Test
     @DisplayName("Should return audit records by user id")
     void shouldReturnRecordsByUserId() throws Exception {
-        when(queryAuditRecords.findByUserId(1)).thenReturn(List.of(sampleDto));
+        when(queryAuditRecords.findByUserId(1)).thenReturn(List.of(sampleView));
 
         mockMvc.perform(get("/api/v1/audit-log/user/1"))
                 .andExpect(status().isOk())
@@ -211,7 +199,7 @@ class AuditRecordControllerTest {
     @Test
     @DisplayName("Should fall back to default sort on invalid sort parameter")
     void shouldFallBackToDefaultSortOnInvalidParameter() throws Exception {
-        when(queryAuditRecords.search(isNull(), isNull(), isNull(), isNull(), eq(0), eq(20), anyString())).thenReturn(pageOf(sampleDto));
+        when(queryAuditRecords.search(isNull(), isNull(), isNull(), isNull(), eq(0), eq(20), anyString())).thenReturn(pageOf(sampleView));
 
         mockMvc.perform(get("/api/v1/audit-log?page=0&size=20&sort=date,unknown"))
                 .andExpect(status().isOk());
@@ -220,7 +208,7 @@ class AuditRecordControllerTest {
     @Test
     @DisplayName("Should accept negative page or zero size and normalize")
     void shouldNormalizeInvalidPaginationValues() throws Exception {
-        when(queryAuditRecords.search(isNull(), isNull(), isNull(), isNull(), eq(0), eq(20), anyString())).thenReturn(pageOf(sampleDto));
+        when(queryAuditRecords.search(isNull(), isNull(), isNull(), isNull(), eq(0), eq(20), anyString())).thenReturn(pageOf(sampleView));
 
         mockMvc.perform(get("/api/v1/audit-log?page=-1&size=0"))
                 .andExpect(status().isOk());

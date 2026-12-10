@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.licensis.notaire.application.port.in.audit.QueryAuditRecordsUseCase;
 import com.licensis.notaire.application.port.out.audit.AuditRecordOpsPort;
 import com.licensis.notaire.application.port.out.audit.AuditRecordOpsPort.PageResult;
-import com.licensis.notaire.dto.DtoAuditRecord;
+import com.licensis.notaire.domain.audit.AuditRecordView;
 
 /**
  * Read-side use case for audit records — TX lives here, not on the controller (issue #578).
@@ -26,7 +26,7 @@ public class AuditRecordQueryUseCaseService implements QueryAuditRecordsUseCase 
 
     @Override
     @Transactional(readOnly = true)
-    public List<DtoAuditRecord> findAll() {
+    public List<AuditRecordView> findAll() {
         return ops.findAll();
     }
 
@@ -39,13 +39,13 @@ public class AuditRecordQueryUseCaseService implements QueryAuditRecordsUseCase 
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<DtoAuditRecord> findById(Integer id) {
+    public Optional<AuditRecordView> findById(Integer id) {
         return ops.findById(id);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<DtoAuditRecord> findByUserId(Integer idUser) {
+    public List<AuditRecordView> findByUserId(Integer idUser) {
         return ops.findByUserId(idUser);
     }
 }
