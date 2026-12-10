@@ -19,6 +19,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.licensis.notaire.domain.testimony.TestimonyMovementView;
 import com.licensis.notaire.dto.DtoTestimony;
 import com.licensis.notaire.application.port.in.testimony.ManageTestimonyMovementsUseCase;
 import com.licensis.notaire.application.port.in.testimony.QueryTestimonyMovementsUseCase;
@@ -51,6 +54,18 @@ import java.util.Date;
 @RequestMapping("/api/v1/testimony-movements")
 @Tag(name = "TestimonyMovement", description = "API for managing testimony movement")
 public class TestimonyMovementController {
+
+    private static final ObjectMapper JSON = new ObjectMapper()
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+
+    public static DtoTestimonyMovement toDto(TestimonyMovementView view) {
+        return JSON.convertValue(view, DtoTestimonyMovement.class);
+    }
+
+    public static TestimonyMovementView toView(DtoTestimonyMovement dto) {
+        return JSON.convertValue(dto, TestimonyMovementView.class);
+    }
+
 
     /** Create/update body; testimony and entry date are required on create (#655). */
     public static class TestimonyMovementWriteRequest extends DtoTestimonyMovement {
@@ -89,7 +104,8 @@ public class TestimonyMovementController {
                 ? "idTestimonyMovement,desc"
                 : order.getProperty() + "," + order.getDirection().name().toLowerCase();
         var result = queryMovements.findPage(pageable.getPageNumber(), pageable.getPageSize(), sort);
-        return ResponseEntity.ok(new PageImpl<>(result.content(), pageable, result.totalElements()));
+        var content = result.content().stream().map(TestimonyMovementController::toDto).toList();
+        return ResponseEntity.ok(new PageImpl<>(content, pageable, result.totalElements()));
     }
 
     @ApiResponses({
@@ -100,6 +116,7 @@ public class TestimonyMovementController {
     @Operation(summary = "Get testimony movement by ID")
     public ResponseEntity<DtoTestimonyMovement> getById(@PathVariable Integer id) {
         return queryMovements.findById(id)
+                .map(TestimonyMovementController::toDto)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -112,8 +129,8 @@ public class TestimonyMovementController {
     @PostMapping
     @Operation(summary = "Create testimony movement")
     public ResponseEntity<DtoTestimonyMovement> create(@Valid @RequestBody TestimonyMovementWriteRequest dto) {
-        return switch (manageMovements.create(dto)) {
-            case SaveResult.Created created -> ResponseEntity.status(HttpStatus.CREATED).body(created.dto());
+        return switch (manageMovements.create(toView(dto))) {
+            case SaveResult.Created created -> ResponseEntity.status(HttpStatus.CREATED).body(toDto(created.dto()));
             case SaveResult.Failed failed ->
                 throw new TestimonyOperationFailedException(
                         TestimonyOperationFailedException.Operation.CREATE, failed.cause());
@@ -135,7 +152,7 @@ public class TestimonyMovementController {
     @Operation(summary = "Update testimony movement")
     public ResponseEntity<Void> update(
             @PathVariable Integer id, @Valid @RequestBody TestimonyMovementWriteRequest dto) {
-        return switch (manageMovements.update(id, dto)) {
+        return switch (manageMovements.update(id, toView(dto))) {
             case SaveResult.Updated ignored -> ResponseEntity.ok().build();
             case SaveResult.NotFound ignored -> throw new TestimonyNotFoundException();
             case SaveResult.StaleVersion ignored -> throw new TestimonyStaleVersionException();
@@ -170,7 +187,7 @@ public class TestimonyMovementController {
     @Operation(summary = "Enter testimony for registration",
             description = "Records the entry date of a verified testimony at the property registry")
     public ResponseEntity<DtoTestimonyMovement> registerEntry(@PathVariable Integer idTestimony) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(manageMovements.registerEntry(idTestimony));
+        return ResponseEntity.status(HttpStatus.CREATED).body(toDto(manageMovements.registerEntry(idTestimony)));
     }
 
     @ApiResponses({
@@ -182,7 +199,7 @@ public class TestimonyMovementController {
     @Operation(summary = "Record registration of the testimony",
             description = "Marks the open testimony movement as registered and records the date")
     public ResponseEntity<DtoTestimonyMovement> registerInscription(@PathVariable Integer idTestimony) {
-        return ResponseEntity.ok(manageMovements.registerInscription(idTestimony));
+        return ResponseEntity.ok(toDto(manageMovements.registerInscription(idTestimony)));
     }
 
     @ApiResponses({
@@ -195,7 +212,7 @@ public class TestimonyMovementController {
             description = "Records the exit date and carton number of a registered testimony")
     public ResponseEntity<DtoTestimonyMovement> withdraw(
             @PathVariable Integer idTestimony, @Valid @RequestBody DtoTestimonyMovement dto) {
-        return ResponseEntity.ok(manageMovements.withdraw(idTestimony, dto.getCardNumber()));
+        return ResponseEntity.ok(toDto(manageMovements.withdraw(idTestimony, dto.getCardNumber())));
     }
 
     @ApiResponses({
@@ -214,6 +231,6 @@ public class TestimonyMovementController {
         TestimonyReentry reentry = dto == null
                 ? TestimonyReentry.empty()
                 : new TestimonyReentry(dto.getCardNumber(), dto.isObservedByRegistry(), dto.getNotes());
-        return ResponseEntity.status(HttpStatus.CREATED).body(manageMovements.reenter(idTestimony, reentry));
+        return ResponseEntity.status(HttpStatus.CREATED).body(toDto(manageMovements.reenter(idTestimony, reentry)));
     }
 }

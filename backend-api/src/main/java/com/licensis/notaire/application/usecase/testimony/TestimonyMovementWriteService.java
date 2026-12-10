@@ -6,7 +6,7 @@ import com.licensis.notaire.application.port.in.testimony.ManageTestimonyMovemen
 import com.licensis.notaire.application.port.out.testimony.TestimonyMovementOpsPort;
 import com.licensis.notaire.application.port.out.testimony.TestimonyMovementOpsPort.DeleteResult;
 import com.licensis.notaire.application.port.out.testimony.TestimonyMovementOpsPort.SaveResult;
-import com.licensis.notaire.dto.DtoTestimonyMovement;
+import com.licensis.notaire.domain.testimony.TestimonyMovementView;
 
 /**
  * Write-side use case for testimony movements — delegates to {@link TestimonyMovementOpsPort}
@@ -22,12 +22,12 @@ public class TestimonyMovementWriteService implements ManageTestimonyMovementsUs
     }
 
     @Override
-    public SaveResult create(DtoTestimonyMovement dto) {
+    public SaveResult create(TestimonyMovementView dto) {
         return ops.create(dto);
     }
 
     @Override
-    public SaveResult update(Integer id, DtoTestimonyMovement dto) {
+    public SaveResult update(Integer id, TestimonyMovementView dto) {
         return ops.update(id, dto);
     }
 
@@ -37,22 +37,22 @@ public class TestimonyMovementWriteService implements ManageTestimonyMovementsUs
     }
 
     @Override
-    public DtoTestimonyMovement registerEntry(Integer idTestimony) {
+    public TestimonyMovementView registerEntry(Integer idTestimony) {
         return ops.registerEntry(idTestimony);
     }
 
     @Override
-    public DtoTestimonyMovement registerInscription(Integer idTestimony) {
+    public TestimonyMovementView registerInscription(Integer idTestimony) {
         return ops.registerInscription(idTestimony);
     }
 
     @Override
-    public DtoTestimonyMovement withdraw(Integer idTestimony, int cardNumber) {
+    public TestimonyMovementView withdraw(Integer idTestimony, int cardNumber) {
         return ops.withdraw(idTestimony, cardNumber);
     }
 
     @Override
-    public DtoTestimonyMovement reenter(Integer idTestimony, TestimonyReentry reentry) {
+    public TestimonyMovementView reenter(Integer idTestimony, TestimonyReentry reentry) {
         return ops.reenter(idTestimony, reentry);
     }
 }

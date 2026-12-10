@@ -592,10 +592,6 @@ R8 | com.licensis.notaire.application.port.in.procedure.ManageProcedureTypesUseC
 R8 | com.licensis.notaire.application.port.in.procedure.QueryProcedureFoldersUseCase -> com.licensis.notaire.dto.DtoProcedureFolder
 R8 | com.licensis.notaire.application.port.in.procedure.QueryProcedureTypesUseCase -> com.licensis.notaire.dto.DtoProcedureType
 R8 | com.licensis.notaire.application.port.in.registrationdraft.QueryRegistrationDraftsUseCase -> com.licensis.notaire.dto.DtoRegistrationDraft
-R8 | com.licensis.notaire.application.port.in.testimony.ManageTestimoniesUseCase -> com.licensis.notaire.dto.DtoTestimony
-R8 | com.licensis.notaire.application.port.in.testimony.ManageTestimonyMovementsUseCase -> com.licensis.notaire.dto.DtoTestimonyMovement
-R8 | com.licensis.notaire.application.port.in.testimony.QueryTestimoniesUseCase -> com.licensis.notaire.dto.DtoTestimony
-R8 | com.licensis.notaire.application.port.in.testimony.QueryTestimonyMovementsUseCase -> com.licensis.notaire.dto.DtoTestimonyMovement
 R8 | com.licensis.notaire.application.port.in.workflow.DocumentReentryUseCase -> com.licensis.notaire.dto.DtoDocumentReentered
 R8 | com.licensis.notaire.application.port.in.workflow.DocumentReentryUseCase -> com.licensis.notaire.dto.DtoDocumentReentryRequest
 R8 | com.licensis.notaire.application.port.in.workflow.DocumentReentryUseCase -> com.licensis.notaire.dto.DtoManagementDocumentReentry
@@ -609,8 +605,6 @@ R8 | com.licensis.notaire.application.port.out.management.ManagementOpsPort -> c
 R8 | com.licensis.notaire.application.port.out.procedure.ProcedureFolderOpsPort -> com.licensis.notaire.dto.DtoProcedureFolder
 R8 | com.licensis.notaire.application.port.out.procedure.ProcedureTypeOpsPort -> com.licensis.notaire.dto.DtoProcedureType
 R8 | com.licensis.notaire.application.port.out.registrationdraft.RegistrationDraftOpsPort -> com.licensis.notaire.dto.DtoRegistrationDraft
-R8 | com.licensis.notaire.application.port.out.testimony.TestimonyMovementOpsPort -> com.licensis.notaire.dto.DtoTestimonyMovement
-R8 | com.licensis.notaire.application.port.out.testimony.TestimonyOpsPort -> com.licensis.notaire.dto.DtoTestimony
 R8 | com.licensis.notaire.application.usecase.concept.ConceptQueryUseCaseService -> com.licensis.notaire.dto.DtoConcept
 R8 | com.licensis.notaire.application.usecase.concept.ConceptWriteService -> com.licensis.notaire.dto.DtoConcept
 R8 | com.licensis.notaire.application.usecase.history.HistoryQueryUseCaseService -> com.licensis.notaire.dto.DtoHistorySummary
@@ -622,10 +616,6 @@ R8 | com.licensis.notaire.application.usecase.procedure.ProcedureFolderQueryUseC
 R8 | com.licensis.notaire.application.usecase.procedure.ProcedureTypeQueryUseCaseService -> com.licensis.notaire.dto.DtoProcedureType
 R8 | com.licensis.notaire.application.usecase.procedure.ProcedureTypeWriteService -> com.licensis.notaire.dto.DtoProcedureType
 R8 | com.licensis.notaire.application.usecase.registrationdraft.RegistrationDraftQueryService -> com.licensis.notaire.dto.DtoRegistrationDraft
-R8 | com.licensis.notaire.application.usecase.testimony.TestimonyMovementQueryUseCaseService -> com.licensis.notaire.dto.DtoTestimonyMovement
-R8 | com.licensis.notaire.application.usecase.testimony.TestimonyMovementWriteService -> com.licensis.notaire.dto.DtoTestimonyMovement
-R8 | com.licensis.notaire.application.usecase.testimony.TestimonyQueryUseCaseService -> com.licensis.notaire.dto.DtoTestimony
-R8 | com.licensis.notaire.application.usecase.testimony.TestimonyWriteService -> com.licensis.notaire.dto.DtoTestimony
 R8 | com.licensis.notaire.audit.AuditAspect -> com.licensis.notaire.business.AuditRecord
 R8 | com.licensis.notaire.audit.AuditAspect -> com.licensis.notaire.business.User
 R8 | com.licensis.notaire.audit.AuditAspect -> com.licensis.notaire.repository.UserRepository

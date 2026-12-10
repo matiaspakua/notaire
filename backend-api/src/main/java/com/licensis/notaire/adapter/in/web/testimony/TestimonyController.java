@@ -24,6 +24,9 @@ import com.licensis.notaire.domain.testimony.TestimonyOperationFailedException;
 import com.licensis.notaire.domain.testimony.TestimonyStaleVersionException;
 import com.licensis.notaire.domain.testimony.TestimonyUnexpectedResultException;
 import com.licensis.notaire.dto.DtoDeed;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.licensis.notaire.domain.testimony.TestimonyView;
 import com.licensis.notaire.dto.DtoTestimony;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -43,6 +46,18 @@ import jakarta.validation.constraints.NotNull;
 @RequestMapping("/api/v1/testimonies")
 @Tag(name = "Testimony", description = "API for managing testimony")
 public class TestimonyController {
+
+    private static final ObjectMapper JSON = new ObjectMapper()
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+
+    public static DtoTestimony toDto(TestimonyView view) {
+        return JSON.convertValue(view, DtoTestimony.class);
+    }
+
+    public static TestimonyView toView(DtoTestimony dto) {
+        return JSON.convertValue(dto, TestimonyView.class);
+    }
+
 
     /**
      * Body of the full update: the same fields as {@link DtoTestimony}, with {@code number},
@@ -146,7 +161,7 @@ public class TestimonyController {
     @GetMapping
     @Operation(summary = "Get all testimony")
     public ResponseEntity<List<DtoTestimony>> getAll() {
-        return ResponseEntity.ok(queryTestimonies.findAll());
+        return ResponseEntity.ok(queryTestimonies.findAll().stream().map(TestimonyController::toDto).toList());
     }
 
     @ApiResponses({
@@ -157,6 +172,7 @@ public class TestimonyController {
     @Operation(summary = "Get testimony by ID")
     public ResponseEntity<DtoTestimony> getById(@PathVariable Integer id) {
         return queryTestimonies.findById(id)
+                .map(TestimonyController::toDto)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -170,8 +186,8 @@ public class TestimonyController {
     @PostMapping
     @Operation(summary = "Create testimony")
     public ResponseEntity<DtoTestimony> create(@Valid @RequestBody TestimonyCreateRequest dto) {
-        return switch (manageTestimonies.create(dto)) {
-            case SaveResult.Created created -> ResponseEntity.status(HttpStatus.CREATED).body(created.dto());
+        return switch (manageTestimonies.create(toView(dto))) {
+            case SaveResult.Created created -> ResponseEntity.status(HttpStatus.CREATED).body(toDto(created.dto()));
             case SaveResult.Failed failed ->
                 throw new TestimonyOperationFailedException(
                         TestimonyOperationFailedException.Operation.CREATE, failed.cause());
@@ -196,7 +212,7 @@ public class TestimonyController {
                     + "version is the one that was read: a mismatch with the stored version responds 409 (optimistic lock).")
     public ResponseEntity<Void> update(@PathVariable Integer id, @Valid @RequestBody TestimonyUpdateRequest dto) {
         dto.requireComplete();
-        return switch (manageTestimonies.update(id, dto)) {
+        return switch (manageTestimonies.update(id, toView(dto))) {
             case SaveResult.Updated ignored -> ResponseEntity.ok().build();
             case SaveResult.NotFound ignored -> throw new TestimonyNotFoundException();
             case SaveResult.StaleVersion ignored -> throw new TestimonyStaleVersionException();
@@ -236,7 +252,7 @@ public class TestimonyController {
             description = "Generates a testimony with a number assigned by the system from a deed "
                     + "'Firmada'")
     public ResponseEntity<DtoTestimony> generate(@PathVariable Integer idDeed) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(manageTestimonies.generate(idDeed));
+        return ResponseEntity.status(HttpStatus.CREATED).body(toDto(manageTestimonies.generate(idDeed)));
     }
 
     @ApiResponses({
@@ -247,6 +263,6 @@ public class TestimonyController {
     @Operation(summary = "Check testimony",
             description = "Records the verification of a testimony, marking whether it was observed and why")
     public ResponseEntity<DtoTestimony> verify(@PathVariable Integer id, @Valid @RequestBody DtoTestimony dto) {
-        return ResponseEntity.ok(manageTestimonies.verify(id, dto.isFlagged(), dto.getNotes()));
+        return ResponseEntity.ok(toDto(manageTestimonies.verify(id, dto.isFlagged(), dto.getNotes())));
     }
 }

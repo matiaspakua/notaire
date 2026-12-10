@@ -3,7 +3,7 @@ package com.licensis.notaire.application.port.out.testimony;
 import java.util.List;
 import java.util.Optional;
 
-import com.licensis.notaire.dto.DtoTestimony;
+import com.licensis.notaire.domain.testimony.TestimonyView;
 
 /**
  * Outbound persistence/ops port for testimonies (issue #1783).
@@ -15,7 +15,7 @@ public interface TestimonyOpsPort {
     String IN_USE_MESSAGE = "Cannot delete: the testimony has registry movements or issued copies";
 
     sealed interface SaveResult {
-        record Created(DtoTestimony dto) implements SaveResult {}
+        record Created(TestimonyView dto) implements SaveResult {}
 
         record Updated() implements SaveResult {}
 
@@ -37,17 +37,17 @@ public interface TestimonyOpsPort {
         record Conflict(String message) implements DeleteResult {}
     }
 
-    List<DtoTestimony> findAll();
+    List<TestimonyView> findAll();
 
-    Optional<DtoTestimony> findById(Integer id);
+    Optional<TestimonyView> findById(Integer id);
 
-    SaveResult create(DtoTestimony dto);
+    SaveResult create(TestimonyView dto);
 
-    SaveResult update(Integer id, DtoTestimony dto);
+    SaveResult update(Integer id, TestimonyView dto);
 
     DeleteResult delete(Integer id);
 
-    DtoTestimony generate(Integer idDeed);
+    TestimonyView generate(Integer idDeed);
 
-    DtoTestimony verify(Integer id, boolean flagged, String notes);
+    TestimonyView verify(Integer id, boolean flagged, String notes);
 }
