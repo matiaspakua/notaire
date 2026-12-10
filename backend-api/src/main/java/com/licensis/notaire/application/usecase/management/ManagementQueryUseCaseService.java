@@ -12,10 +12,10 @@ import com.licensis.notaire.application.port.out.management.ManagementOpsPort;
 import com.licensis.notaire.application.port.out.management.ManagementOpsPort.CompleteCaseView;
 import com.licensis.notaire.application.port.out.management.ManagementOpsPort.ManagementView;
 import com.licensis.notaire.application.port.out.management.ManagementOpsPort.PageResult;
-import com.licensis.notaire.dto.DtoHistorySummary;
-import com.licensis.notaire.dto.DtoManagementCaseSummary;
-import com.licensis.notaire.dto.DtoManagementFinancialSummary;
-import com.licensis.notaire.dto.DtoManagementSummary;
+import com.licensis.notaire.domain.history.HistorySummaryView;
+import com.licensis.notaire.domain.management.ManagementCaseSummaryView;
+import com.licensis.notaire.domain.management.ManagementFinancialSummaryView;
+import com.licensis.notaire.domain.management.ManagementSummaryView;
 
 /**
  * Read-side use case for deed managements — delegates to {@link ManagementOpsPort} (issue #1772).
@@ -37,13 +37,13 @@ public class ManagementQueryUseCaseService implements QueryManagementsUseCase {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<DtoManagementSummary> findById(Integer id) {
+    public Optional<ManagementSummaryView> findById(Integer id) {
         return ops.findById(id);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<DtoManagementSummary> findByNumber(int number) {
+    public Optional<ManagementSummaryView> findByNumber(int number) {
         return ops.findByNumber(number);
     }
 
@@ -55,7 +55,7 @@ public class ManagementQueryUseCaseService implements QueryManagementsUseCase {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<DtoHistorySummary> findCurrentStatus(Integer id) {
+    public Optional<HistorySummaryView> findCurrentStatus(Integer id) {
         return ops.findCurrentStatus(id);
     }
 
@@ -67,7 +67,7 @@ public class ManagementQueryUseCaseService implements QueryManagementsUseCase {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<List<DtoHistorySummary>> findHistory(Integer id) {
+    public Optional<List<HistorySummaryView>> findHistory(Integer id) {
         return ops.findHistory(id);
     }
 
@@ -79,13 +79,13 @@ public class ManagementQueryUseCaseService implements QueryManagementsUseCase {
 
     @Override
     @Transactional(readOnly = true)
-    public DtoManagementCaseSummary getCaseSummary(Integer id) {
+    public ManagementCaseSummaryView getCaseSummary(Integer id) {
         return ops.getCaseSummary(id);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public DtoManagementFinancialSummary getFinancialSummary(Integer id) {
+    public ManagementFinancialSummaryView getFinancialSummary(Integer id) {
         return ops.getFinancialSummary(id);
     }
 

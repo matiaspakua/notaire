@@ -2,8 +2,10 @@ package com.licensis.notaire.adapter.in.web.management;
 
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springdoc.core.annotations.ParameterObject;
@@ -37,6 +39,9 @@ import com.licensis.notaire.application.port.out.management.ManagementOpsPort.Sa
 import com.licensis.notaire.application.port.in.document.ExternalEntityDocumentUseCase;
 import com.licensis.notaire.application.port.in.workflow.DocumentReentryUseCase;
 import com.licensis.notaire.application.port.in.workflow.QueryWorkflowTraceUseCase;
+import com.licensis.notaire.domain.history.HistorySummaryView;
+import com.licensis.notaire.domain.management.ManagementFinancialSummaryView;
+import com.licensis.notaire.domain.management.ManagementSummaryView;
 import com.licensis.notaire.domain.management.ManagementArchiveConflictException;
 import com.licensis.notaire.domain.management.ManagementArchiveNotFoundException;
 import com.licensis.notaire.domain.management.WorkflowTraceBadRequestException;
@@ -70,6 +75,21 @@ import jakarta.validation.constraints.NotNull;
 public class ManagementController {
 
     private static final Logger log = LoggerFactory.getLogger(ManagementController.class);
+    private static final ObjectMapper JSON = new ObjectMapper()
+            .registerModule(new JavaTimeModule())
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+
+    public static DtoManagementSummary toDto(ManagementSummaryView view) {
+        return JSON.convertValue(view, DtoManagementSummary.class);
+    }
+
+    public static DtoHistorySummary toDto(HistorySummaryView view) {
+        return JSON.convertValue(view, DtoHistorySummary.class);
+    }
+
+    public static DtoManagementFinancialSummary toDto(ManagementFinancialSummaryView view) {
+        return JSON.convertValue(view, DtoManagementFinancialSummary.class);
+    }
 
     private final QueryManagementsUseCase queryManagements;
     private final ManageManagementsUseCase manageManagements;
@@ -217,7 +237,9 @@ public class ManagementController {
                 ? "idManagement,desc"
                 : order.getProperty() + "," + order.getDirection().name().toLowerCase();
         var result = queryManagements.findAll(pageable.getPageNumber(), pageable.getPageSize(), sort);
-        return ResponseEntity.ok(new PageImpl<>(result.content(), pageable, result.totalElements()));
+        return ResponseEntity.ok(new PageImpl<>(
+                result.content().stream().map(ManagementController::toDto).toList(),
+                pageable, result.totalElements()));
     }
 
     @ApiResponses({
@@ -228,6 +250,7 @@ public class ManagementController {
     @Operation(summary = "Get management by ID")
     public ResponseEntity<DtoManagementSummary> getById(@PathVariable Integer id) {
         return queryManagements.findById(id)
+                .map(ManagementController::toDto)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -236,6 +259,7 @@ public class ManagementController {
     @Operation(summary = "Get management by number")
     public ResponseEntity<DtoManagementSummary> getByNumber(@PathVariable Integer number) {
         return queryManagements.findByNumber(number)
+                .map(ManagementController::toDto)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -255,6 +279,7 @@ public class ManagementController {
                     + "or null status yields 404.")
     public ResponseEntity<DtoHistorySummary> getCurrentStatus(@PathVariable Integer id) {
         return queryManagements.findCurrentStatus(id)
+                .map(ManagementController::toDto)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -363,7 +388,7 @@ public class ManagementController {
     @Operation(summary = "CU47/CU02 - Get aggregated financial summary for a management")
     public ResponseEntity<DtoManagementFinancialSummary> getFinancialSummary(@PathVariable Integer id) {
         try {
-            return ResponseEntity.ok(queryManagements.getFinancialSummary(id));
+            return ResponseEntity.ok(toDto(queryManagements.getFinancialSummary(id)));
         } catch (IllegalArgumentException e) {
             return IllegalArgumentResponses.toEmptyBody(e);
         }
@@ -411,6 +436,7 @@ public class ManagementController {
     @Operation(summary = "CU13 - Get the full management History log, ordered chronologically")
     public ResponseEntity<List<DtoHistorySummary>> getHistory(@PathVariable Integer id) {
         return queryManagements.findHistory(id)
+                .map(rows -> rows.stream().map(ManagementController::toDto).toList())
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
