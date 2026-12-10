@@ -56,7 +56,8 @@ class ProcedureTypeWorkflowAssignmentTest {
     @Test
     @DisplayName("PUT /api/v1/procedure-types/{id}/workflow should assign active workflow")
     void shouldAssignActiveWorkflow() throws Exception {
-        when(manage.assignWorkflow(eq(1), eq(5))).thenReturn(new WorkflowAssignResult.Ok(buildDto()));
+        when(manage.assignWorkflow(eq(1), eq(5)))
+                .thenReturn(new WorkflowAssignResult.Ok(ProcedureTypeController.toView(buildDto())));
 
         mockMvc.perform(put("/api/v1/procedure-types/1/workflow")
                         .contentType("application/json")
@@ -88,7 +89,8 @@ class ProcedureTypeWorkflowAssignmentTest {
     @Test
     @DisplayName("PUT /api/v1/procedure-types/{id}/workflow should unassign workflow when workflowDefinitionId is null")
     void shouldUnassignWorkflowWhenIdNull() throws Exception {
-        when(manage.assignWorkflow(eq(1), any())).thenReturn(new WorkflowAssignResult.Ok(buildDto()));
+        when(manage.assignWorkflow(eq(1), any()))
+                .thenReturn(new WorkflowAssignResult.Ok(ProcedureTypeController.toView(buildDto())));
 
         mockMvc.perform(put("/api/v1/procedure-types/1/workflow")
                         .contentType("application/json")

@@ -3,6 +3,8 @@ package com.licensis.notaire.adapter.in.web.procedure;
 import java.util.List;
 import java.util.Map;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -27,6 +29,7 @@ import com.licensis.notaire.application.port.out.procedure.ProcedureTypeOpsPort.
 import com.licensis.notaire.domain.procedure.ProcedureTypeInUseException;
 import com.licensis.notaire.domain.procedure.ProcedureTypeNotFoundException;
 import com.licensis.notaire.domain.procedure.ProcedureTypeOperationFailedException;
+import com.licensis.notaire.domain.procedure.ProcedureTypeView;
 import com.licensis.notaire.dto.DtoProcedureType;
 import com.licensis.notaire.exception.BusinessValidationException;
 
@@ -46,6 +49,17 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/v1/procedure-types")
 @Tag(name = "Procedure type", description = "API for procedure types")
 public class ProcedureTypeController {
+
+    private static final ObjectMapper JSON = new ObjectMapper()
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+
+    public static DtoProcedureType toDto(ProcedureTypeView view) {
+        return JSON.convertValue(view, DtoProcedureType.class);
+    }
+
+    public static ProcedureTypeView toView(DtoProcedureType dto) {
+        return JSON.convertValue(dto, ProcedureTypeView.class);
+    }
 
     public record ProcedureTypeWriteRequest(
             @NotBlank String name,
@@ -81,13 +95,13 @@ public class ProcedureTypeController {
     @GetMapping
     @Operation(summary = "Get all procedure types")
     public ResponseEntity<List<DtoProcedureType>> getAll() {
-        return ResponseEntity.ok(queryProcedureTypes.findAll());
+        return ResponseEntity.ok(queryProcedureTypes.findAll().stream().map(ProcedureTypeController::toDto).toList());
     }
 
     @GetMapping("/search")
     @Operation(summary = "Search procedure types by name")
     public ResponseEntity<List<DtoProcedureType>> search(@RequestParam String name) {
-        return ResponseEntity.ok(queryProcedureTypes.searchByName(name));
+        return ResponseEntity.ok(queryProcedureTypes.searchByName(name).stream().map(ProcedureTypeController::toDto).toList());
     }
 
     @ApiResponses({
@@ -98,6 +112,7 @@ public class ProcedureTypeController {
     @Operation(summary = "Get procedure type by ID")
     public ResponseEntity<DtoProcedureType> getById(@PathVariable Integer id) {
         return queryProcedureTypes.findById(id)
+                .map(ProcedureTypeController::toDto)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -118,8 +133,8 @@ public class ProcedureTypeController {
     @PostMapping
     @Operation(summary = "Create procedure type")
     public ResponseEntity<DtoProcedureType> create(@Valid @RequestBody ProcedureTypeWriteRequest request) {
-        return switch (manageProcedureTypes.create(request.toDto())) {
-            case SaveResult.Created created -> ResponseEntity.status(HttpStatus.CREATED).body(created.dto());
+        return switch (manageProcedureTypes.create(toView(request.toDto()))) {
+            case SaveResult.Created created -> ResponseEntity.status(HttpStatus.CREATED).body(toDto(created.dto()));
             case SaveResult.Failed failed ->
                 throw new ProcedureTypeOperationFailedException(
                         ProcedureTypeOperationFailedException.Kind.CREATE, failed.cause());
@@ -140,7 +155,7 @@ public class ProcedureTypeController {
     @PutMapping("/{id}")
     @Operation(summary = "Update procedure type")
     public ResponseEntity<Void> update(@PathVariable Integer id, @Valid @RequestBody ProcedureTypeWriteRequest request) {
-        return switch (manageProcedureTypes.update(id, request.toDto())) {
+        return switch (manageProcedureTypes.update(id, toView(request.toDto()))) {
             case SaveResult.Updated ignored -> ResponseEntity.ok().build();
             case SaveResult.NotFound ignored -> throw new ProcedureTypeNotFoundException();
             case SaveResult.InUse inUse -> throw new ProcedureTypeInUseException(inUse.message());
@@ -200,7 +215,7 @@ public class ProcedureTypeController {
         }
         Integer wfId = (Integer) wfIdObj;
         return switch (manageProcedureTypes.assignWorkflow(id, wfId)) {
-            case WorkflowAssignResult.Ok ok -> ResponseEntity.ok(ok.dto());
+            case WorkflowAssignResult.Ok ok -> ResponseEntity.ok(toDto(ok.dto()));
             case WorkflowAssignResult.NotFound ignored -> throw new ProcedureTypeNotFoundException();
             case WorkflowAssignResult.Inactive ignored ->
                 throw new ProcedureTypeInUseException(ProcedureTypeOpsPort.WORKFLOW_INACTIVE_MESSAGE);

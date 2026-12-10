@@ -23,7 +23,7 @@ import com.licensis.notaire.application.port.in.procedure.QueryProcedureTypesUse
 import com.licensis.notaire.application.port.out.procedure.ProcedureTypeOpsPort;
 import com.licensis.notaire.application.usecase.procedure.ProcedureTypeQueryUseCaseService;
 import com.licensis.notaire.application.usecase.procedure.ProcedureTypeWriteService;
-import com.licensis.notaire.dto.DtoProcedureType;
+import com.licensis.notaire.domain.procedure.ProcedureTypeView;
 
 /**
  * The procedure-type list is cached in the outbound catalog adapter and a write drops it (#597, CU74).
@@ -46,7 +46,7 @@ class ProcedureTypeCatalogCacheTest {
             assertEquals(2, catalog.reads, "a write drops the list so the next read sees the new row");
 
             manage.assignWorkflow(2, 9);
-            assertEquals(9, query.findAll().get(1).getWorkflowDefinitionId());
+            assertEquals(9, query.findAll().get(1).workflowDefinitionId());
             assertEquals(3, catalog.reads, "assigning a workflow drops the list");
 
             manage.delete(1);
@@ -89,7 +89,7 @@ class ProcedureTypeCatalogCacheTest {
 
     static final class CountingCatalog implements ProcedureTypeOpsPort {
         int reads;
-        private final List<DtoProcedureType> rows = new ArrayList<>();
+        private final List<ProcedureTypeView> rows = new ArrayList<>();
         private int nextId = 1;
 
         CountingCatalog() {
@@ -97,19 +97,19 @@ class ProcedureTypeCatalogCacheTest {
         }
 
         @Override
-        public List<DtoProcedureType> findAll() {
+        public List<ProcedureTypeView> findAll() {
             reads++;
             return List.copyOf(rows);
         }
 
         @Override
-        public List<DtoProcedureType> searchByName(String name) {
-            return rows.stream().filter(row -> row.getName().contains(name)).toList();
+        public List<ProcedureTypeView> searchByName(String name) {
+            return rows.stream().filter(row -> row.name().contains(name)).toList();
         }
 
         @Override
-        public Optional<DtoProcedureType> findById(Integer id) {
-            return rows.stream().filter(row -> id.equals(row.getIdProcedureType())).findFirst();
+        public Optional<ProcedureTypeView> findById(Integer id) {
+            return rows.stream().filter(row -> id.equals(row.idProcedureType())).findFirst();
         }
 
         @Override
@@ -118,25 +118,25 @@ class ProcedureTypeCatalogCacheTest {
         }
 
         @Override
-        public SaveResult create(DtoProcedureType dto) {
-            dto.setIdProcedureType(nextId++);
-            rows.add(dto);
-            return new SaveResult.Created(dto);
+        public SaveResult create(ProcedureTypeView view) {
+            ProcedureTypeView saved = copy(view, nextId++, view.workflowDefinitionId());
+            rows.add(saved);
+            return new SaveResult.Created(saved);
         }
 
         @Override
-        public SaveResult update(Integer id, DtoProcedureType dto) {
+        public SaveResult update(Integer id, ProcedureTypeView view) {
             if (findById(id).isEmpty()) {
                 return new SaveResult.NotFound();
             }
-            dto.setIdProcedureType(id);
-            rows.replaceAll(row -> id.equals(row.getIdProcedureType()) ? dto : row);
+            ProcedureTypeView saved = copy(view, id, view.workflowDefinitionId());
+            rows.replaceAll(row -> id.equals(row.idProcedureType()) ? saved : row);
             return new SaveResult.Updated();
         }
 
         @Override
         public DeleteResult delete(Integer id) {
-            return rows.removeIf(row -> id.equals(row.getIdProcedureType()))
+            return rows.removeIf(row -> id.equals(row.idProcedureType()))
                     ? new DeleteResult.Deleted()
                     : new DeleteResult.NotFound();
         }
@@ -147,14 +147,28 @@ class ProcedureTypeCatalogCacheTest {
             if (found.isEmpty()) {
                 return new WorkflowAssignResult.NotFound();
             }
-            found.get().setWorkflowDefinitionId(workflowDefinitionId);
-            return new WorkflowAssignResult.Ok(found.get());
+            ProcedureTypeView saved = copy(found.get(), id, workflowDefinitionId);
+            rows.replaceAll(row -> id.equals(row.idProcedureType()) ? saved : row);
+            return new WorkflowAssignResult.Ok(saved);
+        }
+
+        private static ProcedureTypeView copy(ProcedureTypeView view, Integer id, Integer workflowId) {
+            return new ProcedureTypeView(
+                    id,
+                    view.name(),
+                    view.isArchived(),
+                    view.isRegistered(),
+                    view.associatesProperties(),
+                    view.notes(),
+                    view.enabled(),
+                    view.version(),
+                    view.templateProcedures(),
+                    workflowId,
+                    view.workflowDefinitionName());
         }
     }
 
-    private static DtoProcedureType type(Integer id, String name) {
-        var dto = new DtoProcedureType(name, false, false, false);
-        dto.setIdProcedureType(id);
-        return dto;
+    private static ProcedureTypeView type(Integer id, String name) {
+        return new ProcedureTypeView(id, name, false, false, false, null, null, null, List.of(), null, null);
     }
 }

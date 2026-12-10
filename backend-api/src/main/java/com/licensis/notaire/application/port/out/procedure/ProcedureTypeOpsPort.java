@@ -3,11 +3,11 @@ package com.licensis.notaire.application.port.out.procedure;
 import java.util.List;
 import java.util.Optional;
 
-import com.licensis.notaire.dto.DtoProcedureType;
+import com.licensis.notaire.domain.procedure.ProcedureTypeView;
 
 /**
  * Outbound persistence/ops port for procedure types (issue #1791).
- * Returns DTO shapes only so the application layer stays free of entities and Spring Data.
+ * Returns domain views so the application layer stays free of entities, Spring Data, and web DTOs.
  */
 public interface ProcedureTypeOpsPort {
 
@@ -18,7 +18,7 @@ public interface ProcedureTypeOpsPort {
     String WORKFLOW_INACTIVE_MESSAGE = "The selected workflow is not active.";
 
     sealed interface SaveResult {
-        record Created(DtoProcedureType dto) implements SaveResult {}
+        record Created(ProcedureTypeView dto) implements SaveResult {}
 
         record Updated() implements SaveResult {}
 
@@ -38,25 +38,25 @@ public interface ProcedureTypeOpsPort {
     }
 
     sealed interface WorkflowAssignResult {
-        record Ok(DtoProcedureType dto) implements WorkflowAssignResult {}
+        record Ok(ProcedureTypeView dto) implements WorkflowAssignResult {}
 
         record NotFound() implements WorkflowAssignResult {}
 
         record Inactive() implements WorkflowAssignResult {}
     }
 
-    List<DtoProcedureType> findAll();
+    List<ProcedureTypeView> findAll();
 
-    List<DtoProcedureType> searchByName(String name);
+    List<ProcedureTypeView> searchByName(String name);
 
-    Optional<DtoProcedureType> findById(Integer id);
+    Optional<ProcedureTypeView> findById(Integer id);
 
     /** Empty when the type does not exist. */
     Optional<Boolean> isInUse(Integer id);
 
-    SaveResult create(DtoProcedureType dto);
+    SaveResult create(ProcedureTypeView dto);
 
-    SaveResult update(Integer id, DtoProcedureType dto);
+    SaveResult update(Integer id, ProcedureTypeView dto);
 
     DeleteResult delete(Integer id);
 
