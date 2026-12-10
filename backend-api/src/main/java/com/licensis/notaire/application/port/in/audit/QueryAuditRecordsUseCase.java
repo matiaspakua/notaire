@@ -5,19 +5,19 @@ import java.util.List;
 import java.util.Optional;
 
 import com.licensis.notaire.application.port.out.audit.AuditRecordOpsPort.PageResult;
-import com.licensis.notaire.dto.DtoAuditRecord;
+import com.licensis.notaire.domain.audit.AuditRecordView;
 
 /**
  * Read-side inbound port for audit log queries (issue #578 / CU23).
  */
 public interface QueryAuditRecordsUseCase {
 
-    List<DtoAuditRecord> findAll();
+    List<AuditRecordView> findAll();
 
     PageResult search(
             String module, Integer idUser, LocalDate from, LocalDate to, int page, int size, String sort);
 
-    Optional<DtoAuditRecord> findById(Integer id);
+    Optional<AuditRecordView> findById(Integer id);
 
-    List<DtoAuditRecord> findByUserId(Integer idUser);
+    List<AuditRecordView> findByUserId(Integer idUser);
 }

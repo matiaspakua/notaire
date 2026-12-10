@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-import com.licensis.notaire.dto.DtoAuditRecord;
+import com.licensis.notaire.domain.audit.AuditRecordView;
 
 /**
  * Outbound ops port for audit queries (issue #1890).
@@ -13,7 +13,7 @@ import com.licensis.notaire.dto.DtoAuditRecord;
 public interface AuditRecordOpsPort {
 
     record PageResult(
-            List<DtoAuditRecord> content,
+            List<AuditRecordView> content,
             int number,
             int size,
             long totalElements,
@@ -21,12 +21,12 @@ public interface AuditRecordOpsPort {
             boolean first,
             boolean last) {}
 
-    List<DtoAuditRecord> findAll();
+    List<AuditRecordView> findAll();
 
     PageResult search(
             String module, Integer idUser, LocalDate from, LocalDate to, int page, int size, String sort);
 
-    Optional<DtoAuditRecord> findById(Integer id);
+    Optional<AuditRecordView> findById(Integer id);
 
-    List<DtoAuditRecord> findByUserId(Integer idUser);
+    List<AuditRecordView> findByUserId(Integer idUser);
 }

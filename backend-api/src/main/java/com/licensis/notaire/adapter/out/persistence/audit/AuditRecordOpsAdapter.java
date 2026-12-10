@@ -10,7 +10,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.licensis.notaire.application.port.out.audit.AuditRecordOpsPort;
+import com.licensis.notaire.domain.audit.AuditRecordView;
 import com.licensis.notaire.dto.DtoAuditRecord;
 
 /**
@@ -19,6 +22,9 @@ import com.licensis.notaire.dto.DtoAuditRecord;
 @Component
 public class AuditRecordOpsAdapter implements AuditRecordOpsPort {
 
+    private static final ObjectMapper JSON = new ObjectMapper()
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+
     private final AuditRecordService auditRecordService;
 
     public AuditRecordOpsAdapter(AuditRecordService auditRecordService) {
@@ -26,8 +32,8 @@ public class AuditRecordOpsAdapter implements AuditRecordOpsPort {
     }
 
     @Override
-    public List<DtoAuditRecord> findAll() {
-        return auditRecordService.findAllAsDto();
+    public List<AuditRecordView> findAll() {
+        return auditRecordService.findAllAsDto().stream().map(AuditRecordOpsAdapter::toView).toList();
     }
 
     @Override
@@ -36,7 +42,7 @@ public class AuditRecordOpsAdapter implements AuditRecordOpsPort {
         Pageable pageable = PageRequest.of(page, size, parseSort(sort));
         Page<DtoAuditRecord> result = auditRecordService.searchAsDto(module, idUser, from, to, pageable);
         return new PageResult(
-                result.getContent(),
+                result.getContent().stream().map(AuditRecordOpsAdapter::toView).toList(),
                 result.getNumber(),
                 result.getSize(),
                 result.getTotalElements(),
@@ -46,13 +52,17 @@ public class AuditRecordOpsAdapter implements AuditRecordOpsPort {
     }
 
     @Override
-    public Optional<DtoAuditRecord> findById(Integer id) {
-        return auditRecordService.findByIdAsDto(id);
+    public Optional<AuditRecordView> findById(Integer id) {
+        return auditRecordService.findByIdAsDto(id).map(AuditRecordOpsAdapter::toView);
     }
 
     @Override
-    public List<DtoAuditRecord> findByUserId(Integer idUser) {
-        return auditRecordService.findByUserIdAsDto(idUser);
+    public List<AuditRecordView> findByUserId(Integer idUser) {
+        return auditRecordService.findByUserIdAsDto(idUser).stream().map(AuditRecordOpsAdapter::toView).toList();
+    }
+
+    private static AuditRecordView toView(DtoAuditRecord dto) {
+        return JSON.convertValue(dto, AuditRecordView.class);
     }
 
     private static Sort parseSort(String sort) {

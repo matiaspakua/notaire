@@ -73,6 +73,7 @@ public class AuditRecordController {
     @Operation(summary = "Get an audit record by ID")
     public ResponseEntity<DtoAuditRecord> getById(@PathVariable Integer id) {
         return queryAuditRecords.findById(id)
+                .map(AuditRecordGetAllResponse::toDto)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -80,7 +81,7 @@ public class AuditRecordController {
     @GetMapping("/user/{idUser}")
     @Operation(summary = "Get audit records by user")
     public ResponseEntity<List<DtoAuditRecord>> getByUser(@PathVariable Integer idUser) {
-        return ResponseEntity.ok(queryAuditRecords.findByUserId(idUser));
+        return ResponseEntity.ok(queryAuditRecords.findByUserId(idUser).stream().map(AuditRecordGetAllResponse::toDto).toList());
     }
 
 }
