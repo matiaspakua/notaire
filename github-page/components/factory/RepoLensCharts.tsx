@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { formatNumber } from "@/lib/format-number";
 import { tr } from "@/lib/i18n/es";
 import "@/lib/i18n/strings";
 import { usePreferences } from "@/components/site/Preferences";
@@ -243,7 +244,7 @@ function FactoryLoopTable({ pairs, caveat }: { pairs: FactoryPair[]; caveat: str
                 <td className="px-3 py-2 font-mono text-xs text-slate-800 dark:text-slate-200">{row.pass}</td>
                 <td className="px-3 py-2 font-mono tabular-nums">{row.calls}</td>
                 <td className="px-3 py-2 font-mono tabular-nums">
-                  {row.output_bytes.toLocaleString("en-US")}
+                  {formatNumber(row.output_bytes, locale)}
                 </td>
                 <td className="px-3 py-2 font-mono tabular-nums">{row.wall}</td>
                 <td className="px-3 py-2 font-mono text-xs">{row.hit_rate}</td>
@@ -265,9 +266,9 @@ export function RepoLensCharts() {
   const { tuning, holdout } = bench.retrieval;
   const { sonnetHoldout, haikuTuning, haikuHoldout, sonnetScale } = bench.agents;
   const fmtPct = (v: number) => v.toFixed(2);
-  const fmtMs = (v: number) => `${Math.round(v).toLocaleString("en-US")} ms`;
+  const fmtMs = (v: number) => `${formatNumber(Math.round(v), locale)} ms`;
   const fmtKb = (v: number) => `${kb(v).toFixed(1)} KB`;
-  const fmtN = (v: number) => v.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  const fmtN = (v: number) => formatNumber(v, locale, 2);
 
   const headlines = [
     { label: text("Right files in top 10 (tuning)"), value: factors.tuningRecallLabel, note: `n=${tuning.tasks}` },

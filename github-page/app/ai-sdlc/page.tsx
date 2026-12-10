@@ -1,6 +1,6 @@
 import { FactoryHomeView } from "@/components/factory/FactoryHomeView";
 import { LESSONS } from "@/lib/ai-sdlc-content";
-import { fmt, loadFactoryFacts } from "@/lib/ai-sdlc-facts";
+import { loadFactoryFacts } from "@/lib/ai-sdlc-facts";
 import { factoryFlow } from "@/lib/diagram-flows";
 import { pageMetadata } from "@/lib/site";
 
@@ -19,14 +19,14 @@ export default function FactoryHome() {
   return (
     <FactoryHomeView
       stats={[
-        { key: "skills", value: fmt(f.skills) },
-        { key: "agents", value: fmt(f.agents) },
-        { key: "workflows", value: fmt(f.workflows) },
-        { key: "archived", value: fmt(f.archivedChanges) },
-        { key: "specs", value: fmt(f.livingSpecs) },
-        { key: "scripts", value: fmt(f.sdlcScripts) },
-        { key: "e2e", value: fmt(f.e2eSuites) },
-        { key: "adrs", value: fmt(f.adrs) },
+        { key: "skills", value: f.skills },
+        { key: "agents", value: f.agents },
+        { key: "workflows", value: f.workflows },
+        { key: "archived", value: f.archivedChanges },
+        { key: "specs", value: f.livingSpecs },
+        { key: "scripts", value: f.sdlcScripts },
+        { key: "e2e", value: f.e2eSuites },
+        { key: "adrs", value: f.adrs },
       ]}
       problems={problems.map((lesson) => ({ title: lesson.title, happened: lesson.happened, rule: lesson.rule }))}
       flow={factoryFlow()}

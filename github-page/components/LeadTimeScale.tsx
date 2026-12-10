@@ -1,5 +1,6 @@
 "use client";
 
+import { formatNumber } from "@/lib/format-number";
 import { tr } from "@/lib/i18n/es";
 import "@/lib/i18n/strings";
 import { usePreferences } from "@/components/site/Preferences";
@@ -16,7 +17,7 @@ export function LeadTimeScale({ n, median, p90 }: { n: number; median: number | 
   }
   const end = Math.max(p90 * 1.15, median + 0.1, 1);
   const at = (hours: number) => `${Math.min(100, (hours / end) * 100)}%`;
-  const hours = (value: number) => `${value.toLocaleString("en-US", { maximumFractionDigits: 1 })} h`;
+  const hours = (value: number) => `${formatNumber(value, locale, 1)} h`;
 
   return (
     <figure className="my-8 rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-sm">
@@ -45,7 +46,7 @@ export function LeadTimeScale({ n, median, p90 }: { n: number; median: number | 
           </tr>
           <tr className="border-t border-slate-100">
             <th scope="row" className="py-2 text-left font-medium text-slate-700">{text("Pull requests in the window")}</th>
-            <td className="py-2 text-right font-mono tabular-nums">{n.toLocaleString("en-US")}</td>
+            <td className="py-2 text-right font-mono tabular-nums">{formatNumber(n, locale)}</td>
           </tr>
         </tbody>
       </table>

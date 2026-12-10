@@ -4,20 +4,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { FlowDiagram, type FlowEdge, type FlowNode, type FlowStep } from "@/components/diagrams/FlowDiagram";
 import { ReadingPath } from "@/components/site/ReadingPath";
+import { formatNumber } from "@/lib/format-number";
 import { homeCopy } from "@/lib/i18n";
 import { ASSET_BASE, DEMO, REPO_URL } from "@/lib/site";
 import { usePreferences } from "@/components/site/Preferences";
 
 export type HomeModel = {
-  proof: { key: "openspec" | "tests" | "bruno" | "e2e" | "adrs" | "skills"; value: string; href: string }[];
+  proof: { key: "openspec" | "tests" | "bruno" | "e2e" | "adrs" | "skills"; value: number | null; href: string }[];
   workflows: number | null;
   observability: number;
   before: { then: string; thenEs: string; now: string; nowEs: string }[];
   flow: { nodes: FlowNode[]; edges: FlowEdge[]; steps: FlowStep[]; width: number; height: number };
   shots: { file: string }[];
-  outcomes: { key: "median" | "p90" | "week" | "failure" | "issues" | "releases"; value: string }[];
+  outcomes: { key: "median" | "p90" | "week" | "failure" | "issues" | "releases"; value: number | null; kind: "count" | "hours" | "pct" }[];
+  doors: { key: "product" | "docs" | "factory" | "security"; href: string; facts: { en: string; es: string }[] }[];
   outcomeWindow: { from: string; to: string };
-  doors: { key: "product" | "docs" | "factory" | "security"; href: string; facts: string[] }[];
   name: string;
   role: string;
   contacts: { label: string; href: string }[];
@@ -29,8 +30,17 @@ const TAKEAWAY_HREFS = ["/docs/hexagonal/", "/ai-sdlc/repolens/", "/docs/stack/"
 export function HomeView({ model }: { model: HomeModel }) {
   const { locale } = usePreferences();
   const c = homeCopy(locale);
+  const count = (value: number | null) => (value === null ? "—" : formatNumber(value, locale));
+  const measure = (value: number | null, kind: "count" | "hours" | "pct") => {
+    if (value === null) return "n/a";
+    if (kind === "hours") return `${formatNumber(value, locale, 1)} h`;
+    if (kind === "pct") return `${formatNumber(value, locale, 1)}%`;
+    return formatNumber(value, locale);
+  };
   const fill = (body: string) =>
-    body.replaceAll("{workflows}", String(model.workflows ?? "—")).replaceAll("{services}", String(model.observability));
+    body
+      .replaceAll("{workflows}", count(model.workflows))
+      .replaceAll("{services}", formatNumber(model.observability, locale));
 
   return (
     <div className="pb-24">
@@ -60,7 +70,7 @@ export function HomeView({ model }: { model: HomeModel }) {
             {model.proof.map((p) => (
               <li key={p.key}>
                 <Link href={p.href} className="block h-full rounded-2xl border border-slate-200 bg-white/90 p-4 transition-colors duration-200 hover:border-brand-500">
-                  <span className="block font-display text-3xl font-semibold tabular-nums text-slate-900">{p.value}</span>
+                  <span className="block font-display text-3xl font-semibold tabular-nums text-slate-900">{count(p.value)}</span>
                   <span className="mt-1 block text-xs leading-snug text-slate-600">{c.proof[p.key]}</span>
                 </Link>
               </li>
@@ -180,7 +190,7 @@ export function HomeView({ model }: { model: HomeModel }) {
           <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {model.outcomes.map((o) => (
               <li key={o.key} className="rounded-2xl border border-slate-200 bg-white p-4">
-                <span className="block font-display text-3xl font-semibold tabular-nums text-slate-900">{o.value}</span>
+                <span className="block font-display text-3xl font-semibold tabular-nums text-slate-900">{measure(o.value, o.kind)}</span>
                 <span className="mt-1 block text-xs leading-snug text-slate-600">{c.outcomes[o.key]}</span>
               </li>
             ))}
@@ -202,8 +212,8 @@ export function HomeView({ model }: { model: HomeModel }) {
                   <span className="mt-2 font-display text-2xl font-semibold text-slate-900">{door.title}</span>
                   <span className="mt-5 flex flex-wrap gap-2">
                     {d.facts.map((x) => (
-                      <span key={x} className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs text-slate-700">
-                        {x}
+                      <span key={x.en} className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs text-slate-700">
+                        {locale === "es" ? x.es : x.en}
                       </span>
                     ))}
                   </span>

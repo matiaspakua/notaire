@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { issue, src } from "@/lib/ai-sdlc-content";
-import { fmt, loadFactoryFacts } from "@/lib/ai-sdlc-facts";
+import { loadFactoryFacts } from "@/lib/ai-sdlc-facts";
+import { Num } from "@/components/site/Num";
 import { coverageIsMeasured, loadMetrics } from "@/lib/metrics";
 import { loadOutcomes } from "@/lib/outcomes";
 import { DeliveryWeeks } from "@/components/DeliveryWeeks";
@@ -31,23 +32,23 @@ export default function ResultsPage() {
   const processPrs = HISTORY.months.reduce((s, x) => s + x.process_prs, 0);
 
   const delivery = [
-    { value: fmt(t.commits), label: "commits", note: fmt(HISTORY.legacy_commits), noteTail: "from the 2014 desktop app" },
-    { value: fmt(t.merged_prs_without_bots), label: "merged pull requests", note: fmt(t.merged_prs), noteTail: "including Dependabot" },
-    { value: fmt(processPrs), label: "PRs about the process itself", note: "", noteTail: "the factory improving the factory" },
-    { value: fmt(t.issues), label: "issues", note: fmt(t.bug_issues), noteTail: "of them labelled type:bug" },
+    { value: t.commits, label: "commits", note: HISTORY.legacy_commits, noteTail: "from the 2014 desktop app" },
+    { value: t.merged_prs_without_bots, label: "merged pull requests", note: t.merged_prs, noteTail: "including Dependabot" },
+    { value: processPrs, label: "PRs about the process itself", note: null, noteTail: "the factory improving the factory" },
+    { value: t.issues, label: "issues", note: t.bug_issues, noteTail: "of them labelled type:bug" },
   ];
 
   const factory = [
-    { value: fmt(f.archivedChanges), label: "OpenSpec changes archived", note: "one per shipped change" },
-    { value: fmt(f.livingSpecs), label: "living capability specs", note: "docs/openspec/specs" },
-    { value: fmt(f.skills), label: "skills", note: ".claude/skills" },
-    { value: fmt(f.agents), label: "agent definitions", note: ".claude/agents" },
-    { value: fmt(f.workflows), label: "CI/CD workflows", note: ".github/workflows" },
-    { value: fmt(f.sdlcScripts), label: "process scripts", note: "workspace/sdlc" },
-    { value: fmt(f.e2eSuites), label: "Playwright E2E suites", note: "testing/e2e" },
-    { value: fmt(f.adrs), label: "architecture decisions", note: "ADRs" },
-    { value: fmt(f.useCases), label: "use cases", note: "docs/100-business" },
-    { value: fmt(f.securityFamilies.length), label: "security case families", note: "security/cases" },
+    { value: f.archivedChanges, label: "OpenSpec changes archived", note: "one per shipped change" },
+    { value: f.livingSpecs, label: "living capability specs", note: "docs/openspec/specs" },
+    { value: f.skills, label: "skills", note: ".claude/skills" },
+    { value: f.agents, label: "agent definitions", note: ".claude/agents" },
+    { value: f.workflows, label: "CI/CD workflows", note: ".github/workflows" },
+    { value: f.sdlcScripts, label: "process scripts", note: "workspace/sdlc" },
+    { value: f.e2eSuites, label: "Playwright E2E suites", note: "testing/e2e" },
+    { value: f.adrs, label: "architecture decisions", note: "ADRs" },
+    { value: f.useCases, label: "use cases", note: "docs/100-business" },
+    { value: f.securityFamilies.length, label: "security case families", note: "security/cases" },
   ];
 
   return (
@@ -63,8 +64,8 @@ export default function ResultsPage() {
         {delivery.map((d) => (
           <Card key={d.label}>
             <dt className="text-xs font-medium uppercase tracking-wider text-slate-600">{d.label}</dt>
-            <dd className="mt-1 font-display text-4xl font-semibold tabular-nums text-slate-900">{d.value}</dd>
-            <dd className="mt-1 text-xs text-slate-600">{d.note}{d.note ? " " : ""}<T text={d.noteTail} /></dd>
+            <dd className="mt-1 font-display text-4xl font-semibold tabular-nums text-slate-900"><Num value={d.value} /></dd>
+            <dd className="mt-1 text-xs text-slate-600">{typeof d.note === "number" ? <Num value={d.note} /> : null}{typeof d.note === "number" ? " " : ""}<T text={d.noteTail} /></dd>
           </Card>
         ))}
       </dl>
@@ -72,12 +73,12 @@ export default function ResultsPage() {
         {busiest.month === last.month ? (
           <Fill
             text="The first merged pull request in the snapshot is from {first}. The latest month, {month}, is also the busiest: {count} merged PRs by {date}."
-            values={{ first: first?.month ?? "—", month: last.month, count: fmt(last.merged_prs), date: HISTORY.generated_at.slice(0, 10) }}
+            values={{ first: first?.month ?? "—", month: last.month, count: last.merged_prs, date: HISTORY.generated_at.slice(0, 10) }}
           />
         ) : (
           <Fill
             text="The first merged pull request in the snapshot is from {first}. The busiest month is {busiest}, with {busyCount} merged PRs; the latest, {month}, has {count}."
-            values={{ first: first?.month ?? "—", busiest: busiest.month, busyCount: fmt(busiest.merged_prs), month: last.month, count: fmt(last.merged_prs) }}
+            values={{ first: first?.month ?? "—", busiest: busiest.month, busyCount: busiest.merged_prs, month: last.month, count: last.merged_prs }}
           />
         )}
       </p>
@@ -96,7 +97,7 @@ export default function ResultsPage() {
       <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
         {factory.map((d) => (
           <Card key={d.label} className="text-center">
-            <div className="font-display text-3xl font-semibold tabular-nums text-slate-900">{d.value}</div>
+            <div className="font-display text-3xl font-semibold tabular-nums text-slate-900"><Num value={d.value} /></div>
             <div className="mt-1 text-sm font-medium text-slate-800">{d.label}</div>
             <div className="mt-0.5 font-mono text-[11px] text-slate-600">{d.note}</div>
           </Card>

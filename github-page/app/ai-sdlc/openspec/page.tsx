@@ -1,5 +1,5 @@
 import { OPENSPEC_FLOW, skill, src } from "@/lib/ai-sdlc-content";
-import { fmt, loadFactoryFacts } from "@/lib/ai-sdlc-facts";
+import { loadFactoryFacts } from "@/lib/ai-sdlc-facts";
 import { Card, Code, Diagram, PageHeader, SectionTitle, Sources, Table } from "@/components/FactoryUI";
 import { Fill } from "@/components/site/T";
 import { pageMetadata } from "@/lib/site";
@@ -16,7 +16,7 @@ export default function OpenSpecPage() {
         lead={
           <Fill
             text="OpenSpec is the change record. Notaire adapts it instead of replacing it: a forked schema carries the Constitution's mandatory sections, the CLI injects the rules into every agent, and project scripts turn advisory rules into failing exit codes. So far {archived} changes have completed the flow, and {specs} capability specs describe current behaviour."
-            values={{ archived: fmt(f.archivedChanges), specs: fmt(f.livingSpecs) }}
+            values={{ archived: f.archivedChanges ?? "—", specs: f.livingSpecs ?? "—" }}
           />
         }
       />

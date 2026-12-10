@@ -96,7 +96,6 @@ pair("with a clear boundary on who may merge what. Agents are workers inside the
 pair("#1914 — empty, and now it can only stay empty", "#1914 — vacía, y ahora solo puede seguir vacía");
 pair(". Correlation, not proof of causation: bug issues are counted by the month they were opened.", ". Correlación, no prueba de causalidad: los Issues de bug se cuentan por el mes en que se abrieron.");
 pair("1,135 without Dependabot", "1.135 sin Dependabot");
-pair("24 of them from the 2014 desktop app", "24 de ellos de la app de escritorio de 2014");
 pair("3,385 bytes, a 3 KB card, rules on demand, budget checked in CI", "3.385 bytes, una tarjeta de 3 KB, reglas bajo demanda, presupuesto verificado en CI");
 pair("A hand-added baseline line, caught", "Una línea agregada a mano en la línea base, detectada");
 pair("AGENTS.md until #1259 — 16,737 bytes, every rule imported up front", "AGENTS.md hasta #1259 — 16.737 bytes, todas las reglas importadas de entrada");
@@ -106,7 +105,6 @@ pair("Explore the framework →", "Explorá el framework →");
 pair("Gate 1 as introduced in #784 (8c339d17)", "La Gate 1 tal como se introdujo en #784 (8c339d17)");
 pair("Gate 1 until #793 — a format check", "La Gate 1 hasta #793 — un control de formato");
 pair("Lessons and trade-offs", "Lecciones y compromisos");
-pair("Mar 26: 15 merged PRs, 1 about the process, 0 bug issues; Apr 26: 38 merged PRs, 6 about the process, 6 bug issues; May 26: 33 merged PRs, 0 about the process, 3 bug issues; Jun 26: 94 merged PRs, 2 about the process, 17 bug issues; Jul 26: 69 merged PRs, 5 about the process, 54 bug issues; Aug 26: 52 merged PRs, 18 about the process, 17 bug issues; Sep 26: 97 merged PRs, 34 about the process, 32 bug issues; Oct 26: 444 merged PRs, 71 about the process, 40 bug issues; Nov 26: 292 merged PRs, 34 about the process, 22 bug issues", "Mar 26: 15 PRs fusionados, 1 sobre el proceso, 0 Issues de bug; Abr 26: 38 PRs fusionados, 6 sobre el proceso, 6 Issues de bug; May 26: 33 PRs fusionados, 0 sobre el proceso, 3 Issues de bug; Jun 26: 94 PRs fusionados, 2 sobre el proceso, 17 Issues de bug; Jul 26: 69 PRs fusionados, 5 sobre el proceso, 54 Issues de bug; Ago 26: 52 PRs fusionados, 18 sobre el proceso, 17 Issues de bug; Sep 26: 97 PRs fusionados, 34 sobre el proceso, 32 Issues de bug; Oct 26: 444 PRs fusionados, 71 sobre el proceso, 40 Issues de bug; Nov 26: 292 PRs fusionados, 34 sobre el proceso, 22 Issues de bug");
 pair("Merged PRs, process PRs and bug issues per merged PR, by month", "PRs fusionados, PRs de proceso e Issues de bug por PR fusionado, por mes");
 pair("One session opened the issue and pushed its branch; another claimed it minutes later through the claim protocol. A pushed branch is not a claim. The lesson went into the framework: claim before branching, in every runtime.", "Una sesión abrió el Issue y subió su rama; otra lo reclamó minutos después con el protocolo de reclamo. Una rama subida no es un reclamo. La lección pasó al framework: reclamar antes de crear la rama, en todos los runtimes.");
 pair("Pushing from a linked worktree, git exported", "Al hacer push desde un worktree vinculado, git exportó");

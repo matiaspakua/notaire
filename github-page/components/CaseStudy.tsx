@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { HistorySummary } from "@/components/HistorySummary";
+import { Num } from "@/components/site/Num";
 import { T } from "@/components/site/T";
 import type { Chapter, Snippet } from "@/lib/ai-sdlc-content";
 import { issue } from "@/lib/ai-sdlc-content";
@@ -48,7 +50,7 @@ export function HistoryChart({ from = "2026-03" }: { from?: string }) {
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="hc-title hc-desc" className="w-full h-auto">
           <title id="hc-title">Merged PRs, process PRs and bug issues per merged PR, by month</title>
           <desc id="hc-desc">
-            {months.map((m) => `${monthLabel(m.month)}: ${m.merged_prs} merged PRs, ${m.process_prs} about the process, ${m.bug_issues} bug issues`).join("; ")}
+            <HistorySummary months={months} />
           </desc>
           {Array.from({ length: max / 100 + 1 }, (_, k) => k * 100).map((v) => (
             <g key={v}>
@@ -71,7 +73,7 @@ export function HistoryChart({ from = "2026-03" }: { from?: string }) {
                 {monthLabel(m.month)}
               </text>
               <text x={cx(i)} y={T + ph + 34} textAnchor="middle" fontSize={11} fill="#64748b">
-                {m.merged_prs} PRs
+                <Num value={m.merged_prs} /> PRs
               </text>
             </g>
           ))}

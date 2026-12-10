@@ -5,6 +5,7 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import { formatNumber } from "./format-number";
 
 const ROOT = path.resolve(process.cwd(), "..");
 
@@ -75,6 +76,6 @@ export function loadFactoryFacts(): FactoryFacts {
   };
 }
 
-export function fmt(n: number | null): string {
-  return n === null ? "—" : n.toLocaleString("en-US");
+export function fmt(n: number | null, locale: "en" | "es" = "en"): string {
+  return n === null ? "—" : formatNumber(n, locale);
 }

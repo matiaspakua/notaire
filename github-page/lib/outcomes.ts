@@ -4,6 +4,7 @@
  * re-runs before every build). Nothing here computes or defaults a number.
  */
 import snapshot from "./delivery-metrics.json";
+import { formatNumber } from "./format-number";
 
 export type Summary = { n: number; median: number | null; p90: number | null };
 export type Unavailable = { available: false; reason: string };
@@ -27,11 +28,11 @@ export function loadOutcomes(): DeliveryMetrics {
   return snapshot as DeliveryMetrics;
 }
 
-/** "0.5 h", "n/a" for an empty sample: never a made-up zero. */
-export function hoursText(h: number | null): string {
-  return h === null ? "n/a" : `${h.toLocaleString("en-US", { maximumFractionDigits: 1 })} h`;
+/** "0.5 h" / "0,5 h", "n/a" for an empty sample: never a made-up zero. */
+export function hoursText(h: number | null, locale: "en" | "es" = "en"): string {
+  return h === null ? "n/a" : `${formatNumber(h, locale, 1)} h`;
 }
 
-export function pctText(p: number | null): string {
-  return p === null ? "n/a" : `${p.toLocaleString("en-US", { maximumFractionDigits: 1 })}%`;
+export function pctText(p: number | null, locale: "en" | "es" = "en"): string {
+  return p === null ? "n/a" : `${formatNumber(p, locale, 1)}%`;
 }
