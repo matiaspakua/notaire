@@ -2,24 +2,24 @@ import Link from "next/link";
 import { CASE_CHAPTERS, CASE_LESSONS, CASE_TERMINALS, issue, src } from "@/lib/ai-sdlc-content";
 import { ChapterBlock, HISTORY, HistoryChart, Terminal } from "@/components/CaseStudy";
 import { Card, SectionTitle, Sources } from "@/components/FactoryUI";
+import { Num } from "@/components/site/Num";
+import { T } from "@/components/site/T";
 
 export const metadata = {
   title: "Case study — building Notaire with an AI SDLC",
   description: "Step by step: how Notaire's AI SDLC evolved from prompts to a Constitution, gates, fleets and ratchets, with the data.",
 };
 
-const fmt = (n: number) => n.toLocaleString("en-US");
-
 export default function CaseStudyPage() {
   const t = HISTORY.totals;
   const oct = HISTORY.months.find((m) => m.month === "2026-10");
   const jul = HISTORY.months.find((m) => m.month === "2026-07");
   const headline = [
-    { value: fmt(t.commits), label: "commits", note: `${HISTORY.legacy_commits} of them from the 2014 desktop app` },
-    { value: fmt(t.merged_prs), label: "merged pull requests", note: `${fmt(t.merged_prs_without_bots)} without Dependabot` },
+    { value: <Num value={t.commits} />, label: "commits", note: <><Num value={HISTORY.legacy_commits} /> <T text="of them from the 2014 desktop app" /></> },
+    { value: <Num value={t.merged_prs} />, label: "merged pull requests", note: <><Num value={t.merged_prs_without_bots} /> <T text="without Dependabot" /></> },
     { value: "512 → 0", label: "architecture violations", note: "shrink-only baseline, four days" },
     {
-      value: jul && oct ? `${(jul.bug_issues / jul.merged_prs).toFixed(2)} → ${(oct.bug_issues / oct.merged_prs).toFixed(2)}` : "—",
+      value: jul && oct ? <><Num value={jul.bug_issues / jul.merged_prs} digits={2} /> → <Num value={oct.bug_issues / oct.merged_prs} digits={2} /></> : "—",
       label: "bug issues per merged PR",
       note: "July → October 2026",
     },

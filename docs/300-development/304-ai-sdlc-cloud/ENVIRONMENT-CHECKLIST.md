@@ -95,6 +95,7 @@ Also required **outside** `.env`:
 | Secret | Purpose |
 |--------|---------|
 | GitHub token / `gh` auth | Issue/PR/merge. Prefer **notaire-fleet** via `workspace/sdlc/fleet-token.sh` ([FLEET-IDENTITY.md](FLEET-IDENTITY.md), #1648). Needs Repository · Issues **Read & write** (`issues: write` / GraphQL `addLabelsToLabelable`) for Gate 1.6 labels (#2221). |
+| `NOTAIRE_GH_SECRET` | Classic PAT used only as a git insteadOf for `https://github.com/draclab/` (#2562). Never print it, log it, or commit it, and do not replace the `matiaspakua` insteadOf. `git config --global url."https://x-access-token:${NOTAIRE_GH_SECRET}@github.com/draclab/".insteadOf "https://github.com/draclab/"` |
 | `FLEET_APP_ID` + `FLEET_APP_PRIVATE_KEY` | Owner-granted Cursor Cloud environment secrets for the fleet App. Without them, ambient Cursor `gh` often 403s on `gh issue edit --add-label`; agents run `bash workspace/sdlc/add-issue-wip-label.sh <n>` and **honestly SKIP** Gate 1.6 (no false "in progress"). |
 | Any Cursor Cloud secrets for private deps | If applicable |
 

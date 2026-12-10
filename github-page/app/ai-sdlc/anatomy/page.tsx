@@ -3,7 +3,8 @@ import { AnatomyFigure } from "@/components/anatomy/AnatomyFigure";
 import { sdlcFigure } from "@/components/anatomy/sdlc-figure";
 import { Card, Code, Diagram, PageHeader, SectionTitle, Sources, Table } from "@/components/FactoryUI";
 import { GATES, NEVER_LIST, src } from "@/lib/ai-sdlc-content";
-import { fmt, loadFactoryFacts } from "@/lib/ai-sdlc-facts";
+import { loadFactoryFacts } from "@/lib/ai-sdlc-facts";
+import { Num } from "@/components/site/Num";
 import { AI_SDLC_ANATOMY_CHART } from "@/lib/anatomy-content";
 import { pageMetadata } from "@/lib/site";
 
@@ -31,7 +32,7 @@ export default function AiSdlcAnatomyPage() {
       <SectionTitle id="what">What it is</SectionTitle>
       <p>
         Four parts: a <strong>rulebook</strong> (<Code>CONSTITUTION.md</Code> and its short digest), a <strong>specification method</strong> (OpenSpec),
-        a <strong>catalog</strong> of {fmt(f.skills)} skills and {fmt(f.agents)} agent definitions, and <strong>roles</strong> with a clear
+        a <strong>catalog</strong> of <Num value={f.skills} /> skills and <Num value={f.agents} /> agent definitions, and <strong>roles</strong> with a clear
         boundary on who may merge what. Agents are workers inside the process, not a shortcut around it.
       </p>
 

@@ -1,4 +1,8 @@
+"use client";
+
 import { Plate } from "@/components/iso/react/draw";
+import { usePreferences } from "@/components/site/Preferences";
+import { formatNumber } from "@/lib/format-number";
 import "@/components/iso/iso.css";
 import "../figures.css";
 import type { ArtifactFacts } from "@/lib/artifact-facts";
@@ -6,13 +10,14 @@ import { STAGES } from "@/lib/artifacts-content";
 import { CabinetLive } from "./live";
 import { cabinetArt, HEIGHT, PULL_VECTOR, WIDTH } from "./geometry";
 
-const fmt = (n: number | null) => (n === null ? "—" : n.toLocaleString("en-US"));
 
 /**
  * Fig 1 of the Engineering artifacts page: the artifact cabinet. Its nine drawers are the nine
  * stages in `STAGES`, and each card stack is built from the same count the page prints.
  */
 export function ArtifactCabinet({ facts }: { facts: ArtifactFacts }) {
+  const { locale } = usePreferences();
+  const fmt = (n: number | null) => (n === null ? "—" : formatNumber(n, locale));
   const counts = STAGES.map((s) => facts[s.drawerCount]);
   const { base, drawers } = cabinetArt(counts);
   const readouts = STAGES.map((s, i) => `${s.n}/9 ${s.drawer} · ${fmt(counts[i])} ${s.drawerUnit}`);

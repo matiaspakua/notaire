@@ -44,8 +44,9 @@ RUN chown -R notary:notary /app
 # Switch to non-root user
 USER notary
 
-# JVM flags optimized for small containerized environments
-ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0 -Xms128m -XX:+UseG1GC -XX:G1HeapRegionSize=4m"
+# 1 GiB container. Serial GC at 30% of that limit used less RSS than G1 at 70%
+# and still passed the k6 smoke (#2549). 20% dropped login responses.
+ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=30.0 -XX:InitialRAMPercentage=10.0 -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m -Xms64m -XX:+UseSerialGC"
 
 # Health check using Spring Boot Actuator (lighter than Swagger)
 HEALTHCHECK --interval=30s --timeout=3s --start-period=30s --retries=3 \

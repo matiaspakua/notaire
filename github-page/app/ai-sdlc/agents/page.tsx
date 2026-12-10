@@ -1,5 +1,5 @@
 import { CREW, ENTRY_POINTS, HARNESS_PHASES, ROLES_CHART, SKILL_STAGES, agent, skill, src } from "@/lib/ai-sdlc-content";
-import { fmt, loadFactoryFacts } from "@/lib/ai-sdlc-facts";
+import { loadFactoryFacts } from "@/lib/ai-sdlc-facts";
 import { Card, Code, Diagram, PageHeader, SectionTitle, Sources, Table } from "@/components/FactoryUI";
 import { Fill } from "@/components/site/T";
 import { pageMetadata } from "@/lib/site";
@@ -17,7 +17,7 @@ export default function AgentsPage() {
         lead={
           <Fill
             text="Three roles carry authority: Owner, Foreman and Worker. Specialist agents ({agents} definitions) work from one catalog of {skills} skills. Multi-part work is delegated to specialized sub-agents in parallel by default, each with an explicit scope and a model tier matched to the task."
-            values={{ agents: fmt(f.agents), skills: fmt(f.skills) }}
+            values={{ agents: f.agents ?? "—", skills: f.skills ?? "—" }}
           />
         }
       />

@@ -7,11 +7,12 @@ import { GateLine } from "@/components/figures/gateline/figure";
 import { ReadingPath } from "@/components/site/ReadingPath";
 import { usePreferences } from "@/components/site/Preferences";
 import { FACTORY_VS_PRODUCT, SOURCES_OF_TRUTH, src } from "@/lib/ai-sdlc-content";
+import { formatNumber } from "@/lib/format-number";
 import { actLabel, factoryCopy, factoryPageSummary, factoryPageTitle, lessonCopy } from "@/lib/i18n";
 import { FACTORY_ACTS } from "@/lib/site";
 
 type Problem = { title: string; happened: string; rule: string };
-type Stat = { key: keyof ReturnType<typeof factoryCopy>["stat"]; value: string };
+type Stat = { key: keyof ReturnType<typeof factoryCopy>["stat"]; value: number | null };
 
 export function FactoryHomeView({
   stats,
@@ -107,7 +108,7 @@ export function FactoryHomeView({
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {stats.map((s) => (
           <Card key={s.key} className="text-center">
-            <div className="font-display text-3xl font-semibold tabular-nums text-slate-900">{s.value}</div>
+            <div className="font-display text-3xl font-semibold tabular-nums text-slate-900">{s.value === null ? "—" : formatNumber(s.value, locale)}</div>
             <div className="mt-1 text-xs text-slate-600">{c.stat[s.key]}</div>
           </Card>
         ))}
