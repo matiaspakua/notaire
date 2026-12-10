@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.licensis.notaire.application.port.out.history.HistoryOpsPort.PageResult;
-import com.licensis.notaire.dto.DtoHistorySummary;
+import com.licensis.notaire.domain.history.HistorySummaryView;
 
 /**
  * Read-side inbound port for management history (issue #1775).
@@ -13,7 +13,7 @@ public interface QueryHistoriesUseCase {
 
     PageResult findAll(int page, int size, String sort);
 
-    Optional<DtoHistorySummary> findById(Integer id);
+    Optional<HistorySummaryView> findById(Integer id);
 
-    List<DtoHistorySummary> findByManagementId(Integer idManagement);
+    List<HistorySummaryView> findByManagementId(Integer idManagement);
 }

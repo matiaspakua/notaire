@@ -4,7 +4,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
-import com.licensis.notaire.dto.DtoHistorySummary;
+import com.licensis.notaire.domain.history.HistorySummaryView;
 
 /**
  * Outbound persistence/ops port for management history (issue #1775).
@@ -14,10 +14,10 @@ public interface HistoryOpsPort {
 
     record HistoryCommand(Date date, String notes, Integer managementStatusId, Integer managementId) {}
 
-    record PageResult(List<DtoHistorySummary> content, int number, int size, long totalElements) {}
+    record PageResult(List<HistorySummaryView> content, int number, int size, long totalElements) {}
 
     sealed interface SaveResult {
-        record Created(DtoHistorySummary summary) implements SaveResult {}
+        record Created(HistorySummaryView summary) implements SaveResult {}
 
         record Updated() implements SaveResult {}
 
@@ -38,9 +38,9 @@ public interface HistoryOpsPort {
 
     PageResult findAll(int page, int size, String sort);
 
-    Optional<DtoHistorySummary> findById(Integer id);
+    Optional<HistorySummaryView> findById(Integer id);
 
-    List<DtoHistorySummary> findByManagementId(Integer idManagement);
+    List<HistorySummaryView> findByManagementId(Integer idManagement);
 
     SaveResult create(HistoryCommand command);
 

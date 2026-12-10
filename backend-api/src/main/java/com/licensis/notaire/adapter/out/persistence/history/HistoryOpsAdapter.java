@@ -4,6 +4,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
@@ -16,6 +18,7 @@ import com.licensis.notaire.business.DeedManagement;
 import com.licensis.notaire.business.History;
 import com.licensis.notaire.business.HistoryOrder;
 import com.licensis.notaire.business.ManagementStatus;
+import com.licensis.notaire.domain.history.HistorySummaryView;
 import com.licensis.notaire.dto.DtoHistorySummary;
 import com.licensis.notaire.repository.DeedManagementRepository;
 import com.licensis.notaire.repository.HistoryRepository;
@@ -29,6 +32,12 @@ import com.licensis.notaire.repository.ManagementStatusRepository;
 public class HistoryOpsAdapter implements HistoryOpsPort {
 
     private static final Logger log = LoggerFactory.getLogger(HistoryOpsAdapter.class);
+    private static final ObjectMapper JSON = new ObjectMapper()
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+
+    static HistorySummaryView toView(DtoHistorySummary dto) {
+        return JSON.convertValue(dto, HistorySummaryView.class);
+    }
 
     private final HistoryRepository repository;
     private final ManagementStatusRepository managementStatusRepository;
@@ -48,7 +57,7 @@ public class HistoryOpsAdapter implements HistoryOpsPort {
     public PageResult findAll(int page, int size, String sort) {
         Sort springSort = parseSort(sort);
         var pageable = PageRequest.of(Math.max(page, 0), size > 0 ? size : 20, springSort);
-        var result = repository.findAll(pageable).map(HistoryMapper::toDto);
+        var result = repository.findAll(pageable).map(HistoryMapper::toDto).map(HistoryOpsAdapter::toView);
         return new PageResult(result.getContent(), result.getNumber(), result.getSize(), result.getTotalElements());
     }
 
@@ -74,16 +83,17 @@ public class HistoryOpsAdapter implements HistoryOpsPort {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<DtoHistorySummary> findById(Integer id) {
-        return repository.findById(id).map(HistoryMapper::toDto);
+    public Optional<HistorySummaryView> findById(Integer id) {
+        return repository.findById(id).map(HistoryMapper::toDto).map(HistoryOpsAdapter::toView);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<DtoHistorySummary> findByManagementId(Integer idManagement) {
+    public List<HistorySummaryView> findByManagementId(Integer idManagement) {
         return repository.findByFkIdManagementIdManagement(idManagement).stream()
                 .sorted(HistoryOrder.CHRONOLOGICAL)
                 .map(HistoryMapper::toDto)
+                .map(HistoryOpsAdapter::toView)
                 .toList();
     }
 
@@ -95,7 +105,7 @@ public class HistoryOpsAdapter implements HistoryOpsPort {
                 return new SaveResult.BadRequest();
             }
             entity = repository.save(entity);
-            return new SaveResult.Created(HistoryMapper.toDto(entity));
+            return new SaveResult.Created(toView(HistoryMapper.toDto(entity)));
         } catch (Exception e) {
             log.error("Failed to create history", e);
             return new SaveResult.ServerError();
