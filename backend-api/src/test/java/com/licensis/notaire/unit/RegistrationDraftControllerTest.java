@@ -58,13 +58,14 @@ class RegistrationDraftControllerTest {
         mapper = new ObjectMapper();
     }
 
-    private DtoRegistrationDraft buildDto(Integer id, int number, String status) {
+    private com.licensis.notaire.domain.registrationdraft.RegistrationDraftView buildDto(
+            Integer id, int number, String status) {
         DtoRegistrationDraft dto = new DtoRegistrationDraft();
         dto.setIdRegistrationDraft(id);
         dto.setNumber(number);
         dto.setStatus(status);
         dto.setIdDeed(1);
-        return dto;
+        return RegistrationDraftController.toView(dto);
     }
 
     @Test
