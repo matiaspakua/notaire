@@ -7,7 +7,7 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 
 import com.licensis.notaire.application.port.out.procedure.ProcedureTypeOpsPort;
-import com.licensis.notaire.dto.DtoProcedureType;
+import com.licensis.notaire.domain.procedure.ProcedureTypeView;
 
 /**
  * Remembers the procedure-type list and drops it when a row is written (#597, CU74). The application layer cannot
@@ -27,17 +27,17 @@ public class CachingProcedureTypeCatalog implements ProcedureTypeOpsPort {
 
     @Override
     @Cacheable(CACHE)
-    public List<DtoProcedureType> findAll() {
+    public List<ProcedureTypeView> findAll() {
         return delegate.findAll();
     }
 
     @Override
-    public List<DtoProcedureType> searchByName(String name) {
+    public List<ProcedureTypeView> searchByName(String name) {
         return delegate.searchByName(name);
     }
 
     @Override
-    public Optional<DtoProcedureType> findById(Integer id) {
+    public Optional<ProcedureTypeView> findById(Integer id) {
         return delegate.findById(id);
     }
 
@@ -48,13 +48,13 @@ public class CachingProcedureTypeCatalog implements ProcedureTypeOpsPort {
 
     @Override
     @CacheEvict(value = CACHE, allEntries = true)
-    public SaveResult create(DtoProcedureType dto) {
+    public SaveResult create(ProcedureTypeView dto) {
         return delegate.create(dto);
     }
 
     @Override
     @CacheEvict(value = CACHE, allEntries = true)
-    public SaveResult update(Integer id, DtoProcedureType dto) {
+    public SaveResult update(Integer id, ProcedureTypeView dto) {
         return delegate.update(id, dto);
     }
 

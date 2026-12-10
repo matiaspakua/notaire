@@ -320,7 +320,6 @@ R8 | com.licensis.notaire.adapter.out.persistence.person.PersonOpsAdapter -> com
 R8 | com.licensis.notaire.adapter.out.persistence.person.PersonService -> com.licensis.notaire.business.IdentificationType
 R8 | com.licensis.notaire.adapter.out.persistence.person.PersonService -> com.licensis.notaire.business.Person
 R8 | com.licensis.notaire.adapter.out.persistence.person.PersonService -> com.licensis.notaire.repository.PersonRepository
-R8 | com.licensis.notaire.adapter.out.persistence.procedure.CachingProcedureTypeCatalog -> com.licensis.notaire.dto.DtoProcedureType
 R8 | com.licensis.notaire.adapter.out.persistence.procedure.ProcedureFolderLegacyMapper -> com.licensis.notaire.business.DeedManagement
 R8 | com.licensis.notaire.adapter.out.persistence.procedure.ProcedureFolderLegacyMapper -> com.licensis.notaire.business.Procedure
 R8 | com.licensis.notaire.adapter.out.persistence.procedure.ProcedureFolderLegacyMapper -> com.licensis.notaire.business.ProcedureFolder
@@ -588,9 +587,6 @@ R8 | com.licensis.notaire.application.port.in.management.QueryManagementsUseCase
 R8 | com.licensis.notaire.application.port.in.management.QueryManagementsUseCase -> com.licensis.notaire.dto.DtoManagementCaseSummary
 R8 | com.licensis.notaire.application.port.in.management.QueryManagementsUseCase -> com.licensis.notaire.dto.DtoManagementFinancialSummary
 R8 | com.licensis.notaire.application.port.in.management.QueryManagementsUseCase -> com.licensis.notaire.dto.DtoManagementSummary
-R8 | com.licensis.notaire.application.port.in.procedure.ManageProcedureTypesUseCase -> com.licensis.notaire.dto.DtoProcedureType
-R8 | com.licensis.notaire.application.port.in.procedure.QueryProcedureFoldersUseCase -> com.licensis.notaire.dto.DtoProcedureFolder
-R8 | com.licensis.notaire.application.port.in.procedure.QueryProcedureTypesUseCase -> com.licensis.notaire.dto.DtoProcedureType
 R8 | com.licensis.notaire.application.port.in.registrationdraft.QueryRegistrationDraftsUseCase -> com.licensis.notaire.dto.DtoRegistrationDraft
 R8 | com.licensis.notaire.application.port.in.workflow.DocumentReentryUseCase -> com.licensis.notaire.dto.DtoDocumentReentered
 R8 | com.licensis.notaire.application.port.in.workflow.DocumentReentryUseCase -> com.licensis.notaire.dto.DtoDocumentReentryRequest
@@ -602,8 +598,6 @@ R8 | com.licensis.notaire.application.port.out.management.ManagementOpsPort -> c
 R8 | com.licensis.notaire.application.port.out.management.ManagementOpsPort -> com.licensis.notaire.dto.DtoManagementCaseSummary
 R8 | com.licensis.notaire.application.port.out.management.ManagementOpsPort -> com.licensis.notaire.dto.DtoManagementFinancialSummary
 R8 | com.licensis.notaire.application.port.out.management.ManagementOpsPort -> com.licensis.notaire.dto.DtoManagementSummary
-R8 | com.licensis.notaire.application.port.out.procedure.ProcedureFolderOpsPort -> com.licensis.notaire.dto.DtoProcedureFolder
-R8 | com.licensis.notaire.application.port.out.procedure.ProcedureTypeOpsPort -> com.licensis.notaire.dto.DtoProcedureType
 R8 | com.licensis.notaire.application.port.out.registrationdraft.RegistrationDraftOpsPort -> com.licensis.notaire.dto.DtoRegistrationDraft
 R8 | com.licensis.notaire.application.usecase.concept.ConceptQueryUseCaseService -> com.licensis.notaire.dto.DtoConcept
 R8 | com.licensis.notaire.application.usecase.concept.ConceptWriteService -> com.licensis.notaire.dto.DtoConcept
@@ -612,9 +606,6 @@ R8 | com.licensis.notaire.application.usecase.management.ManagementQueryUseCaseS
 R8 | com.licensis.notaire.application.usecase.management.ManagementQueryUseCaseService -> com.licensis.notaire.dto.DtoManagementCaseSummary
 R8 | com.licensis.notaire.application.usecase.management.ManagementQueryUseCaseService -> com.licensis.notaire.dto.DtoManagementFinancialSummary
 R8 | com.licensis.notaire.application.usecase.management.ManagementQueryUseCaseService -> com.licensis.notaire.dto.DtoManagementSummary
-R8 | com.licensis.notaire.application.usecase.procedure.ProcedureFolderQueryUseCaseService -> com.licensis.notaire.dto.DtoProcedureFolder
-R8 | com.licensis.notaire.application.usecase.procedure.ProcedureTypeQueryUseCaseService -> com.licensis.notaire.dto.DtoProcedureType
-R8 | com.licensis.notaire.application.usecase.procedure.ProcedureTypeWriteService -> com.licensis.notaire.dto.DtoProcedureType
 R8 | com.licensis.notaire.application.usecase.registrationdraft.RegistrationDraftQueryService -> com.licensis.notaire.dto.DtoRegistrationDraft
 R8 | com.licensis.notaire.audit.AuditAspect -> com.licensis.notaire.business.AuditRecord
 R8 | com.licensis.notaire.audit.AuditAspect -> com.licensis.notaire.business.User

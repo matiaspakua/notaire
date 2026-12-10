@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.licensis.notaire.application.port.in.procedure.QueryProcedureTypesUseCase;
 import com.licensis.notaire.application.port.out.procedure.ProcedureTypeOpsPort;
-import com.licensis.notaire.dto.DtoProcedureType;
+import com.licensis.notaire.domain.procedure.ProcedureTypeView;
 
 /**
  * Read-side use case for procedure types — delegates to {@link ProcedureTypeOpsPort} (issue #1791).
@@ -24,19 +24,19 @@ public class ProcedureTypeQueryUseCaseService implements QueryProcedureTypesUseC
 
     @Override
     @Transactional(readOnly = true)
-    public List<DtoProcedureType> findAll() {
+    public List<ProcedureTypeView> findAll() {
         return ops.findAll();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<DtoProcedureType> searchByName(String name) {
+    public List<ProcedureTypeView> searchByName(String name) {
         return ops.searchByName(name);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<DtoProcedureType> findById(Integer id) {
+    public Optional<ProcedureTypeView> findById(Integer id) {
         return ops.findById(id);
     }
 

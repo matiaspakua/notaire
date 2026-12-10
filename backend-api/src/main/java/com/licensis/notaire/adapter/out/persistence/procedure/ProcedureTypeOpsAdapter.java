@@ -3,12 +3,15 @@ package com.licensis.notaire.adapter.out.persistence.procedure;
 import java.util.List;
 import java.util.Optional;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.licensis.notaire.application.port.out.procedure.ProcedureTypeOpsPort;
 import com.licensis.notaire.business.ProcedureType;
 import com.licensis.notaire.business.WorkflowDefinition;
+import com.licensis.notaire.domain.procedure.ProcedureTypeView;
 import com.licensis.notaire.dto.DtoProcedureType;
 import com.licensis.notaire.repository.BudgetTemplateRepository;
 import com.licensis.notaire.repository.ProcedureRepository;
@@ -22,6 +25,17 @@ import com.licensis.notaire.repository.WorkflowDefinitionRepository;
  */
 @Component
 public class ProcedureTypeOpsAdapter implements ProcedureTypeOpsPort {
+
+    private static final ObjectMapper JSON = new ObjectMapper()
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+
+    static DtoProcedureType toDto(ProcedureTypeView view) {
+        return JSON.convertValue(view, DtoProcedureType.class);
+    }
+
+    static ProcedureTypeView toView(DtoProcedureType dto) {
+        return JSON.convertValue(dto, ProcedureTypeView.class);
+    }
 
     private final ProcedureTypeRepository repository;
     private final BudgetTemplateRepository budgetTemplateRepository;
@@ -50,20 +64,21 @@ public class ProcedureTypeOpsAdapter implements ProcedureTypeOpsPort {
 
     @Override
     @Transactional(readOnly = true)
-    public List<DtoProcedureType> findAll() {
-        return repository.findAll().stream().map(ProcedureTypeLegacyMapper::toDto).toList();
+    public List<ProcedureTypeView> findAll() {
+        return repository.findAll().stream().map(ProcedureTypeLegacyMapper::toDto).map(ProcedureTypeOpsAdapter::toView).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<DtoProcedureType> searchByName(String name) {
-        return repository.findByNameContaining(name).stream().map(ProcedureTypeLegacyMapper::toDto).toList();
+    public List<ProcedureTypeView> searchByName(String name) {
+        return repository.findByNameContaining(name).stream()
+                .map(ProcedureTypeLegacyMapper::toDto).map(ProcedureTypeOpsAdapter::toView).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<DtoProcedureType> findById(Integer id) {
-        return repository.findById(id).map(ProcedureTypeLegacyMapper::toDto);
+    public Optional<ProcedureTypeView> findById(Integer id) {
+        return repository.findById(id).map(ProcedureTypeLegacyMapper::toDto).map(ProcedureTypeOpsAdapter::toView);
     }
 
     @Override
@@ -76,7 +91,8 @@ public class ProcedureTypeOpsAdapter implements ProcedureTypeOpsPort {
     }
 
     @Override
-    public SaveResult create(DtoProcedureType dto) {
+    public SaveResult create(ProcedureTypeView view) {
+        DtoProcedureType dto = toDto(view);
         // No outer @Transactional: catching failures into SaveResult.Failed must not mark the
         // Spring TX rollback-only (UnexpectedRollbackException → 500 instead of 400).
         try {
@@ -90,14 +106,15 @@ public class ProcedureTypeOpsAdapter implements ProcedureTypeOpsPort {
             ProcedureType entity = new ProcedureType();
             ProcedureTypeLegacyMapper.apply(entity, dto);
             entity = repository.save(entity);
-            return new SaveResult.Created(ProcedureTypeLegacyMapper.toDto(entity));
+            return new SaveResult.Created(toView(ProcedureTypeLegacyMapper.toDto(entity)));
         } catch (Exception e) {
             return new SaveResult.Failed(e);
         }
     }
 
     @Override
-    public SaveResult update(Integer id, DtoProcedureType dto) {
+    public SaveResult update(Integer id, ProcedureTypeView view) {
+        DtoProcedureType dto = toDto(view);
         Optional<ProcedureType> existing = repository.findById(id);
         if (existing.isEmpty()) {
             return new SaveResult.NotFound();
@@ -138,7 +155,7 @@ public class ProcedureTypeOpsAdapter implements ProcedureTypeOpsPort {
         if (workflowDefinitionId == null) {
             type.setWorkflowDefinition(null);
             repository.save(type);
-            return new WorkflowAssignResult.Ok(ProcedureTypeLegacyMapper.toDto(type));
+            return new WorkflowAssignResult.Ok(toView(ProcedureTypeLegacyMapper.toDto(type)));
         }
         Optional<WorkflowDefinition> wf = workflowDefinitionRepository.findById(workflowDefinitionId);
         if (wf.isEmpty()) {
@@ -149,6 +166,6 @@ public class ProcedureTypeOpsAdapter implements ProcedureTypeOpsPort {
         }
         type.setWorkflowDefinition(wf.get());
         repository.save(type);
-        return new WorkflowAssignResult.Ok(ProcedureTypeLegacyMapper.toDto(type));
+        return new WorkflowAssignResult.Ok(toView(ProcedureTypeLegacyMapper.toDto(type)));
     }
 }

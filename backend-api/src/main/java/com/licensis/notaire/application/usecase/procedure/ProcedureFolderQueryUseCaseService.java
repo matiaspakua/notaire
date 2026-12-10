@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 
 import com.licensis.notaire.application.port.in.procedure.QueryProcedureFoldersUseCase;
 import com.licensis.notaire.application.port.out.procedure.ProcedureFolderOpsPort;
-import com.licensis.notaire.dto.DtoProcedureFolder;
+import com.licensis.notaire.domain.procedure.ProcedureFolderView;
 
 /**
  * Query use-case service for procedure folders (issue #1795).
@@ -22,12 +22,12 @@ public class ProcedureFolderQueryUseCaseService implements QueryProcedureFolders
     }
 
     @Override
-    public Optional<DtoProcedureFolder> findById(Integer id) {
+    public Optional<ProcedureFolderView> findById(Integer id) {
         return ops.findById(id);
     }
 
     @Override
-    public List<DtoProcedureFolder> search(Integer managementId, Integer procedureId) {
+    public List<ProcedureFolderView> search(Integer managementId, Integer procedureId) {
         return ops.search(managementId, procedureId);
     }
 }

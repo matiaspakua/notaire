@@ -599,11 +599,12 @@ class SimpleControllersTest {
             dto.setEnabled(true);
             dto.setVersion(0);
 
-            when(query.findAll()).thenReturn(List.of(dto));
-            when(query.findById(1)).thenReturn(Optional.of(dto));
+            var view = ProcedureTypeController.toView(dto);
+            when(query.findAll()).thenReturn(List.of(view));
+            when(query.findById(1)).thenReturn(Optional.of(view));
             when(query.findById(2)).thenReturn(Optional.empty());
             when(manage.create(any())).thenReturn(
-                    new com.licensis.notaire.application.port.out.procedure.ProcedureTypeOpsPort.SaveResult.Created(dto));
+                    new com.licensis.notaire.application.port.out.procedure.ProcedureTypeOpsPort.SaveResult.Created(view));
             when(manage.update(eq(1), any())).thenReturn(
                     new com.licensis.notaire.application.port.out.procedure.ProcedureTypeOpsPort.SaveResult.Updated());
             when(manage.update(eq(2), any())).thenReturn(

@@ -52,14 +52,15 @@ class ProcedureFolderControllerTest {
         mapper = new ObjectMapper();
     }
 
-    private DtoProcedureFolder buildFolder(Integer idFolder, int number, String status) {
+    private com.licensis.notaire.domain.procedure.ProcedureFolderView buildFolder(
+            Integer idFolder, int number, String status) {
         DtoProcedureFolder dto = new DtoProcedureFolder();
         dto.setIdFolder(idFolder);
         dto.setNumber(number);
         dto.setStatus(status);
         dto.setIdManagement(1);
         dto.setIdProcedure(10);
-        return dto;
+        return ProcedureFolderController.toView(dto);
     }
 
     @Test

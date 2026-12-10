@@ -7,7 +7,7 @@ import com.licensis.notaire.application.port.out.procedure.ProcedureTypeOpsPort;
 import com.licensis.notaire.application.port.out.procedure.ProcedureTypeOpsPort.DeleteResult;
 import com.licensis.notaire.application.port.out.procedure.ProcedureTypeOpsPort.SaveResult;
 import com.licensis.notaire.application.port.out.procedure.ProcedureTypeOpsPort.WorkflowAssignResult;
-import com.licensis.notaire.dto.DtoProcedureType;
+import com.licensis.notaire.domain.procedure.ProcedureTypeView;
 
 /**
  * Write-side use case for procedure types — delegates to {@link ProcedureTypeOpsPort} (issue #1791).
@@ -22,12 +22,12 @@ public class ProcedureTypeWriteService implements ManageProcedureTypesUseCase {
     }
 
     @Override
-    public SaveResult create(DtoProcedureType dto) {
+    public SaveResult create(ProcedureTypeView dto) {
         return ops.create(dto);
     }
 
     @Override
-    public SaveResult update(Integer id, DtoProcedureType dto) {
+    public SaveResult update(Integer id, ProcedureTypeView dto) {
         return ops.update(id, dto);
     }
 
