@@ -10,6 +10,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.licensis.notaire.application.port.out.audit.AuditRecordOpsPort;
 import com.licensis.notaire.domain.audit.AuditRecordView;
@@ -21,7 +22,8 @@ import com.licensis.notaire.dto.DtoAuditRecord;
 @Component
 public class AuditRecordOpsAdapter implements AuditRecordOpsPort {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = new ObjectMapper()
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     private final AuditRecordService auditRecordService;
 

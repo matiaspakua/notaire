@@ -3,6 +3,7 @@ package com.licensis.notaire.adapter.in.web.audit;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonValue;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.licensis.notaire.application.port.out.audit.AuditRecordOpsPort.PageResult;
 import com.licensis.notaire.domain.audit.AuditRecordView;
@@ -13,7 +14,8 @@ import com.licensis.notaire.dto.DtoAuditRecord;
  */
 public final class AuditRecordGetAllResponse {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = new ObjectMapper()
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     private final Object body;
 
