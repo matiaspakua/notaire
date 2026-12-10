@@ -1,4 +1,5 @@
 import { Plate } from "@/components/iso/react/draw";
+import { Fill } from "@/components/site/T";
 import "@/components/iso/iso.css";
 import "../figures.css";
 import { HexManifoldLive } from "./live";
@@ -32,7 +33,19 @@ export function HexManifold({ facts }: { facts: HexManifoldFacts }) {
           { mark: "raised", label: "Keyed plug: an adapter or port that seats into one socket" },
           { mark: "edge", label: "Six faces: inbound, ports, outbound — never a shortcut through the core" },
         ]}
-        caption={`A hexagonal instrument manifold on a plinth. The lit chamber is the domain (${facts.domainContexts} contexts). Around it, six keyed sockets stand for the ports and adapters: ${facts.inPorts} inbound port files and ${facts.outPorts} outbound port files, with ${facts.webAdapters} inbound and ${facts.outAdapters} outbound adapter files seating only through those sockets. ArchUnit keeps the baseline at ${facts.baselineViolations} known violations, raise-only shrink.`}
+        caption={
+          <Fill
+            text="A hexagonal instrument manifold on a plinth. The lit chamber is the domain ({domain} contexts). Around it, six keyed sockets stand for the ports and adapters: {inPorts} inbound port files and {outPorts} outbound port files, with {web} inbound and {out} outbound adapter files seating only through those sockets. ArchUnit keeps the baseline at {baseline} known violations, raise-only shrink."
+            values={{
+              domain: facts.domainContexts,
+              inPorts: facts.inPorts,
+              outPorts: facts.outPorts,
+              web: facts.webAdapters,
+              out: facts.outAdapters,
+              baseline: facts.baselineViolations,
+            }}
+          />
+        }
       >
         <HexManifoldLive
           width={WIDTH}

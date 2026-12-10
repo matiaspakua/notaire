@@ -1,7 +1,7 @@
 package com.licensis.notaire.adapter.in.web.item;
 
 import com.licensis.notaire.application.port.out.item.ItemOpsPort.ItemView;
-import com.licensis.notaire.dto.TypeItem;
+import com.licensis.notaire.domain.item.TypeItem;
 
 /**
  * Wire shape for budget items. Maps from {@link ItemView} only (issue #1826 / ArchUnit R1).

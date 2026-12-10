@@ -29,7 +29,8 @@ MOVED_SOURCES = (
     BACKEND_JAVA / "dto" / "DtoPerson.java",
     BACKEND_JAVA / "dto" / "GenericDto.java",
     BACKEND_JAVA / "dto" / "interfaces" / "ValidDto.java",
-    BACKEND_JAVA / "dto" / "TypeItem.java",
+    # #2485 moved the enum out of dto; it still has to exist in this repo.
+    BACKEND_JAVA / "domain" / "item" / "TypeItem.java",
     BACKEND_JAVA / "dto" / "exceptions" / "InvalidDtoException.java",
     # PreexistingEntityException lived under jpa/exceptions until #576 retired the
     # legacy jpa package; DTO ownership is covered by InvalidDtoException above.

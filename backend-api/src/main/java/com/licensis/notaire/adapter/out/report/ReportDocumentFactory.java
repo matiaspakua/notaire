@@ -22,7 +22,7 @@ import com.licensis.notaire.business.ProcedureTemplate;
 import com.licensis.notaire.business.ProcedureType;
 import com.licensis.notaire.business.Property;
 import com.licensis.notaire.business.SubmittedDocument;
-import com.licensis.notaire.dto.TypeItem;
+import com.licensis.notaire.domain.item.TypeItem;
 import com.licensis.notaire.exception.ResourceNotFoundException;
 import com.licensis.notaire.repository.BudgetRepository;
 import com.licensis.notaire.repository.DeedManagementRepository;

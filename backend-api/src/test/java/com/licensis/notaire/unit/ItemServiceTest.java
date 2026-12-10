@@ -1,7 +1,7 @@
 package com.licensis.notaire.unit;
 
 
-import com.licensis.notaire.dto.TypeItem;
+import com.licensis.notaire.domain.item.TypeItem;
 import com.licensis.notaire.exception.BusinessValidationException;
 import com.licensis.notaire.exception.ResourceNotFoundException;
 import com.licensis.notaire.business.Item;

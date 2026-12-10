@@ -1,6 +1,6 @@
 package com.licensis.notaire.adapter.out.persistence.item;
 
-import com.licensis.notaire.dto.TypeItem;
+import com.licensis.notaire.domain.item.TypeItem;
 import com.licensis.notaire.exception.BusinessValidationException;
 import com.licensis.notaire.exception.ResourceNotFoundException;
 import com.licensis.notaire.application.port.out.budget.BudgetOpsPort;

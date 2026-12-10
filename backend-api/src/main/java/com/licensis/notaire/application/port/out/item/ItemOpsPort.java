@@ -3,7 +3,7 @@ package com.licensis.notaire.application.port.out.item;
 import java.util.List;
 import java.util.Optional;
 
-import com.licensis.notaire.dto.TypeItem;
+import com.licensis.notaire.domain.item.TypeItem;
 
 /**
  * Outbound persistence/ops port for budget items (issue #1809).

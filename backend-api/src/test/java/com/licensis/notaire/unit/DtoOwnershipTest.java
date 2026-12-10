@@ -14,7 +14,7 @@ class DtoOwnershipTest {
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {
         "com.licensis.notaire.dto.DtoPerson",
-        "com.licensis.notaire.dto.TypeItem",
+        "com.licensis.notaire.domain.item.TypeItem",
         "com.licensis.notaire.dto.exceptions.InvalidDtoException"
     })
     @DisplayName("should load the class from the backend-api build output")

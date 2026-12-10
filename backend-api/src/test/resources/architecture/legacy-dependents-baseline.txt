@@ -7,8 +7,6 @@ R8 | com.licensis.notaire.adapter.in.web.document.DocumentTypeController -> com.
 R8 | com.licensis.notaire.adapter.in.web.document.UpcomingExpirationController -> com.licensis.notaire.dto.DtoUpcomingExpiration
 R8 | com.licensis.notaire.adapter.in.web.folio.FolioTypeController -> com.licensis.notaire.dto.DtoFolioType
 R8 | com.licensis.notaire.adapter.in.web.history.HistoryController -> com.licensis.notaire.dto.DtoHistorySummary
-R8 | com.licensis.notaire.adapter.in.web.item.ItemController -> com.licensis.notaire.dto.TypeItem
-R8 | com.licensis.notaire.adapter.in.web.item.ItemResponse -> com.licensis.notaire.dto.TypeItem
 R8 | com.licensis.notaire.adapter.in.web.management.CompleteCaseWebMapper -> com.licensis.notaire.dto.DtoManagementSummary
 R8 | com.licensis.notaire.adapter.in.web.management.ManagementCaseSummaryController -> com.licensis.notaire.dto.DtoManagementCaseSummary
 R8 | com.licensis.notaire.adapter.in.web.management.ManagementController -> com.licensis.notaire.dto.DtoDocumentReentered
@@ -183,7 +181,6 @@ R8 | com.licensis.notaire.adapter.out.persistence.item.ItemOpsAdapter -> com.lic
 R8 | com.licensis.notaire.adapter.out.persistence.item.ItemOpsAdapter -> com.licensis.notaire.business.Item
 R8 | com.licensis.notaire.adapter.out.persistence.item.ItemOpsAdapter -> com.licensis.notaire.repository.BudgetRepository
 R8 | com.licensis.notaire.adapter.out.persistence.item.ItemService -> com.licensis.notaire.business.Item
-R8 | com.licensis.notaire.adapter.out.persistence.item.ItemService -> com.licensis.notaire.dto.TypeItem
 R8 | com.licensis.notaire.adapter.out.persistence.item.ItemService -> com.licensis.notaire.repository.ItemRepository
 R8 | com.licensis.notaire.adapter.out.persistence.management.DeedManagementLegacyMapper -> com.licensis.notaire.business.DeedManagement
 R8 | com.licensis.notaire.adapter.out.persistence.management.DeedManagementLegacyMapper -> com.licensis.notaire.business.ManagementStatus
@@ -306,7 +303,6 @@ R8 | com.licensis.notaire.adapter.out.persistence.payment.BudgetLookupAdapter ->
 R8 | com.licensis.notaire.adapter.out.persistence.payment.BudgetLookupAdapter -> com.licensis.notaire.business.Item
 R8 | com.licensis.notaire.adapter.out.persistence.payment.BudgetLookupAdapter -> com.licensis.notaire.business.Procedure
 R8 | com.licensis.notaire.adapter.out.persistence.payment.BudgetLookupAdapter -> com.licensis.notaire.business.SubmittedDocument
-R8 | com.licensis.notaire.adapter.out.persistence.payment.BudgetLookupAdapter -> com.licensis.notaire.dto.TypeItem
 R8 | com.licensis.notaire.adapter.out.persistence.payment.BudgetLookupAdapter -> com.licensis.notaire.repository.BudgetRepository
 R8 | com.licensis.notaire.adapter.out.persistence.payment.BudgetLookupAdapter -> com.licensis.notaire.repository.ProcedureRepository
 R8 | com.licensis.notaire.adapter.out.persistence.payment.PaymentPersistenceAdapter -> com.licensis.notaire.business.Budget
@@ -550,7 +546,6 @@ R8 | com.licensis.notaire.adapter.out.report.ReportDocumentFactory -> com.licens
 R8 | com.licensis.notaire.adapter.out.report.ReportDocumentFactory -> com.licensis.notaire.business.ProcedureType
 R8 | com.licensis.notaire.adapter.out.report.ReportDocumentFactory -> com.licensis.notaire.business.Property
 R8 | com.licensis.notaire.adapter.out.report.ReportDocumentFactory -> com.licensis.notaire.business.SubmittedDocument
-R8 | com.licensis.notaire.adapter.out.report.ReportDocumentFactory -> com.licensis.notaire.dto.TypeItem
 R8 | com.licensis.notaire.adapter.out.report.ReportDocumentFactory -> com.licensis.notaire.repository.BudgetRepository
 R8 | com.licensis.notaire.adapter.out.report.ReportDocumentFactory -> com.licensis.notaire.repository.DeedManagementRepository
 R8 | com.licensis.notaire.adapter.out.report.ReportDocumentFactory -> com.licensis.notaire.repository.HistoryRepository
@@ -609,7 +604,6 @@ R8 | com.licensis.notaire.application.port.in.workflow.QueryWorkflowTraceUseCase
 R8 | com.licensis.notaire.application.port.out.audit.AuditRecordOpsPort -> com.licensis.notaire.dto.DtoAuditRecord
 R8 | com.licensis.notaire.application.port.out.concept.ConceptOpsPort -> com.licensis.notaire.dto.DtoConcept
 R8 | com.licensis.notaire.application.port.out.history.HistoryOpsPort -> com.licensis.notaire.dto.DtoHistorySummary
-R8 | com.licensis.notaire.application.port.out.item.ItemOpsPort -> com.licensis.notaire.dto.TypeItem
 R8 | com.licensis.notaire.application.port.out.management.ManagementOpsPort -> com.licensis.notaire.dto.DtoHistorySummary
 R8 | com.licensis.notaire.application.port.out.management.ManagementOpsPort -> com.licensis.notaire.dto.DtoManagementCaseSummary
 R8 | com.licensis.notaire.application.port.out.management.ManagementOpsPort -> com.licensis.notaire.dto.DtoManagementFinancialSummary
