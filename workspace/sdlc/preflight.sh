@@ -189,6 +189,25 @@ else
     AFFECTED="$(python3 workspace/sdlc/preflight_affected.py --base origin/main 2>/dev/null || echo all)"
 fi
 echo "affected suite groups: $AFFECTED"
+PREFLIGHT_MODE=default
+[ "$MODE_FAST" = "1" ] && PREFLIGHT_MODE=fast
+[ "$MODE_FULL" = "1" ] && PREFLIGHT_MODE=full
+[ "$MODE_ALL" = "1" ] && PREFLIGHT_MODE=all
+RAN_GROUPS="$AFFECTED"
+CACHED_GROUPS=""
+if [ "$MODE_ALL" = "0" ] && [ "$AFFECTED" != "all" ] && [ -n "$AFFECTED" ]; then
+    kept=""
+    for group in $AFFECTED; do
+        if python3 workspace/sdlc/preflight_group_cache.py skip --group "$group" --mode "$PREFLIGHT_MODE"; then
+            CACHED_GROUPS="$CACHED_GROUPS $group"
+            skip "$group" "cached content hash (#2501)"
+        else
+            kept="$kept $group"
+        fi
+    done
+    AFFECTED="${kept# }"
+    RAN_GROUPS="$AFFECTED"
+fi
 touches() { [ "$AFFECTED" = "all" ] || [[ " $AFFECTED " == *" $1 "* ]]; }
 not_affected() { skip "$1" "not affected by this branch; preflight.sh --all runs it"; }
 # A fresh worktree has no testing/e2e/node_modules; install before any e2e binary runs (#2442).
@@ -640,6 +659,7 @@ if [ "$MODE_FAST" = "1" ]; then
 elif [ "$MODE_FIX" = "0" ]; then
     # Record the pass so the pre-push hook does not repeat it (#2493); only a clean tree is what gets pushed.
     PASS_MODE=pr; [ "$MODE_FULL" = "1" ] && PASS_MODE=full; [ "$MODE_ALL" = "1" ] && PASS_MODE=all
+    python3 workspace/sdlc/preflight_group_cache.py record --mode "$PREFLIGHT_MODE" --groups "$RAN_GROUPS" || true
     if [ -z "$(git status --porcelain --untracked-files=no 2>/dev/null)" ]; then
         PASS_DIR="$(git rev-parse --path-format=absolute --git-common-dir)/preflight-pass"
         mkdir -p "$PASS_DIR" && touch "$PASS_DIR/$(git rev-parse HEAD).$PASS_MODE"

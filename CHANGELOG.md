@@ -258,6 +258,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+* **sdlc:** preflight skips a suite group whose content hash already passed in the same or a stronger mode. `--all` does not use the cache (Refs #2501)
 * **pages:** Spanish pages format build-time counts with es-AR grouping and decimals. Sentences are no longer keyed on a live number (Refs #2479)
 * **ci:** a guard rejects a workflow that passes a directory to `node --test`. Pages CI already names `scripts/mermaid.test.mjs` (Refs #2530)
 * **api:** the image uses Serial GC, `MaxRAMPercentage=30`, and a 192m metaspace cap so the 1 GiB container holds a smaller resident set (Refs #2549)
