@@ -6,7 +6,7 @@ import org.springframework.stereotype.Service;
 
 import com.licensis.notaire.application.port.in.registrationdraft.QueryRegistrationDraftsUseCase;
 import com.licensis.notaire.application.port.out.registrationdraft.RegistrationDraftOpsPort;
-import com.licensis.notaire.dto.DtoRegistrationDraft;
+import com.licensis.notaire.domain.registrationdraft.RegistrationDraftView;
 
 /**
  * Query-side use case for registration drafts — delegates to {@link RegistrationDraftOpsPort}
@@ -22,7 +22,7 @@ public class RegistrationDraftQueryService implements QueryRegistrationDraftsUse
     }
 
     @Override
-    public Optional<DtoRegistrationDraft> findById(Integer id) {
+    public Optional<RegistrationDraftView> findById(Integer id) {
         return ops.findById(id);
     }
 }

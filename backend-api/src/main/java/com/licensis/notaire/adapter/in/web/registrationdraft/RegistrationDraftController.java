@@ -2,6 +2,8 @@ package com.licensis.notaire.adapter.in.web.registrationdraft;
 
 import java.util.Date;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,6 +17,7 @@ import com.licensis.notaire.adapter.in.web.support.CreatedResponses;
 import com.licensis.notaire.application.port.in.registrationdraft.ManageRegistrationDraftsUseCase;
 import com.licensis.notaire.application.port.in.registrationdraft.QueryRegistrationDraftsUseCase;
 import com.licensis.notaire.application.port.out.registrationdraft.RegistrationDraftOpsPort.DraftResult;
+import com.licensis.notaire.domain.registrationdraft.RegistrationDraftView;
 import com.licensis.notaire.domain.registrationdraft.RegistrationDraftBadRequestException;
 import com.licensis.notaire.domain.registrationdraft.RegistrationDraftNotFoundException;
 import com.licensis.notaire.dto.DtoRegistrationDraft;
@@ -37,6 +40,17 @@ import jakarta.validation.constraints.NotNull;
 @RequestMapping("/api/v1/registration-drafts")
 @Tag(name = "Registration drafts", description = "API for generating and tracking the registration draft")
 public class RegistrationDraftController {
+
+    private static final ObjectMapper JSON = new ObjectMapper()
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+
+    public static DtoRegistrationDraft toDto(RegistrationDraftView view) {
+        return JSON.convertValue(view, DtoRegistrationDraft.class);
+    }
+
+    public static RegistrationDraftView toView(DtoRegistrationDraft dto) {
+        return JSON.convertValue(dto, RegistrationDraftView.class);
+    }
 
     private final QueryRegistrationDraftsUseCase queryRegistrationDrafts;
     private final ManageRegistrationDraftsUseCase manageRegistrationDrafts;
@@ -66,7 +80,7 @@ public class RegistrationDraftController {
 
     private DtoRegistrationDraft requireOk(DraftResult result) {
         return switch (result) {
-            case DraftResult.Ok ok -> ok.dto();
+            case DraftResult.Ok ok -> toDto(ok.dto());
             case DraftResult.NotFound ignored -> throw new RegistrationDraftNotFoundException();
             case DraftResult.Invalid invalid -> throw new RegistrationDraftBadRequestException(invalid.message());
         };
@@ -80,6 +94,7 @@ public class RegistrationDraftController {
     @Operation(summary = "CU82 - Query a registration draft by ID")
     public ResponseEntity<DtoRegistrationDraft> getById(@PathVariable Integer id) {
         return queryRegistrationDrafts.findById(id)
+                .map(RegistrationDraftController::toDto)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }

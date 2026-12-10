@@ -3,9 +3,12 @@ package com.licensis.notaire.adapter.out.persistence.registrationdraft;
 import java.util.Date;
 import java.util.Optional;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 
 import com.licensis.notaire.application.port.out.registrationdraft.RegistrationDraftOpsPort;
+import com.licensis.notaire.domain.registrationdraft.RegistrationDraftView;
 import com.licensis.notaire.dto.DtoRegistrationDraft;
 import com.licensis.notaire.exception.BusinessValidationException;
 import com.licensis.notaire.exception.ResourceNotFoundException;
@@ -17,6 +20,13 @@ import com.licensis.notaire.exception.ResourceNotFoundException;
 @Component
 public class RegistrationDraftOpsAdapter implements RegistrationDraftOpsPort {
 
+    private static final ObjectMapper JSON = new ObjectMapper()
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+
+    static RegistrationDraftView toView(DtoRegistrationDraft dto) {
+        return JSON.convertValue(dto, RegistrationDraftView.class);
+    }
+
     private final RegistrationDraftService service;
 
     public RegistrationDraftOpsAdapter(RegistrationDraftService service) {
@@ -24,14 +34,14 @@ public class RegistrationDraftOpsAdapter implements RegistrationDraftOpsPort {
     }
 
     @Override
-    public Optional<DtoRegistrationDraft> findById(Integer id) {
-        return service.findById(id).map(RegistrationDraftLegacyMapper::toDto);
+    public Optional<RegistrationDraftView> findById(Integer id) {
+        return service.findById(id).map(RegistrationDraftLegacyMapper::toDto).map(RegistrationDraftOpsAdapter::toView);
     }
 
     @Override
     public DraftResult generate(Integer idDeed) {
         try {
-            return new DraftResult.Ok(RegistrationDraftLegacyMapper.toDto(service.generate(idDeed)));
+            return new DraftResult.Ok(toView(RegistrationDraftLegacyMapper.toDto(service.generate(idDeed))));
         } catch (ResourceNotFoundException e) {
             return new DraftResult.NotFound();
         } catch (BusinessValidationException e) {
@@ -42,8 +52,8 @@ public class RegistrationDraftOpsAdapter implements RegistrationDraftOpsPort {
     @Override
     public DraftResult submit(Integer id, Date dateSubmission, String registryEntryNumber) {
         try {
-            return new DraftResult.Ok(
-                    RegistrationDraftLegacyMapper.toDto(service.submit(id, dateSubmission, registryEntryNumber)));
+            return new DraftResult.Ok(toView(
+                    RegistrationDraftLegacyMapper.toDto(service.submit(id, dateSubmission, registryEntryNumber))));
         } catch (ResourceNotFoundException e) {
             return new DraftResult.NotFound();
         } catch (BusinessValidationException e) {
@@ -54,8 +64,8 @@ public class RegistrationDraftOpsAdapter implements RegistrationDraftOpsPort {
     @Override
     public DraftResult observe(Integer id, String registryNotes, Date dateCorrection) {
         try {
-            return new DraftResult.Ok(
-                    RegistrationDraftLegacyMapper.toDto(service.observe(id, registryNotes, dateCorrection)));
+            return new DraftResult.Ok(toView(
+                    RegistrationDraftLegacyMapper.toDto(service.observe(id, registryNotes, dateCorrection))));
         } catch (ResourceNotFoundException e) {
             return new DraftResult.NotFound();
         } catch (BusinessValidationException e) {
@@ -66,8 +76,8 @@ public class RegistrationDraftOpsAdapter implements RegistrationDraftOpsPort {
     @Override
     public DraftResult recordRegistration(Integer id, Date dateReception, String finalRegistrationNumber) {
         try {
-            return new DraftResult.Ok(RegistrationDraftLegacyMapper.toDto(
-                    service.recordRegistration(id, dateReception, finalRegistrationNumber)));
+            return new DraftResult.Ok(toView(RegistrationDraftLegacyMapper.toDto(
+                    service.recordRegistration(id, dateReception, finalRegistrationNumber))));
         } catch (ResourceNotFoundException e) {
             return new DraftResult.NotFound();
         } catch (BusinessValidationException e) {

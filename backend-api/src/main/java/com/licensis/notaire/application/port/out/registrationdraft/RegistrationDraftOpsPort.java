@@ -3,7 +3,7 @@ package com.licensis.notaire.application.port.out.registrationdraft;
 import java.util.Date;
 import java.util.Optional;
 
-import com.licensis.notaire.dto.DtoRegistrationDraft;
+import com.licensis.notaire.domain.registrationdraft.RegistrationDraftView;
 
 /**
  * Outbound ops port for registration drafts (issue #1819 / CU82).
@@ -12,14 +12,14 @@ import com.licensis.notaire.dto.DtoRegistrationDraft;
 public interface RegistrationDraftOpsPort {
 
     sealed interface DraftResult {
-        record Ok(DtoRegistrationDraft dto) implements DraftResult {}
+        record Ok(RegistrationDraftView dto) implements DraftResult {}
 
         record NotFound() implements DraftResult {}
 
         record Invalid(String message) implements DraftResult {}
     }
 
-    Optional<DtoRegistrationDraft> findById(Integer id);
+    Optional<RegistrationDraftView> findById(Integer id);
 
     DraftResult generate(Integer idDeed);
 
