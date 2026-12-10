@@ -14,7 +14,7 @@ import com.licensis.notaire.business.Budget;
 import com.licensis.notaire.business.Item;
 import com.licensis.notaire.business.Payment;
 import com.licensis.notaire.domain.payment.PaymentDetails;
-import com.licensis.notaire.dto.TypeItem;
+import com.licensis.notaire.domain.item.TypeItem;
 import com.licensis.notaire.exception.PendingBalanceExceededException;
 import com.licensis.notaire.repository.BudgetRepository;
 import com.licensis.notaire.repository.PaymentRepository;

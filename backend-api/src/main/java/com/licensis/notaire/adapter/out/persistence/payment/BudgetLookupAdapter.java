@@ -10,7 +10,7 @@ import com.licensis.notaire.business.SubmittedDocument;
 import com.licensis.notaire.domain.payment.BudgetCharges;
 import com.licensis.notaire.domain.payment.ChargeLine;
 import com.licensis.notaire.domain.payment.Money;
-import com.licensis.notaire.dto.TypeItem;
+import com.licensis.notaire.domain.item.TypeItem;
 import com.licensis.notaire.repository.BudgetRepository;
 import com.licensis.notaire.repository.ProcedureRepository;
 import org.springframework.stereotype.Component;

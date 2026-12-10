@@ -3,6 +3,7 @@ package com.licensis.notaire.dto;
 import java.math.BigDecimal;
 // Generated 19/04/2012 16:59:26 by Hibernate Tools 3.2.1.GA
 
+import com.licensis.notaire.domain.item.TypeItem;
 import com.licensis.notaire.dto.interfaces.ValidDto;
 
 /**

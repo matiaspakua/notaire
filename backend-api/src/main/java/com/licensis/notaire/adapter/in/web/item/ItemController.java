@@ -20,7 +20,7 @@ import com.licensis.notaire.application.port.out.item.ItemOpsPort.DeleteResult;
 import com.licensis.notaire.application.port.out.item.ItemOpsPort.ItemCommand;
 import com.licensis.notaire.application.port.out.item.ItemOpsPort.ListResult;
 import com.licensis.notaire.application.port.out.item.ItemOpsPort.SaveResult;
-import com.licensis.notaire.dto.TypeItem;
+import com.licensis.notaire.domain.item.TypeItem;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;

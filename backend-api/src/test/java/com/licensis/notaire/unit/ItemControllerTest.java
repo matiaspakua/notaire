@@ -29,7 +29,7 @@ import com.licensis.notaire.application.port.out.item.ItemOpsPort.DeleteResult;
 import com.licensis.notaire.application.port.out.item.ItemOpsPort.ItemView;
 import com.licensis.notaire.application.port.out.item.ItemOpsPort.ListResult;
 import com.licensis.notaire.application.port.out.item.ItemOpsPort.SaveResult;
-import com.licensis.notaire.dto.TypeItem;
+import com.licensis.notaire.domain.item.TypeItem;
 
 @DisplayName("ItemController unit tests (CU45/CU71)")
 @ExtendWith(MockitoExtension.class)
