@@ -3,7 +3,7 @@ package com.licensis.notaire.application.port.out.concept;
 import java.util.List;
 import java.util.Optional;
 
-import com.licensis.notaire.dto.DtoConcept;
+import com.licensis.notaire.domain.concept.ConceptView;
 
 /**
  * Outbound persistence/ops port for concepts (issue #1815).
@@ -11,7 +11,7 @@ import com.licensis.notaire.dto.DtoConcept;
 public interface ConceptOpsPort {
 
     sealed interface SaveResult {
-        record Created(DtoConcept dto) implements SaveResult {}
+        record Created(ConceptView dto) implements SaveResult {}
 
         record Updated() implements SaveResult {}
 
@@ -38,17 +38,17 @@ public interface ConceptOpsPort {
         record NotFound() implements InUseResult {}
     }
 
-    List<DtoConcept> findAll();
+    List<ConceptView> findAll();
 
-    List<DtoConcept> searchByName(String name);
+    List<ConceptView> searchByName(String name);
 
-    Optional<DtoConcept> findById(Integer id);
+    Optional<ConceptView> findById(Integer id);
 
     InUseResult isInUse(Integer id);
 
-    SaveResult create(DtoConcept dto);
+    SaveResult create(ConceptView dto);
 
-    SaveResult update(Integer id, DtoConcept dto);
+    SaveResult update(Integer id, ConceptView dto);
 
     DeleteResult delete(Integer id);
 }

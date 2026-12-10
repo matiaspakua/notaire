@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.licensis.notaire.application.port.in.concept.QueryConceptsUseCase;
 import com.licensis.notaire.application.port.out.concept.ConceptOpsPort;
 import com.licensis.notaire.application.port.out.concept.ConceptOpsPort.InUseResult;
-import com.licensis.notaire.dto.DtoConcept;
+import com.licensis.notaire.domain.concept.ConceptView;
 
 /**
  * Read-side use case for concepts — delegates to {@link ConceptOpsPort} (issue #1815).
@@ -25,19 +25,19 @@ public class ConceptQueryUseCaseService implements QueryConceptsUseCase {
 
     @Override
     @Transactional(readOnly = true)
-    public List<DtoConcept> findAll() {
+    public List<ConceptView> findAll() {
         return ops.findAll();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<DtoConcept> searchByName(String name) {
+    public List<ConceptView> searchByName(String name) {
         return ops.searchByName(name);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<DtoConcept> findById(Integer id) {
+    public Optional<ConceptView> findById(Integer id) {
         return ops.findById(id);
     }
 

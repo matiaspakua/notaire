@@ -24,7 +24,7 @@ import com.licensis.notaire.application.port.in.concept.QueryConceptsUseCase;
 import com.licensis.notaire.application.port.out.concept.ConceptOpsPort;
 import com.licensis.notaire.application.usecase.concept.ConceptQueryUseCaseService;
 import com.licensis.notaire.application.usecase.concept.ConceptWriteService;
-import com.licensis.notaire.dto.DtoConcept;
+import com.licensis.notaire.domain.concept.ConceptView;
 
 /**
  * The concept list is cached in the outbound catalog adapter and a write drops it (#597, CU74).
@@ -42,7 +42,7 @@ class ConceptCatalogCacheTest {
             assertEquals(1, query.findAll().size());
             assertEquals(1, catalog.reads, "the second list read is served from the cache");
 
-            manage.create(new DtoConcept("Stamp", BigDecimal.ONE, 0));
+            manage.create(concept(null, "Stamp", BigDecimal.ONE));
             assertEquals(2, query.findAll().size());
             assertEquals(2, catalog.reads, "a write drops the list so the next read sees the new row");
 
@@ -86,27 +86,27 @@ class ConceptCatalogCacheTest {
 
     static final class CountingCatalog implements ConceptOpsPort {
         int reads;
-        private final List<DtoConcept> rows = new ArrayList<>();
+        private final List<ConceptView> rows = new ArrayList<>();
         private int nextId = 1;
 
         CountingCatalog() {
-            rows.add(concept(nextId++, "Fee"));
+            rows.add(concept(nextId++, "Fee", BigDecimal.TEN));
         }
 
         @Override
-        public List<DtoConcept> findAll() {
+        public List<ConceptView> findAll() {
             reads++;
             return List.copyOf(rows);
         }
 
         @Override
-        public List<DtoConcept> searchByName(String name) {
-            return rows.stream().filter(row -> row.getName().contains(name)).toList();
+        public List<ConceptView> searchByName(String name) {
+            return rows.stream().filter(row -> row.name().contains(name)).toList();
         }
 
         @Override
-        public Optional<DtoConcept> findById(Integer id) {
-            return rows.stream().filter(row -> id.equals(row.getIdConcept())).findFirst();
+        public Optional<ConceptView> findById(Integer id) {
+            return rows.stream().filter(row -> id.equals(row.idConcept())).findFirst();
         }
 
         @Override
@@ -115,33 +115,37 @@ class ConceptCatalogCacheTest {
         }
 
         @Override
-        public SaveResult create(DtoConcept dto) {
-            dto.setIdConcept(nextId++);
-            rows.add(dto);
-            return new SaveResult.Created(dto);
+        public SaveResult create(ConceptView view) {
+            ConceptView saved = copy(view, nextId++);
+            rows.add(saved);
+            return new SaveResult.Created(saved);
         }
 
         @Override
-        public SaveResult update(Integer id, DtoConcept dto) {
+        public SaveResult update(Integer id, ConceptView view) {
             if (findById(id).isEmpty()) {
                 return new SaveResult.NotFound();
             }
-            dto.setIdConcept(id);
-            rows.replaceAll(row -> id.equals(row.getIdConcept()) ? dto : row);
+            ConceptView saved = copy(view, id);
+            rows.replaceAll(row -> id.equals(row.idConcept()) ? saved : row);
             return new SaveResult.Updated();
         }
 
         @Override
         public DeleteResult delete(Integer id) {
-            return rows.removeIf(row -> id.equals(row.getIdConcept()))
+            return rows.removeIf(row -> id.equals(row.idConcept()))
                     ? new DeleteResult.Deleted()
                     : new DeleteResult.NotFound();
         }
 
-        private static DtoConcept concept(int id, String name) {
-            var dto = new DtoConcept(name, BigDecimal.TEN, 0);
-            dto.setIdConcept(id);
-            return dto;
+        private static ConceptView copy(ConceptView view, Integer id) {
+            return new ConceptView(
+                    id, view.name(), view.value(), view.percentage(), view.version(),
+                    view.enabled(), view.fixed(), view.budgetTemplates());
         }
+    }
+
+    private static ConceptView concept(Integer id, String name, BigDecimal value) {
+        return new ConceptView(id, name, value, 0, null, null, null, null);
     }
 }

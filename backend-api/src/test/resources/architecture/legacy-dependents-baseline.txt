@@ -67,7 +67,6 @@ R8 | com.licensis.notaire.adapter.out.persistence.budget.BudgetTemplateService -
 R8 | com.licensis.notaire.adapter.out.persistence.budget.BudgetTemplateService -> com.licensis.notaire.repository.BudgetRepository
 R8 | com.licensis.notaire.adapter.out.persistence.budget.BudgetTemplateService -> com.licensis.notaire.repository.BudgetTemplateRepository
 R8 | com.licensis.notaire.adapter.out.persistence.budget.BudgetTemplateService -> com.licensis.notaire.repository.ItemRepository
-R8 | com.licensis.notaire.adapter.out.persistence.concept.CachingConceptCatalog -> com.licensis.notaire.dto.DtoConcept
 R8 | com.licensis.notaire.adapter.out.persistence.concept.ConceptLegacyMapper -> com.licensis.notaire.business.Concept
 R8 | com.licensis.notaire.adapter.out.persistence.concept.ConceptLegacyMapper -> com.licensis.notaire.dto.DtoConcept
 R8 | com.licensis.notaire.adapter.out.persistence.concept.ConceptLegacyMapper -> com.licensis.notaire.dto.exceptions.InvalidDtoException
@@ -576,8 +575,6 @@ R8 | com.licensis.notaire.adapter.out.report.TaxSwornStatementReportAdapter -> c
 R8 | com.licensis.notaire.adapter.out.report.TestimonyCopyReportAdapter -> com.licensis.notaire.business.Deed
 R8 | com.licensis.notaire.adapter.out.report.TestimonyCopyReportAdapter -> com.licensis.notaire.business.Testimony
 R8 | com.licensis.notaire.adapter.out.report.TestimonyCopyReportAdapter -> com.licensis.notaire.repository.TestimonyRepository
-R8 | com.licensis.notaire.application.port.in.concept.ManageConceptsUseCase -> com.licensis.notaire.dto.DtoConcept
-R8 | com.licensis.notaire.application.port.in.concept.QueryConceptsUseCase -> com.licensis.notaire.dto.DtoConcept
 R8 | com.licensis.notaire.application.port.in.document.ExternalEntityDocumentUseCase -> com.licensis.notaire.dto.DtoExternalEntityDocument
 R8 | com.licensis.notaire.application.port.in.document.ExternalEntityDocumentUseCase -> com.licensis.notaire.dto.DtoExternalEntityDocumentMovement
 R8 | com.licensis.notaire.application.port.in.document.ExternalEntityDocumentUseCase -> com.licensis.notaire.dto.DtoManagementExternalEntityDocuments
@@ -587,10 +584,7 @@ R8 | com.licensis.notaire.application.port.in.workflow.DocumentReentryUseCase ->
 R8 | com.licensis.notaire.application.port.in.workflow.DocumentReentryUseCase -> com.licensis.notaire.dto.DtoDocumentReentryRequest
 R8 | com.licensis.notaire.application.port.in.workflow.DocumentReentryUseCase -> com.licensis.notaire.dto.DtoManagementDocumentReentry
 R8 | com.licensis.notaire.application.port.in.workflow.QueryWorkflowTraceUseCase -> com.licensis.notaire.dto.DtoManagementWorkflowTrace
-R8 | com.licensis.notaire.application.port.out.concept.ConceptOpsPort -> com.licensis.notaire.dto.DtoConcept
 R8 | com.licensis.notaire.application.port.out.registrationdraft.RegistrationDraftOpsPort -> com.licensis.notaire.dto.DtoRegistrationDraft
-R8 | com.licensis.notaire.application.usecase.concept.ConceptQueryUseCaseService -> com.licensis.notaire.dto.DtoConcept
-R8 | com.licensis.notaire.application.usecase.concept.ConceptWriteService -> com.licensis.notaire.dto.DtoConcept
 R8 | com.licensis.notaire.application.usecase.registrationdraft.RegistrationDraftQueryService -> com.licensis.notaire.dto.DtoRegistrationDraft
 R8 | com.licensis.notaire.audit.AuditAspect -> com.licensis.notaire.business.AuditRecord
 R8 | com.licensis.notaire.audit.AuditAspect -> com.licensis.notaire.business.User

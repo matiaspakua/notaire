@@ -7,7 +7,7 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 
 import com.licensis.notaire.application.port.out.concept.ConceptOpsPort;
-import com.licensis.notaire.dto.DtoConcept;
+import com.licensis.notaire.domain.concept.ConceptView;
 
 /**
  * Remembers the concept list and drops it when a row is written (#597, CU74). The application layer cannot depend
@@ -26,17 +26,17 @@ public class CachingConceptCatalog implements ConceptOpsPort {
 
     @Override
     @Cacheable(CACHE)
-    public List<DtoConcept> findAll() {
+    public List<ConceptView> findAll() {
         return delegate.findAll();
     }
 
     @Override
-    public List<DtoConcept> searchByName(String name) {
+    public List<ConceptView> searchByName(String name) {
         return delegate.searchByName(name);
     }
 
     @Override
-    public Optional<DtoConcept> findById(Integer id) {
+    public Optional<ConceptView> findById(Integer id) {
         return delegate.findById(id);
     }
 
@@ -47,13 +47,13 @@ public class CachingConceptCatalog implements ConceptOpsPort {
 
     @Override
     @CacheEvict(value = CACHE, allEntries = true)
-    public SaveResult create(DtoConcept dto) {
+    public SaveResult create(ConceptView dto) {
         return delegate.create(dto);
     }
 
     @Override
     @CacheEvict(value = CACHE, allEntries = true)
-    public SaveResult update(Integer id, DtoConcept dto) {
+    public SaveResult update(Integer id, ConceptView dto) {
         return delegate.update(id, dto);
     }
 

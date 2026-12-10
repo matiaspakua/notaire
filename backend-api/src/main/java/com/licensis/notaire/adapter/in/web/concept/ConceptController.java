@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -25,6 +27,7 @@ import com.licensis.notaire.application.port.in.concept.QueryConceptsUseCase;
 import com.licensis.notaire.application.port.out.concept.ConceptOpsPort.DeleteResult;
 import com.licensis.notaire.application.port.out.concept.ConceptOpsPort.InUseResult;
 import com.licensis.notaire.application.port.out.concept.ConceptOpsPort.SaveResult;
+import com.licensis.notaire.domain.concept.ConceptView;
 import com.licensis.notaire.domain.concept.ConceptInUseException;
 import com.licensis.notaire.domain.concept.ConceptNotFoundException;
 import com.licensis.notaire.domain.concept.ConceptOperationFailedException;
@@ -44,6 +47,17 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/v1/concepts")
 @Tag(name = "Concepts", description = "API for managing concepts")
 public class ConceptController {
+
+    private static final ObjectMapper JSON = new ObjectMapper()
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+
+    public static DtoConcept toDto(ConceptView view) {
+        return JSON.convertValue(view, DtoConcept.class);
+    }
+
+    public static ConceptView toView(DtoConcept dto) {
+        return JSON.convertValue(dto, ConceptView.class);
+    }
 
     /**
      * Write body for create/update (#655). Same JSON fields as {@link DtoConcept}; validation runs
@@ -69,13 +83,13 @@ public class ConceptController {
     @GetMapping
     @Operation(summary = "Get all concepts")
     public ResponseEntity<List<DtoConcept>> getAllConcepts() {
-        return ResponseEntity.ok(queryConcepts.findAll());
+        return ResponseEntity.ok(queryConcepts.findAll().stream().map(ConceptController::toDto).toList());
     }
 
     @GetMapping("/search")
     @Operation(summary = "Search concepts by name")
     public ResponseEntity<List<DtoConcept>> searchConcepts(@RequestParam String name) {
-        return ResponseEntity.ok(queryConcepts.searchByName(name));
+        return ResponseEntity.ok(queryConcepts.searchByName(name).stream().map(ConceptController::toDto).toList());
     }
 
     @GetMapping("/{id}/in-use")
@@ -95,6 +109,7 @@ public class ConceptController {
     @Operation(summary = "Get concept by ID")
     public ResponseEntity<DtoConcept> getConceptById(@PathVariable Integer id) {
         return queryConcepts.findById(id)
+                .map(ConceptController::toDto)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -107,9 +122,9 @@ public class ConceptController {
     @PostMapping
     @Operation(summary = "Create concept")
     public ResponseEntity<DtoConcept> createConcept(@Valid @RequestBody ConceptWriteRequest request) {
-        return switch (manageConcepts.create(toDto(request))) {
+        return switch (manageConcepts.create(toView(toDto(request)))) {
             case SaveResult.Created created ->
-                ResponseEntity.status(HttpStatus.CREATED).body(created.dto());
+                ResponseEntity.status(HttpStatus.CREATED).body(toDto(created.dto()));
             case SaveResult.Failed failed ->
                 throw new ConceptOperationFailedException(ConceptOperationFailedException.Operation.CREATE, failed.cause());
             case SaveResult.InUse inUse -> throw new ConceptInUseException(inUse.error());
@@ -130,7 +145,7 @@ public class ConceptController {
     @Operation(summary = "Update concept")
     public ResponseEntity<Void> updateConcept(@PathVariable Integer id,
             @Valid @RequestBody ConceptWriteRequest request) {
-        switch (manageConcepts.update(id, toDto(request))) {
+        switch (manageConcepts.update(id, toView(toDto(request)))) {
             case SaveResult.Updated ignored -> {
                 return ResponseEntity.ok().build();
             }

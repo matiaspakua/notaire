@@ -3,11 +3,14 @@ package com.licensis.notaire.adapter.out.persistence.concept;
 import java.util.List;
 import java.util.Optional;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.licensis.notaire.application.port.out.concept.ConceptOpsPort;
 import com.licensis.notaire.business.Concept;
+import com.licensis.notaire.domain.concept.ConceptView;
 import com.licensis.notaire.dto.DtoConcept;
 import com.licensis.notaire.repository.BudgetTemplateRepository;
 
@@ -17,6 +20,17 @@ import com.licensis.notaire.repository.BudgetTemplateRepository;
  */
 @Component
 public class ConceptOpsAdapter implements ConceptOpsPort {
+
+    private static final ObjectMapper JSON = new ObjectMapper()
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+
+    static DtoConcept toDto(ConceptView view) {
+        return JSON.convertValue(view, DtoConcept.class);
+    }
+
+    static ConceptView toView(DtoConcept dto) {
+        return JSON.convertValue(dto, ConceptView.class);
+    }
 
     private final ConceptService service;
     private final BudgetTemplateRepository templateRepository;
@@ -28,20 +42,20 @@ public class ConceptOpsAdapter implements ConceptOpsPort {
 
     @Override
     @Transactional(readOnly = true)
-    public List<DtoConcept> findAll() {
-        return service.findAll().stream().map(ConceptLegacyMapper::toDto).toList();
+    public List<ConceptView> findAll() {
+        return service.findAll().stream().map(ConceptLegacyMapper::toDto).map(ConceptOpsAdapter::toView).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<DtoConcept> searchByName(String name) {
-        return service.searchByName(name).stream().map(ConceptLegacyMapper::toDto).toList();
+    public List<ConceptView> searchByName(String name) {
+        return service.searchByName(name).stream().map(ConceptLegacyMapper::toDto).map(ConceptOpsAdapter::toView).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<DtoConcept> findById(Integer id) {
-        return service.findById(id).map(ConceptLegacyMapper::toDto);
+    public Optional<ConceptView> findById(Integer id) {
+        return service.findById(id).map(ConceptLegacyMapper::toDto).map(ConceptOpsAdapter::toView);
     }
 
     @Override
@@ -54,7 +68,8 @@ public class ConceptOpsAdapter implements ConceptOpsPort {
     }
 
     @Override
-    public SaveResult create(DtoConcept dto) {
+    public SaveResult create(ConceptView view) {
+        DtoConcept dto = toDto(view);
         // No outer @Transactional: catching failures into SaveResult.Failed must not mark the
         // Spring TX rollback-only (UnexpectedRollbackException → 500 instead of 400).
         try {
@@ -63,14 +78,15 @@ public class ConceptOpsAdapter implements ConceptOpsPort {
             }
             Concept entity = new Concept();
             ConceptLegacyMapper.apply(entity, dto);
-            return new SaveResult.Created(ConceptLegacyMapper.toDto(service.create(entity)));
+            return new SaveResult.Created(toView(ConceptLegacyMapper.toDto(service.create(entity))));
         } catch (Exception e) {
             return new SaveResult.Failed(e, true);
         }
     }
 
     @Override
-    public SaveResult update(Integer id, DtoConcept dto) {
+    public SaveResult update(Integer id, ConceptView view) {
+        DtoConcept dto = toDto(view);
         try {
             var existing = service.findById(id);
             if (existing.isEmpty()) {
