@@ -16,3 +16,4 @@ python3 docs/tests/test_compensation_diagram.py
 python3 docs/tests/test_test_cases_english.py
 python3 docs/tests/test_data_dictionary_sync.py
 python3 docs/tests/test_generate_data_dictionary.py
+python3 docs/tests/test_repo_facts.py
