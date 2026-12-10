@@ -2,10 +2,12 @@ import { HomeView } from "@/components/home/HomeView";
 import { loadFactoryFacts } from "@/lib/ai-sdlc-facts";
 import { factoryFlow } from "@/lib/diagram-flows";
 import { fact, loadAbout } from "@/lib/about";
-import { hoursText, loadOutcomes, pctText } from "@/lib/outcomes";
+import { formatNumber } from "@/lib/format-number";
+import { loadOutcomes } from "@/lib/outcomes";
 import { migrations, openapi, services, testCounts, versions } from "@/lib/tech-facts";
 
-const n = (x: number | null | undefined) => (x === null || x === undefined ? "—" : x.toLocaleString("en-US"));
+const n = (x: number | null | undefined, locale: "en" | "es") =>
+  x === null || x === undefined ? "—" : formatNumber(x, locale);
 
 /**
  * The landing page. Numbers are read when the site is built. Copy is chosen in the browser.
@@ -39,27 +41,27 @@ export default function Home() {
     {
       then: "MySQL 5, schema not versioned",
       thenEs: "MySQL 5, esquema sin versionar",
-      now: `PostgreSQL ${v.postgres ?? "—"}, ${list.length} Flyway migrations`,
-      nowEs: `PostgreSQL ${v.postgres ?? "—"}, ${list.length} migraciones Flyway`,
+      now: `PostgreSQL ${v.postgres ?? "—"}, ${n(list.length, "en")} Flyway migrations`,
+      nowEs: `PostgreSQL ${v.postgres ?? "—"}, ${n(list.length, "es")} migraciones Flyway`,
     },
     {
       then: "none",
       thenEs: "ninguno",
-      now: `${n(api?.paths)} paths in a committed, CI-checked OpenAPI contract`,
-      nowEs: `${n(api?.paths)} rutas en un contrato OpenAPI versionado y verificado en CI`,
+      now: `${n(api?.paths, "en")} paths in a committed, CI-checked OpenAPI contract`,
+      nowEs: `${n(api?.paths, "es")} rutas en un contrato OpenAPI versionado y verificado en CI`,
     },
     { then: "MD5", thenEs: "MD5", now: "BCrypt (V52)", nowEs: "BCrypt (V52)" },
     {
       then: "none",
       thenEs: "ninguno",
-      now: `${n(tests.backend)} JUnit classes, ${n(tests.frontend)} Vitest files, ${n(tests.bruno)} Bruno requests, ${n(tests.e2e)} E2E specs`,
-      nowEs: `${n(tests.backend)} clases JUnit, ${n(tests.frontend)} archivos Vitest, ${n(tests.bruno)} requests de Bruno, ${n(tests.e2e)} specs E2E`,
+      now: `${n(tests.backend, "en")} JUnit classes, ${n(tests.frontend, "en")} Vitest files, ${n(tests.bruno, "en")} Bruno requests, ${n(tests.e2e, "en")} E2E specs`,
+      nowEs: `${n(tests.backend, "es")} clases JUnit, ${n(tests.frontend, "es")} archivos Vitest, ${n(tests.bruno, "es")} requests de Bruno, ${n(tests.e2e, "es")} specs E2E`,
     },
     {
       then: "no containers, manual builds",
       thenEs: "sin contenedores, builds manuales",
-      now: `Docker Compose, ${n(factory.workflows)} GitHub Actions workflows, signed images`,
-      nowEs: `Docker Compose, ${n(factory.workflows)} workflows de GitHub Actions, imágenes firmadas`,
+      now: `Docker Compose, ${n(factory.workflows, "en")} GitHub Actions workflows, signed images`,
+      nowEs: `Docker Compose, ${n(factory.workflows, "es")} workflows de GitHub Actions, imágenes firmadas`,
     },
   ];
 
@@ -67,12 +69,12 @@ export default function Home() {
     <HomeView
       model={{
         proof: [
-          { key: "openspec", value: n(factory.archivedChanges), href: "/ai-sdlc/openspec/" },
-          { key: "tests", value: n(tests.backend + tests.frontend), href: "/docs/testing/" },
-          { key: "bruno", value: n(tests.bruno), href: "/docs/api/" },
-          { key: "e2e", value: n(tests.e2e), href: "/docs/testing/" },
-          { key: "adrs", value: n(factory.adrs), href: "/docs/architecture/" },
-          { key: "skills", value: n(factory.skills), href: "/ai-sdlc/agents/" },
+          { key: "openspec", value: factory.archivedChanges, href: "/ai-sdlc/openspec/" },
+          { key: "tests", value: tests.backend + tests.frontend, href: "/docs/testing/" },
+          { key: "bruno", value: tests.bruno, href: "/docs/api/" },
+          { key: "e2e", value: tests.e2e, href: "/docs/testing/" },
+          { key: "adrs", value: factory.adrs, href: "/docs/architecture/" },
+          { key: "skills", value: factory.skills, href: "/ai-sdlc/agents/" },
         ],
         workflows: factory.workflows,
         observability: svc.observability.length,
@@ -80,19 +82,35 @@ export default function Home() {
         flow: f,
         shots: [{ file: "dashboard" }, { file: "cases" }, { file: "administration" }, { file: "audit" }],
         outcomes: [
-          { key: "median", value: hoursText(out.lead_time_hours.median) },
-          { key: "p90", value: hoursText(out.lead_time_hours.p90) },
-          { key: "week", value: String(out.throughput.median_per_week ?? "n/a") },
-          { key: "failure", value: pctText(out.change_failure.rate_pct) },
-          { key: "issues", value: n(out.issues_closed) },
-          { key: "releases", value: n(out.releases.count) },
+          { key: "median", value: out.lead_time_hours.median, kind: "hours" },
+          { key: "p90", value: out.lead_time_hours.p90, kind: "hours" },
+          { key: "week", value: out.throughput.median_per_week, kind: "count" },
+          { key: "failure", value: out.change_failure.rate_pct, kind: "pct" },
+          { key: "issues", value: out.issues_closed, kind: "count" },
+          { key: "releases", value: out.releases.count, kind: "count" },
         ],
         outcomeWindow: out.window,
         doors: [
-          { key: "product", href: "/product/", facts: [`v${v.product ?? "—"}`, `${n(api?.paths)} API paths`, `${list.length} migrations`] },
-          { key: "docs", href: "/docs/", facts: [`Java ${v.java ?? "—"}`, `Spring Boot ${v.springBoot ?? "—"}`, `Next.js ${v.next ?? "—"}`] },
-          { key: "factory", href: "/ai-sdlc/", facts: [`${n(factory.skills)} skills`, `${n(factory.agents)} agents`, "RepoLens benches"] },
-          { key: "security", href: "/security/", facts: ["STRIDE", "local gates", "release scans"] },
+          { key: "product", href: "/product/", facts: [
+            { en: `v${v.product ?? "—"}`, es: `v${v.product ?? "—"}` },
+            { en: `${n(api?.paths, "en")} API paths`, es: `${n(api?.paths, "es")} rutas de API` },
+            { en: `${n(list.length, "en")} migrations`, es: `${n(list.length, "es")} migraciones` },
+          ] },
+          { key: "docs", href: "/docs/", facts: [
+            { en: `Java ${v.java ?? "—"}`, es: `Java ${v.java ?? "—"}` },
+            { en: `Spring Boot ${v.springBoot ?? "—"}`, es: `Spring Boot ${v.springBoot ?? "—"}` },
+            { en: `Next.js ${v.next ?? "—"}`, es: `Next.js ${v.next ?? "—"}` },
+          ] },
+          { key: "factory", href: "/ai-sdlc/", facts: [
+            { en: `${n(factory.skills, "en")} skills`, es: `${n(factory.skills, "es")} skills` },
+            { en: `${n(factory.agents, "en")} agents`, es: `${n(factory.agents, "es")} agentes` },
+            { en: "RepoLens benches", es: "bancos de RepoLens" },
+          ] },
+          { key: "security", href: "/security/", facts: [
+            { en: "STRIDE", es: "STRIDE" },
+            { en: "local gates", es: "gates locales" },
+            { en: "release scans", es: "escaneos de release" },
+          ] },
         ],
         name: about.name,
         role: role?.value ?? "",

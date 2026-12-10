@@ -5,11 +5,10 @@ import { ArtifactCabinet } from "@/components/figures/cabinet/figure";
 import { src } from "@/lib/ai-sdlc-content";
 import { artifactFacts } from "@/lib/artifact-facts";
 import { STAGES, type Artifact } from "@/lib/artifacts-content";
+import { Num } from "@/components/site/Num";
 import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata("/docs/artifacts/");
-
-const fmt = (n: number | null) => (n === null ? "—" : n.toLocaleString("en-US"));
 
 const linkClass = "text-brand-700 underline decoration-brand-700/30 underline-offset-2 hover:decoration-current";
 
@@ -22,7 +21,7 @@ function ArtifactCard({ artifact, value }: { artifact: Artifact; value: number |
       </div>
       {artifact.count && (
         <p className="mt-1 text-sm text-slate-700">
-          <span className="font-display text-2xl font-semibold text-slate-900">{fmt(value ?? null)}</span> {artifact.count.unit}
+          <span className="font-display text-2xl font-semibold text-slate-900"><Num value={value ?? null} /></span> {artifact.count.unit}
         </p>
       )}
       <dl className="mt-3 space-y-2 text-sm leading-relaxed">
@@ -76,10 +75,10 @@ export default function ArtifactsPage() {
 
       <StatGrid
         items={[
-          { value: fmt(f.requirements), label: "Requirements", hint: `${fmt(f.functionalRequirements)} functional` },
-          { value: fmt(f.useCases), label: "Use cases", hint: "CU files" },
-          { value: fmt(f.adrs), label: "Decisions", hint: "ADRs" },
-          { value: fmt(f.scenarios), label: "Scenarios", hint: `in ${fmt(f.specs)} living specs` },
+          { value: <Num value={f.requirements} />, label: "Requirements", hint: "functional" },
+          { value: <Num value={f.useCases} />, label: "Use cases", hint: "CU files" },
+          { value: <Num value={f.adrs} />, label: "Decisions", hint: "ADRs" },
+          { value: <Num value={f.scenarios} />, label: "Scenarios", hint: "living specs" },
         ]}
       />
 
