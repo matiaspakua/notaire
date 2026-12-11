@@ -26,7 +26,7 @@ export const SATELLITES = [
   {
     name: "ai_sdlc",
     url: "https://github.com/draclab/ai_sdlc",
-    pin: "12d2690 (main, 2.0.0)",
+    pin: "3ca3daa (main, 2.0.0)",
     how: "git submodule at framework/ai-sdlc/",
   },
   {
@@ -112,7 +112,7 @@ export const MODULES = [
   {
     name: "ai-sdlc-framework",
     fleet: "ai",
-    responsibility: "Submodule of draclab/ai_sdlc @ 12d2690 (main, 2.0.0) — stack-agnostic kit",
+    responsibility: "Submodule of draclab/ai_sdlc @ 3ca3daa (main, 2.0.0) — stack-agnostic kit",
     verify: "bash framework/ai-sdlc/verify.sh",
   },
   {
