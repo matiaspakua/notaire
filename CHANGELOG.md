@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+* **aisdlc:** pin `framework/ai-sdlc` to `a6d224a` (kit 2.0.0, includes #25). Suite-group selection runs in `aisdlc.affected`; the path map stays here (Refs #2462)
 * **aisdlc:** pin `framework/ai-sdlc` to `5c10770` (kit 2.0.0, includes #24). Milestone apply, board coherence and closed-to-Done sync are shims. Descriptions live in `.aisdlc/milestone-descriptions.json` (Refs #2461)
 * **aisdlc:** pin `framework/ai-sdlc` to `f6b9cf0` (kit 2.0.0, includes #23). Label folding reads `.aisdlc/label-taxonomy.json` (Refs #2461)
 * **aisdlc:** pin `framework/ai-sdlc` to `e84397a` (kit 2.0.0, includes #22). OpenSpec checks and seeding are shims over `plugins/openspec/`. That commit has no git tag (Refs #2460)

@@ -35,7 +35,7 @@ modules:
     depends_on: []
   ai-sdlc-framework:
     path: framework/ai-sdlc
-    responsibility: git submodule of draclab/ai_sdlc @ 5c10770 (main, kit 2.0.0, no git tag) — stack-agnostic aisdlc kit; knows no adopter
+    responsibility: git submodule of draclab/ai_sdlc @ a6d224a (main, kit 2.0.0, no git tag) — stack-agnostic aisdlc kit; knows no adopter
     fleet: ai
     verify: bash framework/ai-sdlc/verify.sh
     depends_on: []
