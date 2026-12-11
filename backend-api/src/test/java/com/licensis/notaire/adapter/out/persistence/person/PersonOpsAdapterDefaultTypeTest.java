@@ -13,9 +13,9 @@ import org.junit.jupiter.api.Test;
 
 import com.licensis.notaire.application.port.out.person.PersonOpsPort.PersonCommand;
 import com.licensis.notaire.application.port.out.person.PersonOpsPort.SaveResult;
-import com.licensis.notaire.business.IdentificationType;
+import com.licensis.notaire.adapter.out.persistence.identification.IdentificationType;
 import com.licensis.notaire.business.Person;
-import com.licensis.notaire.repository.IdentificationTypeRepository;
+import com.licensis.notaire.adapter.out.persistence.identification.IdentificationTypeRepository;
 
 /**
  * Default DNI identification type for new people (issue #1813 / #1361).

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+* **persistence:** the identification-type JPA entity and its Spring Data repository live in `adapter.out.persistence.identification`. The table and the API JSON are unchanged (ADR-037, Refs #2348)
 * **aisdlc:** pin `framework/ai-sdlc` to `6e79d71` (kit 2.0.0, includes #29). Generic lifecycle skills live in the kit; this repo keeps symlinks. `local-ai/` and the adopter factory docs stay here (ADR-036, Refs #2463)
 * **aisdlc:** pin `framework/ai-sdlc` to `9bddaac` (kit 2.0.0, includes #28). A submodule pin with no trailing slash selects the kit self-tests. That commit has no git tag (Refs #2462)
 * **aisdlc:** pin `framework/ai-sdlc` to `23fd7c2` (kit 2.0.0, includes #27). Factory-metrics slimming and history aggregation run in `aisdlc.snapshots`; the mechanism timeline stays here. That commit has no git tag (Refs #2463)

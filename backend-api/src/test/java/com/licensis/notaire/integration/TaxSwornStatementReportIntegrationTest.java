@@ -14,7 +14,7 @@ import com.licensis.notaire.repository.BudgetRepository;
 import com.licensis.notaire.repository.DeedRepository;
 import com.licensis.notaire.repository.FolioRepository;
 import com.licensis.notaire.repository.FolioTypeRepository;
-import com.licensis.notaire.repository.IdentificationTypeRepository;
+import com.licensis.notaire.adapter.out.persistence.identification.IdentificationTypeRepository;
 import com.licensis.notaire.repository.PersonRepository;
 import com.licensis.notaire.repository.ProcedureRepository;
 import com.licensis.notaire.repository.ProcedureTypeRepository;

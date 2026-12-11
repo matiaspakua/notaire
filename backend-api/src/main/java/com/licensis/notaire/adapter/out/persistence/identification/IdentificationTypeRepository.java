@@ -1,10 +1,9 @@
-package com.licensis.notaire.repository;
-
-import com.licensis.notaire.business.IdentificationType;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
+package com.licensis.notaire.adapter.out.persistence.identification;
 
 import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
 @Repository
 public interface IdentificationTypeRepository extends JpaRepository<IdentificationType, Integer> {

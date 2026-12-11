@@ -4,10 +4,10 @@ import java.util.Locale;
 import java.util.Set;
 
 import com.licensis.notaire.business.Person;
-import com.licensis.notaire.business.IdentificationType;
+import com.licensis.notaire.adapter.out.persistence.identification.IdentificationType;
 import com.licensis.notaire.business.User;
 import com.licensis.notaire.repository.PersonRepository;
-import com.licensis.notaire.repository.IdentificationTypeRepository;
+import com.licensis.notaire.adapter.out.persistence.identification.IdentificationTypeRepository;
 import com.licensis.notaire.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

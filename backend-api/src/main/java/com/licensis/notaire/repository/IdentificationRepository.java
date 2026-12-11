@@ -2,7 +2,7 @@ package com.licensis.notaire.repository;
 
 import com.licensis.notaire.business.Identification;
 import com.licensis.notaire.business.Person;
-import com.licensis.notaire.business.IdentificationType;
+import com.licensis.notaire.adapter.out.persistence.identification.IdentificationType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

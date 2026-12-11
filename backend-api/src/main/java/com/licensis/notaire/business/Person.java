@@ -4,6 +4,8 @@
  */
 package com.licensis.notaire.business;
 
+import com.licensis.notaire.adapter.out.persistence.identification.IdentificationType;
+
 import com.licensis.notaire.dto.DtoDeedManagement;
 import java.io.Serializable;
 import org.springframework.data.domain.Persistable;

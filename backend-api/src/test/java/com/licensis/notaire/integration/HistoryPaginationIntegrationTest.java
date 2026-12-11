@@ -6,7 +6,7 @@ import com.licensis.notaire.business.ManagementStatus;
 import com.licensis.notaire.business.Person;
 import com.licensis.notaire.repository.DeedManagementRepository;
 import com.licensis.notaire.repository.HistoryRepository;
-import com.licensis.notaire.repository.IdentificationTypeRepository;
+import com.licensis.notaire.adapter.out.persistence.identification.IdentificationTypeRepository;
 import com.licensis.notaire.repository.ManagementStatusRepository;
 import com.licensis.notaire.repository.PersonRepository;
 import org.junit.jupiter.api.BeforeEach;

@@ -10,11 +10,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.licensis.notaire.application.port.out.person.PersonOpsPort;
-import com.licensis.notaire.business.IdentificationType;
+import com.licensis.notaire.adapter.out.persistence.identification.IdentificationType;
 import com.licensis.notaire.business.Person;
 import com.licensis.notaire.exception.BusinessValidationException;
 import com.licensis.notaire.exception.DuplicatePersonException;
-import com.licensis.notaire.repository.IdentificationTypeRepository;
+import com.licensis.notaire.adapter.out.persistence.identification.IdentificationTypeRepository;
 
 /**
  * Persistence/ops adapter for people. Holds entity/IdentificationTypeRepository access previously on
