@@ -91,8 +91,8 @@ class WiringTest(unittest.TestCase):
             text=True,
         ).split()
         self.assertEqual("160000", recorded[0])
-        # main tip that reports 2.0.0 and includes ai_sdlc#26. No git tag exists for it.
-        expected = "99aa834f1b047b8a1a51aa5ae42a1d542ec31f52"
+        # main tip that reports 2.0.0 and includes ai_sdlc#27. No git tag exists for it.
+        expected = "23fd7c214700c81f64c220167533b3f4be89425f"
         self.assertEqual(expected, recorded[1])
         checked_out = subprocess.check_output(
             ["git", "rev-parse", "HEAD"],
