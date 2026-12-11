@@ -8,7 +8,7 @@ Four fleets evolve Notaire without mutually blocking merges. Topology after #251
 | Infrastructure | `matiaspakua/infrastructure` | `infra-v1.1.0` | Submodule `infra/` + `ops/system.yaml` |
 | Security | `matiaspakua/notaire-security` | `security-v1.0.4` | Submodule `security/` + fleet contract |
 | QA | `matiaspakua/notaire-testing` | `testing-v1.1.0` | Reusable workflows pinned by SHA `769896822a658bd5d87a8b0b91054977ca617a6c` (= that tag) with `app-ref` |
-| AI SDLC kit | `draclab/ai_sdlc` | `f6b9cf0` (main, 2.0.0, no tag) | Submodule `framework/ai-sdlc` |
+| AI SDLC kit | `draclab/ai_sdlc` | `5c10770` (main, 2.0.0, no tag) | Submodule `framework/ai-sdlc` |
 | RepoLens | `draclab/repolens` | `6f6a74cd` (main, 0.12.0, no tag) | Submodule `framework/repolens` |
 
 ```mermaid
