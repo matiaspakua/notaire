@@ -10,6 +10,7 @@ plus a CLI help check. RepoLens tests run when pytest is importable.
 from __future__ import annotations
 
 import importlib.util
+import re
 import shutil
 import subprocess
 import sys
@@ -19,9 +20,51 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 KIT = ROOT / "framework" / "ai-sdlc"
 REPOLENS = ROOT / "framework" / "repolens"
-sys.path.insert(0, str(KIT))
 
-from aisdlc.boundaries import scan_dashboard, scan_factory  # noqa: E402
+# The kit stopped shipping aisdlc.boundaries when it retired factory-dashboard (kit 2.0.0).
+# The adopter keeps the same scan so a pin cannot name Notaire or import RepoLens.
+ADOPTER = re.compile("|".join(["notai" + "re", "backend" + "-api", "workspace" + "/sdlc"]), re.IGNORECASE)
+IMPORT_REPOLENS = re.compile(r"^\s*(?:import|from)\s+repolens\b", re.MULTILINE)
+PARENT_ESCAPE = re.compile(r"\.parents\[\s*([3-9]|\d{2,})\s*\]")
+FACTORY_CORE = ("aisdlc", "bin", "templates", "plugins", "profiles")
+DASHBOARD = ("ui",)
+
+
+def _hits(path: Path, root: Path, text: str, patterns: tuple[re.Pattern[str], ...]) -> list[str]:
+    found = []
+    for number, line in enumerate(text.splitlines(), 1):
+        if any(pattern.search(line) for pattern in patterns):
+            found.append(f"{path.relative_to(root)}:{number}: {line.strip()}")
+    return found
+
+
+def _files(root: Path, folders: tuple[str, ...], suffixes: tuple[str, ...]) -> list[Path]:
+    paths: list[Path] = []
+    for folder in folders:
+        base = root / folder
+        if not base.exists():
+            continue
+        for path in sorted(base.rglob("*")):
+            if not path.is_file() or "__pycache__" in path.parts:
+                continue
+            if path.suffix in suffixes or path.name in suffixes:
+                paths.append(path)
+    return paths
+
+
+def scan_factory(kit: Path) -> list[str]:
+    hits: list[str] = []
+    for path in _files(kit, FACTORY_CORE, (".py", ".sh", ".toml", ".yml", ".yaml", ".md")):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        hits.extend(_hits(path, kit, text, (ADOPTER, IMPORT_REPOLENS, PARENT_ESCAPE)))
+    return hits
+
+
+def scan_dashboard(kit: Path) -> list[str]:
+    hits: list[str] = []
+    for path in _files(kit, DASHBOARD, (".ts", ".tsx", ".js", ".css", ".html", ".md")):
+        hits.extend(_hits(path, kit, path.read_text(encoding="utf-8", errors="replace"), (ADOPTER,)))
+    return hits
 
 
 def scan_repolens() -> list[str]:

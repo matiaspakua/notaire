@@ -35,16 +35,10 @@ modules:
     depends_on: []
   ai-sdlc-framework:
     path: framework/ai-sdlc
-    responsibility: git submodule of draclab/ai_sdlc @ 47d0f074 (main, kit 1.2.0, no git tag) — stack-agnostic aisdlc kit; knows no adopter
+    responsibility: git submodule of draclab/ai_sdlc @ 12d2690 (main, kit 2.0.0, no git tag) — stack-agnostic aisdlc kit; knows no adopter
     fleet: ai
     verify: bash framework/ai-sdlc/verify.sh
     depends_on: []
-  factory-dashboard:
-    path: framework/ai-sdlc/factory-dashboard
-    responsibility: Optional web dashboard over the aisdlc serve contract and RepoLens; many workspaces and users
-    fleet: ai
-    verify: bash framework/ai-sdlc/factory-dashboard/verify.sh
-    depends_on: [ai-sdlc-framework]
   repolens:
     path: framework/repolens
     responsibility: git submodule of draclab/repolens @ 6f6a74cd (main, 0.12.0, no git tag) — local code knowledge graph for AI agents; no product consumer
@@ -75,4 +69,4 @@ modules:
     extra_paths: [.github]
     fleet: foreman
     verify: bash workspace/verify.sh
-    depends_on: [backend-api, frontend, infra, testing, local-ai, ai-sdlc-framework, factory-dashboard, repolens, docs, contracts, security]
+    depends_on: [backend-api, frontend, infra, testing, local-ai, ai-sdlc-framework, repolens, docs, contracts, security]
