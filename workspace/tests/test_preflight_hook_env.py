@@ -15,7 +15,7 @@ import re
 import unittest
 from pathlib import Path
 
-PREFLIGHT = Path(__file__).resolve().parents[2] / "workspace" / "sdlc" / "preflight.sh"
+PREFLIGHT = Path(__file__).resolve().parents[2] / "framework" / "ai-sdlc" / "gates" / "preflight_run.sh"
 HOOK_VARS = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE")
 
 

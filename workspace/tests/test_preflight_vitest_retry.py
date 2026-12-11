@@ -10,7 +10,7 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-PREFLIGHT = Path(__file__).resolve().parents[2] / "workspace" / "sdlc" / "preflight.sh"
+PREFLIGHT = Path(__file__).resolve().parents[2] / "framework" / "ai-sdlc" / "gates" / "preflight_run.sh"
 
 
 class PreflightVitestRetryTest(unittest.TestCase):

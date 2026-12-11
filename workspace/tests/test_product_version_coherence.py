@@ -18,7 +18,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MODULE = REPO_ROOT / "workspace" / "release" / "product_release.py"
 CHECKER = REPO_ROOT / "workspace" / "sdlc" / "check-product-version-coherence.py"
-PREFLIGHT = REPO_ROOT / "workspace" / "sdlc" / "preflight.sh"
+PREFLIGHT = REPO_ROOT / "framework" / "ai-sdlc" / "gates" / "preflight_run.sh"
 
 
 def load_module():

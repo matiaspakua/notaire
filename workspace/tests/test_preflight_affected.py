@@ -97,14 +97,14 @@ class AffectedGroupsTest(unittest.TestCase):
 
 class PagesSectionTest(unittest.TestCase):
     def test_the_pages_build_installs_the_frontend_deps_its_demo_needs(self):
-        text = (Path(__file__).resolve().parents[2] / "workspace" / "sdlc" / "preflight.sh").read_text(encoding="utf-8")
+        text = (Path(__file__).resolve().parents[2] / "framework" / "ai-sdlc" / "gates" / "preflight_run.sh").read_text(encoding="utf-8")
         pages = text[text.index('section "GitHub Pages app (github-page)"'):text.index('section "Server-backed suites"')]
         self.assertIn("frontend/node_modules", pages)
         self.assertLess(pages.index("frontend/node_modules"), pages.index("npm run build:demo"))
 
     def test_the_pages_build_checks_and_builds_the_architecture_model(self):
         """#2483: the export links to /notaire/architecture-model/, as pages-ci.yml builds it."""
-        text = (Path(__file__).resolve().parents[2] / "workspace" / "sdlc" / "preflight.sh").read_text(encoding="utf-8")
+        text = (Path(__file__).resolve().parents[2] / "framework" / "ai-sdlc" / "gates" / "preflight_run.sh").read_text(encoding="utf-8")
         pages = text[text.index('section "GitHub Pages app (github-page)"'):text.index('section "Server-backed suites"')]
         model = "docs/200-architecture/210-architecture-model"
         self.assertIn(f"{model}/node_modules", pages)

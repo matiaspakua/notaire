@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "workspace" / "sdlc" / "stack_lock.sh"
-PREFLIGHT = ROOT / "workspace" / "sdlc" / "preflight.sh"
+PREFLIGHT = ROOT / "framework" / "ai-sdlc" / "gates" / "preflight_run.sh"
 
 
 class StackLockTest(unittest.TestCase):

@@ -102,7 +102,7 @@ class PagesCiTest(unittest.TestCase):
         self.assertNotIn("pages: write", text, "the PR check never deploys")
 
     def test_preflight_mirrors_the_pages_checks(self):
-        self.assertIn("github-page", read(REPO / "workspace" / "sdlc" / "preflight.sh"))
+        self.assertIn("github-page", read(REPO / "framework" / "ai-sdlc" / "gates" / "preflight_run.sh"))
 
 
 if __name__ == "__main__":

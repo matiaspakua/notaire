@@ -46,7 +46,7 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fi
 CHECKER = os.path.join(REPO_ROOT, "workspace", "sdlc", "check-accepted-breaking-changes.py")
 CHECKER_REL = "workspace/sdlc/check-accepted-breaking-changes.py"
 OPENAPI_WORKFLOW = os.path.join(REPO_ROOT, ".github", "workflows", "openapi-contract.yml")
-PREFLIGHT = os.path.join(REPO_ROOT, "workspace", "sdlc", "preflight.sh")
+PREFLIGHT = os.path.join(REPO_ROOT, "framework", "ai-sdlc", "gates", "preflight_run.sh")
 ACCEPTED_DIR_REL = "backend-api/openapi/accepted-breaking-changes.d"
 LEGACY_LIST_REL = "backend-api/openapi/accepted-breaking-changes.txt"
 CI_IGNORE_FILE = ".openapi-ci/accepted-breaking-changes.txt"
@@ -383,7 +383,7 @@ class WiringTest(unittest.TestCase):
     def test_preflight_assembles_the_same_list_and_prunes_only_with_fix(self):
         with open(PREFLIGHT, encoding="utf-8") as f:
             script = f.read()
-        self.assertIn(CHECKER_REL, script)
+        self.assertIn("check-accepted-breaking-changes.py", script)
         self.assertIn("--write-ignore", script)
         self.assertIn("--base-ref origin/main", script)
         self.assertRegex(script, r'--err-ignore "\$OPENAPI_IGNORE"')

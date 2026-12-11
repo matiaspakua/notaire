@@ -22,7 +22,7 @@ import unittest
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CHECKER = os.path.join(REPO_ROOT, "workspace", "sdlc", "check-openspec-archive-hygiene.py")
 CHECKER_REL = "workspace/sdlc/check-openspec-archive-hygiene.py"
-PREFLIGHT = os.path.join(REPO_ROOT, "workspace", "sdlc", "preflight.sh")
+PREFLIGHT = os.path.join(REPO_ROOT, "framework", "ai-sdlc", "gates", "preflight_run.sh")
 SDLC_PROCESS = os.path.join(REPO_ROOT, ".github", "workflows", "sdlc-process.yml")
 MERGE_GATE = os.path.join(
     REPO_ROOT, "docs", "300-development", "304-ai-sdlc-cloud", "CI-MERGE-GATE.md"
@@ -311,7 +311,7 @@ class WiringTest(unittest.TestCase):
 
     def test_preflight_lists_and_runs_checker(self):
         text = Path(PREFLIGHT).read_text(encoding="utf-8")
-        self.assertIn(CHECKER_REL, text)
+        self.assertIn("check-openspec-archive-hygiene.py", text)
         self.assertIn("openspec archive hygiene", text.lower())
 
 

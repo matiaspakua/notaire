@@ -19,7 +19,7 @@ CHECKER = os.path.join(
     REPO_ROOT, "workspace", "sdlc", "check-board-status-label-coherence.py"
 )
 CHECKER_REL = "workspace/sdlc/check-board-status-label-coherence.py"
-PREFLIGHT = os.path.join(REPO_ROOT, "workspace", "sdlc", "preflight.sh")
+PREFLIGHT = os.path.join(REPO_ROOT, "framework", "ai-sdlc", "gates", "preflight_run.sh")
 SDLC_PROCESS = os.path.join(REPO_ROOT, ".github", "workflows", "sdlc-process.yml")
 CONSTITUTION = os.path.join(REPO_ROOT, "CONSTITUTION.md")
 AGENT_CARD = os.path.join(REPO_ROOT, "CONSTITUTION-AGENT-CARD.md")
@@ -227,7 +227,7 @@ class WiringTest(unittest.TestCase):
 
     def test_preflight_lists_and_runs_checker(self):
         text = Path(PREFLIGHT).read_text(encoding="utf-8")
-        self.assertIn(CHECKER_REL, text)
+        self.assertIn("check-board-status-label-coherence.py", text)
         self.assertIn("board", text.lower())
 
 

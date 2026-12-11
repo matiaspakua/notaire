@@ -23,7 +23,8 @@ GITIGNORE_PATH = os.path.join(REPO_ROOT, ".gitignore")
 
 
 def load_script():
-    with open(SCRIPT_PATH, encoding="utf-8") as f:
+    runner = os.path.join(REPO_ROOT, "framework", "ai-sdlc", "gates", "pipeline_run.sh")
+    with open(runner, encoding="utf-8") as f:
         return f.read()
 
 

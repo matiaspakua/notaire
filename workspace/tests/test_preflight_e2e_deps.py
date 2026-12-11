@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PREFLIGHT = ROOT / "workspace" / "sdlc" / "preflight.sh"
+PREFLIGHT = ROOT / "framework" / "ai-sdlc" / "gates" / "preflight_run.sh"
 FRONTEND_PACKAGE = ROOT / "frontend" / "package.json"
 
 
