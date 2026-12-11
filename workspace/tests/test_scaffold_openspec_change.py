@@ -76,7 +76,11 @@ class ScaffoldOpenspecChangeTest(unittest.TestCase):
         self.spec_file = self.root / "spec.json"
         self.spec_file.write_text(json.dumps(SPEC), encoding="utf-8")
         self.change = openspec / "changes" / NAME
-        self.env = {**os.environ, "NOTAIRE_REPO_ROOT": str(self.root)}
+        self.env = {
+            **os.environ,
+            "NOTAIRE_REPO_ROOT": str(self.root),
+            "AISDLC_KIT_ROOT": str(REPO_ROOT / "framework" / "ai-sdlc"),
+        }
         self.offline_env = {k: v for k, v in self.env.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN")}
         self.offline_env["GH_CONFIG_DIR"] = str(self.root / "no-gh-config")
 

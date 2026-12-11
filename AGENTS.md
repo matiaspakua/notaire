@@ -91,7 +91,7 @@ After clone or pull: `git submodule update --init --recursive`.
 |------|---------|-------------|
 | `infra/` | https://github.com/matiaspakua/infrastructure | tag `infra-v1.1.0` (`4122adb40c1b904a0ee8c02d38542819ff9a918d`) |
 | `security/` | https://github.com/matiaspakua/notaire-security | tag `security-v1.0.4` (`f586a6dacb92eb28eca848e159807b7e54eb2191`) |
-| `framework/ai-sdlc/` | https://github.com/draclab/ai_sdlc | `main` `3ca3daad796d6d13049c7626b060ffa72f4de455` (kit 2.0.0; includes #21; no git tag on this commit) |
+| `framework/ai-sdlc/` | https://github.com/draclab/ai_sdlc | `main` `e84397ac8cfd6e7cedc88b69b060efc8b2d3bbd8` (kit 2.0.0; includes #22; no git tag on this commit) |
 | `framework/repolens/` | https://github.com/draclab/repolens | `main` `6f6a74cd05e75ceb4cb1d4ceae73d5d86bf26cab` (0.12.0; no git tag) |
 | (workflows) | https://github.com/matiaspakua/notaire-testing | tag `testing-v1.1.0` (`769896822a658bd5d87a8b0b91054977ca617a6c`) |
 Notaire publishes [`ops/system.yaml`](ops/system.yaml) so infrastructure can manage the system

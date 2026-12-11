@@ -45,7 +45,12 @@ def _run_in_temp_repo(mode: str, change_dir: str | None = None, seed_args: list[
             dest = os.path.join(changes, name)
             shutil.copytree(change_dir, dest)
 
-        env = {**os.environ, "GH_TOKEN": "", "PATH": os.environ.get("PATH", "")}
+        env = {
+            **os.environ,
+            "GH_TOKEN": "",
+            "PATH": os.environ.get("PATH", ""),
+            "AISDLC_KIT_ROOT": os.path.join(REPO, "framework", "ai-sdlc"),
+        }
         # Force gh unavailable so live Issue checks do not run against GitHub.
         env["PATH"] = "/usr/bin:/bin"
 
@@ -59,6 +64,9 @@ def _run_in_temp_repo(mode: str, change_dir: str | None = None, seed_args: list[
                 env=env,
             )
         if mode == "seed":
+            env["AISDLC_OPENSPEC_SEED"] = os.path.join(
+                REPO, "framework", "ai-sdlc", "plugins", "openspec", "seed_change.sh"
+            )
             return subprocess.run(
                 ["bash", os.path.join(scripts_dst, "seed-openspec-change.sh"), *(seed_args or [])],
                 cwd=root,
@@ -433,11 +441,18 @@ class SeedOpenspecChangeTest(unittest.TestCase):
         self.change = changes
 
     def _seed(self, *args: str) -> subprocess.CompletedProcess[str]:
+        env = {
+            **os.environ,
+            "AISDLC_OPENSPEC_SEED": os.path.join(
+                REPO, "framework", "ai-sdlc", "plugins", "openspec", "seed_change.sh"
+            ),
+        }
         return subprocess.run(
             ["bash", os.path.join(self.scripts, "seed-openspec-change.sh"), "seeded-change", *args],
             cwd=self.root,
             capture_output=True,
             text=True,
+            env=env,
         )
 
     def test_seed_copies_four_templates_when_absent(self):
