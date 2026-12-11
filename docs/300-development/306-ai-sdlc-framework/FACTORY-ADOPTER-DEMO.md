@@ -2,7 +2,7 @@
 
 Notaire is the **sandbox adopter** for the AI SDLC kit, not the product brand inside
 kit code. This page is the Notaire-specific entry for Phase E. Kit-neutral steps live
-in [`framework/ai-sdlc/docs/ADOPTER-DEMO.md`](../../../framework/ai-sdlc/docs/ADOPTER-DEMO.md).
+in [`framework/ai-sdlc/docs/product/FACTORY-ADOPTER-DEMO.md`](../../../framework/ai-sdlc/docs/product/FACTORY-ADOPTER-DEMO.md).
 
 **Does not replace** Notaire product admin (`frontend/` admin). Factory backoffice /
 runtime are kit adapters only.

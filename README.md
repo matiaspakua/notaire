@@ -215,9 +215,9 @@ plan, failing tests first, gates and evidence:
 - **QA fleet** — [`matiaspakua/notaire-testing`](https://github.com/matiaspakua/notaire-testing) @
   `testing-v1.1.0` (`769896822a658bd5d87a8b0b91054977ca617a6c`) via pinned reusable workflows (`testing/README.md` stub); Bruno/pg-integration stay here.
 - **Multi-team contract** — [`docs/300-development/MULTI-TEAM-CONTRACT.md`](docs/300-development/MULTI-TEAM-CONTRACT.md).
-- **AI SDLC Factory** — [`framework/ai-sdlc/factory-dashboard/`](framework/ai-sdlc/factory-dashboard/README.md):
-  the factory drawn as a production line. Each station shows its gates and cost, plus what the
-  run's steps received and produced. Kit pin: `12d2690` (main, 2.0.0).
+- **AI SDLC Factory** — [`framework/ai-sdlc/ui/`](framework/ai-sdlc/ui/README.md):
+  the static UI served by `aisdlc serve`. Kit 2.0.0 retired the React `factory-dashboard`.
+  Kit pin: `12d2690` (main, 2.0.0).
 - **RepoLens** — git submodule [`framework/repolens/`](framework/repolens/) →
   [`draclab/repolens`](https://github.com/draclab/repolens) @ `6f6a74cd` (main, 0.12.0; no git tag) (MIT): the code knowledge
   graph agents use to find code; measured in

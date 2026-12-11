@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 * **submodules:** pin `framework/ai-sdlc` to main `12d2690` (kit 2.0.0, includes #20). That commit has no git tag (Refs #2471)
+* **aisdlc:** drop the `factory-dashboard` module and retarget its docs. Kit 2.0.0 retired that React app; the static UI is `framework/ai-sdlc/ui/` (Refs #2471)
 
 ## [0.12.0](https://github.com/matiaspakua/notaire/compare/v0.11.0...v0.12.0) (2026-12-06)
 
