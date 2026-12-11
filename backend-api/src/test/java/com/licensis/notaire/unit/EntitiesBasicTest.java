@@ -28,7 +28,7 @@ import com.licensis.notaire.business.FolioCopiesPK;
 import com.licensis.notaire.business.History;
 import com.licensis.notaire.business.Identification;
 import com.licensis.notaire.business.IdentificationPK;
-import com.licensis.notaire.business.Property;
+import com.licensis.notaire.adapter.out.persistence.property.Property;
 import com.licensis.notaire.business.Item;
 import com.licensis.notaire.business.TestimonyMovement;
 import com.licensis.notaire.business.Person;
@@ -446,13 +446,13 @@ class EntitiesBasicTest {
             i1.setAddress("Address");
             i1.setNotes("notes");
             i1.setVersion(1);
-            i1.setProcedureList(new ArrayList<>());
+            i1.setRegistrationNumber("R-1");
             assertThat(i1.getCadastralDesignation()).isEqualTo("N-1");
             assertThat(i1.getFiscalAppraisal()).isEqualByComparingTo(new java.math.BigDecimal("10000"));
             assertThat(i1.getAddress()).isEqualTo("Address");
             assertThat(i1.getNotes()).isEqualTo("notes");
             assertThat(i1.getVersion()).isEqualTo(1);
-            assertThat(i1.getProcedureList()).isEmpty();
+            assertThat(i1.getRegistrationNumber()).isEqualTo("R-1");
 
             assertThat(new Property(1)).isEqualTo(new Property(1));
             assertThat(new Property(1)).isNotEqualTo(new Property(2));

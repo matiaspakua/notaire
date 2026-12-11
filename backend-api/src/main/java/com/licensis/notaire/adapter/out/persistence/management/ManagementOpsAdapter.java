@@ -32,7 +32,7 @@ import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 import com.licensis.notaire.business.Person;
 import com.licensis.notaire.business.Procedure;
 import com.licensis.notaire.business.ProcedureType;
-import com.licensis.notaire.business.Property;
+import com.licensis.notaire.adapter.out.persistence.property.Property;
 import com.licensis.notaire.domain.history.HistorySummaryView;
 import com.licensis.notaire.domain.management.ManagementCaseSummaryView;
 import com.licensis.notaire.domain.management.ManagementFinancialSummaryView;
@@ -45,7 +45,7 @@ import com.licensis.notaire.adapter.out.persistence.management.ManagementStatusR
 import com.licensis.notaire.repository.PersonRepository;
 import com.licensis.notaire.repository.ProcedureRepository;
 import com.licensis.notaire.repository.ProcedureTypeRepository;
-import com.licensis.notaire.repository.PropertyRepository;
+import com.licensis.notaire.adapter.out.persistence.property.PropertyRepository;
 
 /**
  * Persistence/ops adapter for deed managements. Holds repository access previously on

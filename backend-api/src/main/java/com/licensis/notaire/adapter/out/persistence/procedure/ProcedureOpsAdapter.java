@@ -16,13 +16,13 @@ import com.licensis.notaire.business.Deed;
 import com.licensis.notaire.business.DeedManagement;
 import com.licensis.notaire.business.Procedure;
 import com.licensis.notaire.business.ProcedureType;
-import com.licensis.notaire.business.Property;
+import com.licensis.notaire.adapter.out.persistence.property.Property;
 import com.licensis.notaire.repository.BudgetRepository;
 import com.licensis.notaire.repository.DeedManagementRepository;
 import com.licensis.notaire.repository.DeedRepository;
 import com.licensis.notaire.repository.ProcedureRepository;
 import com.licensis.notaire.repository.ProcedureTypeRepository;
-import com.licensis.notaire.repository.PropertyRepository;
+import com.licensis.notaire.adapter.out.persistence.property.PropertyRepository;
 
 /**
  * Persistence/ops adapter for procedures. Holds entity/repository access previously on

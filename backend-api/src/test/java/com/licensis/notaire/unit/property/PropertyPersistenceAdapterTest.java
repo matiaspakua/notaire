@@ -13,15 +13,29 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.licensis.notaire.adapter.out.persistence.property.PropertyCatalogAdapter;
-import com.licensis.notaire.business.Property;
+import com.licensis.notaire.adapter.out.persistence.property.Property;
 import com.licensis.notaire.domain.property.PropertyDetails;
-import com.licensis.notaire.repository.PropertyRepository;
+import com.licensis.notaire.adapter.out.persistence.property.PropertyRepository;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.TypedQuery;
 
 @DisplayName("Property catalog adapter (issue #1702)")
 class PropertyPersistenceAdapterTest {
 
     private final PropertyRepository repository = mock(PropertyRepository.class);
-    private final PropertyCatalogAdapter adapter = new PropertyCatalogAdapter(repository);
+    private final EntityManager entityManager = mock(EntityManager.class);
+    private final PropertyCatalogAdapter adapter = new PropertyCatalogAdapter(repository, entityManager);
+
+    @SuppressWarnings("unchecked")
+    private void stubNoProcedures(int id) {
+        TypedQuery<Long> query = mock(TypedQuery.class);
+        when(entityManager.createQuery(
+                "SELECT COUNT(p) FROM Procedure p WHERE p.fkIdProperty.idProperty = :id", Long.class))
+                .thenReturn(query);
+        when(query.setParameter("id", id)).thenReturn(query);
+        when(query.getSingleResult()).thenReturn(0L);
+    }
 
     private Property legacy(int id, String designation, int version) {
         Property entity = new Property(id);
@@ -65,6 +79,7 @@ class PropertyPersistenceAdapterTest {
     @DisplayName("delete reports whether the property existed")
     void deleteReportsExistence() {
         when(repository.existsById(4)).thenReturn(true);
+        stubNoProcedures(4);
         when(repository.existsById(5)).thenReturn(false);
 
         assertThat(adapter.deleteById(4)).isTrue();
