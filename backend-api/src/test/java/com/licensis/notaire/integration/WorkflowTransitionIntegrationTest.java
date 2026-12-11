@@ -1,12 +1,12 @@
 package com.licensis.notaire.integration;
 
 import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
-import com.licensis.notaire.business.WorkflowDefinition;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinition;
 import com.licensis.notaire.business.WorkflowNode;
 import com.licensis.notaire.business.WorkflowNodeType;
 import com.licensis.notaire.business.WorkflowTransition;
 import com.licensis.notaire.adapter.out.persistence.management.ManagementStatusRepository;
-import com.licensis.notaire.repository.WorkflowDefinitionRepository;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinitionRepository;
 import com.licensis.notaire.repository.WorkflowNodeRepository;
 import com.licensis.notaire.repository.WorkflowTransitionRepository;
 import org.junit.jupiter.api.BeforeEach;

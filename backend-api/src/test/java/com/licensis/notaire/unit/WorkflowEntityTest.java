@@ -2,7 +2,7 @@ package com.licensis.notaire.unit;
 
 
 import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
-import com.licensis.notaire.business.WorkflowDefinition;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinition;
 import com.licensis.notaire.business.WorkflowNode;
 import com.licensis.notaire.business.WorkflowNodeType;
 import com.licensis.notaire.business.WorkflowTransition;
@@ -58,14 +58,10 @@ class WorkflowEntityTest {
         }
 
         @Test
-        @DisplayName("Should initialize nodes and transitions collections as empty")
-        void shouldInitializeCollectionsAsEmpty() {
-            WorkflowDefinition wf = new WorkflowDefinition();
-
-            assertThat(wf.getNodes()).isNotNull();
-            assertThat(wf.getNodes()).isEmpty();
-            assertThat(wf.getTransitions()).isNotNull();
-            assertThat(wf.getTransitions()).isEmpty();
+        @DisplayName("nodes and transitions are not mapped on the definition")
+        void doesNotMapInverseCollections() {
+            var names = java.util.Arrays.stream(WorkflowDefinition.class.getDeclaredFields()).map(java.lang.reflect.Field::getName).toList();
+            assertThat(names).doesNotContain("nodes", "transitions");
         }
     }
 

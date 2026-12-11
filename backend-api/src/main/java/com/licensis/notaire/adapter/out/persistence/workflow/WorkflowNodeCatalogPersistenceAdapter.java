@@ -7,13 +7,11 @@ import org.springframework.stereotype.Component;
 
 import com.licensis.notaire.application.port.out.workflow.WorkflowNodeCatalogPort;
 import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
-import com.licensis.notaire.business.WorkflowDefinition;
 import com.licensis.notaire.business.WorkflowNodeType;
 import com.licensis.notaire.domain.workflow.WorkflowNode;
 import com.licensis.notaire.domain.workflow.WorkflowNodeKind;
 import com.licensis.notaire.domain.workflow.WorkflowNodeNotFoundException;
 import com.licensis.notaire.adapter.out.persistence.management.ManagementStatusRepository;
-import com.licensis.notaire.repository.WorkflowDefinitionRepository;
 import com.licensis.notaire.repository.WorkflowNodeRepository;
 import com.licensis.notaire.repository.WorkflowTransitionRepository;
 

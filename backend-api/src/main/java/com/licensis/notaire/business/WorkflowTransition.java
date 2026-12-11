@@ -1,5 +1,7 @@
 package com.licensis.notaire.business;
 
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinition;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

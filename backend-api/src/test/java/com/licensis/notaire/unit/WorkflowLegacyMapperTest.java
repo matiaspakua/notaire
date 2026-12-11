@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowLegacyMapper;
 import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
-import com.licensis.notaire.business.WorkflowDefinition;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinition;
 import com.licensis.notaire.business.WorkflowNode;
 import com.licensis.notaire.business.WorkflowNodeType;
 import com.licensis.notaire.business.WorkflowTransition;
@@ -105,9 +105,14 @@ class WorkflowLegacyMapperTest {
     @Test
     @DisplayName("the entities no longer map themselves")
     void entitiesDoNotMapThemselves() throws Exception {
-        for (String name : new String[] {"WorkflowDefinition.java", "WorkflowNode.java", "WorkflowTransition.java"}) {
-            String source = Files.readString(Path.of("src/main/java/com/licensis/notaire/business", name));
-            assertThat(source).doesNotContain("toDto");
+        Path definition = Path.of(
+                "src/main/java/com/licensis/notaire/adapter/out/persistence/workflow/WorkflowDefinition.java");
+        for (Path sourcePath : new Path[] {
+            definition,
+            Path.of("src/main/java/com/licensis/notaire/business/WorkflowNode.java"),
+            Path.of("src/main/java/com/licensis/notaire/business/WorkflowTransition.java")
+        }) {
+            assertThat(Files.readString(sourcePath)).doesNotContain("toDto");
         }
     }
 }

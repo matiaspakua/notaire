@@ -3,16 +3,15 @@ package com.licensis.notaire.adapter.out.persistence.workflow;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
 import com.licensis.notaire.application.port.out.workflow.WorkflowDefinitionCatalogPort;
-import com.licensis.notaire.domain.workflow.WorkflowDefinition;
 import com.licensis.notaire.domain.workflow.WorkflowDefinitionNotFoundException;
-import com.licensis.notaire.repository.WorkflowDefinitionRepository;
 import com.licensis.notaire.repository.WorkflowNodeRepository;
 
 /**
- * Maps the legacy {@code business.WorkflowDefinition} entity to the pure domain type (issue #1728).
+ * Maps the workflow-definition row to the pure domain type (issue #1728, ADR-037).
  */
 @Component
 public class WorkflowDefinitionCatalogPersistenceAdapter implements WorkflowDefinitionCatalogPort {
@@ -27,12 +26,12 @@ public class WorkflowDefinitionCatalogPersistenceAdapter implements WorkflowDefi
     }
 
     @Override
-    public List<WorkflowDefinition> findAll() {
+    public List<com.licensis.notaire.domain.workflow.WorkflowDefinition> findAll() {
         return definitions.findAll().stream().map(WorkflowDefinitionCatalogPersistenceAdapter::toDomain).toList();
     }
 
     @Override
-    public Optional<WorkflowDefinition> findById(int id) {
+    public Optional<com.licensis.notaire.domain.workflow.WorkflowDefinition> findById(int id) {
         return definitions.findById(id).map(WorkflowDefinitionCatalogPersistenceAdapter::toDomain);
     }
 
@@ -47,9 +46,10 @@ public class WorkflowDefinitionCatalogPersistenceAdapter implements WorkflowDefi
     }
 
     @Override
-    public WorkflowDefinition save(WorkflowDefinition definition) {
-        com.licensis.notaire.business.WorkflowDefinition entity = definition.id() == null
-                ? new com.licensis.notaire.business.WorkflowDefinition()
+    public com.licensis.notaire.domain.workflow.WorkflowDefinition save(
+            com.licensis.notaire.domain.workflow.WorkflowDefinition definition) {
+        WorkflowDefinition entity = definition.id() == null
+                ? new WorkflowDefinition()
                 : definitions
                         .findById(definition.id())
                         .orElseThrow(() -> new WorkflowDefinitionNotFoundException(definition.id()));
@@ -67,12 +67,18 @@ public class WorkflowDefinitionCatalogPersistenceAdapter implements WorkflowDefi
         if (!definitions.existsById(id)) {
             return false;
         }
-        definitions.deleteById(id);
+        try {
+            definitions.deleteById(id);
+            definitions.flush();
+        } catch (DataIntegrityViolationException referenced) {
+            throw new com.licensis.notaire.domain.workflow.WorkflowDefinitionInUseException(
+                    com.licensis.notaire.domain.workflow.WorkflowDefinitionInUseException.DELETE_MESSAGE, referenced);
+        }
         return true;
     }
 
-    private static WorkflowDefinition toDomain(com.licensis.notaire.business.WorkflowDefinition entity) {
-        return WorkflowDefinition.restore(
+    private static com.licensis.notaire.domain.workflow.WorkflowDefinition toDomain(WorkflowDefinition entity) {
+        return com.licensis.notaire.domain.workflow.WorkflowDefinition.restore(
                 entity.getId(),
                 entity.getName(),
                 entity.getDescription(),

@@ -6,11 +6,9 @@ import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 import com.licensis.notaire.application.port.out.workflow.WorkflowTransitionCatalogPort;
-import com.licensis.notaire.business.WorkflowDefinition;
 import com.licensis.notaire.business.WorkflowNode;
 import com.licensis.notaire.domain.workflow.WorkflowTransition;
 import com.licensis.notaire.domain.workflow.WorkflowTransitionNotFoundException;
-import com.licensis.notaire.repository.WorkflowDefinitionRepository;
 import com.licensis.notaire.repository.WorkflowNodeRepository;
 import com.licensis.notaire.repository.WorkflowTransitionRepository;
 

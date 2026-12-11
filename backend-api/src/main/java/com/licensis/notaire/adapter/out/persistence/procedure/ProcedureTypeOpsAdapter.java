@@ -10,14 +10,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.licensis.notaire.application.port.out.procedure.ProcedureTypeOpsPort;
 import com.licensis.notaire.business.ProcedureType;
-import com.licensis.notaire.business.WorkflowDefinition;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinition;
 import com.licensis.notaire.domain.procedure.ProcedureTypeView;
 import com.licensis.notaire.dto.DtoProcedureType;
 import com.licensis.notaire.repository.BudgetTemplateRepository;
 import com.licensis.notaire.repository.ProcedureRepository;
 import com.licensis.notaire.repository.ProcedureTemplateRepository;
 import com.licensis.notaire.repository.ProcedureTypeRepository;
-import com.licensis.notaire.repository.WorkflowDefinitionRepository;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinitionRepository;
 
 /**
  * Persistence/ops adapter for procedure types. Holds repository/entity access previously on

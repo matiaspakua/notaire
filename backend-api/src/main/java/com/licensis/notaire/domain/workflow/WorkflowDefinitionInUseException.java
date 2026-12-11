@@ -9,6 +9,10 @@ public class WorkflowDefinitionInUseException extends RuntimeException {
         super(message);
     }
 
+    public WorkflowDefinitionInUseException(String message, Throwable cause) {
+        super(message, cause);
+    }
+
     public static WorkflowDefinitionInUseException cannotDelete() {
         return new WorkflowDefinitionInUseException(DELETE_MESSAGE);
     }
