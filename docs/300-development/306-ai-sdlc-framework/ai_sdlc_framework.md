@@ -4,7 +4,7 @@
 |-------|-------|
 | Status | v1.0 — first adopter: Notaire |
 | Issue | [#1958](https://github.com/matiaspakua/notaire/issues/1958) · Use Case CU-76 |
-| Kit | git submodule [`framework/ai-sdlc/`](../../../framework/ai-sdlc/) → [`draclab/ai_sdlc`](https://github.com/draclab/ai_sdlc) `@23fd7c2` (main, kit 2.0.0, includes #27; this commit has no git tag; adoption guide: [`README.md`](../../../framework/ai-sdlc/README.md)) |
+| Kit | git submodule [`framework/ai-sdlc/`](../../../framework/ai-sdlc/) → [`draclab/ai_sdlc`](https://github.com/draclab/ai_sdlc) `@9bddaac` (main, kit 2.0.0, includes #28; this commit has no git tag; adoption guide: [`README.md`](../../../framework/ai-sdlc/README.md)) |
 | Notaire profile | [`.aisdlc/aisdlc.toml`](../../../.aisdlc/aisdlc.toml) |
 | Data snapshot | [`github-page/lib/ai-sdlc-history.json`](../../../github-page/lib/ai-sdlc-history.json) (2026-10-28) |
 | Public case study | GitHub Pages → AI Factory → Case study / Framework |

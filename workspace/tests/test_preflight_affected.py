@@ -38,6 +38,12 @@ class AffectedGroupsTest(unittest.TestCase):
         groups = self.mod.groups(["frontend/src/app/page.tsx"])
         self.assertEqual({"frontend", "stack"}, groups)
 
+    def test_a_kit_pin_runs_the_kit_self_tests(self):
+        """A gitlink is recorded without a trailing slash (#2462)."""
+        groups = self.mod.groups(["framework/ai-sdlc"])
+        self.assertIn("kit", groups)
+        self.assertIn("boundaries", groups)
+
     def test_a_kit_branch_runs_the_kit_self_tests_only(self):
         self.assertEqual({"kit", "boundaries"}, self.mod.groups(["framework/ai-sdlc/aisdlc/line.py"]))
         self.assertEqual({"kit"}, self.mod.groups(["local-ai/sdlc/foreman.py"]))
