@@ -99,7 +99,7 @@ notaire/
 ├── security/              # git submodule → matiaspakua/notaire-security (gates, policy, program docs)
 ├── testing/               # stub → matiaspakua/notaire-testing (reusable workflow pins)
 ├── framework/
-│   └── ai-sdlc/           # git submodule → draclab/ai_sdlc @ 47d0f074 (main, kit 1.2.0)
+│   └── ai-sdlc/           # git submodule → draclab/ai_sdlc @ 12d2690 (main, kit 2.0.0)
 ├── github-page/           # Informational/portfolio site (Next.js, deployed to GitHub Pages)
 ├── docs/openspec/               # SDLC specifications (schema notaire-sdlc)
 ├── docker-compose.yml      # Development stack (published ports, pgAdmin)
@@ -203,7 +203,7 @@ Notaire is built by a governed AI SDLC factory. Every change goes through an Iss
 plan, failing tests first, gates and evidence:
 
 - **Kit** — git submodule [`framework/ai-sdlc/`](framework/ai-sdlc/README.md) →
-  [`draclab/ai_sdlc`](https://github.com/draclab/ai_sdlc) pinned to `main` `47d0f074a8c1d0b58ea4e324ca974e328090aded` (kit 1.2.0; no git tag after `aisdlc-v1.1.0`)
+  [`draclab/ai_sdlc`](https://github.com/draclab/ai_sdlc) pinned to `main` `12d2690f6a70bd21aaea370173c0121d690a7f84` (kit 2.0.0; includes #20; this commit has no git tag)
   (adopter profile stays in [`.aisdlc/aisdlc.toml`](.aisdlc/aisdlc.toml)).
 - **Infrastructure** — git submodule [`infra/`](infra/README.md) →
   [`matiaspakua/infrastructure`](https://github.com/matiaspakua/infrastructure) @ `infra-v1.1.0`;
@@ -217,7 +217,7 @@ plan, failing tests first, gates and evidence:
 - **Multi-team contract** — [`docs/300-development/MULTI-TEAM-CONTRACT.md`](docs/300-development/MULTI-TEAM-CONTRACT.md).
 - **AI SDLC Factory** — [`framework/ai-sdlc/factory-dashboard/`](framework/ai-sdlc/factory-dashboard/README.md):
   the factory drawn as a production line. Each station shows its gates and cost, plus what the
-  run's steps received and produced. Kit pin: `47d0f074` (main, 1.2.0).
+  run's steps received and produced. Kit pin: `12d2690` (main, 2.0.0).
 - **RepoLens** — git submodule [`framework/repolens/`](framework/repolens/) →
   [`draclab/repolens`](https://github.com/draclab/repolens) @ `6f6a74cd` (main, 0.12.0; no git tag) (MIT): the code knowledge
   graph agents use to find code; measured in

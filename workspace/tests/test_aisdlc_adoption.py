@@ -91,8 +91,8 @@ class WiringTest(unittest.TestCase):
             text=True,
         ).split()
         self.assertEqual("160000", recorded[0])
-        # main tip that reports 1.2.0 and includes ai_sdlc#1. No git tag exists for it.
-        expected = "47d0f074a8c1d0b58ea4e324ca974e328090aded"
+        # main tip that reports 2.0.0 and includes ai_sdlc#20. No git tag exists for it.
+        expected = "12d2690f6a70bd21aaea370173c0121d690a7f84"
         self.assertEqual(expected, recorded[1])
         checked_out = subprocess.check_output(
             ["git", "rev-parse", "HEAD"],
@@ -101,7 +101,7 @@ class WiringTest(unittest.TestCase):
         ).strip()
         self.assertEqual(expected, checked_out)
         version = (KIT / "aisdlc" / "__init__.py").read_text(encoding="utf-8")
-        self.assertIn('__version__ = "1.2.0"', version)
+        self.assertIn('__version__ = "2.0.0"', version)
 
     def test_profile_declares_signal_stage(self):
         """#2159: cheap signal stage = ratchet + skills so preflight can record evidence."""
