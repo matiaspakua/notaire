@@ -1,7 +1,7 @@
 package com.licensis.notaire.adapter.out.persistence.management;
 
 import com.licensis.notaire.application.port.out.management.WorkflowTransitionValidatorPort;
-import com.licensis.notaire.business.WorkflowNode;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowNode;
 import com.licensis.notaire.business.WorkflowTransition;
 import com.licensis.notaire.repository.WorkflowTransitionRepository;
 

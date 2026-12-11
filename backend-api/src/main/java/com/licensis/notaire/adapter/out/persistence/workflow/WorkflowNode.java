@@ -1,6 +1,4 @@
-package com.licensis.notaire.business;
-
-import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinition;
+package com.licensis.notaire.adapter.out.persistence.workflow;
 
 import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 
@@ -18,7 +16,7 @@ import jakarta.persistence.Version;
 import java.io.Serializable;
 import org.springframework.data.domain.Persistable;
 
-@Entity
+@Entity(name = "WorkflowNode")
 @Table(name = "workflow_node")
 public class WorkflowNode implements Serializable, Persistable<Integer> {
 

@@ -23,7 +23,7 @@ import com.licensis.notaire.business.ProcedureType;
 import com.licensis.notaire.adapter.out.persistence.identification.IdentificationType;
 import com.licensis.notaire.business.User;
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinition;
-import com.licensis.notaire.business.WorkflowNode;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowNode;
 import com.licensis.notaire.business.WorkflowTransition;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;

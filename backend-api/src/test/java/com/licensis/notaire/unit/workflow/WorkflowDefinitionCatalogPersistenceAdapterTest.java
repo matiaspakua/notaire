@@ -14,9 +14,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinitionCatalogPersistenceAdapter;
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinitionRepository;
-import com.licensis.notaire.business.WorkflowNode;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowNode;
 import com.licensis.notaire.domain.workflow.WorkflowDefinitionInUseException;
-import com.licensis.notaire.repository.WorkflowNodeRepository;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowNodeRepository;
 
 /**
  * Dropping the inverse node and transition collections must not drop the check that refuses to

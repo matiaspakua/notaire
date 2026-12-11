@@ -23,14 +23,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 import com.licensis.notaire.business.ProcedureType;
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinition;
-import com.licensis.notaire.business.WorkflowNode;
-import com.licensis.notaire.business.WorkflowNodeType;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowNode;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowNodeType;
 import com.licensis.notaire.business.WorkflowTransition;
 import com.licensis.notaire.adapter.out.persistence.management.ManagementStatusRepository;
 import com.licensis.notaire.repository.DeedManagementRepository;
 import com.licensis.notaire.repository.ProcedureTypeRepository;
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinitionRepository;
-import com.licensis.notaire.repository.WorkflowNodeRepository;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowNodeRepository;
 import com.licensis.notaire.repository.WorkflowTransitionRepository;
 import com.licensis.notaire.testing.RequirementCoverage;
 
