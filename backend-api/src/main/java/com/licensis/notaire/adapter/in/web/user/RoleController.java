@@ -102,7 +102,8 @@ public class RoleController {
 
     @ApiResponses({
         @ApiResponse(responseCode = "204", description = "Deleted"),
-        @ApiResponse(responseCode = "404", description = "Not found")
+        @ApiResponse(responseCode = "404", description = "Not found"),
+        @ApiResponse(responseCode = "409", description = "A user still holds this role")
     })
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete role")

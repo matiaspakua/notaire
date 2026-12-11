@@ -14,7 +14,7 @@ import com.licensis.notaire.business.TestimonyMovement;
 import com.licensis.notaire.business.Person;
 import com.licensis.notaire.business.Budget;
 import com.licensis.notaire.business.AuditRecord;
-import com.licensis.notaire.business.Role;
+import com.licensis.notaire.adapter.out.persistence.role.Role;
 import com.licensis.notaire.business.Substitution;
 import com.licensis.notaire.business.Testimony;
 import com.licensis.notaire.adapter.out.persistence.document.DocumentType;

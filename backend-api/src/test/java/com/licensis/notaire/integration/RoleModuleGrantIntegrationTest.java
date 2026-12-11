@@ -18,10 +18,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
-import com.licensis.notaire.business.Role;
+import com.licensis.notaire.adapter.out.persistence.role.Role;
 import com.licensis.notaire.business.User;
 import com.licensis.notaire.config.JwtTokenService;
-import com.licensis.notaire.repository.RoleRepository;
+import com.licensis.notaire.adapter.out.persistence.role.RoleRepository;
 import com.licensis.notaire.repository.UserRepository;
 
 @SpringBootTest

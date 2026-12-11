@@ -6,11 +6,11 @@ import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 import com.licensis.notaire.application.port.out.user.UserCatalogPort;
+import com.licensis.notaire.adapter.out.persistence.role.Role;
+import com.licensis.notaire.adapter.out.persistence.role.RoleRepository;
 import com.licensis.notaire.business.Person;
-import com.licensis.notaire.business.Role;
 import com.licensis.notaire.domain.user.User;
 import com.licensis.notaire.domain.user.UserNotFoundException;
-import com.licensis.notaire.repository.RoleRepository;
 import com.licensis.notaire.repository.UserRepository;
 
 /** Maps legacy {@code business.User} to the domain type (issue #1731). */
