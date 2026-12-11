@@ -2,7 +2,7 @@ package com.licensis.notaire.unit;
 
 import com.licensis.notaire.business.Copy;
 import com.licensis.notaire.business.Folio;
-import com.licensis.notaire.business.Property;
+import com.licensis.notaire.adapter.out.persistence.property.Property;
 import com.licensis.notaire.business.Item;
 import com.licensis.notaire.business.Person;
 import com.licensis.notaire.business.Budget;

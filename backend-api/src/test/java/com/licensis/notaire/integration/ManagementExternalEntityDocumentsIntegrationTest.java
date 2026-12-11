@@ -22,11 +22,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.licensis.notaire.business.BusinessConstants;
 import com.licensis.notaire.business.SubmittedDocument;
 import com.licensis.notaire.business.DeedManagement;
-import com.licensis.notaire.business.Property;
+import com.licensis.notaire.adapter.out.persistence.property.Property;
 import com.licensis.notaire.business.ProcedureType;
 import com.licensis.notaire.business.Procedure;
 import com.licensis.notaire.repository.SubmittedDocumentRepository;
-import com.licensis.notaire.repository.PropertyRepository;
+import com.licensis.notaire.adapter.out.persistence.property.PropertyRepository;
 import com.licensis.notaire.repository.ProcedureTypeRepository;
 import com.licensis.notaire.repository.ProcedureRepository;
 

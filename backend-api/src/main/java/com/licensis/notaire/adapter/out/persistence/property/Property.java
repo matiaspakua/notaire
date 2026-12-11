@@ -1,102 +1,81 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
-package com.licensis.notaire.business;
+package com.licensis.notaire.adapter.out.persistence.property;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import java.io.Serializable;
 import org.springframework.data.domain.Persistable;
-import java.util.ArrayList;
-import java.util.List;
+
 import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.NamedQueries;
-import jakarta.persistence.NamedQuery;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-import jakarta.xml.bind.annotation.XmlRootElement;
-import jakarta.xml.bind.annotation.XmlTransient;
 
 /**
- * A property.
- *
- * @author juanca
+ * Persistence row for a property. Procedures point at this row. That collection is not mapped
+ * here. A property that a procedure still uses is refused by the usage query and by the foreign key.
  */
-@Entity
+@Entity(name = "Property")
 @Table(name = "properties")
-@XmlRootElement
-@NamedQueries({
-        @NamedQuery(name = "Property.findAll", query = "SELECT i FROM Property i"),
-        @NamedQuery(name = "Property.findByIdProperty", query = "SELECT i FROM Property i WHERE i.idProperty = :idProperty"),
-        @NamedQuery(name = "Property.findByCadastralDesignation", query = "SELECT i FROM Property i WHERE i.cadastralDesignation = :cadastralDesignation")
-})
 public class Property implements Serializable, Persistable<Integer> {
 
-    @Basic(optional = false)
-    @Column(name = "version")
-    @Version
-    private int version;
     private static final long serialVersionUID = 1L;
+    private static final int UNASSIGNED_ID = -1;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Basic(optional = false)
     @Column(name = "id")
     private Integer idProperty;
+
     @Basic(optional = false)
     @Column(name = "nomenclature")
     private String cadastralDesignation;
+
     @Column(name = "fiscal_valuation")
     private BigDecimal fiscalAppraisal;
+
     @Basic(optional = false)
     @Column(name = "address")
     private String address;
+
     @Column(name = "notes")
     private String notes;
+
     @Column(name = "registration_number")
     private String registrationNumber;
+
     @Column(name = "registry_volume_folio")
     private String volumeFolioLandRecord;
+
     @Column(name = "boundaries")
     private String boundaries;
-    @OneToMany(mappedBy = "fkIdProperty", fetch = FetchType.LAZY)
-    private List<Procedure> procedureList;
 
-    /**
-     * Default constructor. Initializes the id from
-     * {@link BusinessConstants#INVALID_OBJECT_ID}, and the internal lists.
-     */
+    @Basic(optional = false)
+    @Column(name = "version")
+    @Version
+    private int version;
+
     public Property() {
-        this.idProperty = BusinessConstants.INVALID_OBJECT_ID;
-        this.procedureList = new ArrayList<>();
+        this.idProperty = UNASSIGNED_ID;
     }
 
     public Property(Integer idProperty) {
         this.idProperty = idProperty;
     }
+
     @Override
-    @com.fasterxml.jackson.annotation.JsonIgnore
     public Integer getId() {
         return idProperty;
     }
 
-    // Overrides Spring Data's default isNew(), which infers "new" from a primitive
-    // @Version field being 0 -- indistinguishable from an already-persisted row that
-    // was never updated, causing deleteById()/delete() to silently no-op for it.
     @Override
-    @com.fasterxml.jackson.annotation.JsonIgnore
     public boolean isNew() {
-        return idProperty == null || idProperty.equals(BusinessConstants.INVALID_OBJECT_ID);
+        return idProperty == null || idProperty == UNASSIGNED_ID;
     }
-
 
     public Integer getIdProperty() {
         return idProperty;
@@ -162,48 +141,32 @@ public class Property implements Serializable, Persistable<Integer> {
         this.boundaries = boundaries;
     }
 
-    @XmlTransient
-    @JsonIgnore
-    public List<Procedure> getProcedureList() {
-        return procedureList;
-    }
-
-    public void setProcedureList(List<Procedure> procedureList) {
-        this.procedureList = procedureList;
-    }
-
-    @Override
-    public int hashCode() {
-        int hash = 0;
-        hash += (idProperty != null ? idProperty.hashCode() : 0);
-        return hash;
-    }
-
-    @Override
-    public boolean equals(Object object) {
-        // TODO: Warning - this method won't work in the case the id fields are not set
-        if (!(object instanceof Property)) {
-            return false;
-        }
-        Property other = (Property) object;
-        if ((this.idProperty == null && other.idProperty != null)
-                || (this.idProperty != null && !this.idProperty.equals(other.idProperty))) {
-            return false;
-        }
-        return true;
-    }
-
-    @Override
-    public String toString() {
-        return "Property[ idProperty=" + idProperty + " ]"
-                + "[ cadastralDesignation=" + cadastralDesignation + " ]";
-    }
-
     public int getVersion() {
         return version;
     }
 
     public void setVersion(int version) {
         this.version = version;
+    }
+
+    @Override
+    public int hashCode() {
+        return idProperty != null ? idProperty.hashCode() : 0;
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        if (!(object instanceof Property other)) {
+            return false;
+        }
+        if (this.idProperty == null && other.idProperty != null) {
+            return false;
+        }
+        return this.idProperty == null || this.idProperty.equals(other.idProperty);
+    }
+
+    @Override
+    public String toString() {
+        return "Property[ idProperty=" + idProperty + " ][ cadastralDesignation=" + cadastralDesignation + " ]";
     }
 }

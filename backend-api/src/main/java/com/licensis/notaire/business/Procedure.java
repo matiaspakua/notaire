@@ -4,6 +4,8 @@
  */
 package com.licensis.notaire.business;
 
+import com.licensis.notaire.adapter.out.persistence.property.Property;
+
 import com.licensis.notaire.dto.DtoIdentificationType;
 import com.licensis.notaire.dto.DtoPerson;
 import com.licensis.notaire.dto.DtoSubmittedDocument;

@@ -5,7 +5,7 @@ import com.licensis.notaire.dto.DtoProcedureType;
 import com.licensis.notaire.dto.DtoProcedure;
 import com.licensis.notaire.business.Deed;
 import com.licensis.notaire.business.DeedManagement;
-import com.licensis.notaire.business.Property;
+import com.licensis.notaire.adapter.out.persistence.property.Property;
 import com.licensis.notaire.business.Person;
 import com.licensis.notaire.business.Budget;
 import com.licensis.notaire.business.ProcedureType;

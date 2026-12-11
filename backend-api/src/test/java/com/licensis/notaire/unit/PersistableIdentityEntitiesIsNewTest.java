@@ -8,7 +8,7 @@ import com.licensis.notaire.business.Deed;
 import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 import com.licensis.notaire.business.Folio;
 import com.licensis.notaire.business.DeedManagement;
-import com.licensis.notaire.business.Property;
+import com.licensis.notaire.adapter.out.persistence.property.Property;
 import com.licensis.notaire.business.RegistrationDraft;
 import com.licensis.notaire.business.TestimonyMovement;
 import com.licensis.notaire.business.Person;

@@ -9,7 +9,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.licensis.notaire.adapter.out.persistence.property.PropertyLegacyMapper;
-import com.licensis.notaire.business.Property;
+import com.licensis.notaire.adapter.out.persistence.property.Property;
 import com.licensis.notaire.dto.DtoProperty;
 
 @DisplayName("Property mapping lives outside the entity")

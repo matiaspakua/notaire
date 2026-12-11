@@ -1,8 +1,8 @@
 package com.licensis.notaire.integration;
 
 
-import com.licensis.notaire.business.Property;
-import com.licensis.notaire.repository.PropertyRepository;
+import com.licensis.notaire.adapter.out.persistence.property.Property;
+import com.licensis.notaire.adapter.out.persistence.property.PropertyRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

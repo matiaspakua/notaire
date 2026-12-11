@@ -9,7 +9,7 @@ import com.licensis.notaire.exception.ResourceNotFoundException;
 import com.licensis.notaire.business.BusinessConstants;
 import com.licensis.notaire.business.SubmittedDocument;
 import com.licensis.notaire.business.DeedManagement;
-import com.licensis.notaire.business.Property;
+import com.licensis.notaire.adapter.out.persistence.property.Property;
 import com.licensis.notaire.business.Person;
 import com.licensis.notaire.business.Procedure;
 import com.licensis.notaire.repository.DeedManagementRepository;

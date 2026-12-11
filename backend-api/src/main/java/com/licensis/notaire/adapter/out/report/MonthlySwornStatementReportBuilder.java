@@ -15,7 +15,7 @@ import com.licensis.notaire.adapter.out.persistence.folio.FolioType;
 import com.licensis.notaire.business.Person;
 import com.licensis.notaire.business.Procedure;
 import com.licensis.notaire.business.ProcedureType;
-import com.licensis.notaire.business.Property;
+import com.licensis.notaire.adapter.out.persistence.property.Property;
 import com.licensis.notaire.business.RegistrationDraft;
 import com.licensis.notaire.business.Substitution;
 import com.licensis.notaire.repository.FolioRepository;
