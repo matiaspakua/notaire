@@ -88,7 +88,6 @@ R8 | com.licensis.notaire.adapter.out.persistence.deed.DeedLegacyMapper -> com.l
 R8 | com.licensis.notaire.adapter.out.persistence.deed.DeedLookupAdapter -> com.licensis.notaire.repository.DeedRepository
 R8 | com.licensis.notaire.adapter.out.persistence.deed.DeedOpsAdapter -> com.licensis.notaire.business.Deed
 R8 | com.licensis.notaire.adapter.out.persistence.deed.DeedOpsAdapter -> com.licensis.notaire.business.Folio
-R8 | com.licensis.notaire.adapter.out.persistence.deed.DeedOpsAdapter -> com.licensis.notaire.business.IdentificationType
 R8 | com.licensis.notaire.adapter.out.persistence.deed.DeedOpsAdapter -> com.licensis.notaire.business.Person
 R8 | com.licensis.notaire.adapter.out.persistence.deed.DeedOpsAdapter -> com.licensis.notaire.repository.FolioRepository
 R8 | com.licensis.notaire.adapter.out.persistence.deed.DeedService -> com.licensis.notaire.business.Deed
@@ -173,8 +172,6 @@ R8 | com.licensis.notaire.adapter.out.persistence.history.HistoryOpsAdapter -> c
 R8 | com.licensis.notaire.adapter.out.persistence.history.HistoryOpsAdapter -> com.licensis.notaire.repository.DeedManagementRepository
 R8 | com.licensis.notaire.adapter.out.persistence.history.HistoryOpsAdapter -> com.licensis.notaire.repository.HistoryRepository
 R8 | com.licensis.notaire.adapter.out.persistence.history.HistoryOpsAdapter -> com.licensis.notaire.repository.ManagementStatusRepository
-R8 | com.licensis.notaire.adapter.out.persistence.identification.IdentificationTypePersistenceAdapter -> com.licensis.notaire.business.IdentificationType
-R8 | com.licensis.notaire.adapter.out.persistence.identification.IdentificationTypePersistenceAdapter -> com.licensis.notaire.repository.IdentificationTypeRepository
 R8 | com.licensis.notaire.adapter.out.persistence.identification.IdentificationTypePersistenceAdapter -> com.licensis.notaire.repository.PersonRepository
 R8 | com.licensis.notaire.adapter.out.persistence.item.ItemOpsAdapter -> com.licensis.notaire.business.Budget
 R8 | com.licensis.notaire.adapter.out.persistence.item.ItemOpsAdapter -> com.licensis.notaire.business.Item
@@ -308,15 +305,11 @@ R8 | com.licensis.notaire.adapter.out.persistence.payment.PaymentPersistenceAdap
 R8 | com.licensis.notaire.adapter.out.persistence.payment.PaymentPersistenceAdapter -> com.licensis.notaire.business.Payment
 R8 | com.licensis.notaire.adapter.out.persistence.payment.PaymentPersistenceAdapter -> com.licensis.notaire.repository.BudgetRepository
 R8 | com.licensis.notaire.adapter.out.persistence.payment.PaymentPersistenceAdapter -> com.licensis.notaire.repository.PaymentRepository
-R8 | com.licensis.notaire.adapter.out.persistence.person.PersonLegacyMapper -> com.licensis.notaire.business.IdentificationType
 R8 | com.licensis.notaire.adapter.out.persistence.person.PersonLegacyMapper -> com.licensis.notaire.business.Person
 R8 | com.licensis.notaire.adapter.out.persistence.person.PersonLegacyMapper -> com.licensis.notaire.dto.DtoIdentificationType
 R8 | com.licensis.notaire.adapter.out.persistence.person.PersonLegacyMapper -> com.licensis.notaire.dto.DtoPerson
 R8 | com.licensis.notaire.adapter.out.persistence.person.PersonLookupAdapter -> com.licensis.notaire.repository.PersonRepository
-R8 | com.licensis.notaire.adapter.out.persistence.person.PersonOpsAdapter -> com.licensis.notaire.business.IdentificationType
 R8 | com.licensis.notaire.adapter.out.persistence.person.PersonOpsAdapter -> com.licensis.notaire.business.Person
-R8 | com.licensis.notaire.adapter.out.persistence.person.PersonOpsAdapter -> com.licensis.notaire.repository.IdentificationTypeRepository
-R8 | com.licensis.notaire.adapter.out.persistence.person.PersonService -> com.licensis.notaire.business.IdentificationType
 R8 | com.licensis.notaire.adapter.out.persistence.person.PersonService -> com.licensis.notaire.business.Person
 R8 | com.licensis.notaire.adapter.out.persistence.person.PersonService -> com.licensis.notaire.repository.PersonRepository
 R8 | com.licensis.notaire.adapter.out.persistence.procedure.ProcedureFolderLegacyMapper -> com.licensis.notaire.business.DeedManagement
@@ -586,14 +579,11 @@ R8 | com.licensis.notaire.application.port.in.workflow.QueryWorkflowTraceUseCase
 R8 | com.licensis.notaire.audit.AuditAspect -> com.licensis.notaire.business.AuditRecord
 R8 | com.licensis.notaire.audit.AuditAspect -> com.licensis.notaire.business.User
 R8 | com.licensis.notaire.audit.AuditAspect -> com.licensis.notaire.repository.UserRepository
-R8 | com.licensis.notaire.config.DataInitializer -> com.licensis.notaire.business.IdentificationType
 R8 | com.licensis.notaire.config.DataInitializer -> com.licensis.notaire.business.Person
 R8 | com.licensis.notaire.config.DataInitializer -> com.licensis.notaire.business.User
-R8 | com.licensis.notaire.config.DataInitializer -> com.licensis.notaire.repository.IdentificationTypeRepository
 R8 | com.licensis.notaire.config.DataInitializer -> com.licensis.notaire.repository.PersonRepository
 R8 | com.licensis.notaire.config.DataInitializer -> com.licensis.notaire.repository.UserRepository
 R8 | com.licensis.notaire.config.IdentificationTypeLookupConfig -> com.licensis.notaire.business.IdentificationTypeLookup
-R8 | com.licensis.notaire.config.IdentificationTypeLookupConfig -> com.licensis.notaire.repository.IdentificationTypeRepository
 R8 | com.licensis.notaire.config.ManagementCompositionConfig -> com.licensis.notaire.repository.DeedManagementRepository
 R8 | com.licensis.notaire.config.ManagementCompositionConfig -> com.licensis.notaire.repository.ManagementStatusRepository
 R8 | com.licensis.notaire.config.ManagementCompositionConfig -> com.licensis.notaire.repository.WorkflowTransitionRepository

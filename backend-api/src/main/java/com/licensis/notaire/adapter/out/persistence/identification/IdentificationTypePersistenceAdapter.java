@@ -8,15 +8,12 @@ import org.springframework.stereotype.Component;
 
 import com.licensis.notaire.application.port.out.identification.IdentificationTypeCatalogPort;
 import com.licensis.notaire.application.port.out.identification.IdentificationTypeUsagePort;
-import com.licensis.notaire.domain.identification.IdentificationType;
 import com.licensis.notaire.domain.identification.IdentificationTypeInUseException;
 import com.licensis.notaire.domain.identification.IdentificationTypeNotFoundException;
-import com.licensis.notaire.repository.IdentificationTypeRepository;
 import com.licensis.notaire.repository.PersonRepository;
 
 /**
- * Maps the legacy {@code business.IdentificationType} JPA entity, which stays because Person, Procedure and
- * DeedManagement still reference it, to the pure domain type (issue #1700).
+ * Maps the slice JPA entity to the pure domain type (issue #1700, #2348).
  */
 @Component
 public class IdentificationTypePersistenceAdapter implements IdentificationTypeCatalogPort, IdentificationTypeUsagePort {
@@ -30,12 +27,12 @@ public class IdentificationTypePersistenceAdapter implements IdentificationTypeC
     }
 
     @Override
-    public List<IdentificationType> findAll() {
+    public List<com.licensis.notaire.domain.identification.IdentificationType> findAll() {
         return types.findAll().stream().map(IdentificationTypePersistenceAdapter::toDomain).toList();
     }
 
     @Override
-    public Optional<IdentificationType> findById(int id) {
+    public Optional<com.licensis.notaire.domain.identification.IdentificationType> findById(int id) {
         return types.findById(id).map(IdentificationTypePersistenceAdapter::toDomain);
     }
 
@@ -45,9 +42,10 @@ public class IdentificationTypePersistenceAdapter implements IdentificationTypeC
     }
 
     @Override
-    public IdentificationType save(IdentificationType type) {
-        com.licensis.notaire.business.IdentificationType entity = type.id() == null
-                ? new com.licensis.notaire.business.IdentificationType()
+    public com.licensis.notaire.domain.identification.IdentificationType save(
+            com.licensis.notaire.domain.identification.IdentificationType type) {
+        IdentificationType entity = type.id() == null
+                ? new IdentificationType()
                 : types.findById(type.id()).orElseThrow(() -> new IdentificationTypeNotFoundException(type.id()));
         entity.setName(type.name());
         entity.setCharacters(type.characters());
@@ -69,8 +67,8 @@ public class IdentificationTypePersistenceAdapter implements IdentificationTypeC
         return people.existsByFkIdIdentificationTypeIdIdentificationType(id);
     }
 
-    private static IdentificationType toDomain(com.licensis.notaire.business.IdentificationType entity) {
-        return IdentificationType.restore(entity.getIdIdentificationType(), entity.getName(), entity.getCharacters(),
-                entity.getVersion());
+    private static com.licensis.notaire.domain.identification.IdentificationType toDomain(IdentificationType entity) {
+        return com.licensis.notaire.domain.identification.IdentificationType.restore(
+                entity.getIdIdentificationType(), entity.getName(), entity.getCharacters(), entity.getVersion());
     }
 }

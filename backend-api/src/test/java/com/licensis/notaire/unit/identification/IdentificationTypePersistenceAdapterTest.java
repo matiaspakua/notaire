@@ -14,9 +14,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
 
 import com.licensis.notaire.adapter.out.persistence.identification.IdentificationTypePersistenceAdapter;
-import com.licensis.notaire.business.IdentificationType;
+import com.licensis.notaire.adapter.out.persistence.identification.IdentificationType;
 import com.licensis.notaire.domain.identification.IdentificationTypeInUseException;
-import com.licensis.notaire.repository.IdentificationTypeRepository;
+import com.licensis.notaire.adapter.out.persistence.identification.IdentificationTypeRepository;
 import com.licensis.notaire.repository.PersonRepository;
 
 @DisplayName("Identification type persistence adapter (issue #1700)")

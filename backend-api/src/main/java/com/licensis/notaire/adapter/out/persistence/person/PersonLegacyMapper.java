@@ -1,6 +1,6 @@
 package com.licensis.notaire.adapter.out.persistence.person;
 
-import com.licensis.notaire.business.IdentificationType;
+import com.licensis.notaire.adapter.out.persistence.identification.IdentificationType;
 import com.licensis.notaire.business.Person;
 import com.licensis.notaire.dto.DtoPerson;
 

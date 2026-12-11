@@ -2,10 +2,10 @@ package com.licensis.notaire.unit;
 
 import com.licensis.notaire.config.DataInitializer;
 import com.licensis.notaire.business.Person;
-import com.licensis.notaire.business.IdentificationType;
+import com.licensis.notaire.adapter.out.persistence.identification.IdentificationType;
 import com.licensis.notaire.business.User;
 import com.licensis.notaire.repository.PersonRepository;
-import com.licensis.notaire.repository.IdentificationTypeRepository;
+import com.licensis.notaire.adapter.out.persistence.identification.IdentificationTypeRepository;
 import com.licensis.notaire.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

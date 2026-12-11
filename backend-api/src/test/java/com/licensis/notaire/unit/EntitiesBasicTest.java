@@ -42,7 +42,7 @@ import com.licensis.notaire.business.Testimony;
 import com.licensis.notaire.business.DocumentType;
 import com.licensis.notaire.business.FolioType;
 import com.licensis.notaire.business.ProcedureType;
-import com.licensis.notaire.business.IdentificationType;
+import com.licensis.notaire.adapter.out.persistence.identification.IdentificationType;
 import com.licensis.notaire.business.Procedure;
 import com.licensis.notaire.business.PersonProcedure;
 import com.licensis.notaire.business.PersonProcedurePK;
@@ -888,12 +888,12 @@ class EntitiesBasicTest {
 
             t1.setIdIdentificationType(10);
             t1.setName("X");
+            t1.setCharacters("8");
             t1.setVersion(1);
-            t1.setPersonList(new ArrayList<>());
             assertThat(t1.getIdIdentificationType()).isEqualTo(10);
             assertThat(t1.getName()).isEqualTo("X");
+            assertThat(t1.getCharacters()).isEqualTo("8");
             assertThat(t1.getVersion()).isEqualTo(1);
-            assertThat(t1.getPersonList()).isEmpty();
 
             assertThat(new IdentificationType(1)).isEqualTo(new IdentificationType(1));
             assertThat(new IdentificationType(1)).isNotEqualTo(new IdentificationType(2));

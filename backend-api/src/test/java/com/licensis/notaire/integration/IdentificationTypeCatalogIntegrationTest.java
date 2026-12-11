@@ -2,7 +2,7 @@ package com.licensis.notaire.integration;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.licensis.notaire.repository.IdentificationTypeRepository;
+import com.licensis.notaire.adapter.out.persistence.identification.IdentificationTypeRepository;
 import com.licensis.notaire.repository.PersonRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

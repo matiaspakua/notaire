@@ -4,6 +4,8 @@
  */
 package com.licensis.notaire.business;
 
+import com.licensis.notaire.adapter.out.persistence.identification.IdentificationType;
+
 import java.io.Serializable;
 import jakarta.persistence.Basic;
 import jakarta.persistence.Column;

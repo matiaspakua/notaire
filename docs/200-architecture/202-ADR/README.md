@@ -42,6 +42,7 @@ Architecture Decision Records document the important architecture decisions for 
 | [034](ADR-034-proprietary-license.md) | Proprietary license for the Notaire application | Accepted | 2026-12-11 | Repository |
 | [035](ADR-035-api-memory-budget.md) | API memory budget versus the desktop 300 MB line | Accepted | 2026-12-11 | Performance |
 | [036](ADR-036-factory-home.md) | Where factory docs, generic skills, role templates and local-ai live | Accepted | 2026-12-11 | AI SDLC |
+| [037](ADR-037-identification-type-persistence.md) | Move one persistence aggregate at a time, starting with identification type | Accepted | 2026-12-11 | Persistence |
 
 Dates for ADR-005, ADR-006, and ADR-007 match the date in each decision file.
 

@@ -1,7 +1,7 @@
 package com.licensis.notaire.config;
 
 import com.licensis.notaire.business.IdentificationTypeLookup;
-import com.licensis.notaire.repository.IdentificationTypeRepository;
+import com.licensis.notaire.adapter.out.persistence.identification.IdentificationTypeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 

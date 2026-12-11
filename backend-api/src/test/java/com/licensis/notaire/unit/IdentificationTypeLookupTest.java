@@ -2,7 +2,7 @@ package com.licensis.notaire.unit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.licensis.notaire.business.IdentificationType;
+import com.licensis.notaire.adapter.out.persistence.identification.IdentificationType;
 import com.licensis.notaire.business.IdentificationTypeLookup;
 import com.licensis.notaire.testing.RequirementCoverage;
 import java.util.List;
