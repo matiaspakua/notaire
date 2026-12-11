@@ -16,10 +16,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.licensis.notaire.adapter.out.persistence.management.ManagementStatusWriteGuard;
 import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinition;
-import com.licensis.notaire.business.WorkflowNode;
-import com.licensis.notaire.business.WorkflowNodeType;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowNode;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowNodeType;
 import com.licensis.notaire.exception.BusinessValidationException;
-import com.licensis.notaire.repository.WorkflowNodeRepository;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowNodeRepository;
 import com.licensis.notaire.testing.RequirementCoverage;
 
 @RequirementCoverage({"CU83", "CU02", "CU53"})

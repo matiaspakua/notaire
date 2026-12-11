@@ -8,7 +8,6 @@ import org.springframework.stereotype.Component;
 
 import com.licensis.notaire.application.port.out.workflow.WorkflowDefinitionCatalogPort;
 import com.licensis.notaire.domain.workflow.WorkflowDefinitionNotFoundException;
-import com.licensis.notaire.repository.WorkflowNodeRepository;
 
 /**
  * Maps the workflow-definition row to the pure domain type (issue #1728, ADR-037).

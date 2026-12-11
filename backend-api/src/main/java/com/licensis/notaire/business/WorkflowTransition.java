@@ -1,5 +1,7 @@
 package com.licensis.notaire.business;
 
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowNode;
+
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinition;
 
 import jakarta.persistence.Column;

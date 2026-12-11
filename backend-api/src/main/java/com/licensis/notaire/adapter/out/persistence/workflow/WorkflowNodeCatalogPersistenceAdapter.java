@@ -3,20 +3,18 @@ package com.licensis.notaire.adapter.out.persistence.workflow;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
 import com.licensis.notaire.application.port.out.workflow.WorkflowNodeCatalogPort;
 import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
-import com.licensis.notaire.business.WorkflowNodeType;
-import com.licensis.notaire.domain.workflow.WorkflowNode;
 import com.licensis.notaire.domain.workflow.WorkflowNodeKind;
 import com.licensis.notaire.domain.workflow.WorkflowNodeNotFoundException;
 import com.licensis.notaire.adapter.out.persistence.management.ManagementStatusRepository;
-import com.licensis.notaire.repository.WorkflowNodeRepository;
 import com.licensis.notaire.repository.WorkflowTransitionRepository;
 
 /**
- * Maps the legacy {@code business.WorkflowNode} entity to the pure domain type (issue #1729).
+ * Maps the workflow-node row to the pure domain type (issue #1729, ADR-037).
  */
 @Component
 public class WorkflowNodeCatalogPersistenceAdapter implements WorkflowNodeCatalogPort {
@@ -38,14 +36,15 @@ public class WorkflowNodeCatalogPersistenceAdapter implements WorkflowNodeCatalo
     }
 
     @Override
-    public List<WorkflowNode> findByWorkflowDefinitionId(int workflowDefinitionId) {
+    public List<com.licensis.notaire.domain.workflow.WorkflowNode> findByWorkflowDefinitionId(
+            int workflowDefinitionId) {
         return nodes.findByWorkflowDefinitionId(workflowDefinitionId).stream()
                 .map(WorkflowNodeCatalogPersistenceAdapter::toDomain)
                 .toList();
     }
 
     @Override
-    public Optional<WorkflowNode> findById(int id) {
+    public Optional<com.licensis.notaire.domain.workflow.WorkflowNode> findById(int id) {
         return nodes.findById(id).map(WorkflowNodeCatalogPersistenceAdapter::toDomain);
     }
 
@@ -60,9 +59,10 @@ public class WorkflowNodeCatalogPersistenceAdapter implements WorkflowNodeCatalo
     }
 
     @Override
-    public WorkflowNode save(WorkflowNode node) {
-        com.licensis.notaire.business.WorkflowNode entity = node.id() == null
-                ? new com.licensis.notaire.business.WorkflowNode()
+    public com.licensis.notaire.domain.workflow.WorkflowNode save(
+            com.licensis.notaire.domain.workflow.WorkflowNode node) {
+        WorkflowNode entity = node.id() == null
+                ? new WorkflowNode()
                 : nodes.findById(node.id()).orElseThrow(() -> new WorkflowNodeNotFoundException(node.id()));
         if (node.workflowDefinitionId() != null) {
             WorkflowDefinition definition = definitions
@@ -89,15 +89,21 @@ public class WorkflowNodeCatalogPersistenceAdapter implements WorkflowNodeCatalo
         if (!nodes.existsById(id)) {
             return false;
         }
-        nodes.deleteById(id);
+        try {
+            nodes.deleteById(id);
+            nodes.flush();
+        } catch (DataIntegrityViolationException referenced) {
+            throw new com.licensis.notaire.domain.workflow.WorkflowNodeInUseException(
+                    com.licensis.notaire.domain.workflow.WorkflowNodeInUseException.DELETE_MESSAGE, referenced);
+        }
         return true;
     }
 
-    private static WorkflowNode toDomain(com.licensis.notaire.business.WorkflowNode entity) {
+    private static com.licensis.notaire.domain.workflow.WorkflowNode toDomain(WorkflowNode entity) {
         WorkflowDefinition definition = entity.getWorkflowDefinition();
         ManagementStatus status = entity.getManagementStatus();
         WorkflowNodeType type = entity.getType();
-        return WorkflowNode.restore(
+        return com.licensis.notaire.domain.workflow.WorkflowNode.restore(
                 entity.getId(),
                 definition == null ? null : definition.getId(),
                 status == null ? null : status.getIdManagementStatus(),

@@ -11,7 +11,7 @@ import com.licensis.notaire.business.Substitution;
 import com.licensis.notaire.adapter.out.persistence.folio.FolioType;
 import com.licensis.notaire.adapter.out.persistence.identification.IdentificationType;
 import com.licensis.notaire.business.Procedure;
-import com.licensis.notaire.business.WorkflowNode;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowNode;
 import com.licensis.notaire.business.WorkflowTransition;
 import com.licensis.notaire.testing.RequirementCoverage;
 import org.junit.jupiter.api.DisplayName;

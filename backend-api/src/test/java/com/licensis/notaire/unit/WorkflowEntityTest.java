@@ -3,8 +3,8 @@ package com.licensis.notaire.unit;
 
 import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinition;
-import com.licensis.notaire.business.WorkflowNode;
-import com.licensis.notaire.business.WorkflowNodeType;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowNode;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowNodeType;
 import com.licensis.notaire.business.WorkflowTransition;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
