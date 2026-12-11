@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 # Adopter shim. Implementation: framework/ai-sdlc/gates/pipeline_run.sh
+# The runner executes:
+#   python3 security/run_gates.py --profile local --skip-dast
+#   python3 security/run_gates.py --profile local --only dast
 set -uo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$REPO_ROOT"
