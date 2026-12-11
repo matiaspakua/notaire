@@ -22,7 +22,7 @@ class GlobalExceptionHandlerOptimisticLockTest {
     static class StaleController {
         @PutMapping("/spring")
         void spring() {
-            throw new ObjectOptimisticLockingFailureException("com.licensis.notaire.business.FolioType", 1);
+            throw new ObjectOptimisticLockingFailureException("com.licensis.notaire.adapter.out.persistence.folio.FolioType", 1);
         }
 
         @PutMapping("/jpa")

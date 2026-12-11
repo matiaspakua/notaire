@@ -7,7 +7,7 @@ import com.licensis.notaire.exception.UnjustifiedNumberingGapException;
 import com.licensis.notaire.business.Deed;
 import com.licensis.notaire.business.Folio;
 import com.licensis.notaire.business.Person;
-import com.licensis.notaire.business.FolioType;
+import com.licensis.notaire.adapter.out.persistence.folio.FolioType;
 import com.licensis.notaire.repository.DeedRepository;
 import com.licensis.notaire.repository.FolioRepository;
 import com.licensis.notaire.repository.PersonRepository;

@@ -8,7 +8,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.licensis.notaire.adapter.out.persistence.folio.FolioTypeLegacyMapper;
-import com.licensis.notaire.business.FolioType;
+import com.licensis.notaire.adapter.out.persistence.folio.FolioType;
 import com.licensis.notaire.dto.DtoFolioType;
 
 @DisplayName("FolioType mapping lives outside the entity")

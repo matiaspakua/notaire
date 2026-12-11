@@ -7,14 +7,14 @@ import org.springframework.stereotype.Component;
 
 import com.licensis.notaire.application.port.out.folio.FolioCatalogPort;
 import com.licensis.notaire.business.Deed;
-import com.licensis.notaire.business.FolioType;
+import com.licensis.notaire.adapter.out.persistence.folio.FolioType;
 import com.licensis.notaire.business.Person;
 import com.licensis.notaire.domain.folio.Folio;
 import com.licensis.notaire.domain.folio.FolioInvalidException;
 import com.licensis.notaire.domain.folio.FolioNotFoundException;
 import com.licensis.notaire.repository.DeedRepository;
 import com.licensis.notaire.repository.FolioRepository;
-import com.licensis.notaire.repository.FolioTypeRepository;
+import com.licensis.notaire.adapter.out.persistence.folio.FolioTypeRepository;
 import com.licensis.notaire.repository.PersonRepository;
 
 /**
@@ -77,9 +77,6 @@ public class FolioCatalogPersistenceAdapter implements FolioCatalogPort {
             return false;
         }
         com.licensis.notaire.business.Folio folio = opt.get();
-        if (folio.getFkIdFolioType() != null && folio.getFkIdFolioType().getFolioList() != null) {
-            folio.getFkIdFolioType().getFolioList().remove(folio);
-        }
         folioRepository.delete(folio);
         return true;
     }

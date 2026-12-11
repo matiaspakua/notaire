@@ -25,7 +25,7 @@ import org.springframework.web.context.WebApplicationContext;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.licensis.notaire.business.Folio;
 import com.licensis.notaire.repository.FolioRepository;
-import com.licensis.notaire.repository.FolioTypeRepository;
+import com.licensis.notaire.adapter.out.persistence.folio.FolioTypeRepository;
 import com.licensis.notaire.repository.PersonRepository;
 
 /**

@@ -16,10 +16,10 @@ import org.springframework.dao.DataIntegrityViolationException;
 
 import com.licensis.notaire.adapter.out.persistence.folio.FolioTypePersistenceAdapter;
 import com.licensis.notaire.business.Folio;
-import com.licensis.notaire.business.FolioType;
+import com.licensis.notaire.adapter.out.persistence.folio.FolioType;
 import com.licensis.notaire.domain.folio.FolioTypeInUseException;
 import com.licensis.notaire.repository.FolioRepository;
-import com.licensis.notaire.repository.FolioTypeRepository;
+import com.licensis.notaire.adapter.out.persistence.folio.FolioTypeRepository;
 
 @DisplayName("Folio type persistence adapter (issue #1703)")
 class FolioTypePersistenceAdapterTest {
