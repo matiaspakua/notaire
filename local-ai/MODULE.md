@@ -15,5 +15,6 @@
 ## Must not
 
 - Be imported by product code
+- Move into the kit. This harness stays in this repository (ADR-036).
 
-Manifest entry: [`workspace/modules.yaml`](../workspace/modules.yaml). Rationale: ADR-026.
+Manifest entry: [`workspace/modules.yaml`](../workspace/modules.yaml). Rationale: ADR-026, ADR-036.
