@@ -20,7 +20,7 @@ import com.licensis.notaire.adapter.out.persistence.procedure.RequiredDocumentat
 import com.licensis.notaire.adapter.out.persistence.document.DocumentType;
 import com.licensis.notaire.business.Procedure;
 import com.licensis.notaire.business.ProcedureTemplate;
-import com.licensis.notaire.business.ProcedureType;
+import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureType;
 import com.licensis.notaire.business.SubmittedDocument;
 import com.licensis.notaire.repository.ProcedureTemplateRepository;
 import com.licensis.notaire.repository.SubmittedDocumentRepository;

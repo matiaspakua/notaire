@@ -31,7 +31,7 @@ import com.licensis.notaire.business.DeedManagement;
 import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 import com.licensis.notaire.business.Person;
 import com.licensis.notaire.business.Procedure;
-import com.licensis.notaire.business.ProcedureType;
+import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureType;
 import com.licensis.notaire.adapter.out.persistence.property.Property;
 import com.licensis.notaire.domain.history.HistorySummaryView;
 import com.licensis.notaire.domain.management.ManagementCaseSummaryView;
@@ -44,7 +44,7 @@ import com.licensis.notaire.repository.DeedManagementRepository;
 import com.licensis.notaire.adapter.out.persistence.management.ManagementStatusRepository;
 import com.licensis.notaire.repository.PersonRepository;
 import com.licensis.notaire.repository.ProcedureRepository;
-import com.licensis.notaire.repository.ProcedureTypeRepository;
+import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureTypeRepository;
 import com.licensis.notaire.adapter.out.persistence.property.PropertyRepository;
 
 /**

@@ -24,11 +24,11 @@ import java.text.SimpleDateFormat;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.licensis.notaire.adapter.out.persistence.document.DocumentType;
-import com.licensis.notaire.business.ProcedureType;
+import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureType;
 import com.licensis.notaire.business.Procedure;
 import com.licensis.notaire.repository.SubmittedDocumentRepository;
 import com.licensis.notaire.adapter.out.persistence.document.DocumentTypeRepository;
-import com.licensis.notaire.repository.ProcedureTypeRepository;
+import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureTypeRepository;
 import com.licensis.notaire.repository.ProcedureRepository;
 
 @SpringBootTest

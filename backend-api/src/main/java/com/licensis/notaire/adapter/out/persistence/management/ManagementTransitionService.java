@@ -4,7 +4,7 @@ import com.licensis.notaire.exception.BusinessValidationException;
 import com.licensis.notaire.exception.ResourceNotFoundException;
 import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 import com.licensis.notaire.business.DeedManagement;
-import com.licensis.notaire.business.ProcedureType;
+import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureType;
 import com.licensis.notaire.business.Procedure;
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinition;
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowNode;

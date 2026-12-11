@@ -4,6 +4,8 @@
  */
 package com.licensis.notaire.business;
 
+import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureType;
+
 import java.io.Serializable;
 import jakarta.persistence.PostLoad;
 import jakarta.persistence.PrePersist;

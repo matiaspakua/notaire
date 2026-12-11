@@ -7,7 +7,7 @@ import com.licensis.notaire.exception.NotaireException;
 import com.licensis.notaire.exception.ResourceNotFoundException;
 import com.licensis.notaire.repository.BudgetTemplateRepository;
 import com.licensis.notaire.repository.ConceptRepository;
-import com.licensis.notaire.repository.ProcedureTypeRepository;
+import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureTypeRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -74,9 +74,9 @@ public class BudgetTemplateCatalogService {
     public void delete(BudgetTemplatePK key) {
         BudgetTemplate template = budgetTemplateRepository.findById(key)
                 .orElseThrow(() -> new ResourceNotFoundException("Budget template not found: " + key));
-        // The parents cascade ALL over their template lists: a template left in either list is
-        // re-persisted on flush, which silently undoes the delete.
-        template.getProcedureType().getBudgetTemplateList().remove(template);
+        // Concept still cascades ALL over its template list: a template left in that list is
+        // re-persisted on flush, which silently undoes the delete. Procedure type no longer
+        // maps that collection.
         template.getConcept().getBudgetTemplateList().remove(template);
         budgetTemplateRepository.delete(template);
     }

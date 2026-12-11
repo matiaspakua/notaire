@@ -5,18 +5,17 @@ import java.util.Optional;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.licensis.notaire.application.port.out.procedure.ProcedureTypeOpsPort;
-import com.licensis.notaire.business.ProcedureType;
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinition;
 import com.licensis.notaire.domain.procedure.ProcedureTypeView;
 import com.licensis.notaire.dto.DtoProcedureType;
 import com.licensis.notaire.repository.BudgetTemplateRepository;
 import com.licensis.notaire.repository.ProcedureRepository;
 import com.licensis.notaire.repository.ProcedureTemplateRepository;
-import com.licensis.notaire.repository.ProcedureTypeRepository;
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinitionRepository;
 
 /**
@@ -141,7 +140,12 @@ public class ProcedureTypeOpsAdapter implements ProcedureTypeOpsPort {
         if (inUse(id)) {
             return new DeleteResult.InUse(IN_USE_DELETE_MESSAGE);
         }
-        repository.deleteById(id);
+        try {
+            repository.deleteById(id);
+            repository.flush();
+        } catch (DataIntegrityViolationException referenced) {
+            return new DeleteResult.InUse(IN_USE_DELETE_MESSAGE);
+        }
         return new DeleteResult.Deleted();
     }
 

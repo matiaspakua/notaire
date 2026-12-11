@@ -11,7 +11,7 @@ import com.licensis.notaire.business.Deed;
 import com.licensis.notaire.business.DeedManagement;
 import com.licensis.notaire.business.History;
 import com.licensis.notaire.business.HistoryOrder;
-import com.licensis.notaire.business.ProcedureType;
+import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureType;
 import com.licensis.notaire.business.Procedure;
 import com.licensis.notaire.business.Testimony;
 import com.licensis.notaire.business.TestimonyMovement;

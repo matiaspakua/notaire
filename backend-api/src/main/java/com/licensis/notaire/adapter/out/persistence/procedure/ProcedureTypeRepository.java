@@ -1,6 +1,4 @@
-package com.licensis.notaire.repository;
-
-import com.licensis.notaire.business.ProcedureType;
+package com.licensis.notaire.adapter.out.persistence.procedure;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

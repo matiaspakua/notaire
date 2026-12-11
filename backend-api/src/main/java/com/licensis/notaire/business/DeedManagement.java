@@ -4,6 +4,8 @@
  */
 package com.licensis.notaire.business;
 
+import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureType;
+
 import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 
 import com.licensis.notaire.adapter.out.persistence.identification.IdentificationType;
