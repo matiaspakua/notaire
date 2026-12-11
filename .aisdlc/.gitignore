@@ -7,3 +7,4 @@ runs/
 intents/
 factory.db-wal
 factory.db-shm
+evidence/
