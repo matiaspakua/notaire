@@ -378,12 +378,8 @@ R8 | com.licensis.notaire.adapter.out.persistence.testimony.TestimonyOpsAdapter 
 R8 | com.licensis.notaire.adapter.out.persistence.testimony.TestimonyOpsAdapter -> com.licensis.notaire.repository.DeedRepository
 R8 | com.licensis.notaire.adapter.out.persistence.testimony.TestimonyOpsAdapter -> com.licensis.notaire.repository.TestimonyMovementRepository
 R8 | com.licensis.notaire.adapter.out.persistence.testimony.TestimonyOpsAdapter -> com.licensis.notaire.repository.TestimonyRepository
-R8 | com.licensis.notaire.adapter.out.persistence.user.RoleCatalogPersistenceAdapter -> com.licensis.notaire.business.Role
-R8 | com.licensis.notaire.adapter.out.persistence.user.RoleCatalogPersistenceAdapter -> com.licensis.notaire.repository.RoleRepository
 R8 | com.licensis.notaire.adapter.out.persistence.user.UserCatalogPersistenceAdapter -> com.licensis.notaire.business.Person
-R8 | com.licensis.notaire.adapter.out.persistence.user.UserCatalogPersistenceAdapter -> com.licensis.notaire.business.Role
 R8 | com.licensis.notaire.adapter.out.persistence.user.UserCatalogPersistenceAdapter -> com.licensis.notaire.business.User
-R8 | com.licensis.notaire.adapter.out.persistence.user.UserCatalogPersistenceAdapter -> com.licensis.notaire.repository.RoleRepository
 R8 | com.licensis.notaire.adapter.out.persistence.user.UserCatalogPersistenceAdapter -> com.licensis.notaire.repository.UserRepository
 R8 | com.licensis.notaire.adapter.out.persistence.user.UserLegacyMapper -> com.licensis.notaire.business.Person
 R8 | com.licensis.notaire.adapter.out.persistence.user.UserLegacyMapper -> com.licensis.notaire.business.User

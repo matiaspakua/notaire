@@ -1,7 +1,7 @@
 package com.licensis.notaire.integration;
 
-import com.licensis.notaire.business.Role;
-import com.licensis.notaire.repository.RoleRepository;
+import com.licensis.notaire.adapter.out.persistence.role.Role;
+import com.licensis.notaire.adapter.out.persistence.role.RoleRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

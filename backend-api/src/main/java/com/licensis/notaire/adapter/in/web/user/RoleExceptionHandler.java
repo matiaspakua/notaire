@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.licensis.notaire.domain.user.RoleNameConflictException;
 import com.licensis.notaire.domain.user.RoleNotFoundException;
+import com.licensis.notaire.domain.user.RoleReferencedException;
 import com.licensis.notaire.domain.user.UserNotFoundException;
 
 /**
@@ -33,5 +34,10 @@ public class RoleExceptionHandler {
     @ExceptionHandler(RoleNameConflictException.class)
     ResponseEntity<Map<String, String>> nameConflict(RoleNameConflictException conflict) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", conflict.getMessage()));
+    }
+
+    @ExceptionHandler(RoleReferencedException.class)
+    ResponseEntity<Map<String, String>> roleInUse(RoleReferencedException referenced) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", referenced.getMessage()));
     }
 }

@@ -4,6 +4,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -20,6 +21,7 @@ import com.licensis.notaire.application.port.in.user.QueryRolesUseCase;
 import com.licensis.notaire.config.GlobalExceptionHandler;
 import com.licensis.notaire.domain.user.RoleNameConflictException;
 import com.licensis.notaire.domain.user.RoleNotFoundException;
+import com.licensis.notaire.domain.user.RoleReferencedException;
 
 @DisplayName("RoleExceptionHandler maps domain exceptions (#577)")
 class RoleExceptionHandlerTest {
@@ -48,5 +50,15 @@ class RoleExceptionHandlerTest {
         doThrow(new RoleNotFoundException(9)).when(manage).assignRoleToUser(9, 1);
 
         mvc.perform(put("/api/v1/roles/9/users/1")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("delete of a role still held by a user returns 409")
+    void deleteInUseReturns409() throws Exception {
+        doThrow(new RoleReferencedException()).when(manage).delete(3);
+
+        mvc.perform(delete("/api/v1/roles/3"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value(RoleReferencedException.MESSAGE));
     }
 }

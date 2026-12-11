@@ -1,4 +1,10 @@
-package com.licensis.notaire.business;
+package com.licensis.notaire.adapter.out.persistence.role;
+
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.data.domain.Persistable;
 
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
@@ -11,14 +17,17 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-import java.io.Serializable;
-import org.springframework.data.domain.Persistable;
-import java.util.ArrayList;
-import java.util.List;
 
-@Entity
+/**
+ * Persistence row for a role. Users point at this row. That collection is not mapped here. A role
+ * that a user still holds is refused by the usage query and by the foreign key.
+ */
+@Entity(name = "Role")
 @Table(name = "roles")
 public class Role implements Serializable, Persistable<Integer> {
+
+    private static final long serialVersionUID = 1L;
+    private static final int UNASSIGNED_ID = -1;
 
     @Version
     @Column(name = "version")
@@ -45,21 +54,16 @@ public class Role implements Serializable, Persistable<Integer> {
 
     public Role() {
     }
+
     @Override
-    @com.fasterxml.jackson.annotation.JsonIgnore
     public Integer getId() {
         return idRole;
     }
 
-    // Overrides Spring Data's default isNew(), which infers "new" from a primitive
-    // @Version field being 0 -- indistinguishable from an already-persisted row that
-    // was never updated, causing deleteById()/delete() to silently no-op for it.
     @Override
-    @com.fasterxml.jackson.annotation.JsonIgnore
     public boolean isNew() {
-        return idRole == null || idRole.equals(BusinessConstants.INVALID_OBJECT_ID);
+        return idRole == null || idRole == UNASSIGNED_ID;
     }
-
 
     public Integer getIdRole() {
         return idRole;

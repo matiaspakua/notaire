@@ -5,6 +5,9 @@
 package com.licensis.notaire.business;
 
 import java.io.Serializable;
+
+import com.licensis.notaire.adapter.out.persistence.role.Role;
+
 import org.springframework.data.domain.Persistable;
 import java.util.List;
 import com.fasterxml.jackson.annotation.JsonIgnore;
