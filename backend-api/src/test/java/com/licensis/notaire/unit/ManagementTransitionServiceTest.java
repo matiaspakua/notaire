@@ -6,7 +6,7 @@ import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 import com.licensis.notaire.business.DeedManagement;
 import com.licensis.notaire.business.ProcedureType;
 import com.licensis.notaire.business.Procedure;
-import com.licensis.notaire.business.WorkflowDefinition;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinition;
 import com.licensis.notaire.business.WorkflowNode;
 import com.licensis.notaire.business.WorkflowTransition;
 import com.licensis.notaire.adapter.out.persistence.management.ManagementStatusRepository;

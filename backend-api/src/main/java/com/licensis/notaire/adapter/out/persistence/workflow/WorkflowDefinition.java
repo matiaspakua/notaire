@@ -1,21 +1,23 @@
-package com.licensis.notaire.business;
+package com.licensis.notaire.adapter.out.persistence.workflow;
 
-import jakarta.persistence.CascadeType;
+import java.io.Serializable;
+
+import org.springframework.data.domain.Persistable;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-import java.io.Serializable;
-import org.springframework.data.domain.Persistable;
-import java.util.ArrayList;
-import java.util.List;
 
-@Entity
+/**
+ * Persistence row for a workflow definition. Nodes and transitions point at this row. Those
+ * collections are not mapped here. A definition that still has a node is refused by the usage
+ * query and by the foreign key.
+ */
+@Entity(name = "WorkflowDefinition")
 @Table(name = "workflow_definition")
 public class WorkflowDefinition implements Serializable, Persistable<Integer> {
 
@@ -39,27 +41,19 @@ public class WorkflowDefinition implements Serializable, Persistable<Integer> {
     @Column(name = "version")
     private int version;
 
-    @OneToMany(mappedBy = "workflowDefinition", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
-    private List<WorkflowNode> nodes = new ArrayList<>();
-
-    @OneToMany(mappedBy = "workflowDefinition", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
-    private List<WorkflowTransition> transitions = new ArrayList<>();
-
     public WorkflowDefinition() {
     }
 
     public WorkflowDefinition(Integer id) {
         this.id = id;
     }
-    // Overrides Spring Data's default isNew(), which infers "new" from a primitive
-    // @Version field being 0 -- indistinguishable from an already-persisted row that
-    // was never updated, causing deleteById()/delete() to silently no-op for it.
+
     @Override
     public boolean isNew() {
         return id == null;
     }
 
-
+    @Override
     public Integer getId() {
         return id;
     }
@@ -98,22 +92,6 @@ public class WorkflowDefinition implements Serializable, Persistable<Integer> {
 
     public void setVersion(int version) {
         this.version = version;
-    }
-
-    public List<WorkflowNode> getNodes() {
-        return nodes;
-    }
-
-    public void setNodes(List<WorkflowNode> nodes) {
-        this.nodes = nodes;
-    }
-
-    public List<WorkflowTransition> getTransitions() {
-        return transitions;
-    }
-
-    public void setTransitions(List<WorkflowTransition> transitions) {
-        this.transitions = transitions;
     }
 
     @Override

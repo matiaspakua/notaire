@@ -2,7 +2,7 @@ package com.licensis.notaire.unit;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.licensis.notaire.business.ProcedureType;
-import com.licensis.notaire.business.WorkflowDefinition;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinition;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

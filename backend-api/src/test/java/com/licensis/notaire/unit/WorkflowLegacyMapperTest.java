@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowLegacyMapper;
 import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
-import com.licensis.notaire.business.WorkflowDefinition;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinition;
 import com.licensis.notaire.business.WorkflowNode;
 import com.licensis.notaire.business.WorkflowNodeType;
 import com.licensis.notaire.business.WorkflowTransition;
