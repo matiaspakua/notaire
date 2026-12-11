@@ -8,7 +8,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.licensis.notaire.adapter.out.persistence.document.DocumentTypeLegacyMapper;
-import com.licensis.notaire.business.DocumentType;
+import com.licensis.notaire.adapter.out.persistence.document.DocumentType;
 import com.licensis.notaire.dto.DtoDocumentType;
 
 @DisplayName("DocumentType mapping lives outside the entity")

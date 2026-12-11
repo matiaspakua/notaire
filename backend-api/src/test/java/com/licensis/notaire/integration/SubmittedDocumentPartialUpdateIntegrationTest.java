@@ -4,11 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.licensis.notaire.business.DocumentType;
+import com.licensis.notaire.adapter.out.persistence.document.DocumentType;
 import com.licensis.notaire.business.Procedure;
 import com.licensis.notaire.business.ProcedureType;
 import com.licensis.notaire.business.SubmittedDocument;
-import com.licensis.notaire.repository.DocumentTypeRepository;
+import com.licensis.notaire.adapter.out.persistence.document.DocumentTypeRepository;
 import com.licensis.notaire.repository.ProcedureRepository;
 import com.licensis.notaire.repository.ProcedureTypeRepository;
 import com.licensis.notaire.repository.SubmittedDocumentRepository;

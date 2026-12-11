@@ -7,10 +7,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.licensis.notaire.business.DocumentType;
+import com.licensis.notaire.adapter.out.persistence.document.DocumentType;
 import com.licensis.notaire.business.Procedure;
 import com.licensis.notaire.business.ProcedureType;
-import com.licensis.notaire.repository.DocumentTypeRepository;
+import com.licensis.notaire.adapter.out.persistence.document.DocumentTypeRepository;
 import com.licensis.notaire.repository.ProcedureRepository;
 import com.licensis.notaire.repository.ProcedureTypeRepository;
 import com.licensis.notaire.repository.SubmittedDocumentRepository;

@@ -2,7 +2,7 @@ package com.licensis.notaire.adapter.out.persistence.management;
 
 import com.licensis.notaire.business.Deed;
 import com.licensis.notaire.business.DeedManagement;
-import com.licensis.notaire.business.DocumentType;
+import com.licensis.notaire.adapter.out.persistence.document.DocumentType;
 import com.licensis.notaire.business.Procedure;
 import com.licensis.notaire.business.SubmittedDocument;
 import com.licensis.notaire.business.Testimony;

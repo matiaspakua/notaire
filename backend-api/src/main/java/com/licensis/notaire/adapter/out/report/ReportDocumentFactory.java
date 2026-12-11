@@ -13,7 +13,7 @@ import com.licensis.notaire.application.port.out.report.ReportDocument.Section;
 import com.licensis.notaire.application.port.out.report.ReportDocument.Table;
 import com.licensis.notaire.business.Budget;
 import com.licensis.notaire.business.DeedManagement;
-import com.licensis.notaire.business.DocumentType;
+import com.licensis.notaire.adapter.out.persistence.document.DocumentType;
 import com.licensis.notaire.business.HistoryOrder;
 import com.licensis.notaire.business.Item;
 import com.licensis.notaire.business.Person;

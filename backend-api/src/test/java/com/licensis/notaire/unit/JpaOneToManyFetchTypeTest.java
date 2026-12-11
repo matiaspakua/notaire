@@ -1,7 +1,7 @@
 package com.licensis.notaire.unit;
 
 import com.licensis.notaire.business.Concept;
-import com.licensis.notaire.business.DocumentType;
+import com.licensis.notaire.adapter.out.persistence.document.DocumentType;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.OneToMany;
 import org.junit.jupiter.api.DisplayName;
@@ -24,9 +24,10 @@ class JpaOneToManyFetchTypeTest {
     }
 
     @Test
-    @DisplayName("DocumentType.procedureTemplateList is LAZY")
-    void documentTypeProcedureTemplatesAreLazy() throws Exception {
-        assertLazyOneToMany(DocumentType.class, "procedureTemplateList");
+    @DisplayName("DocumentType does not map an inverse collection (#2348)")
+    void documentTypeHasNoInverseCollection() {
+        assertThat(DocumentType.class.getDeclaredFields())
+                .noneMatch(field -> field.isAnnotationPresent(OneToMany.class));
     }
 
     private static void assertLazyOneToMany(Class<?> entity, String fieldName) throws Exception {

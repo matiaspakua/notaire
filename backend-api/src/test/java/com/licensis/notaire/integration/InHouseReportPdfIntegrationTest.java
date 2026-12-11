@@ -2,7 +2,7 @@ package com.licensis.notaire.integration;
 
 import com.licensis.notaire.business.Budget;
 import com.licensis.notaire.business.DeedManagement;
-import com.licensis.notaire.business.DocumentType;
+import com.licensis.notaire.adapter.out.persistence.document.DocumentType;
 import com.licensis.notaire.business.History;
 import com.licensis.notaire.business.Item;
 import com.licensis.notaire.business.ManagementStatus;
@@ -15,7 +15,7 @@ import com.licensis.notaire.business.SubmittedDocument;
 import com.licensis.notaire.domain.item.TypeItem;
 import com.licensis.notaire.repository.BudgetRepository;
 import com.licensis.notaire.repository.DeedManagementRepository;
-import com.licensis.notaire.repository.DocumentTypeRepository;
+import com.licensis.notaire.adapter.out.persistence.document.DocumentTypeRepository;
 import com.licensis.notaire.repository.HistoryRepository;
 import com.licensis.notaire.adapter.out.persistence.identification.IdentificationTypeRepository;
 import com.licensis.notaire.repository.ItemRepository;
