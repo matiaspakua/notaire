@@ -24,9 +24,10 @@ class JpaOneToManyFetchTypeTest {
     }
 
     @Test
-    @DisplayName("DocumentType.procedureTemplateList is LAZY")
-    void documentTypeProcedureTemplatesAreLazy() throws Exception {
-        assertLazyOneToMany(DocumentType.class, "procedureTemplateList");
+    @DisplayName("DocumentType does not map an inverse collection (#2348)")
+    void documentTypeHasNoInverseCollection() {
+        assertThat(DocumentType.class.getDeclaredFields())
+                .noneMatch(field -> field.isAnnotationPresent(OneToMany.class));
     }
 
     private static void assertLazyOneToMany(Class<?> entity, String fieldName) throws Exception {

@@ -5,7 +5,6 @@ import com.licensis.notaire.business.SubmittedDocument;
 import com.licensis.notaire.testing.RequirementCoverage;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -224,20 +223,17 @@ class SubmittedDocumentEntityTest {
         }
 
         @Test
-        @DisplayName("Should declare mappedBy=documentType on DocumentType OneToMany")
-        void shouldDeclareMappedByDocumentTypeOnDocumentType() throws Exception {
-            Field field = DocumentType.class.getDeclaredField("submittedDocumentCollection");
-            OneToMany oneToMany = field.getAnnotation(OneToMany.class);
-            assertThat(oneToMany).isNotNull();
-            assertThat(oneToMany.mappedBy()).isEqualTo("documentType");
+        @DisplayName("DocumentType does not map the inverse submitted-document collection")
+        void documentTypeDoesNotMapSubmittedDocuments() {
+            assertThat(DocumentType.class.getDeclaredFields())
+                    .noneMatch(field -> field.getName().equals("submittedDocumentCollection"));
         }
 
         @Test
-        @DisplayName("DocumentType.procedureTemplateList is LAZY (#595)")
-        void shouldLoadProcedureTemplatesLazily() throws Exception {
-            Field field = DocumentType.class.getDeclaredField("procedureTemplateList");
-            OneToMany oneToMany = field.getAnnotation(OneToMany.class);
-            assertThat(oneToMany.fetch()).isEqualTo(jakarta.persistence.FetchType.LAZY);
+        @DisplayName("DocumentType does not map the inverse procedure-template collection")
+        void documentTypeDoesNotMapProcedureTemplates() {
+            assertThat(DocumentType.class.getDeclaredFields())
+                    .noneMatch(field -> field.getName().equals("procedureTemplateList"));
         }
     }
 
