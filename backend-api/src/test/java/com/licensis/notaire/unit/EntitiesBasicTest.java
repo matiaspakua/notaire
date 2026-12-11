@@ -53,7 +53,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.HashSet;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
