@@ -41,7 +41,7 @@ import com.licensis.notaire.business.Substitution;
 import com.licensis.notaire.business.Testimony;
 import com.licensis.notaire.adapter.out.persistence.document.DocumentType;
 import com.licensis.notaire.adapter.out.persistence.folio.FolioType;
-import com.licensis.notaire.business.ProcedureType;
+import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureType;
 import com.licensis.notaire.adapter.out.persistence.identification.IdentificationType;
 import com.licensis.notaire.business.Procedure;
 import com.licensis.notaire.business.PersonProcedure;
@@ -838,9 +838,6 @@ class EntitiesBasicTest {
             t1.setAssociatesProperties(true);
             t1.setEnabled(true);
             t1.setVersion(1);
-            t1.setBudgetTemplateList(new ArrayList<>());
-            t1.setProcedureTemplateList(new ArrayList<>());
-            t1.setProcedureList(new ArrayList<>());
             assertThat(t1.getIsArchived()).isTrue();
             assertThat(t1.getIsRegistered()).isTrue();
             assertThat(t1.getAssociatesProperties()).isTrue();

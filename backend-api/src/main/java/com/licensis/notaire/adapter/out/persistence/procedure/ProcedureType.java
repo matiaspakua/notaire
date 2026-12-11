@@ -2,17 +2,12 @@
  * To change this template, choose Tools | Templates
  * and open the template in the editor.
  */
-package com.licensis.notaire.business;
+package com.licensis.notaire.adapter.out.persistence.procedure;
 
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinition;
-
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.io.Serializable;
 import org.springframework.data.domain.Persistable;
-import java.util.ArrayList;
-import java.util.List;
 import jakarta.persistence.Basic;
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -23,19 +18,15 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-import jakarta.xml.bind.annotation.XmlRootElement;
-import jakarta.xml.bind.annotation.XmlTransient;
 
 /**
  *
  * @author User
  */
-@Entity
+@Entity(name = "ProcedureType")
 @Table(name = "procedure_types")
-@XmlRootElement
 @NamedQueries({
         @NamedQuery(name = "ProcedureType.findAll", query = "SELECT t FROM ProcedureType t"),
         @NamedQuery(name = "ProcedureType.findByIdProcedureType", query = "SELECT t FROM ProcedureType t WHERE t.idProcedureType = :idProcedureType"),
@@ -54,6 +45,7 @@ public class ProcedureType implements Serializable, Persistable<Integer> {
     @Version
     private int version = 0;
     private static final long serialVersionUID = 1L;
+    private static final int UNASSIGNED_ID = -1;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Basic(optional = false)
@@ -73,12 +65,6 @@ public class ProcedureType implements Serializable, Persistable<Integer> {
     private boolean associatesProperties;
     @Column(name = "notes")
     private String notes;
-    @OneToMany(cascade = CascadeType.ALL, mappedBy = "procedureType", fetch = FetchType.LAZY)
-    private List<BudgetTemplate> budgetTemplateList = new ArrayList<>();
-    @OneToMany(cascade = CascadeType.ALL, mappedBy = "procedureType", fetch = FetchType.LAZY)
-    private List<ProcedureTemplate> procedureTemplateList = new ArrayList<>();
-    @OneToMany(cascade = CascadeType.ALL, mappedBy = "fkIdProcedureType", fetch = FetchType.LAZY)
-    private List<Procedure> procedureList = new ArrayList<>();
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fk_workflow_definition_id")
     private WorkflowDefinition workflowDefinition;
@@ -98,19 +84,15 @@ public class ProcedureType implements Serializable, Persistable<Integer> {
         this.isRegistered = isRegistered;
         this.associatesProperties = associatesProperties;
     }
+
     @Override
-    @com.fasterxml.jackson.annotation.JsonIgnore
     public Integer getId() {
         return idProcedureType;
     }
 
-    // Overrides Spring Data's default isNew(), which infers "new" from a primitive
-    // @Version field being 0 -- indistinguishable from an already-persisted row that
-    // was never updated, causing deleteById()/delete() to silently no-op for it.
     @Override
-    @com.fasterxml.jackson.annotation.JsonIgnore
     public boolean isNew() {
-        return idProcedureType == null || idProcedureType.equals(BusinessConstants.INVALID_OBJECT_ID);
+        return idProcedureType == null || idProcedureType == UNASSIGNED_ID;
     }
 
 
@@ -162,37 +144,7 @@ public class ProcedureType implements Serializable, Persistable<Integer> {
         this.notes = notes;
     }
 
-    @XmlTransient
-    @JsonIgnore
-    public List<BudgetTemplate> getBudgetTemplateList() {
-        return budgetTemplateList;
-    }
 
-    public void setBudgetTemplateList(List<BudgetTemplate> budgetTemplateList) {
-        this.budgetTemplateList = budgetTemplateList;
-    }
-
-    @XmlTransient
-    @JsonIgnore
-    public List<ProcedureTemplate> getProcedureTemplateList() {
-        return procedureTemplateList;
-    }
-
-    public void setProcedureTemplateList(List<ProcedureTemplate> procedureTemplateList) {
-        this.procedureTemplateList = procedureTemplateList;
-    }
-
-    @XmlTransient
-    @JsonIgnore
-    public List<Procedure> getProcedureList() {
-        return procedureList;
-    }
-
-    public void setProcedureList(List<Procedure> procedureList) {
-        this.procedureList = procedureList;
-    }
-
-    @JsonIgnore
     public WorkflowDefinition getWorkflowDefinition() {
         return workflowDefinition;
     }

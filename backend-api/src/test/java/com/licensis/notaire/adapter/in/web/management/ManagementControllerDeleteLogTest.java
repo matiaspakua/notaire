@@ -68,7 +68,7 @@ class ManagementControllerDeleteLogTest {
                 mock(com.licensis.notaire.repository.PersonRepository.class),
                 mock(com.licensis.notaire.adapter.out.persistence.management.ManagementStatusRepository.class),
                 mock(com.licensis.notaire.repository.BudgetRepository.class),
-                mock(com.licensis.notaire.repository.ProcedureTypeRepository.class),
+                mock(com.licensis.notaire.adapter.out.persistence.procedure.ProcedureTypeRepository.class),
                 mock(com.licensis.notaire.repository.ProcedureRepository.class),
                 mock(com.licensis.notaire.adapter.out.persistence.property.PropertyRepository.class),
                 mock(com.licensis.notaire.adapter.out.persistence.management.ManagementQueryService.class),

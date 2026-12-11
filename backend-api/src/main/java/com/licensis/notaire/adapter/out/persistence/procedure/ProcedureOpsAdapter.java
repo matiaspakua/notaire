@@ -15,13 +15,11 @@ import com.licensis.notaire.business.Budget;
 import com.licensis.notaire.business.Deed;
 import com.licensis.notaire.business.DeedManagement;
 import com.licensis.notaire.business.Procedure;
-import com.licensis.notaire.business.ProcedureType;
 import com.licensis.notaire.adapter.out.persistence.property.Property;
 import com.licensis.notaire.repository.BudgetRepository;
 import com.licensis.notaire.repository.DeedManagementRepository;
 import com.licensis.notaire.repository.DeedRepository;
 import com.licensis.notaire.repository.ProcedureRepository;
-import com.licensis.notaire.repository.ProcedureTypeRepository;
 import com.licensis.notaire.adapter.out.persistence.property.PropertyRepository;
 
 /**

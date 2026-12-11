@@ -19,9 +19,9 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 import com.licensis.notaire.business.Concept;
-import com.licensis.notaire.business.ProcedureType;
+import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureType;
 import com.licensis.notaire.repository.ConceptRepository;
-import com.licensis.notaire.repository.ProcedureTypeRepository;
+import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureTypeRepository;
 
 /**
  * Issue #574: pins the budget-templates API (statuses and success bodies) so moving it from the

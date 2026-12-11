@@ -8,7 +8,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureTypeLegacyMapper;
-import com.licensis.notaire.business.ProcedureType;
+import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureType;
 import com.licensis.notaire.dto.DtoProcedureType;
 
 @DisplayName("ProcedureType mapping lives outside the entity")

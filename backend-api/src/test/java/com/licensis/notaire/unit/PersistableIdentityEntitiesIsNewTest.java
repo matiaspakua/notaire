@@ -19,7 +19,7 @@ import com.licensis.notaire.business.Substitution;
 import com.licensis.notaire.business.Testimony;
 import com.licensis.notaire.adapter.out.persistence.document.DocumentType;
 import com.licensis.notaire.adapter.out.persistence.folio.FolioType;
-import com.licensis.notaire.business.ProcedureType;
+import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureType;
 import com.licensis.notaire.adapter.out.persistence.identification.IdentificationType;
 import com.licensis.notaire.business.User;
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinition;

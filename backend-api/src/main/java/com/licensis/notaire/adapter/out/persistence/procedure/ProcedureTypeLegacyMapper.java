@@ -1,6 +1,5 @@
 package com.licensis.notaire.adapter.out.persistence.procedure;
 
-import com.licensis.notaire.business.ProcedureType;
 import com.licensis.notaire.dto.DtoProcedureType;
 
 /**

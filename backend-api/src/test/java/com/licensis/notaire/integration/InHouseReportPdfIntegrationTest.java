@@ -9,7 +9,7 @@ import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 import com.licensis.notaire.business.Person;
 import com.licensis.notaire.business.Procedure;
 import com.licensis.notaire.business.ProcedureTemplate;
-import com.licensis.notaire.business.ProcedureType;
+import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureType;
 import com.licensis.notaire.adapter.out.persistence.property.Property;
 import com.licensis.notaire.business.SubmittedDocument;
 import com.licensis.notaire.domain.item.TypeItem;
@@ -23,7 +23,7 @@ import com.licensis.notaire.adapter.out.persistence.management.ManagementStatusR
 import com.licensis.notaire.repository.PersonRepository;
 import com.licensis.notaire.repository.ProcedureRepository;
 import com.licensis.notaire.repository.ProcedureTemplateRepository;
-import com.licensis.notaire.repository.ProcedureTypeRepository;
+import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureTypeRepository;
 import com.licensis.notaire.adapter.out.persistence.property.PropertyRepository;
 import com.licensis.notaire.repository.SubmittedDocumentRepository;
 import com.licensis.notaire.testing.RequirementCoverage;

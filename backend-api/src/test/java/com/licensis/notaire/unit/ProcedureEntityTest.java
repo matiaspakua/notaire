@@ -8,7 +8,7 @@ import com.licensis.notaire.business.DeedManagement;
 import com.licensis.notaire.adapter.out.persistence.property.Property;
 import com.licensis.notaire.business.Person;
 import com.licensis.notaire.business.Budget;
-import com.licensis.notaire.business.ProcedureType;
+import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureType;
 import com.licensis.notaire.business.Procedure;
 import com.licensis.notaire.testing.RequirementCoverage;
 import org.junit.jupiter.api.DisplayName;
