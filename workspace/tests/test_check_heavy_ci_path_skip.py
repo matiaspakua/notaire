@@ -7,7 +7,7 @@ import re
 import unittest
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SCRIPT = os.path.join(REPO_ROOT, "workspace", "sdlc", "check-heavy-ci.sh")
+SCRIPT = os.path.join(REPO_ROOT, "framework", "ai-sdlc", "gates", "check_heavy_ci.sh")
 
 
 class CheckHeavyCiPathSkipTest(unittest.TestCase):

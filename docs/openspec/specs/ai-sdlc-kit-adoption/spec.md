@@ -11,8 +11,8 @@ while keeping the stable `framework/ai-sdlc` path and adopter profile under `.ai
 
 Notaire MUST record `framework/ai-sdlc` as a git submodule of
 `https://github.com/draclab/ai_sdlc.git` and MUST pin the recorded commit to
-`12d2690f6a70bd21aaea370173c0121d690a7f84` (the `main` tip that reports kit
-version 2.0.0 and includes the factory-metrics fix from ai_sdlc#20 / #2471).
+`3ca3daad796d6d13049c7626b060ffa72f4de455` (the `main` tip that reports kit
+version 2.0.0 and includes the process gates from ai_sdlc#21 / #2459).
 That commit has no git tag. Notaire MUST NOT vendor a second copy of the kit
 tree and MUST NOT publish `aisdlc-v*` release tags from the Notaire repository.
 
@@ -24,7 +24,7 @@ tree and MUST NOT publish `aisdlc-v*` release tags from the Notaire repository.
 #### Scenario: pin matches the owner-approved 2.0.0 main commit
 
 - **WHEN** the submodule is initialized
-- **THEN** `framework/ai-sdlc` resolves to `12d2690f6a70bd21aaea370173c0121d690a7f84` and the kit reports version 2.0.0
+- **THEN** `framework/ai-sdlc` resolves to `3ca3daad796d6d13049c7626b060ffa72f4de455` and the kit reports version 2.0.0
 
 #### Scenario: profile invocation path unchanged
 

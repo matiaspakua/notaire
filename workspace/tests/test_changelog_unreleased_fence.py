@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = ROOT / "workspace" / "sdlc" / "check-changelog-unreleased-fence.py"
+SCRIPT = ROOT / "framework" / "ai-sdlc" / "gates" / "check_changelog_unreleased.py"
 
 
 class ChangelogUnreleasedFenceTest(unittest.TestCase):

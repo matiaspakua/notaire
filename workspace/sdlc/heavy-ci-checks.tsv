@@ -1,0 +1,4 @@
+Integration Tests	CI - Build, Test & Security
+Coverage Gate (mvn verify)	CI - Build, Test & Security
+API Tests (Bruno)	Playwright E2E — Full Suite
+UI E2E Tests (Playwright)	Playwright E2E — Full Suite

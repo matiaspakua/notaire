@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+* **aisdlc:** pin `framework/ai-sdlc` to `3ca3daa` (kit 2.0.0, includes #21). Process gates are shims over `gates/`. That commit has no git tag (Refs #2459)
 * **performance:** CU74 and requirement #70 name the 300 MB line as the notary's computer and the API as the 1024 MiB container. The 2026-12-06 sample stays 674.1 MiB RSS (ADR-035, Refs #2549)
 * **license:** the README no longer shows an MIT badge or a link to a missing LICENSE file. The application stays proprietary (ADR-034, Refs #1226)
 * **submodules:** pin `framework/ai-sdlc` to main `12d2690` (kit 2.0.0, includes #20). That commit has no git tag (Refs #2471)
