@@ -2,7 +2,7 @@ package com.licensis.notaire.adapter.out.persistence.folio;
 
 import com.licensis.notaire.business.Deed;
 import com.licensis.notaire.business.Folio;
-import com.licensis.notaire.business.FolioType;
+import com.licensis.notaire.adapter.out.persistence.folio.FolioType;
 import com.licensis.notaire.business.Person;
 import com.licensis.notaire.dto.DtoDeed;
 import com.licensis.notaire.dto.DtoFolio;

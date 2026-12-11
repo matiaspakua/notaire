@@ -8,7 +8,7 @@ import com.licensis.notaire.business.Person;
 import com.licensis.notaire.business.Budget;
 import com.licensis.notaire.business.AuditRecord;
 import com.licensis.notaire.business.Substitution;
-import com.licensis.notaire.business.FolioType;
+import com.licensis.notaire.adapter.out.persistence.folio.FolioType;
 import com.licensis.notaire.adapter.out.persistence.identification.IdentificationType;
 import com.licensis.notaire.business.Procedure;
 import com.licensis.notaire.business.WorkflowNode;

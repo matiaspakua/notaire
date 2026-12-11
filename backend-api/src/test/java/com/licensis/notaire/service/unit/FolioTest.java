@@ -2,7 +2,7 @@ package com.licensis.notaire.service.unit;
 
 import com.licensis.notaire.adapter.out.persistence.folio.FolioLegacyMapper;
 import com.licensis.notaire.business.Folio;
-import com.licensis.notaire.business.FolioType;
+import com.licensis.notaire.adapter.out.persistence.folio.FolioType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

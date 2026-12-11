@@ -4,6 +4,8 @@
  */
 package com.licensis.notaire.business;
 
+import com.licensis.notaire.adapter.out.persistence.folio.FolioType;
+
 import com.licensis.notaire.persistence.PersistenceConstants;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.io.Serializable;

@@ -1,6 +1,6 @@
 package com.licensis.notaire.adapter.out.persistence.folio;
 
-import com.licensis.notaire.business.FolioType;
+import com.licensis.notaire.adapter.out.persistence.folio.FolioType;
 import com.licensis.notaire.dto.DtoFolioType;
 import com.licensis.notaire.dto.exceptions.InvalidDtoException;
 

@@ -92,7 +92,6 @@ R8 | com.licensis.notaire.adapter.out.persistence.deed.DeedOpsAdapter -> com.lic
 R8 | com.licensis.notaire.adapter.out.persistence.deed.DeedOpsAdapter -> com.licensis.notaire.repository.FolioRepository
 R8 | com.licensis.notaire.adapter.out.persistence.deed.DeedService -> com.licensis.notaire.business.Deed
 R8 | com.licensis.notaire.adapter.out.persistence.deed.DeedService -> com.licensis.notaire.business.Folio
-R8 | com.licensis.notaire.adapter.out.persistence.deed.DeedService -> com.licensis.notaire.business.FolioType
 R8 | com.licensis.notaire.adapter.out.persistence.deed.DeedService -> com.licensis.notaire.business.Person
 R8 | com.licensis.notaire.adapter.out.persistence.deed.DeedService -> com.licensis.notaire.repository.DeedRepository
 R8 | com.licensis.notaire.adapter.out.persistence.deed.DeedService -> com.licensis.notaire.repository.FolioRepository
@@ -141,26 +140,20 @@ R8 | com.licensis.notaire.adapter.out.persistence.documentcosttemplate.DocumentC
 R8 | com.licensis.notaire.adapter.out.persistence.documentcosttemplate.DocumentCostTemplateService -> com.licensis.notaire.repository.ProcedureTypeRepository
 R8 | com.licensis.notaire.adapter.out.persistence.folio.FolioCatalogPersistenceAdapter -> com.licensis.notaire.business.Deed
 R8 | com.licensis.notaire.adapter.out.persistence.folio.FolioCatalogPersistenceAdapter -> com.licensis.notaire.business.Folio
-R8 | com.licensis.notaire.adapter.out.persistence.folio.FolioCatalogPersistenceAdapter -> com.licensis.notaire.business.FolioType
 R8 | com.licensis.notaire.adapter.out.persistence.folio.FolioCatalogPersistenceAdapter -> com.licensis.notaire.business.Person
 R8 | com.licensis.notaire.adapter.out.persistence.folio.FolioCatalogPersistenceAdapter -> com.licensis.notaire.repository.DeedRepository
 R8 | com.licensis.notaire.adapter.out.persistence.folio.FolioCatalogPersistenceAdapter -> com.licensis.notaire.repository.FolioRepository
-R8 | com.licensis.notaire.adapter.out.persistence.folio.FolioCatalogPersistenceAdapter -> com.licensis.notaire.repository.FolioTypeRepository
 R8 | com.licensis.notaire.adapter.out.persistence.folio.FolioCatalogPersistenceAdapter -> com.licensis.notaire.repository.PersonRepository
 R8 | com.licensis.notaire.adapter.out.persistence.folio.FolioLegacyMapper -> com.licensis.notaire.business.Deed
 R8 | com.licensis.notaire.adapter.out.persistence.folio.FolioLegacyMapper -> com.licensis.notaire.business.Folio
-R8 | com.licensis.notaire.adapter.out.persistence.folio.FolioLegacyMapper -> com.licensis.notaire.business.FolioType
 R8 | com.licensis.notaire.adapter.out.persistence.folio.FolioLegacyMapper -> com.licensis.notaire.business.Person
 R8 | com.licensis.notaire.adapter.out.persistence.folio.FolioLegacyMapper -> com.licensis.notaire.dto.DtoDeed
 R8 | com.licensis.notaire.adapter.out.persistence.folio.FolioLegacyMapper -> com.licensis.notaire.dto.DtoFolio
 R8 | com.licensis.notaire.adapter.out.persistence.folio.FolioLegacyMapper -> com.licensis.notaire.dto.DtoFolioType
 R8 | com.licensis.notaire.adapter.out.persistence.folio.FolioLegacyMapper -> com.licensis.notaire.dto.DtoPerson
-R8 | com.licensis.notaire.adapter.out.persistence.folio.FolioTypeLegacyMapper -> com.licensis.notaire.business.FolioType
 R8 | com.licensis.notaire.adapter.out.persistence.folio.FolioTypeLegacyMapper -> com.licensis.notaire.dto.DtoFolioType
 R8 | com.licensis.notaire.adapter.out.persistence.folio.FolioTypeLegacyMapper -> com.licensis.notaire.dto.exceptions.InvalidDtoException
-R8 | com.licensis.notaire.adapter.out.persistence.folio.FolioTypePersistenceAdapter -> com.licensis.notaire.business.FolioType
 R8 | com.licensis.notaire.adapter.out.persistence.folio.FolioTypePersistenceAdapter -> com.licensis.notaire.repository.FolioRepository
-R8 | com.licensis.notaire.adapter.out.persistence.folio.FolioTypePersistenceAdapter -> com.licensis.notaire.repository.FolioTypeRepository
 R8 | com.licensis.notaire.adapter.out.persistence.history.HistoryMapper -> com.licensis.notaire.business.DeedManagement
 R8 | com.licensis.notaire.adapter.out.persistence.history.HistoryMapper -> com.licensis.notaire.business.History
 R8 | com.licensis.notaire.adapter.out.persistence.history.HistoryMapper -> com.licensis.notaire.business.ManagementStatus
@@ -283,7 +276,6 @@ R8 | com.licensis.notaire.adapter.out.persistence.management.WorkflowTransitionV
 R8 | com.licensis.notaire.adapter.out.persistence.notebook.AuxiliaryProtocolOpsAdapter -> com.licensis.notaire.business.Deed
 R8 | com.licensis.notaire.adapter.out.persistence.notebook.AuxiliaryProtocolService -> com.licensis.notaire.business.Deed
 R8 | com.licensis.notaire.adapter.out.persistence.notebook.AuxiliaryProtocolService -> com.licensis.notaire.business.Folio
-R8 | com.licensis.notaire.adapter.out.persistence.notebook.AuxiliaryProtocolService -> com.licensis.notaire.business.FolioType
 R8 | com.licensis.notaire.adapter.out.persistence.notebook.AuxiliaryProtocolService -> com.licensis.notaire.repository.DeedRepository
 R8 | com.licensis.notaire.adapter.out.persistence.notebook.AuxiliaryProtocolService -> com.licensis.notaire.repository.FolioRepository
 R8 | com.licensis.notaire.adapter.out.persistence.notebook.NotebookOpsAdapter -> com.licensis.notaire.business.Notebook
@@ -397,7 +389,6 @@ R8 | com.licensis.notaire.adapter.out.persistence.testimony.TestimonyGenerationV
 R8 | com.licensis.notaire.adapter.out.persistence.testimony.TestimonyGenerationVerificationService -> com.licensis.notaire.repository.TestimonyRepository
 R8 | com.licensis.notaire.adapter.out.persistence.testimony.TestimonyLegacyMapper -> com.licensis.notaire.business.Deed
 R8 | com.licensis.notaire.adapter.out.persistence.testimony.TestimonyLegacyMapper -> com.licensis.notaire.business.Folio
-R8 | com.licensis.notaire.adapter.out.persistence.testimony.TestimonyLegacyMapper -> com.licensis.notaire.business.FolioType
 R8 | com.licensis.notaire.adapter.out.persistence.testimony.TestimonyLegacyMapper -> com.licensis.notaire.business.Person
 R8 | com.licensis.notaire.adapter.out.persistence.testimony.TestimonyLegacyMapper -> com.licensis.notaire.business.Testimony
 R8 | com.licensis.notaire.adapter.out.persistence.testimony.TestimonyLegacyMapper -> com.licensis.notaire.business.TestimonyMovement
@@ -496,7 +487,6 @@ R8 | com.licensis.notaire.adapter.out.persistence.workflow.WorkflowTransitionCat
 R8 | com.licensis.notaire.adapter.out.report.IndexBookReportBuilder -> com.licensis.notaire.business.Budget
 R8 | com.licensis.notaire.adapter.out.report.IndexBookReportBuilder -> com.licensis.notaire.business.Deed
 R8 | com.licensis.notaire.adapter.out.report.IndexBookReportBuilder -> com.licensis.notaire.business.Folio
-R8 | com.licensis.notaire.adapter.out.report.IndexBookReportBuilder -> com.licensis.notaire.business.FolioType
 R8 | com.licensis.notaire.adapter.out.report.IndexBookReportBuilder -> com.licensis.notaire.business.Person
 R8 | com.licensis.notaire.adapter.out.report.IndexBookReportBuilder -> com.licensis.notaire.business.Procedure
 R8 | com.licensis.notaire.adapter.out.report.IndexBookReportBuilder -> com.licensis.notaire.business.ProcedureType
@@ -505,7 +495,6 @@ R8 | com.licensis.notaire.adapter.out.report.IndexBookReportBuilder -> com.licen
 R8 | com.licensis.notaire.adapter.out.report.MonthlySwornStatementReportBuilder -> com.licensis.notaire.business.Budget
 R8 | com.licensis.notaire.adapter.out.report.MonthlySwornStatementReportBuilder -> com.licensis.notaire.business.Deed
 R8 | com.licensis.notaire.adapter.out.report.MonthlySwornStatementReportBuilder -> com.licensis.notaire.business.Folio
-R8 | com.licensis.notaire.adapter.out.report.MonthlySwornStatementReportBuilder -> com.licensis.notaire.business.FolioType
 R8 | com.licensis.notaire.adapter.out.report.MonthlySwornStatementReportBuilder -> com.licensis.notaire.business.Person
 R8 | com.licensis.notaire.adapter.out.report.MonthlySwornStatementReportBuilder -> com.licensis.notaire.business.Procedure
 R8 | com.licensis.notaire.adapter.out.report.MonthlySwornStatementReportBuilder -> com.licensis.notaire.business.ProcedureType
@@ -555,7 +544,6 @@ R8 | com.licensis.notaire.adapter.out.report.ReportService -> com.licensis.notai
 R8 | com.licensis.notaire.adapter.out.report.TaxSwornStatementReportAdapter -> com.licensis.notaire.business.Budget
 R8 | com.licensis.notaire.adapter.out.report.TaxSwornStatementReportAdapter -> com.licensis.notaire.business.Deed
 R8 | com.licensis.notaire.adapter.out.report.TaxSwornStatementReportAdapter -> com.licensis.notaire.business.Folio
-R8 | com.licensis.notaire.adapter.out.report.TaxSwornStatementReportAdapter -> com.licensis.notaire.business.FolioType
 R8 | com.licensis.notaire.adapter.out.report.TaxSwornStatementReportAdapter -> com.licensis.notaire.business.Person
 R8 | com.licensis.notaire.adapter.out.report.TaxSwornStatementReportAdapter -> com.licensis.notaire.business.Procedure
 R8 | com.licensis.notaire.adapter.out.report.TaxSwornStatementReportAdapter -> com.licensis.notaire.business.Property

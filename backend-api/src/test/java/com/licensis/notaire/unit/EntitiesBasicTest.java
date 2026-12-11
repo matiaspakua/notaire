@@ -40,7 +40,7 @@ import com.licensis.notaire.business.AuditRecord;
 import com.licensis.notaire.business.Substitution;
 import com.licensis.notaire.business.Testimony;
 import com.licensis.notaire.business.DocumentType;
-import com.licensis.notaire.business.FolioType;
+import com.licensis.notaire.adapter.out.persistence.folio.FolioType;
 import com.licensis.notaire.business.ProcedureType;
 import com.licensis.notaire.adapter.out.persistence.identification.IdentificationType;
 import com.licensis.notaire.business.Procedure;
@@ -800,11 +800,12 @@ class EntitiesBasicTest {
             t1.setName("X");
             t1.setNotes("notes");
             t1.setEnabled(true);
+            t1.setIsAuxiliary(true);
             t1.setVersion(1);
-            t1.setFolioList(new ArrayList<>());
             assertThat(t1.getName()).isEqualTo("X");
             assertThat(t1.getNotes()).isEqualTo("notes");
             assertThat(t1.getEnabled()).isTrue();
+            assertThat(t1.isIsAuxiliary()).isTrue();
             assertThat(t1.getVersion()).isEqualTo(1);
 
             assertThat(new FolioType(1)).isEqualTo(new FolioType(1));
