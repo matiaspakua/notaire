@@ -1,11 +1,11 @@
 package com.licensis.notaire.integration;
 
-import com.licensis.notaire.business.ManagementStatus;
+import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 import com.licensis.notaire.business.WorkflowDefinition;
 import com.licensis.notaire.business.WorkflowNode;
 import com.licensis.notaire.business.WorkflowNodeType;
 import com.licensis.notaire.business.WorkflowTransition;
-import com.licensis.notaire.repository.ManagementStatusRepository;
+import com.licensis.notaire.adapter.out.persistence.management.ManagementStatusRepository;
 import com.licensis.notaire.repository.WorkflowDefinitionRepository;
 import com.licensis.notaire.repository.WorkflowNodeRepository;
 import com.licensis.notaire.repository.WorkflowTransitionRepository;

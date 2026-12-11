@@ -5,7 +5,7 @@ import com.licensis.notaire.business.Copy;
 import com.licensis.notaire.business.Notebook;
 import com.licensis.notaire.business.SubmittedDocument;
 import com.licensis.notaire.business.Deed;
-import com.licensis.notaire.business.ManagementStatus;
+import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 import com.licensis.notaire.business.Folio;
 import com.licensis.notaire.business.DeedManagement;
 import com.licensis.notaire.business.Property;

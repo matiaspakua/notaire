@@ -12,7 +12,7 @@ import com.licensis.notaire.application.port.in.management.QueryManagementsUseCa
 import com.licensis.notaire.application.port.in.management.TransitionManagementUseCase;
 import com.licensis.notaire.application.usecase.management.TransitionManagementUseCaseImpl;
 import com.licensis.notaire.repository.DeedManagementRepository;
-import com.licensis.notaire.repository.ManagementStatusRepository;
+import com.licensis.notaire.adapter.out.persistence.management.ManagementStatusRepository;
 import com.licensis.notaire.repository.WorkflowTransitionRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

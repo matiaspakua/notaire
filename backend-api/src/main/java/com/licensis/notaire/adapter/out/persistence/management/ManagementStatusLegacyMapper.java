@@ -1,6 +1,6 @@
 package com.licensis.notaire.adapter.out.persistence.management;
 
-import com.licensis.notaire.business.ManagementStatus;
+import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 import com.licensis.notaire.dto.DtoManagementStatus;
 import com.licensis.notaire.dto.exceptions.InvalidDtoException;
 

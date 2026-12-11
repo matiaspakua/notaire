@@ -3,7 +3,7 @@ package com.licensis.notaire.unit;
 import com.licensis.notaire.adapter.out.persistence.management.DeedManagementLegacyMapper;
 import com.licensis.notaire.business.DeedManagement;
 import com.licensis.notaire.adapter.out.persistence.identification.IdentificationType;
-import com.licensis.notaire.business.ManagementStatus;
+import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 import com.licensis.notaire.business.Person;
 import com.licensis.notaire.dto.DtoDeedManagement;
 import com.licensis.notaire.dto.DtoPerson;

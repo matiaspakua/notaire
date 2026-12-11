@@ -1,5 +1,7 @@
 package com.licensis.notaire.business;
 
+import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

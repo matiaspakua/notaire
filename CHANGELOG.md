@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+* **persistence:** the management-status JPA entity and its Spring Data repository live in `adapter.out.persistence.management`. Inverse collections are not mapped. A status that a deed management still uses cannot be deleted (ADR-037, Refs #2348)
 * **persistence:** the document-type JPA entity and its Spring Data repository live in `adapter.out.persistence.document`. The inverse collections are not mapped. The table and the API JSON are unchanged (ADR-037, Refs #2348)
 * **persistence:** the folio-type JPA entity and its Spring Data repository live in `adapter.out.persistence.folio`. The inverse folio collection is not mapped. The table and the API JSON are unchanged (ADR-037, Refs #2348)
 * **persistence:** the identification-type JPA entity and its Spring Data repository live in `adapter.out.persistence.identification`. The table and the API JSON are unchanged (ADR-037, Refs #2348)

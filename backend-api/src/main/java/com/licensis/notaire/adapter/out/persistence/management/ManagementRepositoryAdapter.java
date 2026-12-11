@@ -2,11 +2,11 @@ package com.licensis.notaire.adapter.out.persistence.management;
 
 import com.licensis.notaire.application.port.out.management.ManagementRepositoryPort;
 import com.licensis.notaire.business.DeedManagement;
-import com.licensis.notaire.business.ManagementStatus;
+import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 import com.licensis.notaire.domain.management.ManagementTransitionSnapshot;
 import com.licensis.notaire.exception.ResourceNotFoundException;
 import com.licensis.notaire.repository.DeedManagementRepository;
-import com.licensis.notaire.repository.ManagementStatusRepository;
+import com.licensis.notaire.adapter.out.persistence.management.ManagementStatusRepository;
 
 /**
  * Outbound adapter for ManagementRepositoryPort. Maps JPA entities to domain transition snapshots
