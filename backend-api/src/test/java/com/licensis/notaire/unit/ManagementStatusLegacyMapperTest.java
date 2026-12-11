@@ -9,7 +9,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.licensis.notaire.adapter.out.persistence.management.ManagementStatusLegacyMapper;
-import com.licensis.notaire.business.ManagementStatus;
+import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 import com.licensis.notaire.dto.DtoManagementStatus;
 import com.licensis.notaire.dto.exceptions.InvalidDtoException;
 

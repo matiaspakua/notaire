@@ -20,13 +20,13 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.licensis.notaire.business.ManagementStatus;
+import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 import com.licensis.notaire.business.DeedManagement;
 import com.licensis.notaire.business.Person;
 import com.licensis.notaire.business.Substitution;
 import com.licensis.notaire.business.ProcedureType;
 import com.licensis.notaire.business.Procedure;
-import com.licensis.notaire.repository.ManagementStatusRepository;
+import com.licensis.notaire.adapter.out.persistence.management.ManagementStatusRepository;
 import com.licensis.notaire.repository.DeedManagementRepository;
 import com.licensis.notaire.repository.PersonRepository;
 import com.licensis.notaire.repository.SubstitutionRepository;

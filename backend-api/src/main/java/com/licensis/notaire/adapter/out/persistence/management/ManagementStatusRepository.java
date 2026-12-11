@@ -1,11 +1,10 @@
-package com.licensis.notaire.repository;
-
-import com.licensis.notaire.business.ManagementStatus;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
+package com.licensis.notaire.adapter.out.persistence.management;
 
 import java.util.List;
 import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
 @Repository
 public interface ManagementStatusRepository extends JpaRepository<ManagementStatus, Integer> {

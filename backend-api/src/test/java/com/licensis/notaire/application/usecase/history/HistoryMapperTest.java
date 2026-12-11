@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import com.licensis.notaire.adapter.out.persistence.history.HistoryMapper;
 import com.licensis.notaire.dto.DtoHistorySummary;
-import com.licensis.notaire.business.ManagementStatus;
+import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 import com.licensis.notaire.business.DeedManagement;
 import com.licensis.notaire.business.History;
 

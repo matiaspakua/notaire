@@ -17,12 +17,12 @@ import com.licensis.notaire.application.port.out.history.HistoryOpsPort;
 import com.licensis.notaire.business.DeedManagement;
 import com.licensis.notaire.business.History;
 import com.licensis.notaire.business.HistoryOrder;
-import com.licensis.notaire.business.ManagementStatus;
+import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 import com.licensis.notaire.domain.history.HistorySummaryView;
 import com.licensis.notaire.dto.DtoHistorySummary;
 import com.licensis.notaire.repository.DeedManagementRepository;
 import com.licensis.notaire.repository.HistoryRepository;
-import com.licensis.notaire.repository.ManagementStatusRepository;
+import com.licensis.notaire.adapter.out.persistence.management.ManagementStatusRepository;
 
 /**
  * Persistence/ops adapter for management history. Holds repository access previously on
@@ -138,7 +138,6 @@ public class HistoryOpsAdapter implements HistoryOpsPort {
             return new DeleteResult.NotFound();
         }
         try {
-            entity.getFkIdManagementStatus().getHistoryList().remove(entity);
             repository.delete(entity);
             return new DeleteResult.Deleted();
         } catch (Exception e) {

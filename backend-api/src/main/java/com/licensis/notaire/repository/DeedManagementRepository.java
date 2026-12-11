@@ -2,7 +2,7 @@ package com.licensis.notaire.repository;
 
 import com.licensis.notaire.business.DeedManagement;
 import com.licensis.notaire.business.Person;
-import com.licensis.notaire.business.ManagementStatus;
+import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

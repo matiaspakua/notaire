@@ -21,7 +21,7 @@ import com.licensis.notaire.dto.DtoProcedureType;
 import com.licensis.notaire.business.Concept;
 import com.licensis.notaire.business.BusinessConstants;
 import com.licensis.notaire.business.Copy;
-import com.licensis.notaire.business.ManagementStatus;
+import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 import com.licensis.notaire.business.Folio;
 import com.licensis.notaire.business.FolioCopies;
 import com.licensis.notaire.business.FolioCopiesPK;
@@ -53,7 +53,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.HashSet;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -159,15 +158,11 @@ class EntitiesBasicTest {
             e1.setName("New");
             e1.setNotes("Note");
             e1.setVersion(1);
-            e1.setHistoryList(new HashSet<>());
-            e1.setDeedManagementCollection(new ArrayList<>());
 
             assertThat(e1.getIdManagementStatus()).isEqualTo(10);
             assertThat(e1.getName()).isEqualTo("New");
             assertThat(e1.getNotes()).isEqualTo("Note");
             assertThat(e1.getVersion()).isEqualTo(1);
-            assertThat(e1.getHistoryList()).isNotNull();
-            assertThat(e1.getDeedManagementCollection()).isNotNull();
 
             assertThat(new ManagementStatus(1)).isEqualTo(new ManagementStatus(1));
             assertThat(new ManagementStatus(1)).isNotEqualTo(new ManagementStatus(2));
