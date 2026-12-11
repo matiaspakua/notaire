@@ -1,6 +1,6 @@
 package com.licensis.notaire.adapter.out.persistence.document;
 
-import com.licensis.notaire.business.DocumentType;
+import com.licensis.notaire.adapter.out.persistence.document.DocumentType;
 import com.licensis.notaire.dto.DtoDocumentType;
 
 /**

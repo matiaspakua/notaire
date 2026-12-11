@@ -1,6 +1,6 @@
 package com.licensis.notaire.unit;
 
-import com.licensis.notaire.business.DocumentType;
+import com.licensis.notaire.adapter.out.persistence.document.DocumentType;
 import com.licensis.notaire.business.SubmittedDocument;
 import com.licensis.notaire.testing.RequirementCoverage;
 import jakarta.persistence.JoinColumn;

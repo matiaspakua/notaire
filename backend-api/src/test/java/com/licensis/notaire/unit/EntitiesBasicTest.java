@@ -39,7 +39,7 @@ import com.licensis.notaire.business.ProcedureTemplatePK;
 import com.licensis.notaire.business.AuditRecord;
 import com.licensis.notaire.business.Substitution;
 import com.licensis.notaire.business.Testimony;
-import com.licensis.notaire.business.DocumentType;
+import com.licensis.notaire.adapter.out.persistence.document.DocumentType;
 import com.licensis.notaire.adapter.out.persistence.folio.FolioType;
 import com.licensis.notaire.business.ProcedureType;
 import com.licensis.notaire.adapter.out.persistence.identification.IdentificationType;
@@ -749,7 +749,7 @@ class EntitiesBasicTest {
             t1.setDeliveredBy("user");
             t1.setVersion(1);
             t1.setEnabled(true);
-            t1.setProcedureTemplateList(new ArrayList<>());
+            t1.setReturned(true);
             assertThat(t1.getName()).isEqualTo("DNI");
             assertThat(t1.getExpires()).isTrue();
             assertThat(t1.getDueDays()).isEqualTo(30);

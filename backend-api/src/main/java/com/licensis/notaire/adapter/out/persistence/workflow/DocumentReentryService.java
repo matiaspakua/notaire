@@ -12,7 +12,7 @@ import com.licensis.notaire.business.SubmittedDocument;
 import com.licensis.notaire.business.DeedManagement;
 import com.licensis.notaire.business.ProcedureTemplate;
 import com.licensis.notaire.business.ProcedureTemplatePK;
-import com.licensis.notaire.business.DocumentType;
+import com.licensis.notaire.adapter.out.persistence.document.DocumentType;
 import com.licensis.notaire.business.Procedure;
 import com.licensis.notaire.repository.SubmittedDocumentRepository;
 import com.licensis.notaire.repository.DeedManagementRepository;

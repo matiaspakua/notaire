@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+* **persistence:** the document-type JPA entity and its Spring Data repository live in `adapter.out.persistence.document`. The inverse collections are not mapped. The table and the API JSON are unchanged (ADR-037, Refs #2348)
 * **persistence:** the folio-type JPA entity and its Spring Data repository live in `adapter.out.persistence.folio`. The inverse folio collection is not mapped. The table and the API JSON are unchanged (ADR-037, Refs #2348)
 * **persistence:** the identification-type JPA entity and its Spring Data repository live in `adapter.out.persistence.identification`. The table and the API JSON are unchanged (ADR-037, Refs #2348)
 * **aisdlc:** pin `framework/ai-sdlc` to `6e79d71` (kit 2.0.0, includes #29). Generic lifecycle skills live in the kit; this repo keeps symlinks. `local-ai/` and the adopter factory docs stay here (ADR-036, Refs #2463)

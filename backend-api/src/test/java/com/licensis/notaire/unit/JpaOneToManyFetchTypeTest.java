@@ -1,7 +1,7 @@
 package com.licensis.notaire.unit;
 
 import com.licensis.notaire.business.Concept;
-import com.licensis.notaire.business.DocumentType;
+import com.licensis.notaire.adapter.out.persistence.document.DocumentType;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.OneToMany;
 import org.junit.jupiter.api.DisplayName;

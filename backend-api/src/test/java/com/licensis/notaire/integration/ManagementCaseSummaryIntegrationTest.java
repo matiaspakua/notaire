@@ -42,7 +42,7 @@ class ManagementCaseSummaryIntegrationTest {
     private ProcedureRepository procedureRepository;
 
     @Autowired
-    private com.licensis.notaire.repository.DocumentTypeRepository documentTypeRepository;
+    private com.licensis.notaire.adapter.out.persistence.document.DocumentTypeRepository documentTypeRepository;
 
     private MockMvc mockMvc;
     private final ObjectMapper mapper = new ObjectMapper();
@@ -135,7 +135,7 @@ class ManagementCaseSummaryIntegrationTest {
     void shouldListDocumentOfTheManagement() throws Exception {
         int idManagement = createManagement((int) (System.nanoTime() % 900_000) + 100_000);
         Procedure procedure = createProcedure(idManagement, null);
-        com.licensis.notaire.business.DocumentType type = new com.licensis.notaire.business.DocumentType();
+        com.licensis.notaire.adapter.out.persistence.document.DocumentType type = new com.licensis.notaire.adapter.out.persistence.document.DocumentType();
         type.setName("Case summary type " + System.nanoTime());
         type.setDeliveredBy("Cliente");
         type.setExpires(false);

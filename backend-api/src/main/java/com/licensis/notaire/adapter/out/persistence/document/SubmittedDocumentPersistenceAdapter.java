@@ -13,11 +13,11 @@ import org.springframework.stereotype.Component;
 
 import com.licensis.notaire.application.port.out.document.SubmittedDocumentCatalogPort;
 import com.licensis.notaire.application.port.out.document.SubmittedDocumentCatalogPort.PageResult;
-import com.licensis.notaire.business.DocumentType;
+import com.licensis.notaire.adapter.out.persistence.document.DocumentType;
 import com.licensis.notaire.business.Procedure;
 import com.licensis.notaire.domain.document.SubmittedDocument;
 import com.licensis.notaire.exception.ResourceNotFoundException;
-import com.licensis.notaire.repository.DocumentTypeRepository;
+import com.licensis.notaire.adapter.out.persistence.document.DocumentTypeRepository;
 import com.licensis.notaire.repository.ProcedureRepository;
 import com.licensis.notaire.repository.SubmittedDocumentRepository;
 

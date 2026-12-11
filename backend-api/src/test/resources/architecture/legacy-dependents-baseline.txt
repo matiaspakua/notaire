@@ -100,10 +100,7 @@ R8 | com.licensis.notaire.adapter.out.persistence.deed.DeedSigningService -> com
 R8 | com.licensis.notaire.adapter.out.persistence.deed.DeedSigningService -> com.licensis.notaire.repository.DeedRepository
 R8 | com.licensis.notaire.adapter.out.persistence.deed.DeedSigningService -> com.licensis.notaire.repository.FolioRepository
 R8 | com.licensis.notaire.adapter.out.persistence.deed.FolioRepositoryAdapter -> com.licensis.notaire.repository.FolioRepository
-R8 | com.licensis.notaire.adapter.out.persistence.document.DocumentTypeLegacyMapper -> com.licensis.notaire.business.DocumentType
 R8 | com.licensis.notaire.adapter.out.persistence.document.DocumentTypeLegacyMapper -> com.licensis.notaire.dto.DtoDocumentType
-R8 | com.licensis.notaire.adapter.out.persistence.document.DocumentTypePersistenceAdapter -> com.licensis.notaire.business.DocumentType
-R8 | com.licensis.notaire.adapter.out.persistence.document.DocumentTypePersistenceAdapter -> com.licensis.notaire.repository.DocumentTypeRepository
 R8 | com.licensis.notaire.adapter.out.persistence.document.DocumentTypePersistenceAdapter -> com.licensis.notaire.repository.ProcedureTemplateRepository
 R8 | com.licensis.notaire.adapter.out.persistence.document.DocumentTypePersistenceAdapter -> com.licensis.notaire.repository.SubmittedDocumentRepository
 R8 | com.licensis.notaire.adapter.out.persistence.document.ExternalEntityDocumentService -> com.licensis.notaire.business.DeedManagement
@@ -117,10 +114,8 @@ R8 | com.licensis.notaire.adapter.out.persistence.document.ExternalEntityDocumen
 R8 | com.licensis.notaire.adapter.out.persistence.document.ExternalEntityDocumentService -> com.licensis.notaire.repository.DeedManagementRepository
 R8 | com.licensis.notaire.adapter.out.persistence.document.ExternalEntityDocumentService -> com.licensis.notaire.repository.ProcedureRepository
 R8 | com.licensis.notaire.adapter.out.persistence.document.ExternalEntityDocumentService -> com.licensis.notaire.repository.SubmittedDocumentRepository
-R8 | com.licensis.notaire.adapter.out.persistence.document.SubmittedDocumentPersistenceAdapter -> com.licensis.notaire.business.DocumentType
 R8 | com.licensis.notaire.adapter.out.persistence.document.SubmittedDocumentPersistenceAdapter -> com.licensis.notaire.business.Procedure
 R8 | com.licensis.notaire.adapter.out.persistence.document.SubmittedDocumentPersistenceAdapter -> com.licensis.notaire.business.SubmittedDocument
-R8 | com.licensis.notaire.adapter.out.persistence.document.SubmittedDocumentPersistenceAdapter -> com.licensis.notaire.repository.DocumentTypeRepository
 R8 | com.licensis.notaire.adapter.out.persistence.document.SubmittedDocumentPersistenceAdapter -> com.licensis.notaire.repository.ProcedureRepository
 R8 | com.licensis.notaire.adapter.out.persistence.document.SubmittedDocumentPersistenceAdapter -> com.licensis.notaire.repository.SubmittedDocumentRepository
 R8 | com.licensis.notaire.adapter.out.persistence.document.UpcomingExpirationService -> com.licensis.notaire.business.DeedManagement
@@ -130,13 +125,10 @@ R8 | com.licensis.notaire.adapter.out.persistence.document.UpcomingExpirationSer
 R8 | com.licensis.notaire.adapter.out.persistence.document.UpcomingExpirationService -> com.licensis.notaire.repository.SubmittedDocumentRepository
 R8 | com.licensis.notaire.adapter.out.persistence.documentcosttemplate.DocumentCostTemplateOpsAdapter -> com.licensis.notaire.business.DocumentCostTemplate
 R8 | com.licensis.notaire.adapter.out.persistence.documentcosttemplate.DocumentCostTemplateOpsAdapter -> com.licensis.notaire.business.DocumentCostTemplatePK
-R8 | com.licensis.notaire.adapter.out.persistence.documentcosttemplate.DocumentCostTemplateOpsAdapter -> com.licensis.notaire.business.DocumentType
 R8 | com.licensis.notaire.adapter.out.persistence.documentcosttemplate.DocumentCostTemplateOpsAdapter -> com.licensis.notaire.business.ProcedureType
 R8 | com.licensis.notaire.adapter.out.persistence.documentcosttemplate.DocumentCostTemplateService -> com.licensis.notaire.business.DocumentCostTemplate
-R8 | com.licensis.notaire.adapter.out.persistence.documentcosttemplate.DocumentCostTemplateService -> com.licensis.notaire.business.DocumentType
 R8 | com.licensis.notaire.adapter.out.persistence.documentcosttemplate.DocumentCostTemplateService -> com.licensis.notaire.business.ProcedureType
 R8 | com.licensis.notaire.adapter.out.persistence.documentcosttemplate.DocumentCostTemplateService -> com.licensis.notaire.repository.DocumentCostTemplateRepository
-R8 | com.licensis.notaire.adapter.out.persistence.documentcosttemplate.DocumentCostTemplateService -> com.licensis.notaire.repository.DocumentTypeRepository
 R8 | com.licensis.notaire.adapter.out.persistence.documentcosttemplate.DocumentCostTemplateService -> com.licensis.notaire.repository.ProcedureTypeRepository
 R8 | com.licensis.notaire.adapter.out.persistence.folio.FolioCatalogPersistenceAdapter -> com.licensis.notaire.business.Deed
 R8 | com.licensis.notaire.adapter.out.persistence.folio.FolioCatalogPersistenceAdapter -> com.licensis.notaire.business.Folio
@@ -186,7 +178,6 @@ R8 | com.licensis.notaire.adapter.out.persistence.management.ManagementArchiveDe
 R8 | com.licensis.notaire.adapter.out.persistence.management.ManagementArchiveDebtService -> com.licensis.notaire.repository.ProcedureRepository
 R8 | com.licensis.notaire.adapter.out.persistence.management.ManagementCaseSummaryService -> com.licensis.notaire.business.Deed
 R8 | com.licensis.notaire.adapter.out.persistence.management.ManagementCaseSummaryService -> com.licensis.notaire.business.DeedManagement
-R8 | com.licensis.notaire.adapter.out.persistence.management.ManagementCaseSummaryService -> com.licensis.notaire.business.DocumentType
 R8 | com.licensis.notaire.adapter.out.persistence.management.ManagementCaseSummaryService -> com.licensis.notaire.business.Procedure
 R8 | com.licensis.notaire.adapter.out.persistence.management.ManagementCaseSummaryService -> com.licensis.notaire.business.SubmittedDocument
 R8 | com.licensis.notaire.adapter.out.persistence.management.ManagementCaseSummaryService -> com.licensis.notaire.business.Testimony
@@ -355,7 +346,6 @@ R8 | com.licensis.notaire.adapter.out.persistence.procedure.ProcedureTypeOpsAdap
 R8 | com.licensis.notaire.adapter.out.persistence.procedure.ProcedureTypeOpsAdapter -> com.licensis.notaire.repository.ProcedureTemplateRepository
 R8 | com.licensis.notaire.adapter.out.persistence.procedure.ProcedureTypeOpsAdapter -> com.licensis.notaire.repository.ProcedureTypeRepository
 R8 | com.licensis.notaire.adapter.out.persistence.procedure.ProcedureTypeOpsAdapter -> com.licensis.notaire.repository.WorkflowDefinitionRepository
-R8 | com.licensis.notaire.adapter.out.persistence.procedure.RequiredDocumentationOnConfirmService -> com.licensis.notaire.business.DocumentType
 R8 | com.licensis.notaire.adapter.out.persistence.procedure.RequiredDocumentationOnConfirmService -> com.licensis.notaire.business.Procedure
 R8 | com.licensis.notaire.adapter.out.persistence.procedure.RequiredDocumentationOnConfirmService -> com.licensis.notaire.business.ProcedureTemplate
 R8 | com.licensis.notaire.adapter.out.persistence.procedure.RequiredDocumentationOnConfirmService -> com.licensis.notaire.business.ProcedureType
@@ -427,7 +417,6 @@ R8 | com.licensis.notaire.adapter.out.persistence.user.UserLegacyMapper -> com.l
 R8 | com.licensis.notaire.adapter.out.persistence.user.UserLegacyMapper -> com.licensis.notaire.business.User
 R8 | com.licensis.notaire.adapter.out.persistence.user.UserLegacyMapper -> com.licensis.notaire.dto.DtoUser
 R8 | com.licensis.notaire.adapter.out.persistence.workflow.DocumentReentryService -> com.licensis.notaire.business.DeedManagement
-R8 | com.licensis.notaire.adapter.out.persistence.workflow.DocumentReentryService -> com.licensis.notaire.business.DocumentType
 R8 | com.licensis.notaire.adapter.out.persistence.workflow.DocumentReentryService -> com.licensis.notaire.business.Procedure
 R8 | com.licensis.notaire.adapter.out.persistence.workflow.DocumentReentryService -> com.licensis.notaire.business.ProcedureTemplate
 R8 | com.licensis.notaire.adapter.out.persistence.workflow.DocumentReentryService -> com.licensis.notaire.business.ProcedureTemplatePK
@@ -515,7 +504,6 @@ R8 | com.licensis.notaire.adapter.out.report.RegistrationDraftReportAdapter -> c
 R8 | com.licensis.notaire.adapter.out.report.RegistrationDraftReportAdapter -> com.licensis.notaire.repository.RegistrationDraftRepository
 R8 | com.licensis.notaire.adapter.out.report.ReportDocumentFactory -> com.licensis.notaire.business.Budget
 R8 | com.licensis.notaire.adapter.out.report.ReportDocumentFactory -> com.licensis.notaire.business.DeedManagement
-R8 | com.licensis.notaire.adapter.out.report.ReportDocumentFactory -> com.licensis.notaire.business.DocumentType
 R8 | com.licensis.notaire.adapter.out.report.ReportDocumentFactory -> com.licensis.notaire.business.History
 R8 | com.licensis.notaire.adapter.out.report.ReportDocumentFactory -> com.licensis.notaire.business.HistoryOrder
 R8 | com.licensis.notaire.adapter.out.report.ReportDocumentFactory -> com.licensis.notaire.business.Item
