@@ -17,20 +17,15 @@ Fails without writing when gh cannot list PRs or issues: a partial snapshot woul
 from __future__ import annotations
 
 import argparse
-import datetime as dt
+import importlib.util
 import json
-import re
 import subprocess
 import sys
-from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "github-page" / "lib" / "ai-sdlc-history.json"
 SINCE = "2025-12"
-PROCESS = re.compile(r"\b(sdlc|openspec|agents?|fleet|foreman|harness|constitution|preflight|local-ai|"
-                     r"ai-sdlc|claude|skills?|steward|archive)\b", re.I)
-BOTS = {"app/dependabot"}
 
 # Process mechanisms whose first commit dates the case-study timeline: (path, label, issue).
 MECHANISMS = (
@@ -56,48 +51,29 @@ MECHANISMS = (
 )
 
 
-def month(timestamp: str) -> str:
-    return timestamp[:7]
+def _load():
+    path = ROOT / "framework/ai-sdlc/aisdlc/snapshots.py"
+    spec = importlib.util.spec_from_file_location("aisdlc_snapshots_history", path)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
 
 
-def pr_stats(prs: list[dict]) -> dict[str, dict[str, int]]:
-    stats: dict[str, dict[str, int]] = defaultdict(lambda: {"merged_prs": 0, "process_prs": 0})
-    for item in prs:
-        if item["author"]["login"] in BOTS:
-            continue
-        bucket = stats[month(item["mergedAt"])]
-        bucket["merged_prs"] += 1
-        bucket["process_prs"] += 1 if PROCESS.search(item["title"]) else 0
-    return dict(stats)
-
-
-def bug_stats(issues: list[dict]) -> dict[str, int]:
-    bugs: dict[str, int] = defaultdict(int)
-    for item in issues:
-        if any(label["name"] == "type:bug" for label in item["labels"]):
-            bugs[month(item["createdAt"])] += 1
-    return dict(bugs)
-
-
-def merge_months(commits: dict[str, int], prs: dict[str, dict[str, int]], bugs: dict[str, int],
-                 since: str) -> list[dict]:
-    keys = sorted(k for k in set(commits) | set(prs) | set(bugs) if k >= since)
-    return [{"month": k, "commits": commits.get(k, 0), "merged_prs": prs.get(k, {}).get("merged_prs", 0),
-             "process_prs": prs.get(k, {}).get("process_prs", 0), "bug_issues": bugs.get(k, 0)} for k in keys]
+_snap = _load()
+month = _snap.month
+pr_stats = _snap.pr_stats
+bug_stats = _snap.bug_stats
+merge_months = _snap.merge_months
+BOTS = _snap.BOTS
+PROCESS = _snap.PROCESS
 
 
 def snapshot(months: list[dict], mechanisms: list[dict], legacy_commits: int, totals: dict) -> dict:
-    return {
-        "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-        "generated_by": "python3 workspace/ci/generate-ai-sdlc-history.py",
-        "notes": ("process_prs: merged PR titles naming the SDLC itself (sdlc, openspec, agents, fleet, harness, "
-                  "constitution, preflight, skills, archive…); bug_issues: issues labelled type:bug by creation "
-                  "month; Dependabot PRs excluded."),
-        "legacy_commits": legacy_commits,
-        "totals": totals,
-        "months": months,
-        "mechanisms": mechanisms,
-    }
+    return _snap.snapshot(
+        months, mechanisms, legacy_commits, totals,
+        generated_by="python3 workspace/ci/generate-ai-sdlc-history.py",
+    )
 
 
 def _run(*args: str) -> str:

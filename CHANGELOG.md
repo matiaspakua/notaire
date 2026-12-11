@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+* **aisdlc:** pin `framework/ai-sdlc` to `23fd7c2` (kit 2.0.0, includes #27). Factory-metrics slimming and history aggregation run in `aisdlc.snapshots`; the mechanism timeline stays here. That commit has no git tag (Refs #2463)
 * **aisdlc:** pin `framework/ai-sdlc` to `99aa834` (kit 2.0.0, includes #26). `preflight.sh` and `run_pipeline.sh` are shims over `gates/preflight_run.sh` and `gates/pipeline_run.sh`. That commit has no git tag (Refs #2462)
 * **aisdlc:** pin `framework/ai-sdlc` to `a6d224a` (kit 2.0.0, includes #25). Suite-group selection runs in `aisdlc.affected`; the path map stays here (Refs #2462)
 * **aisdlc:** pin `framework/ai-sdlc` to `5c10770` (kit 2.0.0, includes #24). Milestone apply, board coherence and closed-to-Done sync are shims. Descriptions live in `.aisdlc/milestone-descriptions.json` (Refs #2461)
