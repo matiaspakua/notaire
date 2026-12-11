@@ -1,4 +1,4 @@
-package com.licensis.notaire.business;
+package com.licensis.notaire.adapter.out.persistence.documentcosttemplate;
 
 import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureType;
 
@@ -6,7 +6,6 @@ import com.licensis.notaire.adapter.out.persistence.document.DocumentType;
 
 import java.math.BigDecimal;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
@@ -28,7 +27,7 @@ import java.util.Objects;
  * CU27/CU39 - Expected cost (fixed or variable) of a document type inside
  * the budget template of a procedure type.
  */
-@Entity
+@Entity(name = "DocumentCostTemplate")
 @Table(name = "document_cost_templates")
 public class DocumentCostTemplate implements Serializable, Persistable<DocumentCostTemplatePK> {
 
@@ -69,13 +68,11 @@ public class DocumentCostTemplate implements Serializable, Persistable<DocumentC
     }
 
     @Override
-    @com.fasterxml.jackson.annotation.JsonIgnore
     public DocumentCostTemplatePK getId() {
         return documentCostTemplatePK;
     }
 
     @Override
-    @com.fasterxml.jackson.annotation.JsonIgnore
     public boolean isNew() {
         return isNewEntity;
     }
@@ -150,7 +147,6 @@ public class DocumentCostTemplate implements Serializable, Persistable<DocumentC
     }
 
     @Override
-    @JsonIgnore
     public String toString() {
         return "DocumentCostTemplate[ documentCostTemplateKey=" + documentCostTemplatePK + " ]";
     }

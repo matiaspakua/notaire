@@ -1,7 +1,7 @@
 package com.licensis.notaire.unit;
 
 import com.licensis.notaire.business.FolioCopies;
-import com.licensis.notaire.business.DocumentCostTemplate;
+import com.licensis.notaire.adapter.out.persistence.documentcosttemplate.DocumentCostTemplate;
 import com.licensis.notaire.business.BudgetTemplate;
 import com.licensis.notaire.business.ProcedureTemplate;
 import com.licensis.notaire.business.PersonProcedure;

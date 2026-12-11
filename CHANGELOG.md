@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+* **persistence:** the document-cost template JPA entity, its key, and its Spring Data repository live in `adapter.out.persistence.documentcosttemplate` (ADR-037, Refs #2348)
 * **persistence:** the procedure-type JPA entity and its Spring Data repository live in `adapter.out.persistence.procedure`. Inverse collections are not mapped. A type that templates or procedures still use cannot be deleted (ADR-037, Refs #2348)
 * **persistence:** the workflow-transition JPA entity and its Spring Data repository live in `adapter.out.persistence.workflow`. The definition and the two nodes stay associations on the row (ADR-037, Refs #2348)
 * **persistence:** the workflow-node JPA entity, its node-type enum, and its Spring Data repository live in `adapter.out.persistence.workflow`. A node that a transition still uses cannot be deleted (ADR-037, Refs #2348)

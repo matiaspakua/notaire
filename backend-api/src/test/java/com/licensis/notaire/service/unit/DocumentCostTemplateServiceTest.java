@@ -1,11 +1,11 @@
 package com.licensis.notaire.service.unit;
 
 import com.licensis.notaire.exception.BusinessValidationException;
-import com.licensis.notaire.business.DocumentCostTemplate;
+import com.licensis.notaire.adapter.out.persistence.documentcosttemplate.DocumentCostTemplate;
 import com.licensis.notaire.adapter.out.persistence.document.DocumentType;
 import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureType;
 import com.licensis.notaire.adapter.out.persistence.documentcosttemplate.DocumentCostTemplateService;
-import com.licensis.notaire.repository.DocumentCostTemplateRepository;
+import com.licensis.notaire.adapter.out.persistence.documentcosttemplate.DocumentCostTemplateRepository;
 import com.licensis.notaire.adapter.out.persistence.document.DocumentTypeRepository;
 import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureTypeRepository;
 import org.junit.jupiter.api.BeforeEach;

@@ -1,7 +1,5 @@
-package com.licensis.notaire.repository;
+package com.licensis.notaire.adapter.out.persistence.documentcosttemplate;
 
-import com.licensis.notaire.business.DocumentCostTemplate;
-import com.licensis.notaire.business.DocumentCostTemplatePK;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

@@ -1,4 +1,4 @@
-package com.licensis.notaire.business;
+package com.licensis.notaire.adapter.out.persistence.documentcosttemplate;
 
 import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
