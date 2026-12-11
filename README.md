@@ -17,7 +17,6 @@
 [![Frontend CI](https://github.com/matiaspakua/notaire/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/matiaspakua/notaire/actions/workflows/frontend-ci.yml)
 [![Playwright E2E](https://github.com/matiaspakua/notaire/actions/workflows/playwright-e2e.yml/badge.svg)](https://github.com/matiaspakua/notaire/actions/workflows/playwright-e2e.yml)
 [![Trivy](https://img.shields.io/badge/Security-Trivy-%231904DA?logo=trivy&logoColor=white)](https://trivy.dev/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Migration of a Java 1.6 / Swing monolith to a modern architecture:
 REST API (Spring Boot 4) + web frontend (Next.js 16), with CI/CD and
@@ -256,7 +255,7 @@ commit (Conventional Commits, `Closes #<issue>`) → `workspace/sdlc/preflight.s
 
 ## 📄 License
 
-Todos los derechos reservados — proyecto propietario.
+Todos los derechos reservados — proyecto propietario. Decision: [ADR-034](docs/200-architecture/202-ADR/ADR-034-proprietary-license.md). Git submodules keep the license named in each submodule.
 
 ---
 
