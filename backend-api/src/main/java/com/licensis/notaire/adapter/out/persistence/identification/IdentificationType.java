@@ -36,6 +36,8 @@ public class IdentificationType implements Serializable, Persistable<Integer> {
     @NotBlank
     private String name;
 
+    // Column is NOT NULL. Map it so inserts populate it
+    // (previously missing → "null value in column characters" 500 on create).
     @Column(name = "characters")
     private String characters;
 

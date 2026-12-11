@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BUDGETS = ROOT / "frontend/src/app/dashboard/budgets/page.tsx"
 PAGINATION = ROOT / "frontend/src/tests/unit/budgets-deeds-pagination.test.tsx"
 IDENTIFICATION = (
-    ROOT / "backend-api/src/main/java/com/licensis/notaire/business/IdentificationType.java"
+    ROOT / "backend-api/src/main/java/com/licensis/notaire/adapter/out/persistence/identification/IdentificationType.java"
 )
 
 
