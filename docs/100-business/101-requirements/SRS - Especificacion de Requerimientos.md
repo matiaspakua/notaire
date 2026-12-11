@@ -635,7 +635,7 @@ Tipos de trámite del Protocolo Auxiliar incluyen: actas de certificaciones, act
 **Requisitos asociados:** #70, #71, #72, #73
 
 1. **Uso de memoria RAM** (#70)  
-   El sistema no deberá consumir más de 300 MB de memoria RAM. Superar este límite puede ralentizar la computadora y afectar la experiencia del usuario.
+   El límite de 300 MB aplica a un proceso en la computadora del notario, para no ralentizarla. El proceso de la API queda acotado por el límite del contenedor, 1024 MiB. La muestra del 2026-12-06 fue 674.1 MiB RSS. Decisión: [ADR-035](../../200-architecture/202-ADR/ADR-035-api-memory-budget.md).
 
 2. **Uso de CPU** (#71)  
    El sistema no deberá utilizar más del 50% de la capacidad del procesador por el mismo motivo anterior (prevenir ralentización).

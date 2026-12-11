@@ -27,7 +27,7 @@
 |---|---|---|
 | 1 | El equipo técnico configura las políticas de caché en memoria para catálogos y consultas frecuentes. | Aplica los interceptores de caché y almacena los resultados de lecturas repetitivas. |
 | 2 | El usuario realiza consultas complejas (búsqueda de gestiones, historial o escrituras). | Recupera datos desde caché o ejecuta consultas indexadas optimizadas en PostgreSQL. |
-| 3 | El sistema procesa la solicitud bajo carga concurrente. | Mantiene el consumo de memoria RAM por debajo de 300 MB por proceso y uso de CPU inferior al 50%. |
+| 3 | El sistema procesa la solicitud bajo carga concurrente. | Mantiene la API dentro del límite del contenedor (1024 MiB). La muestra del 2026-12-06, después del perfil de carga, fue 674.1 MiB RSS (#2549, [ADR-035](../../200-architecture/202-ADR/ADR-035-api-memory-budget.md)). La línea de 300 MB de RAM y el 50% de CPU aplican a un proceso en la computadora del notario (RF #88, #89), no a este contenedor. |
 | 4 | El equipo de operaciones ejecuta pruebas de carga y monitoreo. | Valida que todos los endpoints respondan en menos de 10 segundos (objetivo p95 < 2 segundos). |
 
 ## Criterios de Aceptación

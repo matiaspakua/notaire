@@ -66,7 +66,7 @@ GitHub_ID,Titulo,Tipo,Descripción
 #67,Crear nuevas plantillas de presupuestos,Requerimientos Funcionales,Permitir seleccionar conceptos necesarios para una plantilla de presupuestos según una lista predefinida
 #68,Modificar plantillas de presupuestos,Requerimientos Funcionales,Permitir editar la composición de conceptos asociados a una plantilla de presupuestos existente
 #69,Eliminar plantillas de presupuestos,Requerimientos Funcionales,Permitir eliminar o deshabilitar una plantilla de presupuestos para su uso futuro
-#70,Uso de memoria RAM,Requerimientos de Rendimiento y Sistema,"El sistema no deberá consumir más de 300 MB de memoria RAM, ya que esto puede ralentizar la computadora"
+#70,Uso de memoria RAM,Requerimientos de Rendimiento y Sistema,"El límite de 300 MB aplica a un proceso en la computadora del notario. El proceso de la API queda acotado por el límite del contenedor, 1024 MiB. Muestra del 2026-12-06: 674.1 MiB RSS. Ver ADR-035."
 #71,Uso de CPU,Requerimientos de Rendimiento y Sistema,No se deberá utilizar más del 50% de la capacidad del procesador por el mismo motivo que el anterior
 #72,Tiempo de respuesta,Requerimientos de Rendimiento y Sistema,"Ninguna operación puede demorar más de 10 segundos en completarse, ya que tiempos mayores pueden generar desagrado a los usuarios"
 #73,Múltiples usuarios,Requerimientos de Rendimiento y Sistema,El sistema deberá soportar múltiples usuarios conectados simultáneamente
