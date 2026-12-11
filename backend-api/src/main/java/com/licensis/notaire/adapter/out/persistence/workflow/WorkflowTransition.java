@@ -1,8 +1,4 @@
-package com.licensis.notaire.business;
-
-import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowNode;
-
-import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinition;
+package com.licensis.notaire.adapter.out.persistence.workflow;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -16,7 +12,7 @@ import jakarta.persistence.Version;
 import java.io.Serializable;
 import org.springframework.data.domain.Persistable;
 
-@Entity
+@Entity(name = "WorkflowTransition")
 @Table(name = "workflow_transition")
 public class WorkflowTransition implements Serializable, Persistable<Integer> {
 

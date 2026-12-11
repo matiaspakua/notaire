@@ -13,7 +13,7 @@ import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinition;
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowNode;
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowNodeType;
-import com.licensis.notaire.business.WorkflowTransition;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowTransition;
 
 class WorkflowLegacyMapperTest {
 
@@ -110,7 +110,7 @@ class WorkflowLegacyMapperTest {
         for (Path sourcePath : new Path[] {
             definition,
             Path.of("src/main/java/com/licensis/notaire/adapter/out/persistence/workflow/WorkflowNode.java"),
-            Path.of("src/main/java/com/licensis/notaire/business/WorkflowTransition.java")
+            Path.of("src/main/java/com/licensis/notaire/adapter/out/persistence/workflow/WorkflowTransition.java")
         }) {
             assertThat(Files.readString(sourcePath)).doesNotContain("toDto");
         }

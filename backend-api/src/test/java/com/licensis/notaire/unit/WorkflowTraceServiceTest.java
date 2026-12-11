@@ -17,7 +17,7 @@ import com.licensis.notaire.dto.DtoManagementWorkflowTrace.DtoTestimonyMovementE
 import com.licensis.notaire.repository.DeedManagementRepository;
 import com.licensis.notaire.repository.HistoryRepository;
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowNodeRepository;
-import com.licensis.notaire.repository.WorkflowTransitionRepository;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowTransitionRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+* **persistence:** the workflow-transition JPA entity and its Spring Data repository live in `adapter.out.persistence.workflow`. The definition and the two nodes stay associations on the row (ADR-037, Refs #2348)
 * **persistence:** the workflow-node JPA entity, its node-type enum, and its Spring Data repository live in `adapter.out.persistence.workflow`. A node that a transition still uses cannot be deleted (ADR-037, Refs #2348)
 * **persistence:** the workflow-definition JPA entity and its Spring Data repository live in `adapter.out.persistence.workflow`. Inverse node and transition collections are not mapped. A definition that still has a node cannot be deleted (ADR-037, Refs #2348)
 * **persistence:** the role JPA entity and its Spring Data repository live in `adapter.out.persistence.role`. A role that a user still holds cannot be deleted (ADR-037, Refs #2348)

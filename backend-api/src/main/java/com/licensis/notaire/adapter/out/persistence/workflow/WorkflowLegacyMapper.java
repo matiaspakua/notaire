@@ -1,6 +1,5 @@
 package com.licensis.notaire.adapter.out.persistence.workflow;
 
-import com.licensis.notaire.business.WorkflowTransition;
 import com.licensis.notaire.dto.DtoWorkflowDefinition;
 import com.licensis.notaire.dto.DtoWorkflowNode;
 import com.licensis.notaire.dto.DtoWorkflowTransition;

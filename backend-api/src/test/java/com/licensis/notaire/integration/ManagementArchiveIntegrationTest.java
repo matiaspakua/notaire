@@ -25,13 +25,13 @@ import com.licensis.notaire.business.ProcedureType;
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinition;
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowNode;
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowNodeType;
-import com.licensis.notaire.business.WorkflowTransition;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowTransition;
 import com.licensis.notaire.adapter.out.persistence.management.ManagementStatusRepository;
 import com.licensis.notaire.repository.DeedManagementRepository;
 import com.licensis.notaire.repository.ProcedureTypeRepository;
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinitionRepository;
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowNodeRepository;
-import com.licensis.notaire.repository.WorkflowTransitionRepository;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowTransitionRepository;
 import com.licensis.notaire.testing.RequirementCoverage;
 
 @RequirementCoverage({"CU16", "RF-22", "RF-37"})
