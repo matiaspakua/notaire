@@ -51,7 +51,7 @@ ACCEPTED_DIR_REL = "backend-api/openapi/accepted-breaking-changes.d"
 ACCEPTED_DIR = os.path.join(REPO_ROOT, *ACCEPTED_DIR_REL.split("/"))
 # Assembled by workspace/sdlc/check-accepted-breaking-changes.py --write-ignore.
 ACCEPTED_BREAKING_REL = ".openapi-ci/accepted-breaking-changes.txt"
-PREFLIGHT = os.path.join(REPO_ROOT, "workspace", "sdlc", "preflight.sh")
+PREFLIGHT = os.path.join(REPO_ROOT, "framework", "ai-sdlc", "gates", "preflight_run.sh")
 # oasdiff err-ignore lines: "<METHOD> <path> <change text as oasdiff prints it>".
 ACCEPTED_ENTRY = re.compile(r"^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS) /\S* \S.*$")
 ISSUE_REF = re.compile(r"#[0-9]+")
@@ -204,7 +204,7 @@ class OpenApiContractTest(unittest.TestCase):
             script = f.read()
         self.assertIn("oasdiff breaking", script)
         self.assertIn("--fail-on ERR", script)
-        self.assertIn(ACCEPTED_DIR_REL, script)
+        self.assertIn("accepted-breaking-changes.d", script)
 
 
 class BackupRestoreSmokeTest(unittest.TestCase):

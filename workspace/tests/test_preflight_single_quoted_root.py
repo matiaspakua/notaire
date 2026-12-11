@@ -13,7 +13,7 @@ import re
 import unittest
 from pathlib import Path
 
-PREFLIGHT = Path(__file__).resolve().parents[2] / "workspace" / "sdlc" / "preflight.sh"
+PREFLIGHT = Path(__file__).resolve().parents[2] / "framework" / "ai-sdlc" / "gates" / "preflight_run.sh"
 EXPORTED = re.compile(r"^\s*export\s+([A-Za-z_][A-Za-z0-9_]*)", re.M)
 
 

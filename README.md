@@ -98,7 +98,7 @@ notaire/
 ├── security/              # git submodule → matiaspakua/notaire-security (gates, policy, program docs)
 ├── testing/               # stub → matiaspakua/notaire-testing (reusable workflow pins)
 ├── framework/
-│   └── ai-sdlc/           # git submodule → draclab/ai_sdlc @ a6d224a (main, kit 2.0.0)
+│   └── ai-sdlc/           # git submodule → draclab/ai_sdlc @ 99aa834 (main, kit 2.0.0)
 ├── github-page/           # Informational/portfolio site (Next.js, deployed to GitHub Pages)
 ├── docs/openspec/               # SDLC specifications (schema notaire-sdlc)
 ├── docker-compose.yml      # Development stack (published ports, pgAdmin)
@@ -202,7 +202,7 @@ Notaire is built by a governed AI SDLC factory. Every change goes through an Iss
 plan, failing tests first, gates and evidence:
 
 - **Kit** — git submodule [`framework/ai-sdlc/`](framework/ai-sdlc/README.md) →
-  [`draclab/ai_sdlc`](https://github.com/draclab/ai_sdlc) pinned to `main` `a6d224aa8ae85996a57d5f18defaca912873fe1b` (kit 2.0.0; includes #25; this commit has no git tag)
+  [`draclab/ai_sdlc`](https://github.com/draclab/ai_sdlc) pinned to `main` `99aa834f1b047b8a1a51aa5ae42a1d542ec31f52` (kit 2.0.0; includes #26; this commit has no git tag)
   (adopter profile stays in [`.aisdlc/aisdlc.toml`](.aisdlc/aisdlc.toml)).
 - **Infrastructure** — git submodule [`infra/`](infra/README.md) →
   [`matiaspakua/infrastructure`](https://github.com/matiaspakua/infrastructure) @ `infra-v1.1.0`;
@@ -216,7 +216,7 @@ plan, failing tests first, gates and evidence:
 - **Multi-team contract** — [`docs/300-development/MULTI-TEAM-CONTRACT.md`](docs/300-development/MULTI-TEAM-CONTRACT.md).
 - **AI SDLC Factory** — [`framework/ai-sdlc/ui/`](framework/ai-sdlc/ui/README.md):
   the static UI served by `aisdlc serve`. Kit 2.0.0 retired the React `factory-dashboard`.
-  Kit pin: `a6d224a` (main, 2.0.0).
+  Kit pin: `99aa834` (main, 2.0.0).
 - **RepoLens** — git submodule [`framework/repolens/`](framework/repolens/) →
   [`draclab/repolens`](https://github.com/draclab/repolens) @ `6f6a74cd` (main, 0.12.0; no git tag) (MIT): the code knowledge
   graph agents use to find code; measured in

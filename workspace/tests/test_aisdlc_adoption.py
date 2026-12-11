@@ -22,7 +22,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 KIT = REPO_ROOT / "framework" / "ai-sdlc"
 AISDLC = KIT / "bin" / "aisdlc"
 PROFILE = REPO_ROOT / ".aisdlc" / "aisdlc.toml"
-PREFLIGHT = REPO_ROOT / "workspace" / "sdlc" / "preflight.sh"
+PREFLIGHT = REPO_ROOT / "framework" / "ai-sdlc" / "gates" / "preflight_run.sh"
 PROCESS = REPO_ROOT / ".github" / "workflows" / "sdlc-process.yml"
 BASELINES = (
     "backend-api/src/test/resources/architecture/hexagon-baseline.txt",
@@ -91,8 +91,8 @@ class WiringTest(unittest.TestCase):
             text=True,
         ).split()
         self.assertEqual("160000", recorded[0])
-        # main tip that reports 2.0.0 and includes ai_sdlc#25. No git tag exists for it.
-        expected = "a6d224aa8ae85996a57d5f18defaca912873fe1b"
+        # main tip that reports 2.0.0 and includes ai_sdlc#26. No git tag exists for it.
+        expected = "99aa834f1b047b8a1a51aa5ae42a1d542ec31f52"
         self.assertEqual(expected, recorded[1])
         checked_out = subprocess.check_output(
             ["git", "rev-parse", "HEAD"],

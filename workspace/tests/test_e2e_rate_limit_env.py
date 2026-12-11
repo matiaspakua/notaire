@@ -11,7 +11,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DOCKER_COMPOSE = REPO_ROOT / "docker-compose.yml"
 DOCKER_COMPOSE_PROD = REPO_ROOT / "docker-compose.prod.yml"
 APPLICATION_PROPERTIES = REPO_ROOT / "backend-api" / "src" / "main" / "resources" / "application.properties"
-PREFLIGHT_SH = REPO_ROOT / "workspace" / "sdlc" / "preflight.sh"
+PREFLIGHT_SH = REPO_ROOT / "framework" / "ai-sdlc" / "gates" / "preflight_run.sh"
 
 
 class E2ERateLimitEnvTest(unittest.TestCase):
@@ -93,7 +93,7 @@ class E2ERateLimitEnvTest(unittest.TestCase):
         # Look for the export before the start.sh call
         before_start = self.preflight[:start_pos]
         export_match = re.search(
-            r"export\s+NOTAIRE_API_RATE_LIMIT_MAX=(\d+)",
+            r"export\s+AISDLC_API_RATE_LIMIT_MAX=(\d+)",
             before_start,
         )
         self.assertIsNotNone(

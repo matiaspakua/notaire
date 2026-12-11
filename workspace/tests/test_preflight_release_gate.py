@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PREFLIGHT = ROOT / "workspace" / "sdlc" / "preflight.sh"
+PREFLIGHT = ROOT / "framework" / "ai-sdlc" / "gates" / "preflight_run.sh"
 HOOK = ROOT / ".githooks" / "pre-push"
 RELEASE = ROOT / "docs" / "300-development" / "RELEASE.md"
 
@@ -26,7 +26,7 @@ class PreflightReleaseGateTest(unittest.TestCase):
     def test_preflight_names_the_release_gate(self):
         text = PREFLIGHT.read_text(encoding="utf-8")
         self.assertIn("pull-request gate passed", text)
-        self.assertIn("before a release: bash workspace/sdlc/preflight.sh --all", text)
+        self.assertIn("before a release: bash %s/preflight.sh --all", text)
         self.assertNotIn("not sufficient to open a pull request", text)
 
     def test_the_release_guide_requires_the_complete_preflight(self):
