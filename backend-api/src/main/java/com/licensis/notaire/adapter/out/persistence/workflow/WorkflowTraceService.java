@@ -15,10 +15,8 @@ import com.licensis.notaire.business.ProcedureType;
 import com.licensis.notaire.business.Procedure;
 import com.licensis.notaire.business.Testimony;
 import com.licensis.notaire.business.TestimonyMovement;
-import com.licensis.notaire.business.WorkflowTransition;
 import com.licensis.notaire.repository.DeedManagementRepository;
 import com.licensis.notaire.repository.HistoryRepository;
-import com.licensis.notaire.repository.WorkflowTransitionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

@@ -15,7 +15,7 @@ import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowDefinitionR
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowNodeCatalogPersistenceAdapter;
 import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowNodeRepository;
 import com.licensis.notaire.domain.workflow.WorkflowNodeInUseException;
-import com.licensis.notaire.repository.WorkflowTransitionRepository;
+import com.licensis.notaire.adapter.out.persistence.workflow.WorkflowTransitionRepository;
 
 /**
  * A workflow node that a transition still uses cannot be deleted (issue #2348, ADR-037).

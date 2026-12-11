@@ -11,7 +11,6 @@ import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 import com.licensis.notaire.domain.workflow.WorkflowNodeKind;
 import com.licensis.notaire.domain.workflow.WorkflowNodeNotFoundException;
 import com.licensis.notaire.adapter.out.persistence.management.ManagementStatusRepository;
-import com.licensis.notaire.repository.WorkflowTransitionRepository;
 
 /**
  * Maps the workflow-node row to the pure domain type (issue #1729, ADR-037).
