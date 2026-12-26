@@ -23,15 +23,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class PatchedDependencyFloorTest {
 
     @Test
-    @DisplayName("Embedded Tomcat is patched for CVE-2026-65182, CVE-2026-65905 and CVE-2026-68525")
+    @DisplayName("Embedded Tomcat is patched for CVE-2026-65182, CVE-2026-65905, CVE-2026-68525 and CVE-2026-118028")
     void tomcatIsPatched() {
-        assertPatched("tomcat-embed-core", ServerInfo.getServerNumber(), Map.of("11.0", 25));
+        assertPatched("tomcat-embed-core", ServerInfo.getServerNumber(), Map.of("11.0", 29));
     }
 
     @Test
     @DisplayName("Jackson 2 databind/core are patched for CVE-2026-68497, -89407, -89425, -91776, -91777")
     void jackson2IsPatched() {
-        Map<String, Integer> floors = Map.of("2.21", 7, "2.22", 3);
+        Map<String, Integer> floors = Map.of("2.21", 9, "2.22", 3);
         assertPatched("jackson-databind 2", com.fasterxml.jackson.databind.cfg.PackageVersion.VERSION.toString(),
                 floors);
         assertPatched("jackson-core 2", com.fasterxml.jackson.core.json.PackageVersion.VERSION.toString(), floors);
@@ -40,7 +40,7 @@ class PatchedDependencyFloorTest {
     @Test
     @DisplayName("Jackson 3 databind/core are patched for CVE-2026-68497, -89407, -89425, -91776, -91777")
     void jackson3IsPatched() {
-        Map<String, Integer> floors = Map.of("3.1", 7, "3.2", 3);
+        Map<String, Integer> floors = Map.of("3.1", 9, "3.2", 3);
         assertPatched("jackson-databind 3", tools.jackson.databind.cfg.PackageVersion.VERSION.toString(), floors);
         assertPatched("jackson-core 3", tools.jackson.core.json.PackageVersion.VERSION.toString(), floors);
     }

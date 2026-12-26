@@ -50,6 +50,43 @@ class SkipRulesTest(unittest.TestCase):
         self.assertEqual(kept["mode"], "default")
 
 
+class RecordUnwritableCommonDirTest(unittest.TestCase):
+    def test_record_on_unwritable_common_dir_says_pass_not_recorded(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        repo = Path(tmp.name)
+        subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+        subprocess.run(["git", "config", "user.email", "t@example.com"], cwd=repo, check=True)
+        subprocess.run(["git", "config", "user.name", "t"], cwd=repo, check=True)
+        (repo / "backend-api").mkdir()
+        (repo / "backend-api" / "App.java").write_text("class A {}\n", encoding="utf-8")
+        (repo / "workspace" / "sdlc").mkdir(parents=True)
+        (repo / "workspace" / "sdlc" / "preflight.sh").write_text("echo ok\n", encoding="utf-8")
+        subprocess.run(["git", "add", "."], cwd=repo, check=True)
+        subprocess.run(["git", "commit", "-q", "-m", "init"], cwd=repo, check=True)
+        git_dir = repo / ".git"
+        git_dir.chmod(0o555)
+        self.addCleanup(git_dir.chmod, 0o755)
+        result = subprocess.run(
+            [
+                "python3",
+                str(SCRIPT),
+                "record",
+                "--mode",
+                "default",
+                "--groups",
+                "backend",
+                "--repo",
+                str(repo),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn("pass not recorded", (result.stdout + result.stderr).lower())
+
+
 class DigestTest(unittest.TestCase):
     def setUp(self):
         self.mod = load()

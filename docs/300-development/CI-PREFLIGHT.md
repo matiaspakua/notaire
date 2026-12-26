@@ -63,6 +63,36 @@ git push                     # ❌ "Code Lint" fails in CI
 
 That happened on PR #721. `workspace/sdlc/preflight.sh` is now the run of those gates before a pull request.
 
+## Preparation command
+
+Before a closed-in run, fetch the scanners, the Trivy vulnerability DB and Java DB,
+the Maven plugins and dependencies, and the npm packages the gate needs:
+
+```bash
+bash workspace/sdlc/prepare-gate.sh
+```
+
+That command calls `security/tools/ensure_local_tools.sh` and
+`security/tools/ensure_local_tools.sh --db`. It writes the Trivy cache under
+`security/.tools/trivy-cache`. A later gate run reads only that prepared data.
+
+## Running closed in
+
+A closed-in run has no network and may write only in the checkout and in `TMPDIR`.
+After the preparation command:
+
+```bash
+TMPDIR="$TMPDIR" bash workspace/sdlc/prepare-gate.sh   # already done, with network
+bash workspace/sdlc/preflight.sh
+```
+
+Maven then runs with `-o`. A missing plugin, scanner or vulnerability DB fails the
+gate and names `workspace/sdlc/prepare-gate.sh`. Checks that need GitHub are listed
+as not checked (GitHub not reachable); they are never counted as passed. From a git
+worktree the pass record may be unwritable; the gate still passes and prints that
+the pass was not recorded. Temporary files go in `TMPDIR`, or in the system's own
+temp folder when `TMPDIR` is unset.
+
 ## Usage
 
 Install once per clone:

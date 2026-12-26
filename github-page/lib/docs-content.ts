@@ -8,13 +8,13 @@ export const SATELLITES = [
   {
     name: "infrastructure",
     url: "https://github.com/matiaspakua/infrastructure",
-    pin: "infra-v1.1.0",
+    pin: "infra-v1.1.1",
     how: "git submodule at infra/",
   },
   {
     name: "notaire-security",
     url: "https://github.com/matiaspakua/notaire-security",
-    pin: "security-v1.0.3",
+    pin: "security-v1.0.5",
     how: "git submodule at security/",
   },
   {
@@ -94,7 +94,7 @@ export const MODULES = [
   {
     name: "infra",
     fleet: "infrastructure",
-    responsibility: "Submodule of matiaspakua/infrastructure @ infra-v1.1.0 — observability, Kustomize, k6",
+    responsibility: "Submodule of matiaspakua/infrastructure @ infra-v1.1.1 — observability, Kustomize, k6",
     verify: "bash infra/verify.sh",
   },
   {
@@ -106,7 +106,7 @@ export const MODULES = [
   {
     name: "security",
     fleet: "security",
-    responsibility: "Submodule of matiaspakua/notaire-security @ security-v1.0.3 — gates, policy, program docs",
+    responsibility: "Submodule of matiaspakua/notaire-security @ security-v1.0.5 — gates, policy, program docs",
     verify: "bash security/verify.sh",
   },
   {

@@ -10,12 +10,12 @@ The backend runtime classpath SHALL use releases at or above the fixed version o
 #### Scenario: Patched Tomcat
 
 - **WHEN** the backend classpath is resolved
-- **THEN** tomcat-embed-core reports 11.0.25 or later on the 11.0 line
+- **THEN** tomcat-embed-core reports 11.0.29 or later on the 11.0 line
 
 #### Scenario: Patched Jackson
 
 - **WHEN** the backend classpath is resolved
-- **THEN** jackson-core and jackson-databind report at least 2.21.7 (2.21 line) or 2.22.3 (2.22 line), and 3.1.7 (3.1 line) or 3.2.3 (3.2 line)
+- **THEN** jackson-core and jackson-databind report at least 2.21.9 (2.21 line) or 2.22.3 (2.22 line), and 3.1.9 (3.1 line) or 3.2.3 (3.2 line)
 
 ### Requirement: No known deserialization gadget
 

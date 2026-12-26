@@ -117,7 +117,7 @@ PY
 VIOLATIONS=()
 for f in "${FILES[@]}"; do
     if [ "$MODE" = "check" ]; then
-        before="$(mktemp)"; cp "$f" "$before"
+        before="$(mktemp "${TMPDIR:-/tmp}/spotless.XXXXXX")"; cp "$f" "$before"
         format_one "$f" || VIOLATIONS+=("$f")
         cp "$before" "$f"; rm -f "$before"       # check must not mutate
     else

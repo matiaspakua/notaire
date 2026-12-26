@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+* **gate:** the pull-request gate resolves Tomcat and Jackson from Spring Boot 4.2.1 (Tomcat 11.0.30, Jackson 2.21.9 and 3.1.9) and no longer pins Tomcat 11.0.26, which carries CVE-2026-118028. Closed in, the same gate reads prepared vulnerability data and writes temp files only in `TMPDIR` (Refs #2611)
+
 ### Changed
 
 * **persistence:** the procedure-type JPA entity and its Spring Data repository live in `adapter.out.persistence.procedure`. Inverse collections are not mapped. A type that templates or procedures still use cannot be deleted (ADR-037, Refs #2348)

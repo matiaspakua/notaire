@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Closed-in Maven wrapper (#2611): pass -o and name the preparation command.
+set -euo pipefail
+
+ADAPTER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REAL=""
+IFS=:
+for dir in $PATH; do
+  [ -n "$dir" ] || dir="."
+  resolved="$(cd "$dir" 2>/dev/null && pwd || true)"
+  [ "$resolved" = "$ADAPTER_DIR" ] && continue
+  if [ -x "$dir/mvn" ]; then
+    REAL="$dir/mvn"
+    break
+  fi
+done
+unset IFS
+if [ -z "$REAL" ]; then
+  echo "mvn is not on PATH; run bash workspace/sdlc/prepare-gate.sh" >&2
+  exit 127
+fi
+
+extra=()
+if [ "${NOTAIRE_MAVEN_OFFLINE:-0}" = "1" ]; then
+  extra+=(-o)
+fi
+if [ -n "${NOTAIRE_MAVEN_REPO:-}" ]; then
+  extra+=("-Dmaven.repo.local=${NOTAIRE_MAVEN_REPO}")
+fi
+
+set +e
+"$REAL" "${extra[@]}" "$@"
+status=$?
+set -e
+if [ "$status" -ne 0 ] && [ "${NOTAIRE_MAVEN_OFFLINE:-0}" = "1" ]; then
+  echo "Maven failed offline; a plugin or artifact may be missing. Run: bash workspace/sdlc/prepare-gate.sh" >&2
+fi
+exit "$status"

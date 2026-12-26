@@ -205,11 +205,11 @@ plan, failing tests first, gates and evidence:
   [`draclab/ai_sdlc`](https://github.com/draclab/ai_sdlc) pinned to `main` `6e79d71a85b34f86da8538df153b8567e7502737` (kit 2.0.0; includes #29; this commit has no git tag)
   (adopter profile stays in [`.aisdlc/aisdlc.toml`](.aisdlc/aisdlc.toml)).
 - **Infrastructure** — git submodule [`infra/`](infra/README.md) →
-  [`matiaspakua/infrastructure`](https://github.com/matiaspakua/infrastructure) @ `infra-v1.1.0`;
+  [`matiaspakua/infrastructure`](https://github.com/matiaspakua/infrastructure) @ `infra-v1.1.1`;
   Notaire publishes [`ops/system.yaml`](ops/system.yaml) and runtime metrics/logs/traces
-  ([system contract](https://github.com/matiaspakua/infrastructure/blob/infra-v1.1.0/docs/SYSTEM-CONTRACT.md)).
+  ([system contract](https://github.com/matiaspakua/infrastructure/blob/infra-v1.1.1/docs/SYSTEM-CONTRACT.md)).
 - **Security fleet** — git submodule [`security/`](security/README.md) →
-  [`matiaspakua/notaire-security`](https://github.com/matiaspakua/notaire-security) @ `security-v1.0.4`;
+  [`matiaspakua/notaire-security`](https://github.com/matiaspakua/notaire-security) @ `security-v1.0.5`;
   threat models stay under [`docs/200-architecture/206-security/`](docs/200-architecture/206-security/).
 - **QA fleet** — [`matiaspakua/notaire-testing`](https://github.com/matiaspakua/notaire-testing) @
   `testing-v1.1.0` (`769896822a658bd5d87a8b0b91054977ca617a6c`) via pinned reusable workflows (`testing/README.md` stub); Bruno/pg-integration stay here.
