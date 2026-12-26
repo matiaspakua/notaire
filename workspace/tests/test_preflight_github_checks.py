@@ -7,6 +7,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -70,6 +71,10 @@ def _section(summary: str, heading: str) -> str:
 class PreflightGithubChecksTest(unittest.TestCase):
     def test_github_check_is_skipped_not_passed_without_gh(self):
         env = _github_unavailable_env()
+        # A temp folder of its own: Linux sets no TMPDIR, and a gate running beside this test keeps its marker in the shared one.
+        own = tempfile.TemporaryDirectory()
+        self.addCleanup(own.cleanup)
+        env["TMPDIR"] = own.name
         board = subprocess.run(
             [sys.executable, str(BOARD), "--scope", "pr"],
             capture_output=True,
@@ -119,11 +124,7 @@ class PreflightGithubChecksTest(unittest.TestCase):
 
         available = dict(env)
         available["NOTAIRE_GITHUB_UNAVAILABLE"] = "0"
-        tmp = available.get("TMPDIR")
-        if tmp:
-            marker = Path(tmp) / "notaire-github-not-checked"
-            if marker.is_file():
-                marker.unlink()
+        (Path(own.name) / "notaire-github-not-checked").unlink()
         passed_through = subprocess.run(
             [sys.executable, str(REWRITE)],
             input="✓ board Status/label coherence (0s)\n================ PREFLIGHT SUMMARY ================\npassed:  1\n\nPREFLIGHT PASSED\n",
