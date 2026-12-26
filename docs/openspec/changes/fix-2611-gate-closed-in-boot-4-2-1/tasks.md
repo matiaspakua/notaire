@@ -19,7 +19,7 @@
 - [ ] 4.2 notaire-security: Semgrep and Trivy closed in, preparation of the vulnerability data
 - [ ] 4.3 notaire: Boot 4.2.1, overrides removed, floors raised, surefire argLine
 - [ ] 4.4 notaire: `bin/mktemp` adapter, shims, `prepare-gate.sh`, pass record, GitHub checks not checked
-- [ ] 4.5 notaire: `infra` and `security` pointers to the satellite commits
+- [ ] 4.5 notaire: copy the changed satellite files into `infra/` and `security/` (not recorded); the pointers move in a person's follow-up commit
 
 ## 5. Actualizar tests existentes
 
@@ -35,7 +35,7 @@
 
 ## 8. Gate 3 — Actualizar documentación permanente
 
-- [ ] 8.1 CI-PREFLIGHT.md, MULTI-TEAM-CONTRACT.md, AGENTS.md pins, CHANGELOG Security entry
+- [ ] 8.1 CI-PREFLIGHT.md, CHANGELOG Security entry (MULTI-TEAM-CONTRACT.md and AGENTS.md pins move in the follow-up commit)
 
 ## 9. Commits atómicos
 

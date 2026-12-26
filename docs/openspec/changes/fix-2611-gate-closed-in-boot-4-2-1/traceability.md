@@ -43,8 +43,8 @@ Issue → Specification → Tasks → Commits → PR → Merge → Release
 | Document | Updated | Commit |
 |----------|---------|--------|
 | `docs/300-development/CI-PREFLIGHT.md` | planned | — |
-| `docs/300-development/MULTI-TEAM-CONTRACT.md` | planned | — |
-| `AGENTS.md` | planned | — |
+| `docs/300-development/MULTI-TEAM-CONTRACT.md` | planned (follow-up pointer commit) | — |
+| `AGENTS.md` | planned (follow-up pointer commit) | — |
 | `CHANGELOG.md` | planned | — |
 
 ## Gate log

@@ -71,9 +71,15 @@ the checkout and the given `TMPDIR`). Two causes, both seen in the Plan stage:
   record`, which returns 0 on a refused write).
 - A check that needs GitHub (`gh`) is listed under `skipped` as `not checked (GitHub not
   reachable)`, never under `passed`.
-- Docs: `CI-PREFLIGHT.md` gains "Preparation command" and "Running closed in"; the fleet
-  pins in `AGENTS.md` and `MULTI-TEAM-CONTRACT.md` match the new submodule SHAs; CHANGELOG
-  `### Security` entry for CVE-2026-118028 (no exploit detail — disclosure stays private).
+- Docs: `CI-PREFLIGHT.md` gains "Preparation command" and "Running closed in"; CHANGELOG
+  `### Security` entry for CVE-2026-118028 (no exploit detail — disclosure stays private). The
+  fleet pins in `AGENTS.md` and `MULTI-TEAM-CONTRACT.md` are **not** changed here: they move
+  with the pointers in the follow-up commit (delivery notes), so they equal the submodule SHAs
+  at every commit.
+- Copies, not recorded by git (Owner answer, revision 2): the build copies each file it changes in
+  infrastructure and notaire-security into `notaire/infra/` and `notaire/security/`, so Notaire's
+  gate and its closed-in scenarios run the new scripts in this line. The pointers stay at
+  `4122adb40c1b` / `f586a6dacb92` in this intent.
 
 Not changing: API, OpenAPI contract, DB/Flyway, screens, business behaviour, Factory Control
 containment, coverage floors (0.85 / 0.70), any suppression or allowlist.
@@ -143,19 +149,39 @@ their comment block in `pom.xml`. Report lines added/removed.
 ## Traceability
 
 NOTA-1 → scenarios 1–14 above → tests in the table → commits per repo in delivery order
-(infrastructure, notaire-security, then notaire with the pointer bumps and the Boot change) →
+(infrastructure, notaire-security, then notaire with the Boot change; the pointer bumps follow
+in a person's follow-up commit) →
 the PR on `matiaspakua/notaire` → release evidence: gate report (vuln-data date, checks not
 run), CHANGELOG `### Security`. Spec: `docs/openspec/specs/patched-dependencies/spec.md`.
 Related archive: `docs/openspec/changes/archive/2026-10-09-fix-1327-patch-tomcat-jackson-cves/`.
 
-Delivery notes (Owner answer, revision 1):
+Delivery notes (Owner answers, revisions 1 and 2; revision 2 replaces the in-build pointer move):
 - The infrastructure and notaire-security pull requests are merged **first**, and each with a
   **merge commit** — never squashed or rebased — so the branch commits Notaire's `infra` and
-  `security` pointers name stay reachable on their `main`.
-- In this intent Notaire's pointers name the commits of those branches. No tag is created.
-- The pins in `AGENTS.md` and `MULTI-TEAM-CONTRACT.md` are documented by commit SHA, with
-  `infra-v1.1.1` and `security-v1.0.5` named as the tags the Owner creates after merging.
-  `test_fleet_pins_match_submodules.py` compares SHAs only and must not need the tags to exist.
+  `security` pointers will name stay reachable on their `main`. No tag is created.
+- In this intent the build does **not** move the two pointers and does **not** edit the pins in
+  `AGENTS.md` / `MULTI-TEAM-CONTRACT.md`. It copies the files it changed in the two sibling
+  repositories into `notaire/infra/` and `notaire/security/` (git does not record the copies),
+  so the gate and the closed-in scenarios run the new scripts in this line.
+- Follow-up commit on the notaire branch `factory/NOTA-1`, made by a person once the two
+  sibling branches are pushed; pointers and documented pins move together. The build's delivery
+  notes give the exact commands with the real SHAs; their shape:
+  ```sh
+  INFRA=$(git -C infrastructure rev-parse factory/NOTA-1)
+  SEC=$(git -C notaire-security rev-parse factory/NOTA-1)
+  cd notaire
+  git update-index --cacheinfo "160000,$INFRA,infra"
+  git update-index --cacheinfo "160000,$SEC,security"
+  # AGENTS.md and docs/300-development/MULTI-TEAM-CONTRACT.md: infra-v1.1.0 (4122adb40c1b…) →
+  # infra-v1.1.1 ($INFRA), security-v1.0.4 (f586a6dacb92…) → security-v1.0.5 ($SEC);
+  # the tags are named as the ones the Owner creates after merging.
+  python3 workspace/sdlc/run_self_tests.py docs/tests
+  git add AGENTS.md docs/300-development/MULTI-TEAM-CONTRACT.md
+  git commit -m "chore(#2611): pin infra and security to the closed-in gate commits"
+  ```
+- `test_fleet_pins_match_submodules.py` compares SHAs only and must not need the tags to exist;
+  it holds before the follow-up (old pins, old pointers) and after it (new pins, new pointers).
+- The notaire pull request is merged only after the follow-up commit is on its branch.
 - Follow-up (not in this intent): file the upstream kit fix in `draclab/ai_sdlc` so
   `gates/preflight_run.sh`, `gates/fleet_token.sh` and `plugins/openspec/seed_change.sh`
   use a `"${TMPDIR:-/tmp}/…XXXXXX"` template; once a kit with the fix is pinned, the adapter
@@ -187,8 +213,12 @@ verdicts, the opposite of the intent; (b) bump the kit to 3.0.0 — breaking, re
 runner, out of scope; (c) vendor `preflight_run.sh` into Notaire — 659 lines of second copy
 (rule 2); (d) set `TMPDIR` differently or relax containment — out of scope.
 
-Delivery: infrastructure and notaire-security change first; Notaire's pointers name the
-commits of those branches in this intent (see the delivery notes under Traceability).
+Delivery: infrastructure and notaire-security change first; the build copies their changed
+files into `notaire/infra/` and `notaire/security/` (not recorded by git); a person moves the
+pointers and the documented pins together in one follow-up commit (delivery notes under
+Traceability). Not chosen: the factory writing the gitlinks into notaire's index at commit time
+(the Owner chose the follow-up, revision 2), and any exemption of the gate "No git repository
+inside the project" (the operator removed the two link files instead).
 
 ## Threats
 
@@ -200,6 +230,10 @@ commits of those branches in this intent (see the delivery notes under Traceabil
   (I-e), and is tested; `PATH` is set only inside the gate's shims.
 - A pointer to an unmerged branch commit could become unreachable if that PR is squashed or
   rebased: the delivery notes require merge commits, and the sibling PRs merge first.
+- The copies in `notaire/infra/` and `notaire/security/` are not recorded, so a gate verdict in
+  this line is about scripts the committed tree does not yet pin: the follow-up commit pins the
+  exact sibling commits the copies came from, and the notaire PR merges only after it (CI then
+  runs the pinned scripts). The copies are byte-for-byte the sibling files, never edited in place.
 - Skipping a GitHub-needing check could hide a failed check: it is listed as not checked,
   never as passed (I-a); CI still runs it on the pull request.
 - Maven `-o` could hide a dependency change: the preparation command resolves from the same
@@ -226,12 +260,19 @@ commits of those branches in this intent (see the delivery notes under Traceabil
 - `workspace/tests/**`
 - `docs/tests/**`
 - `docs/300-development/CI-PREFLIGHT.md`
-- `docs/300-development/MULTI-TEAM-CONTRACT.md`
-- `AGENTS.md`
 - `CHANGELOG.md`
 - `.gitignore`
-- `infra`
-- `security`
+- `infra/scripts/ensure-actuator-credentials.sh` (copy of the sibling file, not recorded)
+- `infra/scripts/ensure-mfa-encryption-key.sh` (copy, not recorded)
+- `infra/scripts/validate-manifests.sh` (copy, not recorded)
+- `infra/scripts/resilience-check.sh` (copy, not recorded)
+- `infra/tests/**` (copies, not recorded)
+- `infra/verify.sh` (copy, not recorded)
+- `security/run_gates.py` (copy, not recorded)
+- `security/tools/ensure_local_tools.sh` (copy, not recorded)
+- `security/tests/**` (copies, not recorded)
+- `security/verify.sh` (copy, not recorded)
+- `security/.gitignore` (copy, not recorded)
 - `infrastructure:scripts/ensure-actuator-credentials.sh`
 - `infrastructure:scripts/ensure-mfa-encryption-key.sh`
 - `infrastructure:scripts/validate-manifests.sh`
@@ -256,14 +297,11 @@ Notaire-owned adapter (`## Decision`); the delivery order is infrastructure and
 notaire-security first, pinned by commit SHA, merge commits only, no tags created
 (Traceability, delivery notes).
 
-Revision 2 (Plan correction): the gate "No git repository inside the project" refused
-`notaire/infra` and `notaire/security`. Each holds only the submodule gitlink file `.git` written by
-the factory's checkout; both are clean at the pinned SHAs, and the plan changed nothing in
-them. Containment refuses removing those files (`rm: … Operation not permitted`), so nothing was
-worked around.
-
-- [blocking] Who removes the two submodule gitlink files, or does the gate exempt submodules registered in `.gitmodules` at their index pin? Asked in `questions.json`.
-- [blocking] How is the move of Notaire's `infra`/`security` pointers to the sibling branch commits carried, when the factory runs no git into a nested repository? Default: the factory writes the gitlinks in notaire's index (`git update-index --cacheinfo 160000,<sha>,<path>`). Asked in `questions.json`.
+Answered (revision 2, by the Owner): the operator removed the two link files
+`notaire/infra/.git` and `notaire/security/.git` (both folders are plain folders at their pinned
+content; no exemption is planned). The pointer move is a person's follow-up commit; the build
+copies the changed sibling files into `notaire/infra/` and `notaire/security/` and leaves the
+pointers and the pins in `AGENTS.md` / `MULTI-TEAM-CONTRACT.md` as they are (delivery notes).
 - [not blocking] Who files the upstream kit fix for the bare `mktemp` calls in `draclab/ai_sdlc` (default: the Owner, after this intent merges); this intent does not touch the kit.
 - [not blocking] Floors for the Jackson 2.22 and 3.2 lines (now 2.22.3 / 3.2.3): default keep them, since the fixed releases on those lines are not known here.
 - [not blocking] What Boot 4.2.1 manages could not be checked offline; scenario 2's test is the proof. If 4.2.1 manages Tomcat < 11.0.29, the build stops and reports — no override is added back.

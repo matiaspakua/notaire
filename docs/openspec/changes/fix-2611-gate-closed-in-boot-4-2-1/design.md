@@ -34,4 +34,4 @@ Backend dependency change only; no migration. infrastructure and notaire-securit
 
 ## Rollback Strategy
 
-Revert the merge commit of notaire (pointers and Boot parent go back together); the satellite commits are harmless on their own.
+Revert the merge commit of notaire (the follow-up pointer commit and the Boot parent go back together); the satellite commits are harmless on their own.

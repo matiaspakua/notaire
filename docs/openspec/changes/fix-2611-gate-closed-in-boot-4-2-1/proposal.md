@@ -24,7 +24,7 @@ The pull-request gate fails on an unchanged `main`: `pom.xml` holds Tomcat at 11
 - Every gate temp file goes in `TMPDIR`; a Notaire-owned `workspace/sdlc/bin/mktemp` adapter is put first on `PATH` only inside the gate's shims, for the kit's bare `mktemp` calls.
 - Semgrep and Trivy read only prepared data; one preparation command, `bash workspace/sdlc/prepare-gate.sh` (reuses `security/tools/ensure_local_tools.sh`), fetches everything with network.
 - The gate passes when it cannot write its pass record and says so; a GitHub check is "not checked" closed in, never passed.
-- `infra` and `security` pointers move to the infrastructure and notaire-security commits of this intent.
+- The build copies the files it changes in infrastructure and notaire-security into `infra/` and `security/` (not recorded by git); the `infra` and `security` pointers and the fleet pins in `AGENTS.md` and `MULTI-TEAM-CONTRACT.md` move together in a person's follow-up commit.
 
 ## Reglas de negocio
 
@@ -53,9 +53,9 @@ The pull-request gate fails on an unchanged `main`: `pom.xml` holds Tomcat at 11
 | root `pom.xml` | yes | Boot parent 4.2.1, three overrides removed |
 | `backend-api` | yes | surefire `argLine`, floor test, `tools/spotless-fallback.sh` temp file |
 | `workspace/sdlc` | yes | shims, `bin/mktemp`, `prepare-gate.sh`, pass record |
-| `infra`, `security` | yes | submodule pointers |
+| `infra`, `security` | copies only | changed sibling files copied in, not recorded; pointers move in a follow-up commit |
 | `frontend` | no | |
-| `docs` | yes | CI-PREFLIGHT, MULTI-TEAM-CONTRACT, AGENTS pins, CHANGELOG |
+| `docs` | yes | CI-PREFLIGHT, CHANGELOG (pins move in the follow-up commit) |
 
 ### Surface area
 
@@ -72,6 +72,6 @@ No product architecture change; no LikeC4 change. The gate's own scripts change,
 | Permanent document | What must change |
 |--------------------|------------------|
 | `docs/300-development/CI-PREFLIGHT.md` | Preparation command; running closed in |
-| `docs/300-development/MULTI-TEAM-CONTRACT.md` | fleet pins (SHA) |
-| `AGENTS.md` | fleet pins (SHA) |
+| `docs/300-development/MULTI-TEAM-CONTRACT.md` | fleet pins (SHA), in the follow-up commit with the pointers |
+| `AGENTS.md` | fleet pins (SHA), in the follow-up commit with the pointers |
 | `CHANGELOG.md` | Security entry |
