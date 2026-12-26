@@ -28,7 +28,7 @@ elif [ -d "$REPO_ROOT/../.factory/cache/m2" ]; then
   export NOTAIRE_MAVEN_REPO="$(cd "$REPO_ROOT/../.factory/cache/m2" && pwd)"
 fi
 if [ "${NOTAIRE_MAVEN_OFFLINE:-}" != "0" ]; then
-  if [ "${NOTAIRE_MAVEN_OFFLINE:-}" = "1" ] || ! curl -sf --max-time 2 -o /dev/null https://repo.maven.apache.org/maven2/; then
+  if [ "${NOTAIRE_MAVEN_OFFLINE:-}" = "1" ] || ! curl -sf --max-time 5 -o /dev/null https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-starter-parent/4.2.1/spring-boot-starter-parent-4.2.1.pom; then
     export NOTAIRE_MAVEN_OFFLINE=1
     export MAVEN_ARGS="${MAVEN_ARGS:+$MAVEN_ARGS }-o"
   fi

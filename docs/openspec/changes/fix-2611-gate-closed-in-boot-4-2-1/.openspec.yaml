@@ -1,2 +1,4 @@
 schema: notaire-sdlc
 created: 2026-12-26
+# Sibling PRs and the pointer follow-up continue this change after this PR.
+multi_pr: true

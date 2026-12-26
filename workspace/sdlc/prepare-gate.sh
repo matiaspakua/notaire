@@ -22,6 +22,9 @@ mkdir -p "$MAVEN_REPO"
 mvn -q -Dmaven.repo.local="$MAVEN_REPO" -DskipTests dependency:go-offline
 mvn -q -Dmaven.repo.local="$MAVEN_REPO" -DskipTests -pl backend-api dependency:resolve dependency:resolve-plugins
 mvn -q -Dmaven.repo.local="$MAVEN_REPO" -DskipTests -pl backend-api dependency:properties
+# spring-boot-maven-plugin:repackage needs buildpack-platform and loader-tools,
+# which go-offline / resolve-plugins do not fetch.
+mvn -q -Dmaven.repo.local="$MAVEN_REPO" -DskipTests -pl backend-api package
 
 if [ -f frontend/package-lock.json ]; then
   (cd frontend && npm ci --ignore-scripts)
