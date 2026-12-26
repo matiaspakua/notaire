@@ -28,6 +28,11 @@ for _name, _value in vars(_mod).items():
 
 
 def main(argv=None):
+    # Kit main() looks up GitHub / load_issues / snapshot paths on the kit module.
+    # Rebind from this shim so a caller that patches the public names is honoured,
+    # including when `gh auth token` is unavailable.
+    _mod.GitHub = GitHub
+    _mod.load_issues = load_issues
     _mod.SNAPSHOT = SNAPSHOT
     _mod.PAGE_SNAPSHOT = PAGE_SNAPSHOT
     if argv is None:

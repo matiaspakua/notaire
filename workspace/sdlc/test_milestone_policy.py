@@ -663,6 +663,35 @@ class SnapshotOnlyTests(unittest.TestCase):
             self.assertEqual(docs.read_text(), page.read_text())
         self.assertEqual([], gh.posts)
 
+    def test_snapshot_mode_writes_files_when_gh_auth_token_is_unavailable(self):
+        """Closed in, `gh auth token` fails. --snapshot must still use the mocked GitHub."""
+        import subprocess
+        import tempfile
+        from unittest import mock
+
+        import apply_milestone_policy as amp
+
+        gh = FakeGitHub()
+        for number, title in enumerate(WANTED, start=1):
+            gh.milestones[title] = {"number": number, "title": title, "open_issues": 0, "closed_issues": 0,
+                                    "description": MILESTONE_DESCRIPTION.get(title), "due_on": MILESTONE_DUE.get(title),
+                                    "state": "open"}
+
+        def no_gh_token(cmd, *args, **kwargs):
+            raise subprocess.CalledProcessError(1, cmd)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            docs, page = Path(tmp) / "docs.json", Path(tmp) / "page.json"
+            with mock.patch.object(amp, "GitHub", return_value=gh), \
+                    mock.patch.object(amp, "load_issues", return_value=[]), \
+                    mock.patch.object(amp, "SNAPSHOT", docs), mock.patch.object(amp, "PAGE_SNAPSHOT", page), \
+                    mock.patch.object(sys, "argv", ["apply_milestone_policy.py", "--snapshot"]), \
+                    mock.patch("subprocess.check_output", side_effect=no_gh_token):
+                self.assertEqual(0, amp.main())
+            self.assertTrue(docs.is_file())
+            self.assertEqual(docs.read_text(), page.read_text())
+        self.assertEqual([], gh.posts)
+
 
 if __name__ == "__main__":
     unittest.main()

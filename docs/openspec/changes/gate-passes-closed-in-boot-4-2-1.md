@@ -256,6 +256,9 @@ inside the project" (the operator removed the two link files instead).
 - `workspace/sdlc/fleet-token.sh`
 - `workspace/sdlc/seed-openspec-change.sh`
 - `workspace/sdlc/bin/mktemp`
+- `workspace/sdlc/bin/mvn`
+- `workspace/sdlc/apply_milestone_policy.py`
+- `workspace/sdlc/test_milestone_policy.py`
 - `workspace/sdlc/preflight_group_cache.py`
 - `workspace/tests/**`
 - `docs/tests/**`
