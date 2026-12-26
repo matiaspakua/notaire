@@ -256,6 +256,14 @@ Notaire-owned adapter (`## Decision`); the delivery order is infrastructure and
 notaire-security first, pinned by commit SHA, merge commits only, no tags created
 (Traceability, delivery notes).
 
+Revision 2 (Plan correction): the gate "No git repository inside the project" refused
+`notaire/infra` and `notaire/security`. Each holds only the submodule gitlink file `.git` written by
+the factory's checkout; both are clean at the pinned SHAs, and the plan changed nothing in
+them. Containment refuses removing those files (`rm: … Operation not permitted`), so nothing was
+worked around.
+
+- [blocking] Who removes the two submodule gitlink files, or does the gate exempt submodules registered in `.gitmodules` at their index pin? Asked in `questions.json`.
+- [blocking] How is the move of Notaire's `infra`/`security` pointers to the sibling branch commits carried, when the factory runs no git into a nested repository? Default: the factory writes the gitlinks in notaire's index (`git update-index --cacheinfo 160000,<sha>,<path>`). Asked in `questions.json`.
 - [not blocking] Who files the upstream kit fix for the bare `mktemp` calls in `draclab/ai_sdlc` (default: the Owner, after this intent merges); this intent does not touch the kit.
 - [not blocking] Floors for the Jackson 2.22 and 3.2 lines (now 2.22.3 / 3.2.3): default keep them, since the fixed releases on those lines are not known here.
 - [not blocking] What Boot 4.2.1 manages could not be checked offline; scenario 2's test is the proof. If 4.2.1 manages Tomcat < 11.0.29, the build stops and reports — no override is added back.
