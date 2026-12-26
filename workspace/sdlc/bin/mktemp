@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Notaire-owned mktemp adapter (#2611). Adds a ${TMPDIR:-/tmp} template only when
+# the caller gave none, so kit bare mktemp honours TMPDIR on macOS. Every call
+# that already names a template is passed unchanged to the system mktemp.
+set -euo pipefail
+
+ADAPTER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REAL=""
+IFS=:
+for dir in $PATH; do
+  [ -n "$dir" ] || dir="."
+  resolved="$(cd "$dir" 2>/dev/null && pwd || true)"
+  [ "$resolved" = "$ADAPTER_DIR" ] && continue
+  if [ -x "$dir/mktemp" ]; then
+    REAL="$dir/mktemp"
+    break
+  fi
+done
+unset IFS
+if [ -z "$REAL" ]; then
+  if [ -x /usr/bin/mktemp ]; then
+    REAL=/usr/bin/mktemp
+  else
+    echo "mktemp adapter: system mktemp not found" >&2
+    exit 127
+  fi
+fi
+
+has_template=0
+directory=0
+prefix="tmp"
+take_prefix=0
+for arg in "$@"; do
+  if [ "$take_prefix" -eq 1 ]; then
+    prefix="$arg"
+    take_prefix=0
+    continue
+  fi
+  case "$arg" in
+    -t) take_prefix=1 ;;
+    -d|--directory) directory=1 ;;
+    --) ;;
+    -*) ;;
+    *) has_template=1 ;;
+  esac
+done
+
+if [ "$has_template" -eq 1 ]; then
+  exec "$REAL" "$@"
+fi
+
+template="${TMPDIR:-/tmp}/${prefix}.XXXXXXXX"
+if [ "$directory" -eq 1 ]; then
+  exec "$REAL" -d "$template"
+fi
+exec "$REAL" "$template"

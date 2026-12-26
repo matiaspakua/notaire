@@ -73,10 +73,15 @@ def load_cache(repo: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def save_cache(repo: Path, cache: dict) -> None:
+def save_cache(repo: Path, cache: dict) -> bool:
     path = cache_path(repo)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(cache, sort_keys=True) + "\n", encoding="utf-8")
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(cache, sort_keys=True) + "\n", encoding="utf-8")
+    except OSError:
+        print(f"pass not recorded: {path} is not writable")
+        return False
+    return True
 
 
 def group_names(requested: str) -> list[str]:
