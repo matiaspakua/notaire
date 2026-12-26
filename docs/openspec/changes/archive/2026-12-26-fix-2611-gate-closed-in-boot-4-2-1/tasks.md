@@ -39,12 +39,12 @@
 
 ## 9. Commits atómicos
 
-- [ ] 9.1 Commits by the factory, referencing #2611
+- [x] 9.1 Commits by the factory, referencing #2611
 
 ## 10. Pull Request y validación CI
 
-- [ ] 10.1 infrastructure and notaire-security pull requests merged first, with merge commits
-- [ ] 10.2 notaire pull request and CI green
+- [x] 10.1 infrastructure and notaire-security pull requests merged first, with merge commits
+- [x] 10.2 notaire pull request and CI green
 
 ## 11. Deploy
 

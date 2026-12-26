@@ -1,9 +1,9 @@
 # Gate passes on a clean main and gives the same verdict closed in; Spring Boot 4.2.1 (#2611)
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md). This proposal documents
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only this change**; permanent documentation remains the single source of truth.
 > The full plan (scenarios, tests, write set, decision, threats) is the change record
-> [`../gate-passes-closed-in-boot-4-2-1.md`](../gate-passes-closed-in-boot-4-2-1.md) (factory intent NOTA-1).
+> [`../gate-passes-closed-in-boot-4-2-1.md`](../../gate-passes-closed-in-boot-4-2-1.md) (factory intent NOTA-1).
 
 | Field | Value |
 |-------|-------|
