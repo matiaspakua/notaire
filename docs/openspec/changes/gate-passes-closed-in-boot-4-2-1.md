@@ -1,6 +1,10 @@
 # Pull-request gate passes on clean main and gives the same verdict closed in (Boot 4.2.1)
 
-Issue: NOTA-1
+Issue: #2611 (factory intent NOTA-1)
+
+Sibling records (same intent, delivered first): `infrastructure:.aisdlc/changes/gate-closed-in-tmpdir.md`,
+`notaire-security:.aisdlc/changes/gate-closed-in-prepared-data.md`. OpenSpec Gate 1 change:
+`docs/openspec/changes/fix-2611-gate-closed-in-boot-4-2-1/`.
 
 ## Why
 
@@ -42,7 +46,8 @@ the checkout and the given `TMPDIR`). Two causes, both seen in the Plan stage:
 - Every temp file a gate script makes goes in `TMPDIR` (or the system's own temp dir when
   `TMPDIR` is unset): explicit `"${TMPDIR:-/tmp}/<name>.XXXXXX"` templates in Notaire,
   infrastructure (incl. the actuator credential helper) and notaire-security scripts; the
-  kit-owned bare `mktemp` calls are handled by the route in `## Decision`.
+  kit-owned bare `mktemp` calls go through the Notaire-owned adapter `workspace/sdlc/bin/mktemp`
+  (see `## Decision`), with its own self-test.
 - A new self-test fails when a gate script makes a temp file that ignores `TMPDIR`
   (static: bare `mktemp`/`mktemp -t`/`mktemp -d` without a `TMPDIR` template, `tempfile`
   without `dir=`, hard-coded `/tmp/…`; dynamic: run the touched helpers with `TMPDIR` set to a
@@ -55,8 +60,9 @@ the checkout and the given `TMPDIR`). Two causes, both seen in the Plan stage:
   network, so both give the same verdict by construction); the report gives the DB's
   `UpdatedAt` date. A missing scanner, DB or Java DB fails the case and names it and the
   preparation command.
-- One preparation command, `bash security/tools/ensure_local_tools.sh` (extended), fetches
-  Semgrep, Trivy, the Trivy DB and Java DB, the Maven plugins and dependencies
+- One preparation command, `bash workspace/sdlc/prepare-gate.sh` (new), fetches Semgrep,
+  Trivy, the Trivy DB and Java DB (by calling `security/tools/ensure_local_tools.sh --db`, so
+  the scanner setup is not copied), the Maven plugins and dependencies
   (`dependency:go-offline` + surefire/jacoco providers), and the npm packages the gate needs.
   The closed-in run passes Maven `-o`; a missing plugin/artifact fails naming it and the
   command.
@@ -100,16 +106,16 @@ Long checks (backend suite, gate run, e2e) run in the factory's gates, not by ag
 | Scenario 2 | `backend-api/.../security/PatchedDependencyFloorTest` (floors 11.0→29, 2.21→9, 3.1→9); `workspace/tests/test_pom_has_no_boot_managed_overrides.py` (new: parent is 4.2.1, the three properties absent) |
 | Scenario 3 | `workspace/tests/test_no_new_suppressions.py` (new: diff vs merge-base adds no ignore file/entry, no `@Disabled`, no lower `<minimum>`) |
 | Scenario 4 | Backend suite + JaCoCo check in the gate; existing OpenAPI contract diff step of the gate (`OPENAPI_BASE` compare) shows no change |
-| Scenario 5 | Closed-in gate run (factory); `workspace/tests/test_gate_scripts_honour_tmpdir.py` (new, rule 3: `test_bare_mktemp_ignores_tmpdir_on_macos`) |
+| Scenario 5 | Closed-in gate run (factory); `workspace/tests/test_gate_scripts_honour_tmpdir.py` (new, rule 3: `test_bare_mktemp_ignores_tmpdir_on_macos`); `workspace/tests/test_mktemp_adapter.py` (new: every form the gate uses — no argument, `-d`, `-t prefix`, an explicit template — lands under `TMPDIR`; an explicit template passes unchanged) |
 | Scenario 6 | `workspace/tests/test_gate_scripts_honour_tmpdir.py::test_helpers_write_only_in_tmpdir` (dynamic run of touched helpers); `security/tests/test_semgrep_closed_in.py` (new: env points settings/log/cache into `TMPDIR`, version check off) |
 | Scenario 7 | `backend-api/.../unit/ReportServicePaymentReceiptTest` and the `*ReportIntegrationTest` PDF tests, Mockito-based unit tests, under surefire argLine; `workspace/tests/test_surefire_closed_in_args.py` (new: headless + mockito `-javaagent` + `@{argLine}` present) |
 | Scenario 8 | `workspace/tests/test_preflight_group_cache.py::test_record_on_unwritable_common_dir_says_pass_not_recorded` (new, rule 3) |
-| Scenario 9 | `security/tests/test_security_cases.py`: `test_planted_semgrep_finding_fails_sast_offline`, `test_planted_secret_fails`, `test_tomcat_11_0_26_fails_sca_with_prepared_db` (new, planted `pom.xml` fixture under `security/fixtures/`); planted failing test → backend step fails (gate) |
+| Scenario 9 | `security/tests/test_security_cases.py`: `test_planted_semgrep_finding_fails_sast_offline`, `test_planted_secret_fails`, `test_tomcat_11_0_26_fails_sca_with_prepared_db` (new; planted inputs are built in a `TMPDIR` tree by the test, so no vulnerable `pom.xml` or secret is committed); planted failing test → backend step fails (gate) |
 | Scenario 10 | `security/tests/test_security_cases.py::test_missing_trivy_db_names_it_and_prep_command`, `::test_missing_scanner_names_prep_command` (new); `workspace/tests/test_preflight_offline_maven.py::test_missing_plugin_names_prep_command` (new) |
 | Scenario 11 | `workspace/tests/test_preflight_github_checks.py::test_github_check_is_skipped_not_passed_without_gh` (new: PATH without `gh`, summary lists it under `skipped`) |
 | Scenario 12 | `workspace/tests/test_gate_scripts_honour_tmpdir.py::test_two_runs_with_own_tmpdir_do_not_share_files` (new: two helper runs in parallel, disjoint temp files, same results) |
 | Scenario 13 | `workspace/tests/test_gate_scripts_honour_tmpdir.py::test_helpers_work_with_tmpdir_unset` (new: env without `TMPDIR`) |
-| Scenario 14 | `docs/tests/test_fleet_pins_match_submodules.py` (new: SHAs in `AGENTS.md` and `MULTI-TEAM-CONTRACT.md` equal `git ls-tree HEAD infra security framework/ai-sdlc`); `docs/tests/test_ci_preflight_documents_closed_in.py` (new: sections exist, name the command) |
+| Scenario 14 | `docs/tests/test_fleet_pins_match_submodules.py` (new: SHAs in `AGENTS.md` and `MULTI-TEAM-CONTRACT.md` equal `git ls-tree HEAD infra security framework/ai-sdlc`; compares SHAs only and needs no tag to exist); `docs/tests/test_ci_preflight_documents_closed_in.py` (new: sections exist, name the command) |
 
 Bugs pinned (rule 3), each test named after the bug:
 `test_actuator_helper_mktemp_ignores_tmpdir` (infrastructure `tests/`),
@@ -121,13 +127,14 @@ Bugs pinned (rule 3), each test named after the bug:
 `test_record_on_unwritable_common_dir_says_pass_not_recorded` (notaire),
 `test_spotless_fallback_mktemp_ignores_tmpdir` (notaire `backend-api/tools/tests`),
 `test_fleet_token_mktemp_ignores_tmpdir` and `test_seed_change_mktemp_ignores_tmpdir`
-(notaire `workspace/tests`, kit-owned code — see Decision).
+(notaire `workspace/tests`, kit-owned code reached through the adapter — see Decision).
 
 Invariants (rule 4), each proved by a test over every case:
 - I-a: a skipped / not-checked check is never in `passed` — `test_preflight_github_checks.py` checks every `skip` reason the runner prints.
 - I-b: same inputs ⇒ same verdict with and without network — SCA and SAST always read prepared data only; the planted-case tests run each case with network env and with `HTTPS_PROXY=http://127.0.0.1:9` (refused) and compare verdicts.
 - I-c: every temp file a gate script makes lies under `TMPDIR` (or the system temp dir when unset) — static lint over every `*.sh`/`*.py` in the gate's script set (finite list, all checked).
 - I-d: a floor never goes down — `PatchedDependencyFloorTest` compares against floors in the spec.
+- I-e: the adapter never changes a call that already names a template — `test_mktemp_adapter.py` runs every form the gate uses and compares each explicit-template call with the system `mktemp`.
 
 Engineering rules for the build: hot path — none named (the gate runtime is not made slower:
 SCA gets faster without the per-run DB download). Code that can go: the three overrides and
@@ -141,6 +148,19 @@ the PR on `matiaspakua/notaire` → release evidence: gate report (vuln-data dat
 run), CHANGELOG `### Security`. Spec: `docs/openspec/specs/patched-dependencies/spec.md`.
 Related archive: `docs/openspec/changes/archive/2026-10-09-fix-1327-patch-tomcat-jackson-cves/`.
 
+Delivery notes (Owner answer, revision 1):
+- The infrastructure and notaire-security pull requests are merged **first**, and each with a
+  **merge commit** — never squashed or rebased — so the branch commits Notaire's `infra` and
+  `security` pointers name stay reachable on their `main`.
+- In this intent Notaire's pointers name the commits of those branches. No tag is created.
+- The pins in `AGENTS.md` and `MULTI-TEAM-CONTRACT.md` are documented by commit SHA, with
+  `infra-v1.1.1` and `security-v1.0.5` named as the tags the Owner creates after merging.
+  `test_fleet_pins_match_submodules.py` compares SHAs only and must not need the tags to exist.
+- Follow-up (not in this intent): file the upstream kit fix in `draclab/ai_sdlc` so
+  `gates/preflight_run.sh`, `gates/fleet_token.sh` and `plugins/openspec/seed_change.sh`
+  use a `"${TMPDIR:-/tmp}/…XXXXXX"` template; once a kit with the fix is pinned, the adapter
+  `workspace/sdlc/bin/mktemp` and its self-test are deleted.
+
 ## Decision
 
 Chosen: the gate reads only prepared data (Trivy DB, Semgrep, Maven repository, npm packages
@@ -149,15 +169,26 @@ without network by construction, and every gate temp file is made with an explic
 `TMPDIR` template. For the bare `mktemp` inside the kit (`framework/ai-sdlc` 6e79d71:
 `gates/preflight_run.sh`, `gates/fleet_token.sh`, `plugins/openspec/seed_change.sh`), which
 is not a repository of this intent and whose `main` (kit 3.0.0) no longer has
-`preflight_run.sh`, the recommended route is a Notaire-owned adapter: `workspace/sdlc/preflight.sh`
-(and the `fleet-token.sh` / `seed-openspec-change.sh` shims) put `workspace/sdlc/bin/mktemp`
-first on `PATH`; it adds `"${TMPDIR:-/tmp}/tmp.XXXXXXXX"` only when no template is given and
-otherwise execs `/usr/bin/mktemp` unchanged; an upstream kit fix is filed as a follow-up.
+`preflight_run.sh`, the route is a Notaire-owned adapter (chosen by the Owner, revision 1).
+The kit is not changed, vendored or bumped.
+- `workspace/sdlc/bin/mktemp` is put first on `PATH` only inside the gate's own shims:
+  `workspace/sdlc/preflight.sh`, `workspace/sdlc/fleet-token.sh` and
+  `workspace/sdlc/seed-openspec-change.sh`. Nothing else sees it.
+- With no template: `mktemp` → `"${TMPDIR:-/tmp}/tmp.XXXXXXXX"`; `mktemp -d` → the same
+  template with `-d` kept; `mktemp -t prefix` → `"${TMPDIR:-/tmp}/prefix.XXXXXXXX"`.
+- Every other call (an explicit template, `-u`, `-q`, …) is passed unchanged to
+  `/usr/bin/mktemp`, or the system's own `mktemp` on Linux (the first `mktemp` on `PATH`
+  after the adapter's own directory).
+- Self-test `workspace/tests/test_mktemp_adapter.py` covers every form the gate uses: no
+  argument, `-d`, `-t`, an explicit template; and `TMPDIR` unset.
+- The upstream kit fix is a follow-up (Traceability, delivery notes).
 Not chosen: (a) detect "closed in" and switch to offline mode — two code paths give two
 verdicts, the opposite of the intent; (b) bump the kit to 3.0.0 — breaking, removes the
 runner, out of scope; (c) vendor `preflight_run.sh` into Notaire — 659 lines of second copy
-(rule 2); (d) set `TMPDIR` differently or relax containment — out of scope. The kit route
-needs a person's confirmation (see `questions.json`).
+(rule 2); (d) set `TMPDIR` differently or relax containment — out of scope.
+
+Delivery: infrastructure and notaire-security change first; Notaire's pointers name the
+commits of those branches in this intent (see the delivery notes under Traceability).
 
 ## Threats
 
@@ -165,8 +196,10 @@ needs a person's confirmation (see `questions.json`).
   DB's `UpdatedAt`; CI (with network) still refreshes the DB; scheduled refresh is its own
   intent. A missing DB fails the case — never a pass.
 - A `mktemp` adapter on `PATH` could be used to redirect temp files: it only adds a template
-  under `TMPDIR`, never removes `-d`/`-u` semantics, and is tested; `PATH` is set only inside
-  the gate process.
+  under `TMPDIR`, never removes `-d`/`-u` semantics, passes explicit templates unchanged
+  (I-e), and is tested; `PATH` is set only inside the gate's shims.
+- A pointer to an unmerged branch commit could become unreachable if that PR is squashed or
+  rebased: the delivery notes require merge commits, and the sibling PRs merge first.
 - Skipping a GitHub-needing check could hide a failed check: it is listed as not checked,
   never as passed (I-a); CI still runs it on the pull request.
 - Maven `-o` could hide a dependency change: the preparation command resolves from the same
@@ -183,7 +216,9 @@ needs a person's confirmation (see `questions.json`).
 - `backend-api/tools/tests/**`
 - `docs/openspec/specs/patched-dependencies/spec.md`
 - `docs/openspec/changes/gate-passes-closed-in-boot-4-2-1.md`
+- `docs/openspec/changes/fix-2611-gate-closed-in-boot-4-2-1/**`
 - `workspace/sdlc/preflight.sh`
+- `workspace/sdlc/prepare-gate.sh`
 - `workspace/sdlc/fleet-token.sh`
 - `workspace/sdlc/seed-openspec-change.sh`
 - `workspace/sdlc/bin/mktemp`
@@ -204,18 +239,24 @@ needs a person's confirmation (see `questions.json`).
 - `infrastructure:tests/**`
 - `infrastructure:verify.sh`
 - `infrastructure:CHANGELOG.md`
+- `infrastructure:.aisdlc/changes/gate-closed-in-tmpdir.md`
 - `notaire-security:run_gates.py`
 - `notaire-security:tools/ensure_local_tools.sh`
 - `notaire-security:tests/**`
-- `notaire-security:fixtures/**`
 - `notaire-security:verify.sh`
 - `notaire-security:.gitignore`
 - `notaire-security:CHANGELOG.md`
+- `notaire-security:README.md`
+- `notaire-security:.aisdlc/changes/gate-closed-in-prepared-data.md`
 
 ## Open questions
 
-- [blocking] Kit-owned bare `mktemp` (route above) — asked in `questions.json`.
-- [blocking] Delivery order: Notaire's `infra`/`security` pointers need the merged SHAs (and tags) of the sibling changes; asked in `questions.json`.
+Answered (revision 1, by the Owner): the kit-owned bare `mktemp` goes through the
+Notaire-owned adapter (`## Decision`); the delivery order is infrastructure and
+notaire-security first, pinned by commit SHA, merge commits only, no tags created
+(Traceability, delivery notes).
+
+- [not blocking] Who files the upstream kit fix for the bare `mktemp` calls in `draclab/ai_sdlc` (default: the Owner, after this intent merges); this intent does not touch the kit.
 - [not blocking] Floors for the Jackson 2.22 and 3.2 lines (now 2.22.3 / 3.2.3): default keep them, since the fixed releases on those lines are not known here.
 - [not blocking] What Boot 4.2.1 manages could not be checked offline; scenario 2's test is the proof. If 4.2.1 manages Tomcat < 11.0.29, the build stops and reports — no override is added back.
 - [not blocking] Maven closed in reads `~/.m2` (outside the checkout); default: read-only use with `-o` is allowed; if containment refuses reads, the preparation command fills `.cache/m2` (gitignored) and the gate passes `-Dmaven.repo.local`.
