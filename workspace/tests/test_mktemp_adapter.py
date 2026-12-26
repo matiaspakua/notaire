@@ -78,11 +78,46 @@ class MktempAdapterTest(unittest.TestCase):
     def test_tmpdir_unset_still_creates_a_file(self):
         source = ADAPTER.read_text(encoding="utf-8")
         self.assertIn("${TMPDIR:-/tmp}", source)
-        result = self._run(str(self.tmp / "unset.XXXXXX"), tmpdir=None)
+        wrap_bin = self.tmp / "wrap-bin"
+        wrap_bin.mkdir()
+        log = self.tmp / "mktemp.log"
+        created_dir = self.tmp / "created"
+        created_dir.mkdir()
+        wrapper = wrap_bin / "mktemp"
+        wrapper.write_text(
+            "#!/usr/bin/env python3\n"
+            "import os, sys, tempfile\n"
+            f"log = {str(log)!r}\n"
+            f"fallback = {str(created_dir)!r}\n"
+            "args = sys.argv[1:]\n"
+            "template = next((a for a in args if not a.startswith('-')), '')\n"
+            "fd, path = tempfile.mkstemp(prefix='tmp.', dir=fallback)\n"
+            "os.close(fd)\n"
+            "with open(log, 'a', encoding='utf-8') as fh:\n"
+            "    fh.write((template or 'BARE') + '\\t' + path + '\\n')\n"
+            "print(path)\n",
+            encoding="utf-8",
+        )
+        wrapper.chmod(wrapper.stat().st_mode | 0o111)
+        env = dict(os.environ)
+        env.pop("TMPDIR", None)
+        env["PATH"] = str(wrap_bin) + os.pathsep + env.get("PATH", "")
+        result = subprocess.run(
+            ["bash", str(ADAPTER)],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            env=env,
+        )
         self.assertEqual(0, result.returncode, result.stderr)
-        created = Path(result.stdout.strip())
-        self.assertTrue(created.is_file(), created)
-        self.assertTrue(_under(created, self.tmp), created)
+        self.assertTrue(log.is_file(), "adapter made no temp file with TMPDIR unset")
+        template, path = log.read_text(encoding="utf-8").splitlines()[0].split("\t")
+        self.assertTrue(
+            template.startswith("/tmp/"),
+            f"TMPDIR unset must fall back to the system temp folder, got {template}",
+        )
+        self.assertTrue(Path(path).is_file(), path)
+        self.assertTrue(_under(Path(path), self.tmp), path)
 
 
 if __name__ == "__main__":
