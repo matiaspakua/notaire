@@ -1,6 +1,6 @@
 # Traceability
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md) — P4 Traceability.
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md) — P4 Traceability.
 
 ## Chain
 
@@ -10,16 +10,16 @@ Issue → Specification → Tasks → Commits → PR → Merge → Release
 
 | Link | Reference | Status |
 |------|-----------|--------|
-| Issue | #2611 | open → in progress |
+| Issue | #2611 | merged |
 | Use Case | CU78 – Seguridad, Privacidad y Cumplimiento; CU76 – quality / methodology | exists |
 | Specification | `docs/openspec/changes/fix-2611-gate-closed-in-boot-4-2-1/` | Gate 1 passed |
 | Branch | `factory/NOTA-1` | created by the factory |
 | Tasks | `tasks.md` | done |
-| Commits | — | pending |
-| Pull Request | — | pending (after the infrastructure and notaire-security pull requests) |
-| CI run | — | pending |
-| Merge commit | — | pending |
-| Release / tag | — | pending |
+| Commits | 13 commits of `factory/NOTA-1`, squashed at the merge | done |
+| Pull Request | #2629, after matiaspakua/infrastructure#12 and matiaspakua/notaire-security#10 | merged |
+| CI run | local pull-request gate on `88d9c1cd4`; `sdlc-process.yml` self-tests on Linux (run 52010945267, on a temporary branch) | passed, except two kit tests named in #2629 |
+| Merge commit | `9722b9e0c5c96501bcfdb9cc570f8c8eaa02db94` | merged |
+| Release / tag | `infra-v1.1.1`, `security-v1.0.5`; no product release yet | tags created |
 | Smoke test | — | pending |
 
 ## Requirement coverage
@@ -55,7 +55,7 @@ Issue → Specification → Tasks → Commits → PR → Merge → Release
 | 1 | Issue + Specification + Acceptance Criteria | passed | `bash workspace/sdlc/validate-sdlc-plan.sh fix-2611-gate-closed-in-boot-4-2-1` |
 | 2 | Failing tests written, test cases designed | passed | the new tests failed on the base commit before the change (factory stage Red) |
 | 3 | Suite green, coverage held, docs updated | passed | pre-push gate passed; full system in Docker, no new end-to-end failure (factory intent NOTA-1) |
-| 4 | CI green, review approved, no conflicts | pending | — |
+| 4 | CI green, review approved, no conflicts | passed | #2629, merged by the Owner on 2026-12-26 |
 | 5 | Deployed, smoke test passed, Issue closed | pending | — |
 
 ## Exceptions

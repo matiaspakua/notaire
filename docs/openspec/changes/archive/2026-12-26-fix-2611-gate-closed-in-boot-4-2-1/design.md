@@ -2,7 +2,7 @@
 
 ## Context
 
-See the change record [`../gate-passes-closed-in-boot-4-2-1.md`](../gate-passes-closed-in-boot-4-2-1.md) (Why, Decision, Threats). Closed-in self-test run at base `0ec78d2e04ac`: 385 files, 4 failed (`test_fleet_token`, `test_validate_sdlc_plan` SeedOpenspecChangeTest, `security/tests/test_security_cases` RealSemgrepTest, `infra/tests/test_prometheus_actuator_credentials`).
+See the change record [`../gate-passes-closed-in-boot-4-2-1.md`](../../gate-passes-closed-in-boot-4-2-1.md) (Why, Decision, Threats). Closed-in self-test run at base `0ec78d2e04ac`: 385 files, 4 failed (`test_fleet_token`, `test_validate_sdlc_plan` SeedOpenspecChangeTest, `security/tests/test_security_cases` RealSemgrepTest, `infra/tests/test_prometheus_actuator_credentials`).
 
 ## Goals / Non-Goals
 
