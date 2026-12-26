@@ -34,8 +34,46 @@ def load_all_issue_items(**kwargs):
     return _mod.load_all_issue_items(**kwargs)
 
 
+PHRASE = "not checked (GitHub not reachable)"
+MARKER_NAME = "notaire-github-not-checked"
+
+
+def _unverified(message: str) -> bool:
+    text = message.lower()
+    return (
+        "gh not authenticated" in text
+        or "gh_token absent" in text
+        or "live check not verified" in text
+        or "live lookup failed" in text
+    )
+
+
+def _mark_not_checked() -> None:
+    root = Path(os.environ.get("TMPDIR") or __import__("tempfile").gettempdir())
+    try:
+        root.mkdir(parents=True, exist_ok=True)
+        (root / MARKER_NAME).write_text(PHRASE + "\n", encoding="utf-8")
+    except OSError:
+        pass
+
+
 def main(argv=None):
-    return _mod.main(argv)
+    from io import StringIO
+
+    captured = StringIO()
+    previous = sys.stdout
+    sys.stdout = captured
+    try:
+        code = _mod.main(argv)
+    finally:
+        sys.stdout = previous
+    message = captured.getvalue()
+    if code == 0 and _unverified(message):
+        _mark_not_checked()
+        print(PHRASE)
+        return 0
+    sys.stdout.write(message)
+    return code
 
 
 if __name__ == "__main__":

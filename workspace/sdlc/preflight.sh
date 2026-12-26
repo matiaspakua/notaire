@@ -27,13 +27,21 @@ if [ -d "$REPO_ROOT/.cache/m2" ]; then
 elif [ -d "$REPO_ROOT/../.factory/cache/m2" ]; then
   export NOTAIRE_MAVEN_REPO="$(cd "$REPO_ROOT/../.factory/cache/m2" && pwd)"
 fi
-if [ "${NOTAIRE_MAVEN_OFFLINE:-}" != "0" ]; then
-  if [ "${NOTAIRE_MAVEN_OFFLINE:-}" = "1" ] || ! curl -sf --max-time 5 -o /dev/null https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-starter-parent/4.2.1/spring-boot-starter-parent-4.2.1.pom; then
-    export NOTAIRE_MAVEN_OFFLINE=1
-    export MAVEN_ARGS="${MAVEN_ARGS:+$MAVEN_ARGS }-o"
-  fi
-fi
-if ! gh auth status >/dev/null 2>&1; then
+# Every gate run reads prepared Maven data only. No network probe.
+export NOTAIRE_MAVEN_OFFLINE=1
+case " ${MAVEN_ARGS:-} " in
+  *" -o "*|*" --offline "*) ;;
+  *) export MAVEN_ARGS="${MAVEN_ARGS:+$MAVEN_ARGS }-o" ;;
+esac
+rm -f "${TMPDIR:-/tmp}/notaire-github-not-checked"
+github_unavailable=0
+if ! command -v gh >/dev/null 2>&1 || ! gh auth status >/dev/null 2>&1; then
+  github_unavailable=1
   echo "GitHub checks: not checked (GitHub not reachable)"
 fi
-exec bash "$REPO_ROOT/framework/ai-sdlc/gates/preflight_run.sh" "$@"
+export NOTAIRE_GITHUB_UNAVAILABLE="$github_unavailable"
+# The kit runner stays unchanged. Rewrite its summary so a GitHub check that
+# was not verified is listed as not checked, never as passed.
+bash "$REPO_ROOT/framework/ai-sdlc/gates/preflight_run.sh" "$@" \
+  | python3 "$REPO_ROOT/workspace/sdlc/rewrite_preflight_github_summary.py"
+exit "${PIPESTATUS[0]}"

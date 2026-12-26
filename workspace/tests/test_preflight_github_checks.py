@@ -3,13 +3,18 @@
 
 from __future__ import annotations
 
+import os
 import re
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNNER = ROOT / "framework" / "ai-sdlc" / "gates" / "preflight_run.sh"
 SHIM = ROOT / "workspace" / "sdlc" / "preflight.sh"
+BOARD = ROOT / "workspace" / "sdlc" / "check-board-status-label-coherence.py"
+REWRITE = ROOT / "workspace" / "sdlc" / "rewrite_preflight_github_summary.py"
 PHRASE = "not checked (GitHub not reachable)"
 GITHUB_CHECKS = (
     "CHANGELOG Unreleased fence",
@@ -17,30 +22,120 @@ GITHUB_CHECKS = (
     "board Status/label coherence",
 )
 
+# What the kit runner prints today when GitHub cannot be reached: board
+# coherence exits 0 and is counted as passed; the other two are skipped with a
+# reason that does not say the check was not verified.
+RUNNER_SUMMARY_WITHOUT_GITHUB = """\
+\033[0;32m✓\033[0m board Status/label coherence (0s)
+\033[1;33m-\033[0m CHANGELOG Unreleased fence (skipped: no open PR for this tip)
+\033[1;33m-\033[0m sdlc exception label (skipped: no PR yet — re-run after the PR exists; GitHub will not run this on the pull request)
+\033[0;34m================ PREFLIGHT SUMMARY ================\033[0m
+\033[0;32mpassed:\033[0m  1
+\033[1;33mskipped:\033[0m 2
+  - CHANGELOG Unreleased fence
+  - sdlc exception label
+
+\033[0;32mPREFLIGHT PASSED\033[0m
+"""
+
+
+def _github_unavailable_env() -> dict[str, str]:
+    env = dict(os.environ)
+    env.pop("GH_TOKEN", None)
+    env.pop("GITHUB_TOKEN", None)
+    env["PATH"] = "/usr/bin:/bin"
+    return env
+
+
+def _plain(text: str) -> str:
+    return re.sub(r"\033\[[0-9;]*m", "", text)
+
+
+def _summary_block(summary: str) -> str:
+    plain = _plain(summary)
+    start = plain.find("PREFLIGHT SUMMARY")
+    return plain[start:] if start >= 0 else plain
+
+
+def _section(summary: str, heading: str) -> str:
+    block = _summary_block(summary)
+    start = block.find(heading)
+    if start < 0:
+        return ""
+    rest = block[start + len(heading) :]
+    nxt = re.search(r"\n(?:passed:|warn:|skipped:|failed:|PREFLIGHT )", rest)
+    return rest[: nxt.start()] if nxt else rest
+
 
 class PreflightGithubChecksTest(unittest.TestCase):
     def test_github_check_is_skipped_not_passed_without_gh(self):
-        runner = RUNNER.read_text(encoding="utf-8")
-        shim = SHIM.read_text(encoding="utf-8")
-        sdlc = "\n".join(
-            path.read_text(encoding="utf-8")
-            for path in sorted((ROOT / "workspace" / "sdlc").glob("*"))
-            if path.suffix in {".sh", ".py"} and path.is_file()
+        env = _github_unavailable_env()
+        board = subprocess.run(
+            [sys.executable, str(BOARD), "--scope", "pr"],
+            capture_output=True,
+            text=True,
+            env=env,
+            cwd=ROOT,
+            timeout=30,
         )
-        self.assertTrue(PHRASE in shim + sdlc, "closed-in GitHub checks are not listed as not checked")
-        self.assertIn('SKIPPED+=("$1")', runner)
-        self.assertNotIn('PASSED+=("$1")', runner.split("skip()")[1].split("fail()")[0])
+        self.assertEqual(0, board.returncode, board.stdout + board.stderr)
+        self.assertIn(PHRASE, board.stdout, board.stdout)
+
+        self.assertTrue(REWRITE.is_file(), "the gate has no summary rewriter for GitHub checks")
+        rewritten = subprocess.run(
+            [sys.executable, str(REWRITE)],
+            input=RUNNER_SUMMARY_WITHOUT_GITHUB,
+            capture_output=True,
+            text=True,
+            env=env,
+            cwd=ROOT,
+            timeout=10,
+        )
+        self.assertEqual(0, rewritten.returncode, rewritten.stdout + rewritten.stderr)
+        summary = rewritten.stdout
+        passed = _section(summary, "passed:")
+        skipped = _section(summary, "skipped:")
+        self.assertTrue(skipped, summary)
         for label in GITHUB_CHECKS:
-            self.assertIn(label, runner)
-        skip_reasons = re.findall(r'skip\s+"([^"]+)"\s+"([^"]+)"', runner)
-        self.assertTrue(skip_reasons, "the runner prints no skip reasons")
-        for label, reason in skip_reasons:
-            self.assertNotEqual("passed", reason.lower())
-            if "gh" in reason.lower() or "github" in reason.lower() or "PR" in reason:
-                self.assertTrue(
-                    PHRASE in reason or PHRASE in shim + sdlc,
-                    f"{label} skip reason {reason!r} can be counted without saying it was not checked",
-                )
+            self.assertNotIn(
+                label,
+                passed,
+                f"{label} is listed as passed when GitHub cannot be reached:\n{summary}",
+            )
+            self.assertIn(label, skipped, f"{label} is not listed under skipped:\n{summary}")
+            self.assertIn(PHRASE, skipped, summary)
+        self.assertNotRegex(
+            _plain(summary),
+            r"✓ board Status/label coherence",
+            summary,
+        )
+
+        shim = SHIM.read_text(encoding="utf-8")
+        self.assertIn(
+            "rewrite_preflight_github_summary.py",
+            shim,
+            "preflight.sh does not rewrite the runner summary when GitHub cannot be reached",
+        )
+
+        available = dict(env)
+        available["NOTAIRE_GITHUB_UNAVAILABLE"] = "0"
+        tmp = available.get("TMPDIR")
+        if tmp:
+            marker = Path(tmp) / "notaire-github-not-checked"
+            if marker.is_file():
+                marker.unlink()
+        passed_through = subprocess.run(
+            [sys.executable, str(REWRITE)],
+            input="✓ board Status/label coherence (0s)\n================ PREFLIGHT SUMMARY ================\npassed:  1\n\nPREFLIGHT PASSED\n",
+            capture_output=True,
+            text=True,
+            env=available,
+            cwd=ROOT,
+            timeout=10,
+        )
+        self.assertEqual(0, passed_through.returncode, passed_through.stderr)
+        self.assertIn("✓ board Status/label coherence", _plain(passed_through.stdout))
+        self.assertIn("passed:  1", _plain(passed_through.stdout))
 
     def test_skipped_check_is_never_in_passed(self):
         runner = RUNNER.read_text(encoding="utf-8")
@@ -50,6 +145,10 @@ class PreflightGithubChecksTest(unittest.TestCase):
         passed_body = runner.split("pass()")[1].split("warn()")[0]
         self.assertIn("PASSED+=", passed_body)
         self.assertNotIn("SKIPPED+=", passed_body)
+        skip_reasons = re.findall(r'skip\s+"([^"]+)"\s+"([^"]+)"', runner)
+        self.assertTrue(skip_reasons, "the runner prints no skip reasons")
+        for _label, reason in skip_reasons:
+            self.assertNotEqual("passed", reason.lower())
 
 
 if __name__ == "__main__":
