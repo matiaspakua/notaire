@@ -126,10 +126,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 workspace/sdlc/check-product-version-coherence.py
 
-      # security/tests plants a finding and needs the real scanner: without it they fail, they do not skip (#2611).
-      - name: Install the pinned Semgrep
+      # security/tests need the real scanners and the vulnerability data: without them they fail, by design (#2611).
+      - name: Install the pinned scanners and the vulnerability data
         if: ${{ !cancelled() }}
-        run: bash security/tools/ensure_local_tools.sh --semgrep
+        run: |
+          bash security/tools/ensure_local_tools.sh
+          bash security/tools/ensure_local_tools.sh --db
 
       - name: Process script and harness self-tests
         if: ${{ !cancelled() }}
@@ -192,10 +194,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 workspace/sdlc/check-openspec-archive-hygiene.py --inventory-only
 
-      # security/tests plants a finding and needs the real scanner: without it they fail, they do not skip (#2611).
-      - name: Install the pinned Semgrep
+      # security/tests need the real scanners and the vulnerability data: without them they fail, by design (#2611).
+      - name: Install the pinned scanners and the vulnerability data
         if: ${{ !cancelled() }}
-        run: bash security/tools/ensure_local_tools.sh --semgrep
+        run: |
+          bash security/tools/ensure_local_tools.sh
+          bash security/tools/ensure_local_tools.sh --db
 
       - name: Process script and harness self-tests
         if: ${{ !cancelled() }}
