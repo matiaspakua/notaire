@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import concurrent.futures
 import os
 import platform
 import re
@@ -61,19 +62,24 @@ def _shims_install_adapter() -> bool:
 
 
 class MktempWrap:
-    def __init__(self, work: Path):
+    def __init__(self, work: Path, helper_tmpdir: str | None = None):
         self.work = work
+        self.helper_tmpdir = helper_tmpdir
         self.log = work / "mktemp.log"
         self.bin = work / "bin"
         self.created = work / "created"
         self.bin.mkdir()
         self.created.mkdir()
         wrapper = self.bin / "mktemp"
+        allowed = [str(self.created), str(self.work)]
+        if helper_tmpdir:
+            allowed.append(helper_tmpdir)
         wrapper.write_text(
             "#!/usr/bin/env python3\n"
             "import os, sys, tempfile\n"
             f"log = {str(self.log)!r}\n"
             f"fallback = {str(self.created)!r}\n"
+            f"allowed = {allowed!r}\n"
             "os.makedirs(fallback, exist_ok=True)\n"
             "args = sys.argv[1:]\n"
             "template = next((a for a in args if not a.startswith('-')), '')\n"
@@ -83,7 +89,6 @@ class MktempWrap:
             "if template and ('XXXXXX' in template or '/' in template):\n"
             "    wanted = os.path.dirname(template) or fallback\n"
             "    prefix = os.path.basename(template).replace('X', '') or 'tmp.'\n"
-            f"    allowed = {[str(work), os.environ.get('TMPDIR', str(work))]!r}\n"
             "    if any(os.path.abspath(wanted).startswith(os.path.abspath(root)) for root in allowed if root):\n"
             "        parent = wanted\n"
             "        os.makedirs(parent, exist_ok=True)\n"
@@ -141,54 +146,78 @@ class GateScriptsHonourTmpdirTest(unittest.TestCase):
             problems.extend(_violations(path))
         self.assertEqual([], problems, "\n".join(problems))
 
-    def test_helpers_write_only_in_tmpdir(self):
-        tmpdir = self.work / "helper-tmp"
-        tmpdir.mkdir()
-        wrap = MktempWrap(self.work)
-        env = wrap.env(str(tmpdir))
+    def _fleet_key(self) -> str:
+        key = self.work / "fleet.pem"
+        if not key.is_file():
+            subprocess.run(
+                ["openssl", "genrsa", "-out", str(key), "2048"],
+                check=True,
+                capture_output=True,
+                timeout=20,
+            )
+        return key.read_text(encoding="utf-8")
+
+    def _run_fleet_token(self, wrap: MktempWrap, tmpdir: str | None) -> subprocess.CompletedProcess[str]:
+        env = wrap.env(tmpdir)
         env["FLEET_APP_ID"] = "12345"
-        env["FLEET_APP_PRIVATE_KEY"] = "not-a-real-key"
-        subprocess.run(
+        env["FLEET_APP_PRIVATE_KEY"] = self._fleet_key()
+        return subprocess.run(
             ["bash", str(ROOT / "workspace" / "sdlc" / "fleet-token.sh"), "--jwt-only"],
             capture_output=True,
             text=True,
             timeout=20,
             env=env,
         )
+
+    def test_helpers_write_only_in_tmpdir(self):
+        tmpdir = self.work / "helper-tmp"
+        tmpdir.mkdir()
+        wrap = MktempWrap(self.work, str(tmpdir))
+        completed = self._run_fleet_token(wrap, str(tmpdir))
+        self.assertEqual(0, completed.returncode, completed.stdout + completed.stderr)
         self._assert_helper_honours_tmpdir(wrap.records(), tmpdir, "fleet-token helper")
 
     def test_two_runs_with_own_tmpdir_do_not_share_files(self):
-        results = []
-        paths = []
+        self._fleet_key()
+        jobs = []
         for name in ("a", "b"):
             work = self.work / name
             work.mkdir()
             tmpdir = work / "tmp"
             tmpdir.mkdir()
-            wrap = MktempWrap(work)
-            env = wrap.env(str(tmpdir))
-            env["FLEET_APP_ID"] = "12345"
-            env["FLEET_APP_PRIVATE_KEY"] = "not-a-real-key"
-            completed = subprocess.run(
-                ["bash", str(ROOT / "workspace" / "sdlc" / "fleet-token.sh"), "--jwt-only"],
-                capture_output=True,
-                text=True,
-                timeout=20,
-                env=env,
-            )
-            records = wrap.records()
+            wrap = MktempWrap(work, str(tmpdir))
+            jobs.append((name, wrap, tmpdir))
+
+        def run_one(job):
+            name, wrap, tmpdir = job
+            completed = self._run_fleet_token(wrap, str(tmpdir))
+            return name, completed, wrap.records(), tmpdir
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            outcomes = list(pool.map(run_one, jobs))
+        results = []
+        paths = []
+        for name, completed, records, tmpdir in outcomes:
+            self.assertEqual(0, completed.returncode, completed.stdout + completed.stderr)
             results.append(completed.returncode)
             self._assert_helper_honours_tmpdir(records, tmpdir, f"fleet-token run {name}")
-            paths.append({path for _template, path in records} or {str(tmpdir)})
+            paths.append({path for _template, path in records})
         self.assertEqual(results[0], results[1])
+        self.assertTrue(paths[0], "first parallel run recorded no temp file")
+        self.assertTrue(paths[1], "second parallel run recorded no temp file")
         self.assertTrue(paths[0].isdisjoint(paths[1]), paths)
 
     def test_helpers_work_with_tmpdir_unset(self):
-        for shim in SHIMS:
-            text = shim.read_text(encoding="utf-8")
+        wrap = MktempWrap(self.work, helper_tmpdir=None)
+        completed = self._run_fleet_token(wrap, None)
+        self.assertEqual(0, completed.returncode, completed.stdout + completed.stderr)
+        records = wrap.records()
+        self.assertTrue(records, "helper made no temp file with TMPDIR unset")
+        for template, _path in records:
+            self.assertNotEqual("BARE", template, "bare mktemp with TMPDIR unset")
             self.assertTrue(
-                "${TMPDIR:-/tmp}" in text or (ROOT / "workspace" / "sdlc" / "bin" / "mktemp").is_file(),
-                f"{shim.name} neither uses ${{TMPDIR:-/tmp}} nor installs the mktemp adapter",
+                template.startswith("/tmp/") or "${TMPDIR:-/tmp}" in template,
+                f"TMPDIR unset must fall back to the system temp folder, got {template}",
             )
         adapter = ROOT / "workspace" / "sdlc" / "bin" / "mktemp"
         self.assertTrue(adapter.is_file(), "TMPDIR unset still needs the adapter or an explicit fallback")
@@ -197,17 +226,9 @@ class GateScriptsHonourTmpdirTest(unittest.TestCase):
     def test_fleet_token_mktemp_ignores_tmpdir(self):
         tmpdir = self.work / "fleet-tmp"
         tmpdir.mkdir()
-        wrap = MktempWrap(self.work)
-        env = wrap.env(str(tmpdir))
-        env["FLEET_APP_ID"] = "12345"
-        env["FLEET_APP_PRIVATE_KEY"] = "not-a-real-key"
-        subprocess.run(
-            ["bash", str(ROOT / "workspace" / "sdlc" / "fleet-token.sh"), "--jwt-only"],
-            capture_output=True,
-            text=True,
-            timeout=20,
-            env=env,
-        )
+        wrap = MktempWrap(self.work, str(tmpdir))
+        completed = self._run_fleet_token(wrap, str(tmpdir))
+        self.assertEqual(0, completed.returncode, completed.stdout + completed.stderr)
         self._assert_helper_honours_tmpdir(
             wrap.records(),
             tmpdir,
@@ -215,21 +236,15 @@ class GateScriptsHonourTmpdirTest(unittest.TestCase):
         )
 
     def _assert_helper_honours_tmpdir(self, records, tmpdir: Path, label: str) -> None:
-        if records:
-            for template, path in records:
-                self.assertNotEqual("BARE", template, f"{label}: bare mktemp ignores TMPDIR")
-                self.assertTrue(
-                    Path(path).resolve().is_relative_to(tmpdir.resolve())
-                    if hasattr(Path, "is_relative_to")
-                    else str(Path(path).resolve()).startswith(str(tmpdir.resolve())),
-                    path,
-                )
-            return
-        adapter = ROOT / "workspace" / "sdlc" / "bin" / "mktemp"
-        self.assertTrue(
-            adapter.is_file() and _shims_install_adapter(),
-            f"{label}: helper made a temp file the wrapper could not see, and the mktemp adapter is missing",
-        )
+        self.assertTrue(records, f"{label}: helper made no temp file the wrapper could see")
+        for template, path in records:
+            self.assertNotEqual("BARE", template, f"{label}: bare mktemp ignores TMPDIR")
+            self.assertTrue(
+                Path(path).resolve().is_relative_to(tmpdir.resolve())
+                if hasattr(Path, "is_relative_to")
+                else str(Path(path).resolve()).startswith(str(tmpdir.resolve())),
+                path,
+            )
 
     def test_seed_change_mktemp_ignores_tmpdir(self):
         shim = (ROOT / "workspace" / "sdlc" / "seed-openspec-change.sh").read_text(encoding="utf-8")
