@@ -10,7 +10,7 @@
 | GitHub Issue | #2611 |
 | Use Case | CU78 – Seguridad, Privacidad y Cumplimiento; CU76 – quality / methodology (the local gate) |
 | Branch | `factory/NOTA-1` |
-| Gate 1 status | draft |
+| Gate 1 status | passed |
 
 ## Objetivo
 
