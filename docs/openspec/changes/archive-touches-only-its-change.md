@@ -61,6 +61,10 @@ configuration, findings elsewhere or in submodules, the OpenSpec tool, the AI SD
 2. Write the tests below and run the two test files against the current script. Keep the failing output:
    it is the first half of Scenario 11.
 3. Change the script, then the rule line and the changelog (`### Fixed`, `Refs #2633`, never `Closes`).
+4. Archive `fix-2633-archive-touches-only-its-change` last: on this work's pull request, once the review has
+   passed and its tasks are ticked, and before the merge (CONSTITUTION, "Archive in the PR", #1623). The
+   corrected command does it. It makes a commit, so whoever may commit on that branch runs it, not the
+   build: until then the change stays active, and the merge gate "OpenSpec archived in the PR" checks it.
 
 ### How the script changes
 
@@ -71,8 +75,13 @@ configuration, findings elsewhere or in submodules, the OpenSpec tool, the AI SD
 - Pending files come from `git status --porcelain -z --untracked-files=all --no-renames` limited to
   `:(top,literal)` paths: the old folder, the archive folder and the change's specifications. Asking git
   is required: a path git does not know makes `git add` and `git commit` fail, which would break a rerun.
-- The commit is `git add -A -- <files>` then `git commit -m <message> --only -- <files>`. The committed
-  list comes from `git diff-tree --no-commit-id --name-only --no-renames -r -z HEAD`.
+- `git add -A -- <files>` gets only the pending paths it can match: on disk or in the index. A path gone
+  from both (its removal is already staged: `D` in the index column, a space in the other) is left out,
+  because one such path stops `git add` with exit 128; with no path left, `git add` is not called.
+- The pending paths are then read again, and `git commit -m <message> --only -- <files>` receives every one
+  of them, staged removals included. The second reading drops a path that was staged as new and then
+  renamed by hand, which the commit would refuse.
+- The committed list comes from `git diff-tree --no-commit-id --name-only --no-renames -r -z HEAD`.
 - The missing-linter message names the path and `cd frontend && npm ci`. A missing `openspec` gives a
   message too, not a traceback; validation runs first, so nothing has moved.
 - Goes away: `_changed_specs`, the two folder-wide `git add` paths and the `git diff --cached` step.
@@ -136,6 +145,8 @@ today and must keep holding.
 | Scenario 6 | Real `test_printed_lists_match_the_commit`: the printed committed list equals `git show --name-only --no-renames`; the corrected list equals the files whose content the linter changed |
 | Scenario 7 | Real `test_uncorrectable_finding_fails_and_commits_nothing`: a code fence without a language (MD040); output has the file and the rule |
 | Scenario 8 | Real `test_rerun_after_manual_correction_makes_one_commit`: continues from Scenario 7; `HEAD` moves by one, one archive folder. A third run commits nothing and exits 0 |
+| Scenario 8 | Real `test_rerun_after_the_correction_was_staged_makes_one_commit`: after the failure, the finding is corrected, `git add -A` is run, then the command again. Exit 0, one new commit that holds the removal of the old folder and the archive, one archive folder |
+| Scenario 8 | Real `test_rerun_after_a_refused_commit_makes_one_commit`: a failing `pre-commit` hook refuses the first commit after staging (exit not 0, `HEAD` unchanged); the hook is removed and the command run again. Exit 0, one new commit that holds the removal of the old folder and the archive, one archive folder |
 | Scenario 9 | Stand-in `test_missing_linter_stops_before_the_archive`: no call made, message has the path and the install command, the change is still active |
 | Scenario 10 | Real `test_link_to_the_old_place_stops_and_leaves_the_document`; pins: stand-in `test_a_link_to_the_active_folder_fails_after_archive_and_does_not_commit` (exists) |
 | Scenario 11 | The failing run of the real file against the current script, kept in the build's report, and the passing run after. Stand-in `test_linter_gets_no_globs_and_literal_paths_only` checks the arguments without the linter |
@@ -178,7 +189,6 @@ No ADR: the change corrects one tool within its existing design. Choices the bui
 
 Remaining risks:
 
-- During a merge git refuses a partial commit. The command then fails with git's message and can be run again.
 - If `openspec archive` itself fails after writing a specification, the rerun stops and names that
   specification; a person restores it first.
 - A rerun lists only what it corrected itself, not what the failed run had already corrected.
