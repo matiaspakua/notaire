@@ -2784,7 +2784,7 @@ export interface components {
             idBudget?: number;
         };
         BudgetRequest: {
-            /** Format: date-time */
+            /** Format: date */
             date?: string;
             heading?: string;
             notes?: string;
@@ -2801,7 +2801,7 @@ export interface components {
             status: "BORRADOR" | "PENDIENTE" | "APROBADO" | "RECHAZADO" | "FACTURADO";
         };
         BudgetResponse: {
-            /** Format: date-time */
+            /** Format: date */
             date?: string;
             heading?: string;
             /** Format: int32 */
@@ -2890,11 +2890,11 @@ export interface components {
         };
         CopyRequest: {
             /**
-             * Format: date-time
+             * Format: date
              * @description Print date
              */
             datePrinting: string;
-            /** Format: date-time */
+            /** Format: date */
             dateWithdrawal?: string;
             notes?: string;
             /**
@@ -2908,9 +2908,9 @@ export interface components {
             testimonyId?: number;
         };
         CopyResponse: {
-            /** Format: date-time */
+            /** Format: date */
             datePrinting?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateWithdrawal?: string;
             /** Format: int32 */
             idCopy?: number;
@@ -2964,9 +2964,9 @@ export interface components {
         };
         DeedRequest: {
             body?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateDeedrecording?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateRegistration?: string;
             /** Format: int32 */
             idFolio?: number;
@@ -2978,9 +2978,9 @@ export interface components {
         };
         DeedResponse: {
             body?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateDeedrecording?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateRegistration?: string;
             /** Format: int32 */
             idDeed?: number;
@@ -3035,7 +3035,7 @@ export interface components {
             valid?: boolean;
         };
         DtoBudget: {
-            /** Format: date-time */
+            /** Format: date */
             date?: string;
             heading?: string;
             /** Format: int32 */
@@ -3127,9 +3127,9 @@ export interface components {
             version?: number;
         };
         DtoCopy: {
-            /** Format: date-time */
+            /** Format: date */
             datePrinting?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateWithdrawal?: string;
             folios?: components["schemas"]["DtoFolio"][];
             /** Format: int32 */
@@ -3145,9 +3145,9 @@ export interface components {
         };
         DtoDeed: {
             body?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateDeedrecording?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateRegistration?: string;
             folios?: components["schemas"]["DtoFolio"][];
             /** Format: int32 */
@@ -3169,7 +3169,7 @@ export interface components {
             associatedProcedures?: components["schemas"]["DtoProcedure"][];
             /** Format: int32 */
             binderNumber?: number;
-            /** Format: date-time */
+            /** Format: date */
             dateStart?: string;
             heading?: string;
             /** Format: int32 */
@@ -3231,13 +3231,13 @@ export interface components {
             amountToPay?: number;
             /** Format: int32 */
             cardNumber?: number;
-            /** Format: date-time */
+            /** Format: date */
             dateEntry?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateExit?: string;
-            /** Format: date-time */
+            /** Format: date */
             datePayment?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateReleased?: string;
             delivered?: boolean;
             flagged?: boolean;
@@ -3251,13 +3251,13 @@ export interface components {
             amountToPay?: number;
             /** Format: int32 */
             cardNumber?: number;
-            /** Format: date-time */
+            /** Format: date */
             dateEntry?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateExit?: string;
-            /** Format: date-time */
+            /** Format: date */
             datePayment?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateReleased?: string;
             delivered?: boolean;
             flagged?: boolean;
@@ -3294,7 +3294,7 @@ export interface components {
             version?: number;
         };
         DtoHistory: {
-            /** Format: date-time */
+            /** Format: date */
             date?: string;
             deedManagement?: components["schemas"]["DtoDeedManagement"];
             /** Format: int32 */
@@ -3306,7 +3306,7 @@ export interface components {
             version?: number;
         };
         DtoHistoryEntry: {
-            /** Format: date-time */
+            /** Format: date */
             date?: string;
             /** Format: int32 */
             idHistory?: number;
@@ -3316,7 +3316,7 @@ export interface components {
             statusManagementName?: string;
         };
         DtoHistorySummary: {
-            /** Format: date-time */
+            /** Format: date */
             date?: string;
             /** Format: int32 */
             idHistory?: number;
@@ -3373,7 +3373,7 @@ export interface components {
         };
         DtoManagementExternalEntityDocuments: {
             cadastralDesignation?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateStart?: string;
             documents?: components["schemas"]["DtoExternalEntityDocument"][];
             heading?: string;
@@ -3405,7 +3405,7 @@ export interface components {
         };
         DtoManagementSummary: {
             currentStatus?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateStart?: string;
             heading?: string;
             /** Format: int32 */
@@ -3418,7 +3418,7 @@ export interface components {
         };
         DtoManagementWorkflowTrace: {
             currentStatus?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateStart?: string;
             heading?: string;
             history?: components["schemas"]["DtoHistoryEntry"][];
@@ -3436,7 +3436,7 @@ export interface components {
         };
         DtoPaymentResponse: {
             amount?: number;
-            /** Format: date-time */
+            /** Format: date */
             date?: string;
             /** Format: int32 */
             idBudget?: number;
@@ -3450,7 +3450,7 @@ export interface components {
         };
         DtoPerson: {
             address?: string;
-            /** Format: date-time */
+            /** Format: date */
             birthDate?: string;
             budgets?: unknown[];
             client?: boolean;
@@ -3562,13 +3562,13 @@ export interface components {
             volumeFolioLandRecord?: string;
         };
         DtoRegistrationDraft: {
-            /** Format: date-time */
+            /** Format: date */
             dateCorrection?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateGeneration?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateReception?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateSubmission?: string;
             finalRegistrationNumber?: string;
             /** Format: int32 */
@@ -3596,15 +3596,15 @@ export interface components {
             amountToPay?: number;
             /** Format: int32 */
             cardNumber?: number;
-            /** Format: date-time */
+            /** Format: date */
             dateDue?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateEntry?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateExit?: string;
-            /** Format: date-time */
+            /** Format: date */
             datePayment?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateReleased?: string;
             delivered?: boolean;
             deliveredBy?: string;
@@ -3642,11 +3642,11 @@ export interface components {
         DtoTestimonyMovement: {
             /** Format: int32 */
             cardNumber?: number;
-            /** Format: date-time */
+            /** Format: date */
             dateEntry?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateExit?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateRegistration?: string;
             /** Format: int32 */
             idTestimonyMovement?: number;
@@ -3659,11 +3659,11 @@ export interface components {
             version?: number;
         };
         DtoTestimonyMovementEntry: {
-            /** Format: date-time */
+            /** Format: date */
             dateEntry?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateExit?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateRegistration?: string;
             returnedObserved?: boolean;
         };
@@ -3820,7 +3820,7 @@ export interface components {
             idDeed: number;
         };
         HistoryRequest: {
-            /** Format: date-time */
+            /** Format: date */
             date?: string;
             /** Format: int32 */
             managementId: number;
@@ -3918,7 +3918,7 @@ export interface components {
             number?: number;
         };
         ManagementRequest: {
-            /** Format: date-time */
+            /** Format: date */
             dateStart?: string;
             heading: string;
             /** Format: int32 */
@@ -3931,7 +3931,7 @@ export interface components {
             pendingDebtAtArchiving?: boolean;
         };
         ManagementResponse: {
-            /** Format: date-time */
+            /** Format: date */
             dateStart?: string;
             heading?: string;
             /** Format: int32 */
@@ -3986,7 +3986,7 @@ export interface components {
             year?: number;
         };
         ObserveRequest: {
-            /** Format: date-time */
+            /** Format: date */
             dateCorrection?: string;
             registryNotes?: string;
         };
@@ -4183,7 +4183,7 @@ export interface components {
         };
         PaymentRequest: {
             amount: number;
-            /** Format: date-time */
+            /** Format: date */
             date?: string;
             /** Format: int32 */
             idBudget: number;
@@ -4192,7 +4192,7 @@ export interface components {
         };
         PaymentUpdateRequest: {
             amount?: number;
-            /** Format: date-time */
+            /** Format: date */
             date?: string;
             notes?: string;
             paymentMethod?: string;
@@ -4211,7 +4211,7 @@ export interface components {
         };
         PersonRequest: {
             address?: string;
-            /** Format: date-time */
+            /** Format: date */
             birthDate?: string;
             email?: string;
             firstName: string;
@@ -4238,7 +4238,7 @@ export interface components {
         };
         PersonResponse: {
             address?: string;
-            /** Format: date-time */
+            /** Format: date */
             birthDate?: string;
             email?: string;
             firstName?: string;
@@ -4367,7 +4367,7 @@ export interface components {
             recoveryCodes?: string[];
         };
         RegisterRequest: {
-            /** Format: date-time */
+            /** Format: date */
             dateReception?: string;
             finalRegistrationNumber?: string;
         };
@@ -4401,7 +4401,7 @@ export interface components {
             idFolio: number;
         };
         SubmitRequest: {
-            /** Format: date-time */
+            /** Format: date */
             dateSubmission?: string;
             registryEntryNumber?: string;
         };
@@ -4449,9 +4449,9 @@ export interface components {
             type?: components["schemas"]["TypeDocInfo"];
         };
         SubstitutionRequest: {
-            /** Format: date-time */
+            /** Format: date */
             dateEnd: string;
-            /** Format: date-time */
+            /** Format: date */
             dateStart: string;
             fkIdSubstitute?: components["schemas"]["PersonRef"];
             fkIdSubstituted?: components["schemas"]["PersonRef"];
@@ -4462,9 +4462,9 @@ export interface components {
             substitutedPersonId?: number;
         };
         SubstitutionResponse: {
-            /** Format: date-time */
+            /** Format: date */
             dateEnd?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateStart?: string;
             fkIdSubstitute?: components["schemas"]["PersonRef"];
             fkIdSubstituted?: components["schemas"]["PersonRef"];
@@ -4497,11 +4497,11 @@ export interface components {
         TestimonyMovementWriteRequest: {
             /** Format: int32 */
             cardNumber?: number;
-            /** Format: date-time */
+            /** Format: date */
             dateEntry: string;
-            /** Format: date-time */
+            /** Format: date */
             dateExit?: string;
-            /** Format: date-time */
+            /** Format: date */
             dateRegistration?: string;
             /** Format: int32 */
             idTestimonyMovement?: number;
@@ -10760,6 +10760,13 @@ export interface operations {
             };
             /** @description Not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A user still holds this role */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

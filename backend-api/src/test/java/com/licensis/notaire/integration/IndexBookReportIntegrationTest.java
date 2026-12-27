@@ -29,7 +29,6 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
-import java.sql.Date;
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -157,7 +156,7 @@ class IndexBookReportIntegrationTest extends ServiceIntegrationTest {
     private Deed deed(int number, LocalDate recording) {
         Deed deed = new Deed();
         deed.setNumber(number);
-        deed.setDateDeedrecording(Date.valueOf(recording));
+        deed.setDateDeedrecording(recording);
         deed.setStatus("Sin Firmar");
         deed.setBody("Index book fixture");
         return deedRepository.save(deed);
@@ -177,7 +176,7 @@ class IndexBookReportIntegrationTest extends ServiceIntegrationTest {
     private Budget budgetFor(Person client, int number, String heading) {
         Budget budget = new Budget();
         budget.setNumber(number);
-        budget.setDate(Date.valueOf(LocalDate.of(YEAR, 5, 1)));
+        budget.setDate(LocalDate.of(YEAR, 5, 1));
         budget.setHeading(heading);
         budget.setStatus("Pending");
         budget.setFkIdPerson(client);

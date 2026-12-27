@@ -21,6 +21,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.licensis.notaire.domain.testimony.TestimonyMovementView;
 import com.licensis.notaire.dto.DtoTestimony;
 import com.licensis.notaire.application.port.in.testimony.ManageTestimonyMovementsUseCase;
@@ -43,7 +44,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 /**
  * Testimony movements. Calls inbound ports only; orchestration and persistence live in the use cases
@@ -56,6 +57,7 @@ import java.util.Date;
 public class TestimonyMovementController {
 
     private static final ObjectMapper JSON = new ObjectMapper()
+            .registerModule(new JavaTimeModule())
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     public static DtoTestimonyMovement toDto(TestimonyMovementView view) {
@@ -79,7 +81,7 @@ public class TestimonyMovementController {
         @Override
         @NotNull
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
-        public Date getDateEntry() {
+        public LocalDate getDateEntry() {
             return super.getDateEntry();
         }
     }

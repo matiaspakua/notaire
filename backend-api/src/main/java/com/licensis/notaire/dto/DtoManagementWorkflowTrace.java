@@ -1,7 +1,7 @@
 package com.licensis.notaire.dto;
 
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -16,7 +16,7 @@ public class DtoManagementWorkflowTrace {
     private Integer managementId;
     private Integer number;
     private String heading;
-    private Date dateStart;
+    private LocalDate dateStart;
     private String currentStatus;
 
     private DtoWorkflowDefinition workflowDefinition;
@@ -51,11 +51,11 @@ public class DtoManagementWorkflowTrace {
         this.heading = heading;
     }
 
-    public Date getDateStart() {
+    public LocalDate getDateStart() {
         return dateStart;
     }
 
-    public void setDateStart(Date dateStart) {
+    public void setDateStart(LocalDate dateStart) {
         this.dateStart = dateStart;
     }
 
@@ -122,7 +122,7 @@ public class DtoManagementWorkflowTrace {
         private Integer idHistory;
         private Integer statusManagementId;
         private String statusManagementName;
-        private Date date;
+        private LocalDate date;
         private String notes;
 
         public Integer getIdHistory() {
@@ -149,11 +149,11 @@ public class DtoManagementWorkflowTrace {
             this.statusManagementName = statusManagementName;
         }
 
-        public Date getDate() {
+        public LocalDate getDate() {
             return date;
         }
 
-        public void setDate(Date date) {
+        public void setDate(LocalDate date) {
             this.date = date;
         }
 
@@ -171,32 +171,32 @@ public class DtoManagementWorkflowTrace {
      * {@code returnedObserved} is derived as {@code dateExit != null && !registered}.
      */
     public static class DtoTestimonyMovementEntry {
-        private Date dateEntry;
-        private Date dateExit;
-        private Date dateRegistration;
+        private LocalDate dateEntry;
+        private LocalDate dateExit;
+        private LocalDate dateRegistration;
         private boolean returnedObserved;
 
-        public Date getDateEntry() {
+        public LocalDate getDateEntry() {
             return dateEntry;
         }
 
-        public void setDateEntry(Date dateEntry) {
+        public void setDateEntry(LocalDate dateEntry) {
             this.dateEntry = dateEntry;
         }
 
-        public Date getDateExit() {
+        public LocalDate getDateExit() {
             return dateExit;
         }
 
-        public void setDateExit(Date dateExit) {
+        public void setDateExit(LocalDate dateExit) {
             this.dateExit = dateExit;
         }
 
-        public Date getDateRegistration() {
+        public LocalDate getDateRegistration() {
             return dateRegistration;
         }
 
-        public void setDateRegistration(Date dateRegistration) {
+        public void setDateRegistration(LocalDate dateRegistration) {
             this.dateRegistration = dateRegistration;
         }
 

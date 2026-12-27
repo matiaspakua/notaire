@@ -30,7 +30,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -44,7 +43,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -145,11 +144,11 @@ public class PaymentController {
     })
     public ResponseEntity<List<DtoPaymentResponse>> getByDateRange(
             @Parameter(description = "Start date (YYYY-MM-DD)")
-            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date startDate,
+            @RequestParam LocalDate startDate,
             @Parameter(description = "End date (YYYY-MM-DD)")
-            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date endDate) {
+            @RequestParam LocalDate endDate) {
         // #1557: an inverted range is a client error, not an empty list.
-        if (startDate.after(endDate)) {
+        if (startDate.isAfter(endDate)) {
             throw new BusinessValidationException(
                     "'startDate' must be on or before 'endDate'");
         }
@@ -222,18 +221,10 @@ public class PaymentController {
     public record PaymentRequest(
             @NotNull Integer idBudget,
             @NotNull @Positive BigDecimal amount,
-            Date date,
+            LocalDate date,
             String notes,
             String paymentMethod
     ) {
-        public PaymentRequest {
-            date = date == null ? null : new Date(date.getTime());
-        }
-
-        @Override
-        public Date date() {
-            return date == null ? null : new Date(date.getTime());
-        }
     }
 
     /**
@@ -243,17 +234,9 @@ public class PaymentController {
      */
     public record PaymentUpdateRequest(
             @Positive BigDecimal amount,
-            Date date,
+            LocalDate date,
             String notes,
             String paymentMethod
     ) {
-        public PaymentUpdateRequest {
-            date = date == null ? null : new Date(date.getTime());
-        }
-
-        @Override
-        public Date date() {
-            return date == null ? null : new Date(date.getTime());
-        }
     }
 }

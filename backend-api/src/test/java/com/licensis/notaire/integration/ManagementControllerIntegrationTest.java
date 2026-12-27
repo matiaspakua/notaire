@@ -35,7 +35,7 @@ import com.licensis.notaire.repository.ProcedureRepository;
 import com.licensis.notaire.testing.RequirementCoverage;
 
 import java.util.Calendar;
-import java.util.Date;
+import java.time.LocalDate;
 
 @SpringBootTest
 @ActiveProfiles("test-h2")
@@ -361,9 +361,9 @@ class ManagementControllerIntegrationTest {
     private void createActiveSubstitution(Integer notaryId, Integer substituteId) {
         Calendar calendar = Calendar.getInstance();
         calendar.add(Calendar.DAY_OF_MONTH, -1);
-        Date dateStart = calendar.getTime();
+        LocalDate dateStart = LocalDate.ofInstant(calendar.toInstant(), calendar.getTimeZone().toZoneId());
         calendar.add(Calendar.DAY_OF_MONTH, 2);
-        Date dateEnd = calendar.getTime();
+        LocalDate dateEnd = LocalDate.ofInstant(calendar.toInstant(), calendar.getTimeZone().toZoneId());
 
         Substitution substitution = new Substitution(null, dateStart, dateEnd);
         substitution.setFkIdSubstituted(personRepository.findById(notaryId).orElseThrow());

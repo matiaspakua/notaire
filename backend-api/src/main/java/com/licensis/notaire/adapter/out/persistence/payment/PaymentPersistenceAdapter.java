@@ -13,7 +13,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -59,7 +59,7 @@ public class PaymentPersistenceAdapter implements PaymentRepositoryPort {
     }
 
     @Override
-    public List<PaymentDetails> findByDateRange(Date startDate, Date endDate) {
+    public List<PaymentDetails> findByDateRange(LocalDate startDate, LocalDate endDate) {
         return toDetails(paymentRepository.findByDateBetween(startDate, endDate));
     }
 

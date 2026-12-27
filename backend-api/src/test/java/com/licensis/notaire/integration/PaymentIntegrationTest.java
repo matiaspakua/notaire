@@ -24,7 +24,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 @DisplayName("Payment REST integration tests — CU15 paymentMethod persistence")
 class PaymentIntegrationTest extends ServiceIntegrationTest {
@@ -63,7 +63,7 @@ class PaymentIntegrationTest extends ServiceIntegrationTest {
 
         Budget budget = new Budget();
         budget.setNumber((int) (System.currentTimeMillis() % 10000));
-        budget.setDate(new Date());
+        budget.setDate(LocalDate.now());
         budget.setHeading("Budget Test");
         budget.setStatus("PENDIENTE");
         budget.setPropertyAmount(new java.math.BigDecimal("500000"));

@@ -1,6 +1,6 @@
 package com.licensis.notaire.application.port.in.notebook;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import com.licensis.notaire.application.port.out.notebook.AuxiliaryProtocolOpsPort.StartResult;
 
@@ -9,5 +9,5 @@ import com.licensis.notaire.application.port.out.notebook.AuxiliaryProtocolOpsPo
  */
 public interface ManageAuxiliaryProtocolUseCase {
 
-    StartResult startDeed(Integer idFolio, String body, Date dateDeedrecording);
+    StartResult startDeed(Integer idFolio, String body, LocalDate dateDeedrecording);
 }

@@ -7,7 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -44,7 +44,8 @@ class AuxiliaryProtocolStartDeedControllerTest {
         mockMvc = MockMvcBuilders.standaloneSetup(new AuxiliaryProtocolController(
                         queryAuxiliaryProtocol,
                         manageAuxiliaryProtocol,
-                        new AuxiliaryProtocolStartDeedWebMapper()))
+                        new AuxiliaryProtocolStartDeedWebMapper(),
+                        new com.licensis.notaire.application.calendar.OfficeCalendar(java.time.Instant::now)))
                 .setControllerAdvice(new AuxiliaryProtocolStartDeedExceptionHandler())
                 .build();
     }
@@ -52,7 +53,7 @@ class AuxiliaryProtocolStartDeedControllerTest {
     @Test
     @DisplayName("POST /auxiliary-protocol/deeds returns 201 with the deed body")
     void shouldStartDeed() throws Exception {
-        var view = new DeedView(7, 3, "text", "ACTIVE", new Date(), null, null, null, 0);
+        var view = new DeedView(7, 3, "text", "ACTIVE", LocalDate.now(), null, null, null, 0);
         when(manageAuxiliaryProtocol.startDeed(eq(1), eq("text"), any())).thenReturn(new StartResult.Created(view));
 
         mockMvc.perform(post("/api/v1/auxiliary-protocol/deeds")

@@ -8,7 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -323,7 +323,7 @@ class ManagementHistoryOrphanWriteIntegrationTest {
         History second = new History();
         second.setFkIdManagement(management);
         second.setFkIdManagementStatus(statusB);
-        second.setDate(new java.util.Date(System.currentTimeMillis() + 60_000L));
+        second.setDate(java.time.LocalDate.now());
         historyRepository.save(second);
 
         mockMvc.perform(get("/api/v1/managements/{id}/current-status", managementId))
@@ -361,12 +361,12 @@ class ManagementHistoryOrphanWriteIntegrationTest {
         History second = new History();
         second.setFkIdManagement(management);
         second.setFkIdManagementStatus(statusB);
-        second.setDate(new Date());
+        second.setDate(LocalDate.now());
         historyRepository.saveAndFlush(second);
 
         List<History> rows = historyRepository.findByFkIdManagementIdManagement(managementId);
         assertThat(rows).hasSize(2);
-        Date sameInstant = new Date(0L);
+        LocalDate sameInstant = java.time.Instant.ofEpochMilli(0L).atZone(java.time.ZoneOffset.UTC).toLocalDate();
         rows.forEach(row -> row.setDate(sameInstant));
         historyRepository.saveAllAndFlush(rows);
 

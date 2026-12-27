@@ -42,7 +42,7 @@ import com.licensis.notaire.testing.RequirementCoverage;
 @DisplayName("Simple Controller unit tests")
 class SimpleControllersTest {
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = com.licensis.notaire.testing.CalendarDayObjectMapper.create();
 
     @Nested
     @DisplayName("CopyController")
@@ -240,7 +240,7 @@ class SimpleControllersTest {
             DtoTestimony testimony = new DtoTestimony();
             testimony.setIdTestimony(1);
             dto.setTestimony(testimony);
-            dto.setDateEntry(new java.util.Date());
+            dto.setDateEntry(java.time.LocalDate.now());
             return dto;
         }
 

@@ -18,6 +18,7 @@ import type {
   ProcedureFolder,
 } from "@/core/management/domain/management";
 import type { ManagementGateway } from "@/core/management/application/ports";
+import { calendarDayField } from "@/lib/dates";
 
 function httpStatus(err: unknown): number | undefined {
   if (typeof err === "object" && err !== null && "status" in err) {
@@ -52,7 +53,7 @@ function toManagement(dto: Management): Management {
     heading: dto.heading,
     notes: dto.notes,
     currentStatus: dto.currentStatus,
-    dateStart: dto.dateStart,
+    dateStart: calendarDayField(dto.dateStart) ?? undefined,
     procedureCount: dto.procedureCount,
   };
 }
@@ -98,7 +99,10 @@ export const managementHttpGateway: ManagementGateway = {
   listByClient: async (idPerson: number) =>
     (await apiGet<Management[]>(`/managements/client/${idPerson}`)).map(toManagement),
   create: async (input: ManagementInput) => {
-    await apiPost<void>("/managements", input);
+    await apiPost<void>("/managements", {
+      ...input,
+      dateStart: calendarDayField(input.dateStart) ?? undefined,
+    });
   },
   createCompleteCase: async (input: CreateCompleteManagementInput) =>
     toManagement(await apiPost<Management>("/managements/complete-case", toCompleteCaseRequest(input))),

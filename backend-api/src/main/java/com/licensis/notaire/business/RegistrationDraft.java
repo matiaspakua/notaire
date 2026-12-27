@@ -12,13 +12,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
-import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;
 import jakarta.persistence.Version;
 
 import java.io.Serializable;
 import org.springframework.data.domain.Persistable;
-import java.util.Date;
+import java.time.LocalDate;
 
 /**
  * Registration draft of a deed on a property filed with the property
@@ -50,30 +48,23 @@ public class RegistrationDraft implements Serializable, Persistable<Integer> {
     private String status;
 
     @Basic(optional = false)
-    @Temporal(TemporalType.DATE)
     @Column(name = "generation_date")
-    private Date dateGeneration;
-
-    @Temporal(TemporalType.DATE)
+    private LocalDate dateGeneration;
     @Column(name = "submission_date")
-    private Date dateSubmission;
+    private LocalDate dateSubmission;
 
     @Column(name = "registry_entry_number")
     private String registryEntryNumber;
-
-    @Temporal(TemporalType.DATE)
     @Column(name = "reception_date")
-    private Date dateReception;
+    private LocalDate dateReception;
 
     @Column(name = "final_registration_number")
     private String finalRegistrationNumber;
 
     @Column(name = "registry_notes")
     private String registryNotes;
-
-    @Temporal(TemporalType.DATE)
     @Column(name = "correction_date")
-    private Date dateCorrection;
+    private LocalDate dateCorrection;
 
     @JoinColumn(name = "fk_id_deed", referencedColumnName = "id", unique = true)
     @OneToOne(optional = false, fetch = FetchType.EAGER)
@@ -131,19 +122,19 @@ public class RegistrationDraft implements Serializable, Persistable<Integer> {
         this.status = status;
     }
 
-    public Date getDateGeneration() {
+    public LocalDate getDateGeneration() {
         return dateGeneration;
     }
 
-    public void setDateGeneration(Date dateGeneration) {
+    public void setDateGeneration(LocalDate dateGeneration) {
         this.dateGeneration = dateGeneration;
     }
 
-    public Date getDateSubmission() {
+    public LocalDate getDateSubmission() {
         return dateSubmission;
     }
 
-    public void setDateSubmission(Date dateSubmission) {
+    public void setDateSubmission(LocalDate dateSubmission) {
         this.dateSubmission = dateSubmission;
     }
 
@@ -155,11 +146,11 @@ public class RegistrationDraft implements Serializable, Persistable<Integer> {
         this.registryEntryNumber = registryEntryNumber;
     }
 
-    public Date getDateReception() {
+    public LocalDate getDateReception() {
         return dateReception;
     }
 
-    public void setDateReception(Date dateReception) {
+    public void setDateReception(LocalDate dateReception) {
         this.dateReception = dateReception;
     }
 
@@ -179,11 +170,11 @@ public class RegistrationDraft implements Serializable, Persistable<Integer> {
         this.registryNotes = registryNotes;
     }
 
-    public Date getDateCorrection() {
+    public LocalDate getDateCorrection() {
         return dateCorrection;
     }
 
-    public void setDateCorrection(Date dateCorrection) {
+    public void setDateCorrection(LocalDate dateCorrection) {
         this.dateCorrection = dateCorrection;
     }
 

@@ -20,7 +20,6 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
-import java.text.SimpleDateFormat;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.licensis.notaire.adapter.out.persistence.document.DocumentType;
@@ -157,7 +156,7 @@ class SubmittedDocumentControllerTest {
         assertThat(saved.getExpires()).isTrue();
         assertThat(saved.getDueDays()).isEqualTo(5);
         assertThat(saved.getDeliveredBy()).isEqualTo("Escribano");
-        assertThat(saved.getDateDue()).isEqualTo(new SimpleDateFormat("yyyy-MM-dd").parse("2024-01-06"));
+        assertThat(saved.getDateDue()).isEqualTo(java.time.LocalDate.parse("2024-01-06"));
     }
 
     @Test

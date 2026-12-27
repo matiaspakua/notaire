@@ -5,11 +5,10 @@ import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Stream;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.licensis.notaire.domain.registrationdraft.RegistrationDraftView;
 import com.licensis.notaire.dto.DtoRegistrationDraft;
@@ -44,9 +43,9 @@ class RegistrationDraftPortDoesNotSpeakDtoTest {
 
     @Test
     void aRegistrationDraftDtoRoundTripsThroughTheDomainView() {
-        ObjectMapper json = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-        Date generated = new Date(1_700_000_000_000L);
-        Date submitted = new Date(1_700_086_400_000L);
+        ObjectMapper json = com.licensis.notaire.testing.CalendarDayObjectMapper.create();
+        LocalDate generated = java.time.Instant.ofEpochMilli(1_700_000_000_000L).atZone(java.time.ZoneOffset.UTC).toLocalDate();
+        LocalDate submitted = java.time.Instant.ofEpochMilli(1_700_086_400_000L).atZone(java.time.ZoneOffset.UTC).toLocalDate();
         DtoRegistrationDraft dto = new DtoRegistrationDraft(
                 4, 12, new BigDecimal("10.50"), "Generada", generated, submitted,
                 "E-9", null, null, "seen", null, 8);

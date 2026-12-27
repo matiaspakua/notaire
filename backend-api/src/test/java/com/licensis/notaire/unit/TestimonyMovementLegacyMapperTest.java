@@ -3,7 +3,7 @@ package com.licensis.notaire.unit;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Arrays;
-import java.util.Date;
+import java.time.LocalDate;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,7 +20,7 @@ class TestimonyMovementLegacyMapperTest {
     @Test
     @DisplayName("shouldCopyMovementFieldsOntoTheDto")
     void shouldCopyMovementFieldsOntoTheDto() {
-        Date entered = new Date(1_700_000_000_000L);
+        LocalDate entered = java.time.Instant.ofEpochMilli(1_700_000_000_000L).atZone(java.time.ZoneOffset.UTC).toLocalDate();
         Testimony testimony = new Testimony(99);
         TestimonyMovement movement = new TestimonyMovement();
         movement.setIdTestimonyMovement(10);

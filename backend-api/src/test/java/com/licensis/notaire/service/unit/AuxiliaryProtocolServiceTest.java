@@ -16,7 +16,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -81,7 +81,7 @@ class AuxiliaryProtocolServiceTest {
         when(folioRepository.findMaxAuxiliaryDeedNumber()).thenReturn(Optional.empty());
         when(deedRepository.save(any(Deed.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        Deed result = auxiliaryProtocolService.startDeed(1, "deed body", new Date());
+        Deed result = auxiliaryProtocolService.startDeed(1, "deed body", LocalDate.now());
 
         assertThat(result.getProcedureList()).isNullOrEmpty();
     }
@@ -95,7 +95,7 @@ class AuxiliaryProtocolServiceTest {
         folio.setFkIdFolioType(principal);
         when(folioRepository.findById(2)).thenReturn(Optional.of(folio));
 
-        assertThatThrownBy(() -> auxiliaryProtocolService.startDeed(2, "body", new Date()))
+        assertThatThrownBy(() -> auxiliaryProtocolService.startDeed(2, "body", LocalDate.now()))
                 .isInstanceOf(BusinessValidationException.class);
     }
 
@@ -106,14 +106,14 @@ class AuxiliaryProtocolServiceTest {
         folio.setFkIdDeed(new Deed(99));
         when(folioRepository.findById(1)).thenReturn(Optional.of(folio));
 
-        assertThatThrownBy(() -> auxiliaryProtocolService.startDeed(1, "body", new Date()))
+        assertThatThrownBy(() -> auxiliaryProtocolService.startDeed(1, "body", LocalDate.now()))
                 .isInstanceOf(BusinessValidationException.class);
     }
 
     @Test
     @DisplayName("Should reject starting a deed when no idFolio is provided")
     void shouldRejectDeedWhenNoFolioIndicated() {
-        assertThatThrownBy(() -> auxiliaryProtocolService.startDeed(null, "body", new Date()))
+        assertThatThrownBy(() -> auxiliaryProtocolService.startDeed(null, "body", LocalDate.now()))
                 .isInstanceOf(BusinessValidationException.class)
                 .hasMessage("The auxiliary folio where the deed starts is required");
     }
@@ -123,7 +123,7 @@ class AuxiliaryProtocolServiceTest {
     void shouldRejectDeedWhenFolioNotFound() {
         when(folioRepository.findById(99)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> auxiliaryProtocolService.startDeed(99, "body", new Date()))
+        assertThatThrownBy(() -> auxiliaryProtocolService.startDeed(99, "body", LocalDate.now()))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
 }

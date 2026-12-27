@@ -1,7 +1,7 @@
 package com.licensis.notaire.application.port.out.budget;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -16,7 +16,7 @@ public interface BudgetOpsPort {
     record BudgetView(
             Integer idBudget,
             int number,
-            Date date,
+            LocalDate date,
             String heading,
             String status,
             BigDecimal propertyAmount,
@@ -26,7 +26,7 @@ public interface BudgetOpsPort {
 
     record BudgetCommand(
             Integer number,
-            Date date,
+            LocalDate date,
             String heading,
             String status,
             BigDecimal propertyAmount,

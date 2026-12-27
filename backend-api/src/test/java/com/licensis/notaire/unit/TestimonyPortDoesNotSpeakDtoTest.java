@@ -4,11 +4,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.stream.Stream;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.licensis.notaire.domain.testimony.TestimonyMovementView;
 import com.licensis.notaire.domain.testimony.TestimonyView;
@@ -46,14 +44,14 @@ class TestimonyPortDoesNotSpeakDtoTest {
 
     @Test
     void aTestimonyDtoRoundTripsThroughTheDomainViews() {
-        ObjectMapper json = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        ObjectMapper json = com.licensis.notaire.testing.CalendarDayObjectMapper.create();
         DtoDeed deed = new DtoDeed();
         deed.setIdDeed(5);
         deed.setNumber(9);
         DtoTestimonyMovement movement = new DtoTestimonyMovement();
         movement.setIdTestimonyMovement(3);
         movement.setCardNumber(4);
-        movement.setDateEntry(new Date(1_700_000_000_000L));
+        movement.setDateEntry(java.time.Instant.ofEpochMilli(1_700_000_000_000L).atZone(java.time.ZoneOffset.UTC).toLocalDate());
         movement.setNotes("seen");
         DtoTestimony nested = new DtoTestimony();
         nested.setIdTestimony(8);

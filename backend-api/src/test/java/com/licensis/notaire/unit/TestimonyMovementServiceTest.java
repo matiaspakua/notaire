@@ -14,11 +14,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -37,13 +36,14 @@ class TestimonyMovementServiceTest {
     @Mock
     private TestimonyRepository testimonyRepository;
 
-    @InjectMocks
     private TestimonyMovementService testimonyMovementService;
 
     private Testimony testimony;
 
     @BeforeEach
     void setUp() {
+        testimonyMovementService = new TestimonyMovementService(testimonyMovementRepository, testimonyRepository,
+                new com.licensis.notaire.application.calendar.OfficeCalendar(java.time.Instant::now));
         testimony = new Testimony();
         testimony.setIdTestimony(5);
         testimony.setNumber(50);
@@ -53,7 +53,7 @@ class TestimonyMovementServiceTest {
     private TestimonyMovement movementWithEntry() {
         TestimonyMovement movement = new TestimonyMovement();
         movement.setIdTestimonyMovement(1);
-        movement.setDateEntry(new Date());
+        movement.setDateEntry(LocalDate.now());
         movement.setTestimony(testimony);
         return movement;
     }
@@ -161,7 +161,7 @@ class TestimonyMovementServiceTest {
         void shouldRegisterWithdrawal() {
             TestimonyMovement inscribed = movementWithEntry();
             inscribed.setRegistered(true);
-            inscribed.setDateRegistration(new Date());
+            inscribed.setDateRegistration(LocalDate.now());
             when(testimonyRepository.existsById(5)).thenReturn(true);
             when(testimonyMovementRepository.findTopByFkIdTestimonyIdTestimonyOrderByIdTestimonyMovementDesc(5))
                     .thenReturn(Optional.of(inscribed));
@@ -205,8 +205,8 @@ class TestimonyMovementServiceTest {
         void shouldCreateNewMovementOnReentry() {
             TestimonyMovement withdrawn = movementWithEntry();
             withdrawn.setRegistered(true);
-            withdrawn.setDateRegistration(new Date());
-            withdrawn.setDateExit(new Date());
+            withdrawn.setDateRegistration(LocalDate.now());
+            withdrawn.setDateExit(LocalDate.now());
             withdrawn.setCardNumber(123);
 
             when(testimonyRepository.existsById(5)).thenReturn(true);
@@ -227,7 +227,7 @@ class TestimonyMovementServiceTest {
         @DisplayName("Should store the carton number, observation flag, and notes on the new movement")
         void shouldStoreReentryDataOnTheNewMovement() {
             TestimonyMovement withdrawn = movementWithEntry();
-            withdrawn.setDateExit(new Date());
+            withdrawn.setDateExit(LocalDate.now());
             withdrawn.setCardNumber(123);
 
             when(testimonyRepository.existsById(5)).thenReturn(true);
@@ -250,7 +250,7 @@ class TestimonyMovementServiceTest {
         @DisplayName("Should default to card 0, not observed and no notes when no data is given")
         void shouldDefaultReentryDataWhenEmpty() {
             TestimonyMovement withdrawn = movementWithEntry();
-            withdrawn.setDateExit(new Date());
+            withdrawn.setDateExit(LocalDate.now());
 
             when(testimonyRepository.existsById(5)).thenReturn(true);
             when(testimonyMovementRepository.findTopByFkIdTestimonyIdTestimonyOrderByIdTestimonyMovementDesc(5))
@@ -269,7 +269,7 @@ class TestimonyMovementServiceTest {
         @DisplayName("Should reject an observed reentry without notes")
         void shouldRejectObservedReentryWithoutNotes() {
             TestimonyMovement withdrawn = movementWithEntry();
-            withdrawn.setDateExit(new Date());
+            withdrawn.setDateExit(LocalDate.now());
 
             when(testimonyRepository.existsById(5)).thenReturn(true);
             when(testimonyMovementRepository.findTopByFkIdTestimonyIdTestimonyOrderByIdTestimonyMovementDesc(5))

@@ -14,7 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -55,7 +55,7 @@ class PaymentRepositoryIntegrationTest extends RepositoryIntegrationTest {
 
         testBudget = new Budget();
         testBudget.setNumber((int) (System.currentTimeMillis() % 10000));
-        testBudget.setDate(new Date());
+        testBudget.setDate(LocalDate.now());
         testBudget.setHeading("Budget Test");
         testBudget.setStatus("PENDIENTE");
         testBudget.setPropertyAmount(new java.math.BigDecimal("500000"));
@@ -64,7 +64,7 @@ class PaymentRepositoryIntegrationTest extends RepositoryIntegrationTest {
 
         testPayment = new Payment();
         testPayment.setAmount(new java.math.BigDecimal("100000"));
-        testPayment.setDate(new Date());
+        testPayment.setDate(LocalDate.now());
         testPayment.setBudget(testBudget);
     }
 
@@ -102,7 +102,7 @@ class PaymentRepositoryIntegrationTest extends RepositoryIntegrationTest {
 
         Payment payment2 = new Payment();
         payment2.setAmount(new java.math.BigDecimal("50000"));
-        payment2.setDate(new Date());
+        payment2.setDate(LocalDate.now());
         payment2.setBudget(testBudget);
         paymentRepository.save(payment2);
 
@@ -124,8 +124,8 @@ class PaymentRepositoryIntegrationTest extends RepositoryIntegrationTest {
     void shouldFindByDateRange() {
         paymentRepository.save(testPayment);
 
-        Date startDate = new Date(System.currentTimeMillis() - 86400000);
-        Date endDate = new Date(System.currentTimeMillis() + 86400000);
+        LocalDate startDate = LocalDate.now().minusDays(1);
+        LocalDate endDate = LocalDate.now().plusDays(1);
 
         List<Payment> found = paymentRepository.findByDateBetween(startDate, endDate);
 

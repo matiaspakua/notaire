@@ -16,8 +16,6 @@ import com.licensis.notaire.repository.SubmittedDocumentRepository;
 import com.licensis.notaire.testing.RequirementCoverage;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.ZoneId;
-import java.util.Date;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -40,8 +38,8 @@ class UpcomingExpirationServiceTest {
     @InjectMocks
     private UpcomingExpirationService service;
 
-    private static Date toDate(LocalDate day) {
-        return Date.from(day.atStartOfDay(ZoneId.systemDefault()).toInstant());
+    private static LocalDate toDate(LocalDate day) {
+        return day;
     }
 
     private static SubmittedDocument documentDueIn(int days) {
@@ -69,7 +67,7 @@ class UpcomingExpirationServiceTest {
     @Test
     @DisplayName("Should map a document due inside the window with its CU42 data and days remaining")
     void shouldMapDocumentDueInsideTheWindow() {
-        when(repository.findUpcomingExpirations(any(Date.class), any(Date.class)))
+        when(repository.findUpcomingExpirations(any(LocalDate.class), any(LocalDate.class)))
                 .thenReturn(List.of(documentDueIn(10)));
 
         List<DtoUpcomingExpiration> result = service.findUpcoming(30, TODAY);
@@ -92,7 +90,7 @@ class UpcomingExpirationServiceTest {
     void shouldAllowDocumentWithoutProcedure() {
         SubmittedDocument autonomous = documentDueIn(3);
         autonomous.setFkIdProcedure(null);
-        when(repository.findUpcomingExpirations(any(Date.class), any(Date.class))).thenReturn(List.of(autonomous));
+        when(repository.findUpcomingExpirations(any(LocalDate.class), any(LocalDate.class))).thenReturn(List.of(autonomous));
 
         List<DtoUpcomingExpiration> result = service.findUpcoming(30, TODAY);
 
@@ -105,12 +103,12 @@ class UpcomingExpirationServiceTest {
     @Test
     @DisplayName("Should query from today to today plus the window")
     void shouldQueryTheInclusiveWindow() {
-        when(repository.findUpcomingExpirations(any(Date.class), any(Date.class))).thenReturn(List.of());
+        when(repository.findUpcomingExpirations(any(LocalDate.class), any(LocalDate.class))).thenReturn(List.of());
 
         service.findUpcoming(15, TODAY);
 
-        ArgumentCaptor<Date> from = ArgumentCaptor.forClass(Date.class);
-        ArgumentCaptor<Date> to = ArgumentCaptor.forClass(Date.class);
+        ArgumentCaptor<LocalDate> from = ArgumentCaptor.forClass(LocalDate.class);
+        ArgumentCaptor<LocalDate> to = ArgumentCaptor.forClass(LocalDate.class);
         verify(repository).findUpcomingExpirations(from.capture(), to.capture());
         assertThat(from.getValue()).isEqualTo(toDate(TODAY));
         assertThat(to.getValue()).isEqualTo(toDate(TODAY.plusDays(15)));
@@ -119,12 +117,12 @@ class UpcomingExpirationServiceTest {
     @Test
     @DisplayName("Should use a 30-day window when none is given")
     void shouldDefaultToThirtyDays() {
-        when(repository.findUpcomingExpirations(any(Date.class), any(Date.class))).thenReturn(List.of());
+        when(repository.findUpcomingExpirations(any(LocalDate.class), any(LocalDate.class))).thenReturn(List.of());
 
         service.findUpcoming(null, TODAY);
 
-        ArgumentCaptor<Date> to = ArgumentCaptor.forClass(Date.class);
-        verify(repository).findUpcomingExpirations(any(Date.class), to.capture());
+        ArgumentCaptor<LocalDate> to = ArgumentCaptor.forClass(LocalDate.class);
+        verify(repository).findUpcomingExpirations(any(LocalDate.class), to.capture());
         assertThat(to.getValue()).isEqualTo(toDate(TODAY.plusDays(30)));
     }
 

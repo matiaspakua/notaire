@@ -26,6 +26,7 @@ import com.licensis.notaire.domain.testimony.TestimonyUnexpectedResultException;
 import com.licensis.notaire.dto.DtoDeed;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.licensis.notaire.domain.testimony.TestimonyView;
 import com.licensis.notaire.dto.DtoTestimony;
 
@@ -48,6 +49,7 @@ import jakarta.validation.constraints.NotNull;
 public class TestimonyController {
 
     private static final ObjectMapper JSON = new ObjectMapper()
+            .registerModule(new JavaTimeModule())
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     public static DtoTestimony toDto(TestimonyView view) {

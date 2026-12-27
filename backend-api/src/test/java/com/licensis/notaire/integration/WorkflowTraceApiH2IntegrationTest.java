@@ -31,7 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -104,7 +104,7 @@ class WorkflowTraceApiH2IntegrationTest {
         History entry = new History();
         entry.setFkIdManagement(management);
         entry.setFkIdManagementStatus(status);
-        entry.setDate(new Date(epochMillis));
+        entry.setDate(java.time.Instant.ofEpochMilli(epochMillis).atZone(java.time.ZoneOffset.UTC).toLocalDate());
         return historyRepository.save(entry);
     }
 
@@ -145,7 +145,7 @@ class WorkflowTraceApiH2IntegrationTest {
         management.setIdManagement(null);
         management.setNumber(987654);
         management.setHeading("Management Trace Test");
-        management.setDateStart(new Date());
+        management.setDateStart(LocalDate.now());
         management.setFkIdManagementStatus(inProgress);
         management.setFkIdNotaryPerson(personRepository.findAll().get(0));
         management = managementRepository.save(management);

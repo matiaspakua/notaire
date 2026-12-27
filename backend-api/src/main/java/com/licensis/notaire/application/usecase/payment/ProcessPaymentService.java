@@ -1,5 +1,6 @@
 package com.licensis.notaire.application.usecase.payment;
 
+import com.licensis.notaire.application.calendar.OfficeCalendar;
 import com.licensis.notaire.application.port.in.payment.ProcessPaymentCommand;
 import com.licensis.notaire.application.port.in.payment.ProcessPaymentUseCase;
 import com.licensis.notaire.application.port.out.payment.BudgetLookupPort;
@@ -15,7 +16,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.Date;
 
 /**
  * CU15 "Process payment" use case: validates a payment against the budget's pending
@@ -32,10 +32,13 @@ public class ProcessPaymentService implements ProcessPaymentUseCase {
 
     private final PaymentRepositoryPort payments;
     private final BudgetLookupPort budgets;
+    private final OfficeCalendar officeCalendar;
 
-    public ProcessPaymentService(PaymentRepositoryPort payments, BudgetLookupPort budgets) {
+    public ProcessPaymentService(PaymentRepositoryPort payments, BudgetLookupPort budgets,
+            OfficeCalendar officeCalendar) {
         this.payments = payments;
         this.budgets = budgets;
+        this.officeCalendar = officeCalendar;
     }
 
     @Override
@@ -65,7 +68,7 @@ public class ProcessPaymentService implements ProcessPaymentUseCase {
         PaymentDetails saved = payments.register(new NewPayment(
                 budgetId,
                 amount,
-                command.date() != null ? command.date() : new Date(),
+                command.date() != null ? command.date() : officeCalendar.today(),
                 command.notes(),
                 command.paymentMethod()));
 

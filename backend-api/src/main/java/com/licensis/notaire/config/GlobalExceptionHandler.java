@@ -16,14 +16,21 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import java.time.LocalDate;
 import java.util.Map;
 import java.util.stream.Collectors;
+
+import tools.jackson.databind.DatabindException;
+import tools.jackson.databind.exc.InvalidFormatException;
+import tools.jackson.databind.exc.MismatchedInputException;
 
 /**
  * Global exception handler for all REST controllers.
@@ -158,6 +165,98 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             )
         );
         return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+    }
+
+    /**
+     * An unreadable JSON body, including a calendar day that carries a time or a zone,
+     * answers 400 naming the field. The parser message and the value are not echoed (#2617).
+     */
+    @Override
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(
+            HttpMessageNotReadableException ex,
+            HttpHeaders headers,
+            HttpStatusCode status,
+            WebRequest request) {
+        String field = fieldOf(ex);
+        String message;
+        if (field == null) {
+            message = "The request body could not be read";
+        } else if (isCalendarDayFailure(ex)) {
+            message = field + ": is not a calendar day";
+        } else {
+            message = field + ": is not valid";
+        }
+        String path = request.getDescription(false).replace("uri=", "");
+        ErrorResponse errorResponse = new ErrorResponse(
+            400,
+            HttpStatus.BAD_REQUEST.getReasonPhrase(),
+            message,
+            path
+        );
+        STRUCTURED_LOG.logWarn(
+            "Request body could not be read",
+            Map.of(
+                "path", path,
+                "message", message
+            )
+        );
+        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+    }
+
+    /**
+     * A query parameter that is not a calendar day answers 400 naming the field (#2617).
+     */
+    @ExceptionHandler({MethodArgumentTypeMismatchException.class})
+    public ResponseEntity<ErrorResponse> handleMethodArgumentTypeMismatch(
+            MethodArgumentTypeMismatchException ex,
+            HttpServletRequest request) {
+        String field = ex.getName();
+        String message = LocalDate.class.equals(ex.getRequiredType())
+                ? field + ": is not a calendar day"
+                : field + ": is not valid";
+        ErrorResponse errorResponse = new ErrorResponse(
+            400,
+            HttpStatus.BAD_REQUEST.getReasonPhrase(),
+            message,
+            request.getRequestURI()
+        );
+        STRUCTURED_LOG.logWarn(
+            "Request parameter could not be read",
+            Map.of(
+                "path", request.getRequestURI(),
+                "message", message
+            )
+        );
+        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+    }
+
+    private static boolean isCalendarDayFailure(HttpMessageNotReadableException ex) {
+        Throwable cause = ex;
+        while (cause != null) {
+            String text = cause.getMessage();
+            if (text != null && text.contains("unreadable calendar day")) {
+                return true;
+            }
+            cause = cause.getCause();
+        }
+        return false;
+    }
+
+    private static String fieldOf(HttpMessageNotReadableException ex) {
+        Throwable cause = ex.getCause();
+        while (cause != null) {
+            if (cause instanceof DatabindException databind && !databind.getPath().isEmpty()) {
+                var last = databind.getPath().get(databind.getPath().size() - 1);
+                if (last.getPropertyName() != null) {
+                    return last.getPropertyName();
+                }
+            }
+            if (cause instanceof InvalidFormatException || cause instanceof MismatchedInputException) {
+                break;
+            }
+            cause = cause.getCause();
+        }
+        return null;
     }
 
     /**

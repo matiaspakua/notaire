@@ -1,6 +1,6 @@
 package com.licensis.notaire.application.usecase.notebook;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import org.springframework.stereotype.Service;
 
@@ -22,7 +22,7 @@ public class AuxiliaryProtocolWriteService implements ManageAuxiliaryProtocolUse
     }
 
     @Override
-    public StartResult startDeed(Integer idFolio, String body, Date dateDeedrecording) {
+    public StartResult startDeed(Integer idFolio, String body, LocalDate dateDeedrecording) {
         return ops.startDeed(idFolio, body, dateDeedrecording);
     }
 }

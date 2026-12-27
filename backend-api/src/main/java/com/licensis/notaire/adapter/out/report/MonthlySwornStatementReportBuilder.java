@@ -29,7 +29,6 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -176,7 +175,7 @@ public class MonthlySwornStatementReportBuilder {
         if (titular == null || titular.getPersonId() == null || year <= 0 || month < 1 || month > 12) {
             return ReportLocaleFormats.NOT_RECORDED;
         }
-        Date midMonth = java.sql.Date.valueOf(YearMonth.of(year, month).atDay(Math.min(15, YearMonth.of(year, month).lengthOfMonth())));
+        LocalDate midMonth = YearMonth.of(year, month).atDay(Math.min(15, YearMonth.of(year, month).lengthOfMonth()));
         List<Substitution> covering = substitutionRepository
                 .findByFkIdSubstitutedIdPersonAndDateStartLessThanEqualAndDateEndGreaterThanEqual(
                         titular.getPersonId(), midMonth, midMonth);
@@ -218,7 +217,7 @@ public class MonthlySwornStatementReportBuilder {
     }
 
     private static boolean matchesMonth(Folio folio, int year, int month) {
-        LocalDate date = ReportLocaleFormats.localDate(folio.getFkIdDeed().getDateDeedrecording());
+        LocalDate date = folio.getFkIdDeed().getDateDeedrecording();
         return date != null && date.getYear() == year && date.getMonthValue() == month;
     }
 

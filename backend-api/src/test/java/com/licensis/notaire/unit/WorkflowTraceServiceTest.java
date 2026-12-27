@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -44,17 +44,16 @@ class WorkflowTraceServiceTest {
     }
 
     private History makeHistory(int id, int statusId, long epochMillis) {
-        History history = new History(id, new Date(epochMillis));
+        History history = new History(id, java.time.Instant.ofEpochMilli(epochMillis).atZone(java.time.ZoneOffset.UTC).toLocalDate());
         history.setFkIdManagementStatus(new ManagementStatus(statusId));
         return history;
     }
 
     private TestimonyMovement makeMovement(
-            int id, long entryEpoch, Long exitEpoch, boolean registered) {
-        TestimonyMovement movement = new TestimonyMovement(
-                id, new Date(entryEpoch), registered, 1);
-        if (exitEpoch != null) {
-            movement.setDateExit(new Date(exitEpoch));
+            int id, LocalDate entry, LocalDate exit, boolean registered) {
+        TestimonyMovement movement = new TestimonyMovement(id, entry, registered, 1);
+        if (exit != null) {
+            movement.setDateExit(exit);
         }
         return movement;
     }
@@ -106,7 +105,7 @@ class WorkflowTraceServiceTest {
         management.setIdManagement(100);
         management.setNumber(1001);
         management.setHeading("Trace with testimony");
-        management.setDateStart(new Date(1_000L));
+        management.setDateStart(java.time.Instant.ofEpochMilli(1_000L).atZone(java.time.ZoneOffset.UTC).toLocalDate());
         management.setFkIdManagementStatus(new ManagementStatus(12));
         management.setProcedureList(List.of(procedure));
         return management;
@@ -129,7 +128,7 @@ class WorkflowTraceServiceTest {
         management.setIdManagement(200);
         management.setNumber(2002);
         management.setHeading("Trace without testimony");
-        management.setDateStart(new Date(1_000L));
+        management.setDateStart(java.time.Instant.ofEpochMilli(1_000L).atZone(java.time.ZoneOffset.UTC).toLocalDate());
         management.setFkIdManagementStatus(new ManagementStatus(2));
         management.setProcedureList(List.of(procedure));
         return management;
@@ -228,9 +227,9 @@ class WorkflowTraceServiceTest {
     @Test
     @DisplayName("Should include testimony movements chronologically with returnedObserved derived")
     void shouldIncludeAllMovementsInChronologicalOrder() {
-        TestimonyMovement laterOpen = makeMovement(2, 5_000L, null, false);
-        TestimonyMovement earlierReturned = makeMovement(1, 1_000L, 2_000L, false);
-        TestimonyMovement registered = makeMovement(3, 3_000L, 4_000L, true);
+        TestimonyMovement laterOpen = makeMovement(2, LocalDate.of(2026, 1, 5), null, false);
+        TestimonyMovement earlierReturned = makeMovement(1, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 2), false);
+        TestimonyMovement registered = makeMovement(3, LocalDate.of(2026, 1, 3), LocalDate.of(2026, 1, 4), true);
         DeedManagement management = managementWithMovements(
                 List.of(laterOpen, earlierReturned, registered));
         WorkflowTraceService service = serviceWithManagement(management);
@@ -240,11 +239,11 @@ class WorkflowTraceServiceTest {
         assertThat(trace.getTestimonyMovements()).hasSize(3);
         assertThat(trace.getTestimonyMovements())
                 .extracting(DtoTestimonyMovementEntry::getDateEntry)
-                .containsExactly(new Date(1_000L), new Date(3_000L), new Date(5_000L));
+                .containsExactly(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 3), LocalDate.of(2026, 1, 5));
         assertThat(trace.getTestimonyMovements().get(0).isReturnedObserved()).isTrue();
         assertThat(trace.getTestimonyMovements().get(1).isReturnedObserved()).isFalse();
         assertThat(trace.getTestimonyMovements().get(2).isReturnedObserved()).isFalse();
-        assertThat(trace.getTestimonyMovements().get(0).getDateExit()).isEqualTo(new Date(2_000L));
+        assertThat(trace.getTestimonyMovements().get(0).getDateExit()).isEqualTo(LocalDate.of(2026, 1, 2));
         assertThat(trace.getTestimonyMovements().get(1).getDateRegistration()).isNull();
     }
 
@@ -264,9 +263,9 @@ class WorkflowTraceServiceTest {
     @Test
     @DisplayName("Should keep prior movements when a reentry appends a new movement")
     void shouldIncludeMovementsWhenTestimonyHasMovements() {
-        TestimonyMovement firstReturned = makeMovement(1, 1_000L, 2_000L, false);
-        TestimonyMovement secondReturned = makeMovement(2, 3_000L, 4_000L, false);
-        TestimonyMovement reentryOpen = makeMovement(3, 5_000L, null, false);
+        TestimonyMovement firstReturned = makeMovement(1, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 2), false);
+        TestimonyMovement secondReturned = makeMovement(2, LocalDate.of(2026, 1, 3), LocalDate.of(2026, 1, 4), false);
+        TestimonyMovement reentryOpen = makeMovement(3, LocalDate.of(2026, 1, 5), null, false);
         DeedManagement management = managementWithMovements(
                 List.of(firstReturned, secondReturned, reentryOpen));
         WorkflowTraceService service = serviceWithManagement(management);

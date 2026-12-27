@@ -5,7 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -40,14 +40,14 @@ class AuxiliaryProtocolOpsAdapterTest {
     @Test
     @DisplayName("Should map a created deed entity to a DeedView")
     void shouldMapCreatedDeedToView() {
-        Date when = new Date();
+        LocalDate when = LocalDate.now();
         Deed deed = new Deed();
         deed.setIdDeed(42);
         deed.setNumber(3);
         deed.setBody("aux body");
         deed.setStatus("Draft");
         deed.setDateDeedrecording(when);
-        when(auxiliaryProtocolService.startDeed(eq(9), eq("aux body"), any(Date.class))).thenReturn(deed);
+        when(auxiliaryProtocolService.startDeed(eq(9), eq("aux body"), any(LocalDate.class))).thenReturn(deed);
 
         StartResult result = adapter.startDeed(9, "aux body", when);
 
@@ -60,10 +60,10 @@ class AuxiliaryProtocolOpsAdapterTest {
     @Test
     @DisplayName("Should map BusinessValidationException to BadRequest")
     void shouldMapValidationToBadRequest() {
-        when(auxiliaryProtocolService.startDeed(eq(1), eq("x"), any(Date.class)))
+        when(auxiliaryProtocolService.startDeed(eq(1), eq("x"), any(LocalDate.class)))
                 .thenThrow(new BusinessValidationException("not auxiliary"));
 
-        StartResult result = adapter.startDeed(1, "x", new Date());
+        StartResult result = adapter.startDeed(1, "x", LocalDate.now());
 
         assertThat(result).isInstanceOf(StartResult.BadRequest.class);
         assertThat(((StartResult.BadRequest) result).message()).isEqualTo("not auxiliary");
@@ -72,10 +72,10 @@ class AuxiliaryProtocolOpsAdapterTest {
     @Test
     @DisplayName("Should map ResourceNotFoundException to NotFound")
     void shouldMapNotFound() {
-        when(auxiliaryProtocolService.startDeed(eq(99), eq("x"), any(Date.class)))
+        when(auxiliaryProtocolService.startDeed(eq(99), eq("x"), any(LocalDate.class)))
                 .thenThrow(new ResourceNotFoundException("Folio not found with ID: 99"));
 
-        StartResult result = adapter.startDeed(99, "x", new Date());
+        StartResult result = adapter.startDeed(99, "x", LocalDate.now());
 
         assertThat(result).isInstanceOf(StartResult.NotFound.class);
     }

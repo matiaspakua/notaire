@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 @Repository
@@ -28,7 +28,7 @@ public interface DeedManagementRepository extends JpaRepository<DeedManagement, 
             @Param("idNotary") Integer idNotary, @Param("idStatus") Integer idStatus);
 
     @Query("SELECT g FROM DeedManagement g WHERE g.dateStart BETWEEN :startDate AND :endDate")
-    List<DeedManagement> findByDateStartBetween(@Param("startDate") Date startDate, @Param("endDate") Date endDate);
+    List<DeedManagement> findByDateStartBetween(@Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate);
 
     @Query("SELECT g FROM DeedManagement g WHERE g.notes LIKE %:keyword%")
     List<DeedManagement> findByNotesContaining(@Param("keyword") String keyword);

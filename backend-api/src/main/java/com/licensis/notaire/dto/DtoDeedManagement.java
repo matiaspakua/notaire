@@ -2,7 +2,7 @@ package com.licensis.notaire.dto;
 
 import com.licensis.notaire.dto.interfaces.ValidDto;
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 public class DtoDeedManagement implements ValidDto {
@@ -11,7 +11,7 @@ public class DtoDeedManagement implements ValidDto {
     private DtoPerson referenceClient;
     private List<DtoPerson> involvedClients;
     private int number;
-    private Date dateStart;
+    private LocalDate dateStart;
     private String heading;
     private String notes;
     private Integer archiveNumber;
@@ -26,7 +26,7 @@ public class DtoDeedManagement implements ValidDto {
         this.associatedProcedures = new ArrayList<>();
     }
 
-    public DtoDeedManagement(DtoPerson person, int number, Date dateStart, String heading) {
+    public DtoDeedManagement(DtoPerson person, int number, LocalDate dateStart, String heading) {
         this.personNotary = person;
         this.number = number;
         this.dateStart = dateStart;
@@ -45,8 +45,8 @@ public class DtoDeedManagement implements ValidDto {
     public void setInvolvedClients(List<DtoPerson> involvedClients) { if (involvedClients != null) this.involvedClients.addAll(involvedClients); }
     public int getNumber() { return number; }
     public void setNumber(int number) { this.number = number; }
-    public Date getDateStart() { return dateStart; }
-    public void setDateStart(Date dateStart) { this.dateStart = dateStart; }
+    public LocalDate getDateStart() { return dateStart; }
+    public void setDateStart(LocalDate dateStart) { this.dateStart = dateStart; }
     public String getHeading() { return heading; }
     public void setHeading(String heading) { this.heading = heading; }
     public String getNotes() { return notes; }

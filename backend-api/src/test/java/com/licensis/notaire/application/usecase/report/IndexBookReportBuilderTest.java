@@ -19,7 +19,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.sql.Date;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -193,7 +192,7 @@ class IndexBookReportBuilderTest {
         Deed deed = new Deed();
         deed.setIdDeed(id);
         deed.setNumber(number);
-        deed.setDateDeedrecording(Date.valueOf(recording));
+        deed.setDateDeedrecording(recording);
         return deed;
     }
 

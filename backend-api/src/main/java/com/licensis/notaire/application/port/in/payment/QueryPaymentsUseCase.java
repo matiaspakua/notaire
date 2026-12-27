@@ -2,7 +2,7 @@ package com.licensis.notaire.application.port.in.payment;
 
 import com.licensis.notaire.domain.payment.PaymentDetails;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,7 +21,7 @@ public interface QueryPaymentsUseCase {
 
     List<PaymentDetails> findByBudget(Integer budgetId);
 
-    List<PaymentDetails> findByDateRange(Date startDate, Date endDate);
+    List<PaymentDetails> findByDateRange(LocalDate startDate, LocalDate endDate);
 
     /**
      * One page of payments. {@code sort} is {@code property,asc|desc}; unknown properties fall back to id.

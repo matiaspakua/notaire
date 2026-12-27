@@ -6,7 +6,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import com.licensis.notaire.testing.RequirementCoverage;
@@ -24,7 +24,7 @@ class PaymentEntityTest {
         void shouldCreatePaymentWithRequiredFields() {
             Payment payment = new Payment();
             payment.setIdPayment(1);
-            payment.setDate(new Date());
+            payment.setDate(LocalDate.now());
             payment.setAmount(new java.math.BigDecimal("5000.00"));
 
             assertThat(payment.getAmount()).isEqualByComparingTo(new java.math.BigDecimal("5000.00"));
@@ -44,7 +44,7 @@ class PaymentEntityTest {
         @Test
         @DisplayName("Should initialize with full constructor")
         void shouldInitializeWithFullConstructor() {
-            Date date = new Date();
+            LocalDate date = LocalDate.now();
             Payment payment = new Payment(5, new java.math.BigDecimal("1500.0"), date);
 
             assertThat(payment.getIdPayment()).isEqualTo(5);
@@ -73,7 +73,7 @@ class PaymentEntityTest {
         @DisplayName("toString with null notes")
         void toStringWithNullNotes() {
             Payment payment = new Payment(1);
-            payment.setDate(new Date());
+            payment.setDate(LocalDate.now());
             payment.setAmount(new java.math.BigDecimal("100.0"));
 
             String str = payment.toString();
@@ -85,7 +85,7 @@ class PaymentEntityTest {
         @DisplayName("toString with non-null notes")
         void toStringWithNonNullNotes() {
             Payment payment = new Payment(2);
-            payment.setDate(new Date());
+            payment.setDate(LocalDate.now());
             payment.setAmount(new java.math.BigDecimal("200.0"));
             payment.setNotes("Test observation");
 

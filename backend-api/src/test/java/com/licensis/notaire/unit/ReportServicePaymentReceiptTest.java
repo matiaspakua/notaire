@@ -68,7 +68,7 @@ class ReportServicePaymentReceiptTest {
         Payment payment = new Payment();
         payment.setIdPayment(idPayment);
         payment.setAmount(amount);
-        payment.setDate(java.sql.Date.valueOf(java.time.LocalDate.of(2026, 9, 5)));
+        payment.setDate(java.time.LocalDate.of(2026, 9, 5));
         payment.setBudget(budget);
         return payment;
     }

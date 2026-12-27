@@ -1,9 +1,6 @@
 package com.licensis.notaire.adapter.in.web.document;
 
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.time.format.ResolverStyle;
 
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
@@ -22,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.licensis.notaire.adapter.in.web.support.CalendarDayParser;
 import com.licensis.notaire.application.port.in.document.ManageSubmittedDocumentsUseCase;
 import com.licensis.notaire.application.port.in.document.ManageSubmittedDocumentsUseCase.SaveSubmittedDocumentCommand;
 import com.licensis.notaire.application.port.in.document.QuerySubmittedDocumentsUseCase;
@@ -44,10 +42,6 @@ import jakarta.validation.constraints.NotNull;
 @RequestMapping("/api/v1/submitted-documents")
 @Tag(name = "SubmittedDocument", description = "API for managing submitted documents")
 public class SubmittedDocumentController {
-
-    /** Strict ISO day; thread-safe, unlike the shared SimpleDateFormat it replaces (issue #655). */
-    private static final DateTimeFormatter DATE_FORMAT =
-            DateTimeFormatter.ofPattern("uuuu-MM-dd").withResolverStyle(ResolverStyle.STRICT);
 
     record TypeDocInfo(Integer idDocumentType, String name) {}
 
@@ -114,10 +108,9 @@ public class SubmittedDocumentController {
 
     private LocalDate parseDate(String value) {
         try {
-            return LocalDate.parse(value, DATE_FORMAT);
-        } catch (DateTimeParseException e) {
-            throw new BusinessValidationException(
-                    "The date must be a valid day in yyyy-MM-dd format: '" + value + "'");
+            return CalendarDayParser.parse(value);
+        } catch (IllegalArgumentException e) {
+            throw new BusinessValidationException("date: is not a calendar day");
         }
     }
 
@@ -150,7 +143,7 @@ public class SubmittedDocumentController {
         if (document.documentTypeId() != null) {
             type = new TypeDocInfo(document.documentTypeId(), document.documentTypeName());
         }
-        String date = document.dateEntry() != null ? DATE_FORMAT.format(document.dateEntry()) : null;
+        String date = document.dateEntry() != null ? document.dateEntry().toString() : null;
         return new SubmittedDocumentResponse(
                 document.id(), type, date, document.delivered(), document.procedureId());
     }

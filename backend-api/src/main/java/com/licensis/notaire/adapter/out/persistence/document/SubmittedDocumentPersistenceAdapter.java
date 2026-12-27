@@ -1,9 +1,5 @@
 package com.licensis.notaire.adapter.out.persistence.document;
 
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,11 +9,9 @@ import org.springframework.stereotype.Component;
 
 import com.licensis.notaire.application.port.out.document.SubmittedDocumentCatalogPort;
 import com.licensis.notaire.application.port.out.document.SubmittedDocumentCatalogPort.PageResult;
-import com.licensis.notaire.adapter.out.persistence.document.DocumentType;
 import com.licensis.notaire.business.Procedure;
 import com.licensis.notaire.domain.document.SubmittedDocument;
 import com.licensis.notaire.exception.ResourceNotFoundException;
-import com.licensis.notaire.adapter.out.persistence.document.DocumentTypeRepository;
 import com.licensis.notaire.repository.ProcedureRepository;
 import com.licensis.notaire.repository.SubmittedDocumentRepository;
 
@@ -110,8 +104,8 @@ public class SubmittedDocumentPersistenceAdapter implements SubmittedDocumentCat
         entity.setReleased(document.released());
         entity.setFlagged(document.flagged());
         entity.setReentered(document.reentered());
-        entity.setDateEntry(document.dateEntry() == null ? null : toDate(document.dateEntry()));
-        entity.setDateDue(document.dateDue() == null ? null : toDate(document.dateDue()));
+        entity.setDateEntry(document.dateEntry());
+        entity.setDateDue(document.dateDue());
 
         if (document.documentTypeId() != null) {
             DocumentType type = documentTypes
@@ -151,25 +145,17 @@ public class SubmittedDocumentPersistenceAdapter implements SubmittedDocumentCat
                 entity.getIdSubmittedDocument(),
                 typeId,
                 typeName,
-                entity.getDateEntry() == null ? null : toLocalDate(entity.getDateEntry()),
+                entity.getDateEntry(),
                 entity.getDelivered(),
                 procedureId,
                 entity.getName(),
                 entity.getDeliveredBy(),
                 entity.getExpires(),
                 entity.getDueDays(),
-                entity.getDateDue() == null ? null : toLocalDate(entity.getDateDue()),
+                entity.getDateDue(),
                 entity.getPrepared(),
                 Boolean.TRUE.equals(entity.getReleased()),
                 Boolean.TRUE.equals(entity.getFlagged()),
                 Boolean.TRUE.equals(entity.getReentered()));
-    }
-
-    private static Date toDate(LocalDate date) {
-        return Date.from(date.atStartOfDay(ZoneId.systemDefault()).toInstant());
-    }
-
-    private static LocalDate toLocalDate(Date date) {
-        return Instant.ofEpochMilli(date.getTime()).atZone(ZoneId.systemDefault()).toLocalDate();
     }
 }

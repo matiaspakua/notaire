@@ -9,15 +9,41 @@ import type {
   SubmitRegistrationDraftInput,
 } from "@/core/registration-draft/domain/registration-draft";
 import type { RegistrationDraftGateway } from "@/core/registration-draft/application/ports";
+import { calendarDayField } from "@/lib/dates";
+
+function toDomain(draft: RegistrationDraft): RegistrationDraft {
+  return {
+    ...draft,
+    dateGeneration: calendarDayField(draft.dateGeneration) ?? undefined,
+    dateSubmission: calendarDayField(draft.dateSubmission) ?? undefined,
+    dateReception: calendarDayField(draft.dateReception) ?? undefined,
+    dateCorrection: calendarDayField(draft.dateCorrection) ?? undefined,
+  };
+}
 
 export const registrationDraftHttpGateway: RegistrationDraftGateway = {
-  getById: (id) => apiGet<RegistrationDraft>(`/registration-drafts/${id}`),
-  generate: (idDeed) => apiPost<RegistrationDraft>("/registration-drafts", { idDeed }),
-  submit: (id, input: SubmitRegistrationDraftInput) =>
-    apiPut<RegistrationDraft>(`/registration-drafts/${id}/submit`, input),
-  observe: (id, input: ObserveRegistrationDraftInput) =>
-    apiPut<RegistrationDraft>(`/registration-drafts/${id}/observe`, input),
-  register: (id, input: RegisterRegistrationDraftInput) =>
-    apiPut<RegistrationDraft>(`/registration-drafts/${id}/register`, input),
+  getById: async (id) => toDomain(await apiGet<RegistrationDraft>(`/registration-drafts/${id}`)),
+  generate: async (idDeed) => toDomain(await apiPost<RegistrationDraft>("/registration-drafts", { idDeed })),
+  submit: async (id, input: SubmitRegistrationDraftInput) =>
+    toDomain(
+      await apiPut<RegistrationDraft>(`/registration-drafts/${id}/submit`, {
+        ...input,
+        dateSubmission: calendarDayField(input.dateSubmission) ?? undefined,
+      }),
+    ),
+  observe: async (id, input: ObserveRegistrationDraftInput) =>
+    toDomain(
+      await apiPut<RegistrationDraft>(`/registration-drafts/${id}/observe`, {
+        ...input,
+        dateCorrection: calendarDayField(input.dateCorrection) ?? undefined,
+      }),
+    ),
+  register: async (id, input: RegisterRegistrationDraftInput) =>
+    toDomain(
+      await apiPut<RegistrationDraft>(`/registration-drafts/${id}/register`, {
+        ...input,
+        dateReception: calendarDayField(input.dateReception) ?? undefined,
+      }),
+    ),
   downloadReport: (id) => apiGetBytes(`/reports/registration-draft/${id}`),
 };

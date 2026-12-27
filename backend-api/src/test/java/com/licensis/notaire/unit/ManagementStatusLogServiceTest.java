@@ -12,11 +12,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,7 +32,6 @@ class ManagementStatusLogServiceTest {
     @Mock
     private HistoryRepository historyRepository;
 
-    @InjectMocks
     private ManagementStatusLogService statusLogService;
 
     private DeedManagement management;
@@ -41,6 +39,8 @@ class ManagementStatusLogServiceTest {
 
     @BeforeEach
     void setUp() {
+        statusLogService = new ManagementStatusLogService(historyRepository,
+                new com.licensis.notaire.application.calendar.OfficeCalendar(java.time.Instant::now));
         initialStatus = new ManagementStatus(1, "Iniciada");
         management = new DeedManagement();
         management.setIdManagement(1);
@@ -103,11 +103,11 @@ class ManagementStatusLogServiceTest {
     @DisplayName("Should return ordered history for a management")
     void shouldReturnOrderedHistory() {
         History h1 = new History(1);
-        h1.setDate(new Date(1000));
+        h1.setDate(LocalDate.of(2026, 6, 1));
         History h2 = new History(2);
-        h2.setDate(new Date(3000));
+        h2.setDate(LocalDate.of(2026, 6, 3));
         History h3 = new History(3);
-        h3.setDate(new Date(2000));
+        h3.setDate(LocalDate.of(2026, 6, 2));
 
         when(historyRepository.findByFkIdManagementIdManagement(1)).thenReturn(List.of(h1, h2, h3));
 
@@ -118,11 +118,11 @@ class ManagementStatusLogServiceTest {
     @Test
     @DisplayName("#1383 Should order same-day entries by idHistory (insertion order)")
     void shouldOrderSameDayEntriesByIdHistory() {
-        Date sameDay = new Date(86_400_000L);
+        LocalDate sameDay = LocalDate.of(2026, 6, 2);
         History h1 = new History(1, sameDay);
         History h2 = new History(2, sameDay);
         History h3 = new History(3, sameDay);
-        History earlier = new History(9, new Date(1000));
+        History earlier = new History(9, LocalDate.of(2026, 6, 1));
 
         when(historyRepository.findByFkIdManagementIdManagement(1)).thenReturn(List.of(h3, h1, earlier, h2));
 

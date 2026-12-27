@@ -1,6 +1,6 @@
 package com.licensis.notaire.adapter.in.web.person;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import com.licensis.notaire.application.port.out.person.PersonOpsPort.PersonView;
 
@@ -19,7 +19,7 @@ public record PersonResponse(
         String nationality,
         String taxId,
         String sex,
-        Date birthDate,
+        LocalDate birthDate,
         String maritalStatus,
         Integer marriageCount,
         String occupation,

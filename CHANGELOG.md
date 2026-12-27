@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+* **dates:** the date typed on a deed is the date stored, on every server and in every browser. A date without a time is one calendar day (`yyyy-MM-dd`) from the form to the database and the reports. **BREAKING:** a date that carries a time or a zone, or that does not exist, is refused with 400 naming the field (ADR-038, Refs #2617)
 * **openspec:** `finish_openspec_change.py` corrects and commits only the archived change and the specifications it updates (`markdownlint-cli2 --fix --no-globs`). Unrelated documents stay unchanged, and a failed run can be finished by the same command (Refs #2633)
 
 ## [0.12.0](https://github.com/matiaspakua/notaire/compare/v0.11.0...v0.12.0) (2026-12-06)

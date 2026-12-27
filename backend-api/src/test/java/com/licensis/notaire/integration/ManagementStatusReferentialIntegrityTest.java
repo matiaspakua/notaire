@@ -7,7 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -74,7 +74,7 @@ class ManagementStatusReferentialIntegrityTest {
         ManagementStatus status = statusRepository.findById(idManagementStatus).orElseThrow();
 
         DeedManagement management = new DeedManagement();
-        management.setDateStart(new Date());
+        management.setDateStart(LocalDate.now());
         management.setNumber(90000 + idManagementStatus);
         management.setHeading("Test management for status " + idManagementStatus);
         management.setFkIdNotaryPerson(notary);

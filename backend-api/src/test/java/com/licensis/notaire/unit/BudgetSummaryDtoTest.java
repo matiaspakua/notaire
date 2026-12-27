@@ -19,7 +19,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -62,7 +62,7 @@ class BudgetSummaryDtoTest {
     }
 
     private PaymentDetails paymentOf(Integer idPayment, java.math.BigDecimal amount) {
-        return new PaymentDetails(idPayment, BUDGET_ID, amount, new Date(), null, null);
+        return new PaymentDetails(idPayment, BUDGET_ID, amount, LocalDate.now(), null, null);
     }
 
     private DtoBudgetSummary summaryOf(Integer budgetId) {

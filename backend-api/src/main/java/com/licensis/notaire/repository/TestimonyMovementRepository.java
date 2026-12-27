@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,5 +28,5 @@ public interface TestimonyMovementRepository extends JpaRepository<TestimonyMove
     boolean existsByFkIdTestimonyIdTestimony(Integer idTestimony);
 
     @Query("SELECT m FROM TestimonyMovement m WHERE m.dateEntry BETWEEN :startDate AND :endDate")
-    List<TestimonyMovement> findByDateMovementBetween(@Param("startDate") Date startDate, @Param("endDate") Date endDate);
+    List<TestimonyMovement> findByDateMovementBetween(@Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate);
 }

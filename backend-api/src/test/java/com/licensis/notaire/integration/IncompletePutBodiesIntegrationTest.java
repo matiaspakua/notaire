@@ -18,7 +18,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -61,7 +61,7 @@ class IncompletePutBodiesIntegrationTest {
     private int seedDeed() {
         Deed deed = new Deed();
         deed.setNumber((int) (System.nanoTime() % 1_000_000));
-        deed.setDateDeedrecording(new Date());
+        deed.setDateDeedrecording(LocalDate.now());
         deed.setStatus("Firmada");
         return deedRepository.save(deed).getIdDeed();
     }

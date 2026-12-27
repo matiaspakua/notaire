@@ -1,6 +1,6 @@
 package com.licensis.notaire.application.port.in.registrationdraft;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import com.licensis.notaire.application.port.out.registrationdraft.RegistrationDraftOpsPort.DraftResult;
 
@@ -9,9 +9,9 @@ public interface ManageRegistrationDraftsUseCase {
 
     DraftResult generate(Integer idDeed);
 
-    DraftResult submit(Integer id, Date dateSubmission, String registryEntryNumber);
+    DraftResult submit(Integer id, LocalDate dateSubmission, String registryEntryNumber);
 
-    DraftResult observe(Integer id, String registryNotes, Date dateCorrection);
+    DraftResult observe(Integer id, String registryNotes, LocalDate dateCorrection);
 
-    DraftResult recordRegistration(Integer id, Date dateReception, String finalRegistrationNumber);
+    DraftResult recordRegistration(Integer id, LocalDate dateReception, String finalRegistrationNumber);
 }

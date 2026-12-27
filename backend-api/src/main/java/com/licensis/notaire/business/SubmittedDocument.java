@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 
 import java.io.Serializable;
 import org.springframework.data.domain.Persistable;
-import java.util.Date;
+import java.time.LocalDate;
 import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -23,8 +23,6 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
-import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;
 import jakarta.persistence.Version;
 import jakarta.xml.bind.annotation.XmlRootElement;
 
@@ -56,8 +54,7 @@ public class SubmittedDocument implements Serializable, Persistable<Integer>
 {
 
     @Column(name = "entry_date")
-    @Temporal(TemporalType.DATE)
-    private Date dateEntry;
+    private LocalDate dateEntry;
     @Column(name = "released")
     private Boolean released;
     @Column(name = "observed")
@@ -71,17 +68,13 @@ public class SubmittedDocument implements Serializable, Persistable<Integer>
     @Column(name = "reentered")
     private Boolean reentered;
     @Column(name = "exit_date")
-    @Temporal(TemporalType.DATE)
-    private Date dateExit;
+    private LocalDate dateExit;
     @Column(name = "due_date")
-    @Temporal(TemporalType.DATE)
-    private Date dateDue;
+    private LocalDate dateDue;
     @Column(name = "payment_date")
-    @Temporal(TemporalType.DATE)
-    private Date datePayment;
+    private LocalDate datePayment;
     @Column(name = "released_date")
-    @Temporal(TemporalType.DATE)
-    private Date dateReleased;
+    private LocalDate dateReleased;
     @Column(name = "delivered")
     private Boolean delivered;
     @Basic(optional = false)
@@ -125,7 +118,7 @@ public class SubmittedDocument implements Serializable, Persistable<Integer>
         this.idSubmittedDocument = idSubmittedDocument;
     }
 
-    public SubmittedDocument(Integer idSubmittedDocument, String name, Date dateEntry, boolean prepared, boolean expires, boolean released, boolean flagged)
+    public SubmittedDocument(Integer idSubmittedDocument, String name, LocalDate dateEntry, boolean prepared, boolean expires, boolean released, boolean flagged)
     {
         this.idSubmittedDocument = idSubmittedDocument;
         this.name = name;
@@ -181,12 +174,12 @@ public class SubmittedDocument implements Serializable, Persistable<Integer>
         this.cardNumber = cardNumber;
     }
 
-    public Date getDateExit()
+    public LocalDate getDateExit()
     {
         return dateExit;
     }
 
-    public void setDateExit(Date dateExit)
+    public void setDateExit(LocalDate dateExit)
     {
         this.dateExit = dateExit;
     }
@@ -211,12 +204,12 @@ public class SubmittedDocument implements Serializable, Persistable<Integer>
         this.expires = expires;
     }
 
-    public Date getDateDue()
+    public LocalDate getDateDue()
     {
         return dateDue;
     }
 
-    public void setDateDue(Date dateDue)
+    public void setDateDue(LocalDate dateDue)
     {
         this.dateDue = dateDue;
     }
@@ -241,22 +234,22 @@ public class SubmittedDocument implements Serializable, Persistable<Integer>
         this.amountToPay = amountToPay;
     }
 
-    public Date getDatePayment()
+    public LocalDate getDatePayment()
     {
         return datePayment;
     }
 
-    public void setDatePayment(Date datePayment)
+    public void setDatePayment(LocalDate datePayment)
     {
         this.datePayment = datePayment;
     }
 
-    public Date getDateReleased()
+    public LocalDate getDateReleased()
     {
         return dateReleased;
     }
 
-    public void setDateReleased(Date dateReleased)
+    public void setDateReleased(LocalDate dateReleased)
     {
         this.dateReleased = dateReleased;
     }
@@ -424,12 +417,12 @@ public class SubmittedDocument implements Serializable, Persistable<Integer>
         this.flagged = flagged;
     }
 
-    public Date getDateEntry()
+    public LocalDate getDateEntry()
     {
         return dateEntry;
     }
 
-    public void setDateEntry(Date dateEntry)
+    public void setDateEntry(LocalDate dateEntry)
     {
         this.dateEntry = dateEntry;
     }

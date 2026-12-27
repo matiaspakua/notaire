@@ -14,7 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Calendar;
 import java.util.Collections;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -35,7 +35,7 @@ class ManagementSubstitutionServiceTest {
 
     private Person requestedNotary;
     private Person substitute;
-    private Date managementDate;
+    private LocalDate managementDate;
 
     @BeforeEach
     void setUp() {
@@ -53,7 +53,7 @@ class ManagementSubstitutionServiceTest {
 
         Calendar calendar = Calendar.getInstance();
         calendar.set(2026, Calendar.JANUARY, 15, 0, 0, 0);
-        managementDate = calendar.getTime();
+        managementDate = LocalDate.ofInstant(calendar.toInstant(), calendar.getTimeZone().toZoneId());
     }
 
     @Test
@@ -61,7 +61,7 @@ class ManagementSubstitutionServiceTest {
     void shouldAssignRequestedNotaryWhenNoActiveSubstitution() {
         when(substitutionRepository
                 .findByFkIdSubstitutedIdPersonAndDateStartLessThanEqualAndDateEndGreaterThanEqual(
-                        eq(requestedNotary.getPersonId()), any(Date.class), any(Date.class)))
+                        eq(requestedNotary.getPersonId()), any(LocalDate.class), any(LocalDate.class)))
                 .thenReturn(Collections.emptyList());
 
         ManagementSubstitutionService.AssignedNotary result =
@@ -79,7 +79,7 @@ class ManagementSubstitutionServiceTest {
         activeSubstitution.setFkIdSubstitute(substitute);
         when(substitutionRepository
                 .findByFkIdSubstitutedIdPersonAndDateStartLessThanEqualAndDateEndGreaterThanEqual(
-                        eq(requestedNotary.getPersonId()), any(Date.class), any(Date.class)))
+                        eq(requestedNotary.getPersonId()), any(LocalDate.class), any(LocalDate.class)))
                 .thenReturn(List.of(activeSubstitution));
 
         ManagementSubstitutionService.AssignedNotary result =
@@ -89,7 +89,7 @@ class ManagementSubstitutionServiceTest {
         assertThat(result.appliedSubstitution()).isEqualTo(activeSubstitution);
         verify(substitutionRepository)
                 .findByFkIdSubstitutedIdPersonAndDateStartLessThanEqualAndDateEndGreaterThanEqual(
-                        eq(requestedNotary.getPersonId()), any(Date.class), any(Date.class));
+                        eq(requestedNotary.getPersonId()), any(LocalDate.class), any(LocalDate.class));
     }
 
     @Test

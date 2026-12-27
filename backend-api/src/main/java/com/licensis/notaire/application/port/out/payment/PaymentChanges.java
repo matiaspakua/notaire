@@ -1,7 +1,7 @@
 package com.licensis.notaire.application.port.out.payment;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.LocalDate;
 
 /**
  * Partial write model handed to
@@ -13,14 +13,5 @@ import java.util.Date;
  * @param notes         new observations, or {@code null} to leave unchanged
  * @param paymentMethod new payment method, or {@code null} to leave unchanged
  */
-public record PaymentChanges(BigDecimal amount, Date date, String notes, String paymentMethod) {
-
-    public PaymentChanges {
-        date = date == null ? null : new Date(date.getTime());
-    }
-
-    @Override
-    public Date date() {
-        return date == null ? null : new Date(date.getTime());
-    }
+public record PaymentChanges(BigDecimal amount, LocalDate date, String notes, String paymentMethod) {
 }

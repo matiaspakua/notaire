@@ -25,8 +25,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.time.LocalDate;
-import java.time.ZoneId;
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -85,11 +83,11 @@ class PaymentControllerTest {
     }
 
     private PaymentDetails buildPayment() {
-        return new PaymentDetails(1, 10, new java.math.BigDecimal("500.0"), new Date(), null, "Test payment");
+        return new PaymentDetails(1, 10, new java.math.BigDecimal("500.0"), LocalDate.now(), null, "Test payment");
     }
 
-    private Date toDate(LocalDate localDate) {
-        return Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+    private LocalDate toDate(LocalDate localDate) {
+        return localDate;
     }
 
     @Test
@@ -227,7 +225,7 @@ class PaymentControllerTest {
     @Test
     @DisplayName("GET /api/v1/payments/date should return payments in a date range")
     void shouldGetPaymentsByDateRange() throws Exception {
-        when(queryPaymentsUseCase.findByDateRange(any(Date.class), any(Date.class)))
+        when(queryPaymentsUseCase.findByDateRange(any(LocalDate.class), any(LocalDate.class)))
                 .thenReturn(List.of(buildPayment()));
 
         mockMvc.perform(get("/api/v1/payments/date")
@@ -247,7 +245,7 @@ class PaymentControllerTest {
                 .param("startDate", "2026-12-31")
                 .param("endDate", "2026-01-01"))
                 .andExpect(status().isBadRequest());
-        verify(queryPaymentsUseCase, never()).findByDateRange(any(Date.class), any(Date.class));
+        verify(queryPaymentsUseCase, never()).findByDateRange(any(LocalDate.class), any(LocalDate.class));
     }
 
     @Test
@@ -264,7 +262,7 @@ class PaymentControllerTest {
     @Test
     @DisplayName("GET /api/v1/payments/date should return 500 on service error")
     void shouldReturnServerErrorOnDateRangeQuery() throws Exception {
-        when(queryPaymentsUseCase.findByDateRange(any(Date.class), any(Date.class)))
+        when(queryPaymentsUseCase.findByDateRange(any(LocalDate.class), any(LocalDate.class)))
                 .thenThrow(new RuntimeException("Query error"));
 
         mockMvc.perform(get("/api/v1/payments/date")

@@ -21,7 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -76,7 +76,7 @@ class DeedManagementRepositoryIntegrationTest extends RepositoryIntegrationTest 
         testManagement = new DeedManagement();
         testManagement.setNumber((int) (System.currentTimeMillis() % 10000));
         testManagement.setHeading("Sale property");
-        testManagement.setDateStart(new Date());
+        testManagement.setDateStart(LocalDate.now());
         testManagement.setFkIdNotaryPerson(testNotary);
         testManagement.setFkIdManagementStatus(testStatus);
     }
@@ -150,8 +150,8 @@ class DeedManagementRepositoryIntegrationTest extends RepositoryIntegrationTest 
     void shouldFindByDateStartBetween() {
         DeedManagement saved = managementRepository.save(testManagement);
 
-        Date startDate = new Date(saved.getDateStart().getTime() - 86400000);
-        Date endDate = new Date(saved.getDateStart().getTime() + 86400000);
+        LocalDate startDate = saved.getDateStart().minusDays(1);
+        LocalDate endDate = saved.getDateStart().plusDays(1);
 
         List<DeedManagement> found = managementRepository.findByDateStartBetween(startDate, endDate);
 
@@ -239,7 +239,7 @@ class DeedManagementRepositoryIntegrationTest extends RepositoryIntegrationTest 
 
         Budget budget = new Budget();
         budget.setNumber((int) (System.currentTimeMillis() % 10000));
-        budget.setDate(new Date());
+        budget.setDate(LocalDate.now());
         budget.setHeading("Budget Test");
         budget.setStatus("PENDIENTE");
         budget.setFkIdPerson(client);

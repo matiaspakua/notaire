@@ -15,7 +15,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -55,7 +55,7 @@ class DeedStatusFilterIntegrationTest {
         Deed deed = new Deed();
         deed.setNumber(number);
         deed.setStatus(deedStatus);
-        deed.setDateDeedrecording(new Date());
+        deed.setDateDeedrecording(LocalDate.now());
         deedRepository.save(deed);
     }
 

@@ -1,5 +1,6 @@
 package com.licensis.notaire.adapter.out.persistence.testimony;
 
+import com.licensis.notaire.application.calendar.OfficeCalendar;
 import com.licensis.notaire.application.usecase.testimony.TestimonyReentry;
 import com.licensis.notaire.exception.BusinessValidationException;
 import com.licensis.notaire.exception.ResourceNotFoundException;
@@ -12,7 +13,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Date;
 import java.util.Optional;
 
 /**
@@ -28,11 +28,13 @@ public class TestimonyMovementService {
 
     private final TestimonyMovementRepository testimonyMovementRepository;
     private final TestimonyRepository testimonyRepository;
+    private final OfficeCalendar officeCalendar;
 
     public TestimonyMovementService(TestimonyMovementRepository testimonyMovementRepository,
-            TestimonyRepository testimonyRepository) {
+            TestimonyRepository testimonyRepository, OfficeCalendar officeCalendar) {
         this.testimonyMovementRepository = testimonyMovementRepository;
         this.testimonyRepository = testimonyRepository;
+        this.officeCalendar = officeCalendar;
     }
 
     private TestimonyMovement lastMovement(Integer idTestimony) {
@@ -70,7 +72,7 @@ public class TestimonyMovementService {
 
         TestimonyMovement movement = new TestimonyMovement();
         movement.setTestimony(testimony);
-        movement.setDateEntry(new Date());
+        movement.setDateEntry(officeCalendar.today());
 
         log.info("Recording registration entry for testimony id: {}", idTestimony);
         return testimonyMovementRepository.save(movement);
@@ -91,7 +93,7 @@ public class TestimonyMovementService {
                         "Record the registration entry before recording the inscription"));
 
         movement.setRegistered(true);
-        movement.setDateRegistration(new Date());
+        movement.setDateRegistration(officeCalendar.today());
 
         log.info("Recording registration of testimony id: {}", idTestimony);
         return testimonyMovementRepository.save(movement);
@@ -113,7 +115,7 @@ public class TestimonyMovementService {
             throw new BusinessValidationException("The testimony is not registered");
         }
 
-        movement.setDateExit(new Date());
+        movement.setDateExit(officeCalendar.today());
         movement.setCardNumber(cardNumber);
 
         log.info("Recording withdrawal of testimony id: {}, card: {}", idTestimony, cardNumber);
@@ -142,7 +144,7 @@ public class TestimonyMovementService {
 
         TestimonyMovement created = new TestimonyMovement();
         created.setTestimony(latest.getTestimony());
-        created.setDateEntry(new Date());
+        created.setDateEntry(officeCalendar.today());
         created.setCardNumber(reentry.cardNumber());
         created.setObservedByRegistry(reentry.observedByRegistry());
         created.setNotes(reentry.notes());

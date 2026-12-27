@@ -1,6 +1,6 @@
 package com.licensis.notaire.application.port.out.deed;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,8 +15,8 @@ public interface DeedOpsPort {
             int number,
             String body,
             String status,
-            Date dateDeedrecording,
-            Date dateRegistration,
+            LocalDate dateDeedrecording,
+            LocalDate dateRegistration,
             String registrationEntryNumber,
             String notes,
             int version) {}
@@ -25,8 +25,8 @@ public interface DeedOpsPort {
             Integer number,
             String body,
             String status,
-            Date dateDeedrecording,
-            Date dateRegistration,
+            LocalDate dateDeedrecording,
+            LocalDate dateRegistration,
             String registrationEntryNumber,
             String notes,
             Integer idFolio) {}
@@ -41,7 +41,7 @@ public interface DeedOpsPort {
             String nationality,
             String taxId,
             String sex,
-            Date birthDate,
+            LocalDate birthDate,
             String maritalStatus,
             Integer marriageCount,
             String occupation,

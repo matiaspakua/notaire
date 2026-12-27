@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.licensis.notaire.dto.interfaces.ValidDto;
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -16,7 +16,7 @@ public class DtoBudget implements ValidDto {
 
     private Integer idBudget;
     private Integer number;
-    private Date date;
+    private LocalDate date;
     private String heading;
     private String status;
     private BigDecimal propertyAmount;
@@ -53,11 +53,11 @@ public class DtoBudget implements ValidDto {
         this.number = number;
     }
 
-    public Date getDate() {
+    public LocalDate getDate() {
         return this.date;
     }
 
-    public void setDate(Date date) {
+    public void setDate(LocalDate date) {
         this.date = date;
     }
 

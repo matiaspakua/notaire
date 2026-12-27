@@ -14,7 +14,7 @@ import com.licensis.notaire.adapter.out.persistence.management.ManagementStatusR
 import com.licensis.notaire.repository.DeedManagementRepository;
 import com.licensis.notaire.repository.PersonRepository;
 import com.licensis.notaire.repository.ProcedureRepository;
-import java.util.Date;
+import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -151,7 +151,7 @@ class ProcedureSerializationIntegrationTest {
         management.setIdManagement(null);
         management.setNumber(123456);
         management.setHeading("Management Cycle IT");
-        management.setDateStart(new Date());
+        management.setDateStart(LocalDate.now());
         management.setFkIdManagementStatus(status);
         management.setFkIdNotaryPerson(notary);
         management = managementRepository.save(management);

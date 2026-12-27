@@ -4,7 +4,7 @@ package com.licensis.notaire.dto;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.licensis.notaire.dto.interfaces.ValidDto;
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -19,7 +19,7 @@ public class DtoPerson implements ValidDto {
     private String nationality;
     private String taxId;
     private String sex;
-    private Date birthDate;
+    private LocalDate birthDate;
     private String maritalStatus;
     private Integer marriageCount;
     private String occupation;
@@ -65,7 +65,7 @@ public class DtoPerson implements ValidDto {
     }
 
     public DtoPerson(String name, String lastName, String nationality, String taxId, String sex,
-            Date birthDate, String maritalStatus, Integer marriageCount, String occupation, String address,
+            LocalDate birthDate, String maritalStatus, Integer marriageCount, String occupation, String address,
             String phone, Integer Email, Integer notaryRegistrationNumber, boolean isClient, Set users,
             Set procedures, Set copies, Set substitutionsForSubstitute, Set substitutionsForSubstituted,
             Set budgets, Set identifications, Set folios, Set deedManagements) {
@@ -139,11 +139,11 @@ public class DtoPerson implements ValidDto {
         this.sex = sex;
     }
 
-    public Date getBirthDate() {
+    public LocalDate getBirthDate() {
         return this.birthDate;
     }
 
-    public void setBirthDate(Date birthDate) {
+    public void setBirthDate(LocalDate birthDate) {
         this.birthDate = birthDate;
     }
 

@@ -2,7 +2,7 @@ package com.licensis.notaire.dto;
 
 import java.math.BigDecimal;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 public class DtoRegistrationDraft {
 
@@ -10,21 +10,21 @@ public class DtoRegistrationDraft {
     private int number;
     private BigDecimal operationPrice;
     private String status;
-    private Date dateGeneration;
-    private Date dateSubmission;
+    private LocalDate dateGeneration;
+    private LocalDate dateSubmission;
     private String registryEntryNumber;
-    private Date dateReception;
+    private LocalDate dateReception;
     private String finalRegistrationNumber;
     private String registryNotes;
-    private Date dateCorrection;
+    private LocalDate dateCorrection;
     private Integer idDeed;
 
     public DtoRegistrationDraft() {
     }
 
     public DtoRegistrationDraft(Integer idRegistrationDraft, int number, BigDecimal operationPrice, String status,
-            Date dateGeneration, Date dateSubmission, String registryEntryNumber, Date dateReception,
-            String finalRegistrationNumber, String registryNotes, Date dateCorrection,
+            LocalDate dateGeneration, LocalDate dateSubmission, String registryEntryNumber, LocalDate dateReception,
+            String finalRegistrationNumber, String registryNotes, LocalDate dateCorrection,
             Integer idDeed) {
         this.idRegistrationDraft = idRegistrationDraft;
         this.number = number;
@@ -72,19 +72,19 @@ public class DtoRegistrationDraft {
         this.status = status;
     }
 
-    public Date getDateGeneration() {
+    public LocalDate getDateGeneration() {
         return dateGeneration;
     }
 
-    public void setDateGeneration(Date dateGeneration) {
+    public void setDateGeneration(LocalDate dateGeneration) {
         this.dateGeneration = dateGeneration;
     }
 
-    public Date getDateSubmission() {
+    public LocalDate getDateSubmission() {
         return dateSubmission;
     }
 
-    public void setDateSubmission(Date dateSubmission) {
+    public void setDateSubmission(LocalDate dateSubmission) {
         this.dateSubmission = dateSubmission;
     }
 
@@ -96,11 +96,11 @@ public class DtoRegistrationDraft {
         this.registryEntryNumber = registryEntryNumber;
     }
 
-    public Date getDateReception() {
+    public LocalDate getDateReception() {
         return dateReception;
     }
 
-    public void setDateReception(Date dateReception) {
+    public void setDateReception(LocalDate dateReception) {
         this.dateReception = dateReception;
     }
 
@@ -120,11 +120,11 @@ public class DtoRegistrationDraft {
         this.registryNotes = registryNotes;
     }
 
-    public Date getDateCorrection() {
+    public LocalDate getDateCorrection() {
         return dateCorrection;
     }
 
-    public void setDateCorrection(Date dateCorrection) {
+    public void setDateCorrection(LocalDate dateCorrection) {
         this.dateCorrection = dateCorrection;
     }
 

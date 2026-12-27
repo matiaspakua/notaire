@@ -7,7 +7,7 @@ package com.licensis.notaire.business;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.io.Serializable;
 import org.springframework.data.domain.Persistable;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import jakarta.persistence.Basic;
 import jakarta.persistence.CascadeType;
@@ -21,8 +21,6 @@ import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;
 import jakarta.persistence.Version;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlTransient;
@@ -47,11 +45,9 @@ public class Deed implements Serializable, Persistable<Integer>
 
     @Basic(optional = false)
     @Column(name = "deed_date")
-    @Temporal(TemporalType.DATE)
-    private Date dateDeedrecording;
+    private LocalDate dateDeedrecording;
     @Column(name = "registration_date")
-    @Temporal(TemporalType.DATE)
-    private Date dateRegistration;
+    private LocalDate dateRegistration;
     @Basic(optional = false)
     @Column(name = "version")
     @Version
@@ -96,7 +92,7 @@ public class Deed implements Serializable, Persistable<Integer>
         this.idDeed = idDeed;
     }
 
-    public Deed(Integer idDeed, int number, Date dateDeedrecording, String body, String status)
+    public Deed(Integer idDeed, int number, LocalDate dateDeedrecording, String body, String status)
     {
         this.idDeed = idDeed;
         this.number = number;
@@ -150,12 +146,12 @@ public class Deed implements Serializable, Persistable<Integer>
         this.number = number;
     }
 
-    public Date getDateDeedrecording()
+    public LocalDate getDateDeedrecording()
     {
         return dateDeedrecording;
     }
 
-    public void setDateDeedrecording(Date dateDeedrecording)
+    public void setDateDeedrecording(LocalDate dateDeedrecording)
     {
         this.dateDeedrecording = dateDeedrecording;
     }
@@ -190,12 +186,12 @@ public class Deed implements Serializable, Persistable<Integer>
         this.registrationEntryNumber = registrationEntryNumber;
     }
 
-    public Date getDateRegistration()
+    public LocalDate getDateRegistration()
     {
         return dateRegistration;
     }
 
-    public void setDateRegistration(Date dateRegistration)
+    public void setDateRegistration(LocalDate dateRegistration)
     {
         this.dateRegistration = dateRegistration;
     }

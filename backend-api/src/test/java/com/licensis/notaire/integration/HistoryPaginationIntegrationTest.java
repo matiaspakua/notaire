@@ -20,7 +20,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -67,7 +67,7 @@ class HistoryPaginationIntegrationTest {
 
         ManagementStatus status = statusRepository.findById(1).orElseThrow();
         DeedManagement management = new DeedManagement();
-        management.setDateStart(new Date());
+        management.setDateStart(LocalDate.now());
         management.setNumber(59610);
         management.setHeading("pagination");
         management.setFkIdNotaryPerson(person);
@@ -76,7 +76,7 @@ class HistoryPaginationIntegrationTest {
 
         for (int i = 0; i < 3; i++) {
             History history = new History();
-            history.setDate(new Date());
+            history.setDate(LocalDate.now());
             history.setNotes("pagination " + i);
             history.setFkIdManagement(management);
             history.setFkIdManagementStatus(status);

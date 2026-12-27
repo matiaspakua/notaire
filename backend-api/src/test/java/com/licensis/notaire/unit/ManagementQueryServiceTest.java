@@ -19,7 +19,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -44,12 +44,12 @@ class ManagementQueryServiceTest {
         testStatus = new ManagementStatus(5);
         testStatus.setName("In progress");
 
-        testManagement = new DeedManagement(1, 100, new Date(), "Test Management");
+        testManagement = new DeedManagement(1, 100, LocalDate.now(), "Test Management");
         testManagement.setFkIdManagementStatus(testStatus);
     }
 
     private DeedManagement createManagement(Integer id, int number, String heading) {
-        DeedManagement g = new DeedManagement(id, number, new Date(), heading);
+        DeedManagement g = new DeedManagement(id, number, LocalDate.now(), heading);
         g.setFkIdManagementStatus(testStatus);
         return g;
     }

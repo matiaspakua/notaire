@@ -2,7 +2,7 @@ package com.licensis.notaire.dto;
 
 import java.math.BigDecimal;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 /**
  * CU10 - Request body for registering the movement data of a single
@@ -11,12 +11,12 @@ import java.util.Date;
 public record DtoExternalEntityDocumentMovement(
         Boolean prepared,
         Integer cardNumber,
-        Date dateEntry,
-        Date dateExit,
+        LocalDate dateEntry,
+        LocalDate dateExit,
         Boolean flagged,
         BigDecimal amountToPay,
-        Date datePayment,
-        Date dateReleased,
+        LocalDate datePayment,
+        LocalDate dateReleased,
         String notes,
         Boolean delivered) {
 }

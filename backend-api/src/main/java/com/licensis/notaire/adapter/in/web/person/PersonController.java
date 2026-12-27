@@ -1,6 +1,6 @@
 package com.licensis.notaire.adapter.in.web.person;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springdoc.core.annotations.ParameterObject;
@@ -60,7 +60,7 @@ public class PersonController {
             String nationality,
             @JsonAlias("cuil") String taxId,
             String sex,
-            Date birthDate,
+            LocalDate birthDate,
             String maritalStatus,
             Integer marriageCount,
             String occupation,

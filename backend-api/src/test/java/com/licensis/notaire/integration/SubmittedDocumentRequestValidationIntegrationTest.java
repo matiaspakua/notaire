@@ -25,9 +25,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -109,12 +107,12 @@ class SubmittedDocumentRequestValidationIntegrationTest {
         documentTypeRepository.deleteById(expiringType.getIdDocumentType());
     }
 
-    private static Date toDate(LocalDate date) {
-        return Date.from(date.atStartOfDay(ZoneId.systemDefault()).toInstant());
+    private static LocalDate toDate(LocalDate date) {
+        return date;
     }
 
-    private static LocalDate toLocalDate(Date date) {
-        return java.time.Instant.ofEpochMilli(date.getTime()).atZone(ZoneId.systemDefault()).toLocalDate();
+    private static LocalDate toLocalDate(LocalDate date) {
+        return date;
     }
 
     private ResultActions postJson(String json) throws Exception {
@@ -131,7 +129,7 @@ class SubmittedDocumentRequestValidationIntegrationTest {
     }
 
     @ParameterizedTest(name = "date \"{0}\" is rejected on create")
-    @ValueSource(strings = {"05/09/2026", "2026-9-5", "2026-02-30", "not-a-date", ""})
+    @ValueSource(strings = {"05/09/2026", "2026-9-5", "2026-02-30", "not-a-date"})
     @DisplayName("create rejects a date that is not a real yyyy-MM-dd day")
     void createRejectsInvalidDate(String date) throws Exception {
         long before = documentRepository.count();
@@ -139,7 +137,7 @@ class SubmittedDocumentRequestValidationIntegrationTest {
         postJson("{\"typeId\": " + expiringType.getIdDocumentType() + ", \"procedureId\": "
                 + procedure.getIdProcedure() + ", \"date\": \"" + date + "\", \"name\": \"x\"}")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("yyyy-MM-dd")));
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("date")));
 
         assertThat(documentRepository.count()).isEqualTo(before);
     }

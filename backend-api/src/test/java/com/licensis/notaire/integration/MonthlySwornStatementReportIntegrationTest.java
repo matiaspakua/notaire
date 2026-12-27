@@ -37,7 +37,6 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 import java.math.BigDecimal;
-import java.sql.Date;
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -116,7 +115,7 @@ class MonthlySwornStatementReportIntegrationTest extends ServiceIntegrationTest 
         RegistrationDraft draft = new RegistrationDraft();
         draft.setNumber(20920);
         draft.setStatus("Generada");
-        draft.setDateGeneration(Date.valueOf(LocalDate.of(YEAR, 3, 16)));
+        draft.setDateGeneration(LocalDate.of(YEAR, 3, 16));
         draft.setOperationPrice(new BigDecimal("200000"));
         draft.setFkIdDeed(march);
         registrationDraftRepository.save(draft);
@@ -124,8 +123,8 @@ class MonthlySwornStatementReportIntegrationTest extends ServiceIntegrationTest 
         Substitution substitution = new Substitution();
         substitution.setFkIdSubstituted(notary);
         substitution.setFkIdSubstitute(substitute);
-        substitution.setDateStart(Date.valueOf(LocalDate.of(YEAR, 1, 1)));
-        substitution.setDateEnd(Date.valueOf(LocalDate.of(YEAR, 12, 31)));
+        substitution.setDateStart(LocalDate.of(YEAR, 1, 1));
+        substitution.setDateEnd(LocalDate.of(YEAR, 12, 31));
         substitutionRepository.save(substitution);
     }
 
@@ -202,7 +201,7 @@ class MonthlySwornStatementReportIntegrationTest extends ServiceIntegrationTest 
     private Deed deed(int number, LocalDate recording) {
         Deed deed = new Deed();
         deed.setNumber(number);
-        deed.setDateDeedrecording(Date.valueOf(recording));
+        deed.setDateDeedrecording(recording);
         deed.setStatus("Sin Firmar");
         deed.setBody("Monthly sworn fixture");
         return deedRepository.save(deed);
@@ -222,7 +221,7 @@ class MonthlySwornStatementReportIntegrationTest extends ServiceIntegrationTest 
     private Budget budgetFor(Person client, int number, String heading) {
         Budget budget = new Budget();
         budget.setNumber(number);
-        budget.setDate(Date.valueOf(LocalDate.of(YEAR, 5, 1)));
+        budget.setDate(LocalDate.of(YEAR, 5, 1));
         budget.setHeading(heading);
         budget.setStatus("Pending");
         budget.setFkIdPerson(client);

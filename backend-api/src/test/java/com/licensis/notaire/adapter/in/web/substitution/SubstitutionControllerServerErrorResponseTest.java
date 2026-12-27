@@ -27,7 +27,7 @@ class SubstitutionControllerServerErrorResponseTest {
             .build();
 
     private static final String BODY =
-            "{\"dateStart\":\"2024-01-01T00:00:00.000+00:00\",\"dateEnd\":\"2024-01-31T00:00:00.000+00:00\",\"substitutePersonId\":1,\"substitutedPersonId\":2}";
+            "{\"dateStart\":\"2024-01-01\",\"dateEnd\":\"2024-01-31\",\"substitutePersonId\":1,\"substitutedPersonId\":2}";
 
     @Test
     @DisplayName("create ServerError returns 500 ErrorResponse body (#579)")

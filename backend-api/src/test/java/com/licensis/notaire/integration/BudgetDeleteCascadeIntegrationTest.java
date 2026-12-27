@@ -17,7 +17,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.transaction.TestTransaction;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -68,7 +68,7 @@ class BudgetDeleteCascadeIntegrationTest {
         person = personRepository.save(person);
 
         Budget budget = new Budget();
-        budget.setDate(new Date());
+        budget.setDate(LocalDate.now());
         budget.setNumber(1);
         budget.setStatus("ACTIVO");
         budget.setHeading("Cascade Test Budget");
@@ -77,7 +77,7 @@ class BudgetDeleteCascadeIntegrationTest {
 
         Payment payment = new Payment();
         payment.setAmount(new java.math.BigDecimal("100"));
-        payment.setDate(new Date());
+        payment.setDate(LocalDate.now());
         payment.setBudget(budget);
         paymentRepository.save(payment);
 

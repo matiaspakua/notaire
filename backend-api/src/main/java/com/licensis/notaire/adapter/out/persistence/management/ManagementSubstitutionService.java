@@ -6,7 +6,7 @@ import com.licensis.notaire.repository.SubstitutionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -30,7 +30,7 @@ public class ManagementSubstitutionService {
     public record AssignedNotary(Person notary, Substitution appliedSubstitution) { }
 
     @Transactional(readOnly = true)
-    public AssignedNotary resolveNotary(Person requestedNotary, Date date) {
+    public AssignedNotary resolveNotary(Person requestedNotary, LocalDate date) {
         List<Substitution> activeSubstitutions = substitutionRepository
                 .findByFkIdSubstitutedIdPersonAndDateStartLessThanEqualAndDateEndGreaterThanEqual(
                         requestedNotary.getPersonId(), date, date);

@@ -134,4 +134,24 @@ describe("managementHttpGateway", () => {
     expect(apiGet).toHaveBeenCalledWith("/managements/4/case-summary");
     expect(apiGet).toHaveBeenCalledWith("/managements/4/financial-summary");
   });
+
+  it.each([
+    ["2026-06-16T03:00:00.000Z", "2026-06-16"],
+    ["2026-06-16T00:00:00.000Z", "2026-06-16"],
+    ["2026-06-15T22:00:00.000Z", "2026-06-16"],
+    ["2026-06-16", "2026-06-16"],
+  ])("reads management start %s as %s and sends that day back", async (wire, day) => {
+    vi.mocked(apiGet).mockResolvedValue({ idManagement: 4, heading: "H", dateStart: wire });
+    await expect(managementHttpGateway.getById(4)).resolves.toMatchObject({ dateStart: day });
+    vi.mocked(apiPost).mockResolvedValue(undefined);
+    await managementHttpGateway.create({ heading: "H", dateStart: wire });
+    expect(apiPost).toHaveBeenCalledWith("/managements", expect.objectContaining({ dateStart: day }));
+  });
+
+  it("sends no empty management start text", async () => {
+    vi.mocked(apiPost).mockResolvedValue(undefined);
+    await managementHttpGateway.create({ heading: "H", dateStart: "" });
+    const sent = vi.mocked(apiPost).mock.calls[0][1] as { dateStart?: string };
+    expect(sent.dateStart === undefined || sent.dateStart === null).toBe(true);
+  });
 });

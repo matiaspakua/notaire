@@ -11,6 +11,7 @@ import type {
   PersonPageRequest,
   PersonSearchCriteria,
 } from "@/core/person/application/ports";
+import { calendarDayField } from "@/lib/dates";
 
 /** Wire shape from Person / PersonResponse. */
 interface PersonDto {
@@ -44,7 +45,7 @@ function toDomain(dto: PersonDto): Person {
     identificationNumber: dto.identificationNumber,
     taxId: dto.taxId,
     sex: dto.sex,
-    birthDate: dto.birthDate,
+    birthDate: calendarDayField(dto.birthDate) ?? undefined,
     maritalStatus: dto.maritalStatus,
     marriageCount: dto.marriageCount,
     occupation: dto.occupation,
@@ -69,7 +70,7 @@ function toWire(input: PersonInput): PersonDto {
     identificationNumber: input.identificationNumber,
     taxId: input.taxId,
     sex: input.sex,
-    birthDate: input.birthDate,
+    birthDate: calendarDayField(input.birthDate) ?? undefined,
     maritalStatus: input.maritalStatus,
     marriageCount: input.marriageCount,
     occupation: input.occupation,

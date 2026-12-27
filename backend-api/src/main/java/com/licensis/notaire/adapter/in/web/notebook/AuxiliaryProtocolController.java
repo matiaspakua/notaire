@@ -1,6 +1,6 @@
 package com.licensis.notaire.adapter.in.web.notebook;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import com.licensis.notaire.adapter.in.web.folio.FolioController.FolioResponse;
+import com.licensis.notaire.application.calendar.OfficeCalendar;
 import com.licensis.notaire.application.port.in.notebook.ManageAuxiliaryProtocolUseCase;
 import com.licensis.notaire.application.port.in.notebook.QueryAuxiliaryProtocolUseCase;
 import com.licensis.notaire.application.port.out.notebook.AuxiliaryProtocolOpsPort.DeedView;
@@ -32,14 +33,17 @@ public class AuxiliaryProtocolController {
     private final QueryAuxiliaryProtocolUseCase queryAuxiliaryProtocol;
     private final ManageAuxiliaryProtocolUseCase manageAuxiliaryProtocol;
     private final AuxiliaryProtocolStartDeedWebMapper startDeedWebMapper;
+    private final OfficeCalendar officeCalendar;
 
     public AuxiliaryProtocolController(
             QueryAuxiliaryProtocolUseCase queryAuxiliaryProtocol,
             ManageAuxiliaryProtocolUseCase manageAuxiliaryProtocol,
-            AuxiliaryProtocolStartDeedWebMapper startDeedWebMapper) {
+            AuxiliaryProtocolStartDeedWebMapper startDeedWebMapper,
+            OfficeCalendar officeCalendar) {
         this.queryAuxiliaryProtocol = queryAuxiliaryProtocol;
         this.manageAuxiliaryProtocol = manageAuxiliaryProtocol;
         this.startDeedWebMapper = startDeedWebMapper;
+        this.officeCalendar = officeCalendar;
     }
 
     public record StartDeedRequest(@NotNull Integer idFolio, String body) {}
@@ -49,8 +53,8 @@ public class AuxiliaryProtocolController {
             int number,
             String body,
             String status,
-            Date dateDeedrecording,
-            Date dateRegistration,
+            LocalDate dateDeedrecording,
+            LocalDate dateRegistration,
             String registrationEntryNumber,
             String notes,
             int version) {
@@ -84,6 +88,6 @@ public class AuxiliaryProtocolController {
     @Operation(summary = "Start an auxiliary-protocol deed on an available folio")
     public ResponseEntity<DeedResponse> startDeed(@Valid @RequestBody StartDeedRequest request) {
         return startDeedWebMapper.map(
-                manageAuxiliaryProtocol.startDeed(request.idFolio(), request.body(), new Date()));
+                manageAuxiliaryProtocol.startDeed(request.idFolio(), request.body(), officeCalendar.today()));
     }
 }

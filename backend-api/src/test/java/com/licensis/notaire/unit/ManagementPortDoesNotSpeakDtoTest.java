@@ -6,7 +6,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -61,7 +60,7 @@ class ManagementPortDoesNotSpeakDtoTest {
         ObjectMapper json = new ObjectMapper()
                 .registerModule(new JavaTimeModule())
                 .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-        Date date = new Date(1_700_000_000_000L);
+        LocalDate date = java.time.Instant.ofEpochMilli(1_700_000_000_000L).atZone(java.time.ZoneOffset.UTC).toLocalDate();
         DtoManagementSummary summary = new DtoManagementSummary(4, 12, "Deed", date, "Draft", 2, "n");
         ManagementSummaryView summaryView = json.convertValue(summary, ManagementSummaryView.class);
         DtoManagementSummary summaryBack = json.convertValue(summaryView, DtoManagementSummary.class);

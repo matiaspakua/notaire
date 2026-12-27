@@ -1,18 +1,14 @@
 /**
- * Calendar dates and instants (#1339, #1338; RNF-08).
+ * Calendar dates and instants (#2617, #1339, #1338; RNF-08).
  *
- * Date-only business fields (birth date, budget, payment, deed, document
- * dates) are `@Temporal(DATE)` columns that the backend serializes as
- * midnight in its own JVM zone: 2026-09-05 leaves a Europe/Madrid server as
- * "2026-09-04T22:00:00.000Z" and a UTC server as "2026-09-05T00:00:00.000Z".
- * Reading that instant in the browser zone shows the previous day in
- * Argentina. These helpers recover the calendar day independently of both
- * the server and the browser zone, and accept plain `yyyy-MM-dd` too, so they
- * keep working once the backend moves to `LocalDate`.
+ * Date-only business fields are calendar days. The API now sends and accepts
+ * `yyyy-MM-dd`. During an update a server may still answer with the old form
+ * (midnight in its own zone, for example "2026-06-16T03:00:00.000Z"). These
+ * helpers recover the stored day from either form, independently of the
+ * server and the browser zone.
  *
  * Real timestamps (the audit log) are instants: show them in the business
- * time zone with {@link formatInstant}. Management history dates are
- * TIMESTAMP columns but hold the day's midnight, so they are calendar dates.
+ * time zone with {@link formatInstant}.
  */
 
 /** Business time zone of the notary office (owner decision on #1339). */
@@ -58,6 +54,19 @@ const pad = (n: number) => String(n).padStart(2, "0");
 export function toDateInputValue(value?: string | null): string {
   const d = parseCalendarDate(value);
   return d ? `${d.year}-${pad(d.month)}-${pad(d.day)}` : "";
+}
+
+/** The stored calendar day, or `null` when the value is empty. */
+export function calendarDayOrNull(value?: string | null): string | null {
+  const day = toDateInputValue(value);
+  return day ? day : null;
+}
+
+/** Keep a missing field missing; turn any other date into `yyyy-MM-dd` or `null`. */
+export function calendarDayField(value?: unknown): string | null | undefined {
+  if (value === undefined) return undefined;
+  if (value === null || typeof value !== "string") return null;
+  return calendarDayOrNull(value);
 }
 
 /** A date-only value formatted for display ("7/8/2026" in es-AR); "—" when empty. */

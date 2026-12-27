@@ -5,6 +5,7 @@
 import { apiDelete, apiGet, apiGetPage, apiPost, apiPut } from "@/lib/api-client";
 import type { Deed } from "@/core/deed/domain/deed";
 import type { DeedGateway, DeedInput, DeedPage, DeedPageRequest } from "@/core/deed/application/ports";
+import { calendarDayField } from "@/lib/dates";
 
 /** Wire shape from DeedResponse — kept loose for OpenAPI drift. */
 type DeedDto = Deed;
@@ -13,8 +14,8 @@ function toDomain(dto: DeedDto): Deed {
   return {
     idDeed: dto.idDeed,
     number: dto.number,
-    dateDeedrecording: dto.dateDeedrecording,
-    dateRegistration: dto.dateRegistration,
+    dateDeedrecording: calendarDayField(dto.dateDeedrecording) ?? undefined,
+    dateRegistration: calendarDayField(dto.dateRegistration) ?? undefined,
     body: dto.body,
     notes: dto.notes,
     registrationEntryNumber: dto.registrationEntryNumber,
@@ -28,8 +29,8 @@ function toWire(input: DeedInput): DeedDto {
   return {
     idDeed: input.idDeed,
     number: input.number,
-    dateDeedrecording: input.dateDeedrecording,
-    dateRegistration: input.dateRegistration,
+    dateDeedrecording: calendarDayField(input.dateDeedrecording) ?? undefined,
+    dateRegistration: calendarDayField(input.dateRegistration) ?? undefined,
     body: input.body,
     notes: input.notes,
     registrationEntryNumber: input.registrationEntryNumber,

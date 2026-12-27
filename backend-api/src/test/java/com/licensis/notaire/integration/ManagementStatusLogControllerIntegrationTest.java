@@ -19,7 +19,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -71,7 +71,7 @@ class ManagementStatusLogControllerIntegrationTest {
         DeedManagement management = new DeedManagement();
         management.setNumber((int) (System.nanoTime() % 100000));
         management.setHeading("Management status log IT");
-        management.setDateStart(new Date());
+        management.setDateStart(LocalDate.now());
         management.setFkIdManagementStatus(status);
         management.setFkIdNotaryPerson(personRepository.findAll().get(0));
         return managementRepository.save(management).getIdManagement();
@@ -81,7 +81,7 @@ class ManagementStatusLogControllerIntegrationTest {
         History entry = new History();
         entry.setFkIdManagement(managementRepository.findById(idManagement).orElseThrow());
         entry.setFkIdManagementStatus(status);
-        entry.setDate(new Date(epochMillis));
+        entry.setDate(java.time.Instant.ofEpochMilli(epochMillis).atZone(java.time.ZoneOffset.UTC).toLocalDate());
         historyRepository.save(entry);
     }
 

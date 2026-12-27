@@ -8,7 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -78,14 +78,14 @@ public class SubstitutionService {
     }
 
     @Transactional(readOnly = true)
-    public List<Substitution> findByDateStartBeforeAndDateEndAfter(Date date) {
+    public List<Substitution> findByDateStartBeforeAndDateEndAfter(LocalDate date) {
         logger.debug("Finding substitutions by date: {}", date);
         return repository.findByDateStartBeforeAndDateEndAfter(date);
     }
 
     @Transactional(readOnly = true)
     public List<Substitution> findByFkIdSubstitutedIdPersonAndDateStartLessThanEqualAndDateEndGreaterThanEqual(
-            Integer substitutedId, Date dateStart, Date dateEnd) {
+            Integer substitutedId, LocalDate dateStart, LocalDate dateEnd) {
         logger.debug(
                 "Finding substitutions by substituted id={} and date range start={} end={}",
                 substitutedId, dateStart, dateEnd);

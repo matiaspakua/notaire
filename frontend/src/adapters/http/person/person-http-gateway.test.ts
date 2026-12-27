@@ -89,4 +89,25 @@ describe("personHttpGateway", () => {
     await personHttpGateway.delete(2);
     expect(apiDeleteMock).toHaveBeenCalledWith("/people/2");
   });
+
+  it.each([
+    ["1980-01-15T03:00:00.000Z", "1980-01-15"],
+    ["1980-01-15T00:00:00.000Z", "1980-01-15"],
+    ["1980-01-14T23:00:00.000Z", "1980-01-15"],
+    ["1980-01-15", "1980-01-15"],
+  ])("reads birthDate %s as %s and sends that day back", async (wire, day) => {
+    apiGetMock.mockResolvedValue({ personId: 7, firstName: "Carla", lastName: "Garcia", birthDate: wire, version: 0 });
+    await expect(personHttpGateway.getById(7)).resolves.toMatchObject({ birthDate: day });
+
+    apiPutMock.mockResolvedValue(undefined);
+    await personHttpGateway.update(7, { firstName: "Carla", lastName: "Garcia", birthDate: wire });
+    expect(apiPutMock).toHaveBeenCalledWith("/people/7", expect.objectContaining({ birthDate: day }));
+  });
+
+  it("sends no empty birthDate text", async () => {
+    apiPutMock.mockResolvedValue(undefined);
+    await personHttpGateway.update(7, { firstName: "Carla", lastName: "Garcia", birthDate: "" });
+    const sent = apiPutMock.mock.calls[0][1] as { birthDate?: string };
+    expect(sent.birthDate === undefined || sent.birthDate === null).toBe(true);
+  });
 });

@@ -26,7 +26,7 @@ class CopyControllerServerErrorResponseTest {
             .setControllerAdvice(new GlobalExceptionHandler())
             .build();
 
-    private static final String BODY = "{\"number\":1,\"datePrinting\":\"2024-01-15T00:00:00.000+00:00\"}";
+    private static final String BODY = "{\"number\":1,\"datePrinting\":\"2024-01-15\"}";
 
     @Test
     @DisplayName("create ServerError returns 500 ErrorResponse body (#579)")

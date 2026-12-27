@@ -1,6 +1,6 @@
 package com.licensis.notaire.application.port.out.history;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -12,7 +12,7 @@ import com.licensis.notaire.domain.history.HistorySummaryView;
  */
 public interface HistoryOpsPort {
 
-    record HistoryCommand(Date date, String notes, Integer managementStatusId, Integer managementId) {}
+    record HistoryCommand(LocalDate date, String notes, Integer managementStatusId, Integer managementId) {}
 
     record PageResult(List<HistorySummaryView> content, int number, int size, long totalElements) {}
 

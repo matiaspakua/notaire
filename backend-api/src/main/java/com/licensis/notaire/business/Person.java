@@ -10,7 +10,7 @@ import com.licensis.notaire.dto.DtoDeedManagement;
 import java.io.Serializable;
 import org.springframework.data.domain.Persistable;
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
 import jakarta.persistence.Basic;
@@ -28,8 +28,6 @@ import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;
 import jakarta.persistence.UniqueConstraint;
 import jakarta.persistence.Version;
 import jakarta.validation.constraints.NotBlank;
@@ -85,8 +83,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 public class Person implements Serializable, Persistable<Integer> {
 
     @Column(name = "birth_date")
-    @Temporal(TemporalType.DATE)
-    private Date birthDate;
+    private LocalDate birthDate;
     @Basic(optional = false)
     @Column(name = "version")
     @Version
@@ -260,11 +257,11 @@ public class Person implements Serializable, Persistable<Integer> {
         this.sex = sex;
     }
 
-    public Date getBirthDate() {
+    public LocalDate getBirthDate() {
         return birthDate;
     }
 
-    public void setBirthDate(Date birthDate) {
+    public void setBirthDate(LocalDate birthDate) {
         this.birthDate = birthDate;
     }
 

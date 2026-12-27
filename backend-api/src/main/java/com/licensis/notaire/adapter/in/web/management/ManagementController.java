@@ -1,6 +1,6 @@
 package com.licensis.notaire.adapter.in.web.management;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -147,7 +147,7 @@ public class ManagementController {
     record ManagementRequest(
             Integer number,
             @NotBlank String heading,
-            Date dateStart,
+            LocalDate dateStart,
             String notes,
             Integer notaryPersonId,
             Integer managementStatusId,
@@ -157,7 +157,7 @@ public class ManagementController {
             Integer idManagement,
             int number,
             String heading,
-            Date dateStart,
+            LocalDate dateStart,
             String notes,
             Integer notaryPersonId,
             Integer managementStatusId,

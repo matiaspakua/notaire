@@ -1,6 +1,6 @@
 package com.licensis.notaire.application.port.out.person;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,7 +19,7 @@ public interface PersonOpsPort {
             String nationality,
             String taxId,
             String sex,
-            Date birthDate,
+            LocalDate birthDate,
             String maritalStatus,
             Integer marriageCount,
             String occupation,
@@ -38,7 +38,7 @@ public interface PersonOpsPort {
             String nationality,
             String taxId,
             String sex,
-            Date birthDate,
+            LocalDate birthDate,
             String maritalStatus,
             Integer marriageCount,
             String occupation,
