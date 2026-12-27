@@ -2,7 +2,7 @@
 
 ## Purpose
 Notaire obtains the portable AI SDLC kit from its independent product repository
-at the owner-approved commit (kit 2.0.0 on main; the pin commit has no git tag)
+at the owner-approved commit (kit 2.0.0 on maint/1.1; the pin commit has no git tag)
 while keeping the stable `framework/ai-sdlc` path and adopter profile under `.aisdlc/`.
 
 ## Requirements
@@ -11,7 +11,7 @@ while keeping the stable `framework/ai-sdlc` path and adopter profile under `.ai
 
 Notaire MUST record `framework/ai-sdlc` as a git submodule of
 `https://github.com/draclab/ai_sdlc.git` and MUST pin the recorded commit to
-`6e79d71a85b34f86da8538df153b8567e7502737` (the `main` tip that reports kit
+`f02c38bda5bf8cbc0d8947d07e43013bfed57cfb` (the `maint/1.1` tip that reports kit
 version 2.0.0 and includes the generic lifecycle skills from ai_sdlc#29 / #2463).
 That commit has no git tag. Notaire MUST NOT vendor a second copy of the kit
 tree and MUST NOT publish `aisdlc-v*` release tags from the Notaire repository.
@@ -21,10 +21,10 @@ tree and MUST NOT publish `aisdlc-v*` release tags from the Notaire repository.
 - **WHEN** a developer inspects `.gitmodules`
 - **THEN** an entry with `path = framework/ai-sdlc` names the `draclab/ai_sdlc` repository
 
-#### Scenario: pin matches the owner-approved 2.0.0 main commit
+#### Scenario: pin matches the owner-approved 2.0.0 commit
 
 - **WHEN** the submodule is initialized
-- **THEN** `framework/ai-sdlc` resolves to `6e79d71a85b34f86da8538df153b8567e7502737` and the kit reports version 2.0.0
+- **THEN** `framework/ai-sdlc` resolves to `f02c38bda5bf8cbc0d8947d07e43013bfed57cfb` and the kit reports version 2.0.0
 
 #### Scenario: profile invocation path unchanged
 
