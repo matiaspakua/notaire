@@ -6,7 +6,7 @@ package com.licensis.notaire.business;
 
 import java.io.Serializable;
 import org.springframework.data.domain.Persistable;
-import java.util.Date;
+import java.time.LocalDate;
 import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -19,8 +19,6 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
-import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;
 import jakarta.persistence.Version;
 import jakarta.xml.bind.annotation.XmlRootElement;
 
@@ -51,14 +49,11 @@ public class TestimonyMovement implements Serializable, Persistable<Integer>
     private int version = 0;
     @Basic(optional = false)
     @Column(name = "entry_date")
-    @Temporal(TemporalType.DATE)
-    private Date dateEntry;
+    private LocalDate dateEntry;
     @Column(name = "exit_date")
-    @Temporal(TemporalType.DATE)
-    private Date dateExit;
+    private LocalDate dateExit;
     @Column(name = "registration_date")
-    @Temporal(TemporalType.DATE)
-    private Date dateRegistration;
+    private LocalDate dateRegistration;
     private static final long serialVersionUID = 1L;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -89,7 +84,7 @@ public class TestimonyMovement implements Serializable, Persistable<Integer>
         this.idTestimonyMovement = idTestimonyMovement;
     }
 
-    public TestimonyMovement(Integer idTestimonyMovement, Date dateEntry, boolean registered, int cardNumber)
+    public TestimonyMovement(Integer idTestimonyMovement, LocalDate dateEntry, boolean registered, int cardNumber)
     {
         this.idTestimonyMovement = idTestimonyMovement;
         this.dateEntry = dateEntry;
@@ -122,32 +117,32 @@ public class TestimonyMovement implements Serializable, Persistable<Integer>
         this.idTestimonyMovement = idTestimonyMovement;
     }
 
-    public Date getDateEntry()
+    public LocalDate getDateEntry()
     {
         return dateEntry;
     }
 
-    public void setDateEntry(Date dateEntry)
+    public void setDateEntry(LocalDate dateEntry)
     {
         this.dateEntry = dateEntry;
     }
 
-    public Date getDateExit()
+    public LocalDate getDateExit()
     {
         return dateExit;
     }
 
-    public void setDateExit(Date dateExit)
+    public void setDateExit(LocalDate dateExit)
     {
         this.dateExit = dateExit;
     }
 
-    public Date getDateRegistration()
+    public LocalDate getDateRegistration()
     {
         return dateRegistration;
     }
 
-    public void setDateRegistration(Date dateRegistration)
+    public void setDateRegistration(LocalDate dateRegistration)
     {
         this.dateRegistration = dateRegistration;
     }

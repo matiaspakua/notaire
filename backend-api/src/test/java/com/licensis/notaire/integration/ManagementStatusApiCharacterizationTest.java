@@ -10,7 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -92,7 +92,7 @@ class ManagementStatusApiCharacterizationTest {
         ManagementStatus status = statuses.findById(statusId).orElseThrow();
 
         DeedManagement management = new DeedManagement();
-        management.setDateStart(new Date());
+        management.setDateStart(LocalDate.now());
         management.setNumber(90000 + statusId);
         management.setHeading("Test management for status " + statusId);
         management.setFkIdNotaryPerson(notary);

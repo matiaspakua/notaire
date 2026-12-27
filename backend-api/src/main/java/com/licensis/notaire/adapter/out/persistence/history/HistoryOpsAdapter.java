@@ -1,11 +1,11 @@
 package com.licensis.notaire.adapter.out.persistence.history;
 
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
@@ -13,6 +13,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.licensis.notaire.application.calendar.OfficeCalendar;
 import com.licensis.notaire.application.port.out.history.HistoryOpsPort;
 import com.licensis.notaire.business.DeedManagement;
 import com.licensis.notaire.business.History;
@@ -33,6 +34,7 @@ public class HistoryOpsAdapter implements HistoryOpsPort {
 
     private static final Logger log = LoggerFactory.getLogger(HistoryOpsAdapter.class);
     private static final ObjectMapper JSON = new ObjectMapper()
+            .registerModule(new JavaTimeModule())
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     static HistorySummaryView toView(DtoHistorySummary dto) {
@@ -42,14 +44,17 @@ public class HistoryOpsAdapter implements HistoryOpsPort {
     private final HistoryRepository repository;
     private final ManagementStatusRepository managementStatusRepository;
     private final DeedManagementRepository deedManagementRepository;
+    private final OfficeCalendar officeCalendar;
 
     public HistoryOpsAdapter(
             HistoryRepository repository,
             ManagementStatusRepository managementStatusRepository,
-            DeedManagementRepository deedManagementRepository) {
+            DeedManagementRepository deedManagementRepository,
+            OfficeCalendar officeCalendar) {
         this.repository = repository;
         this.managementStatusRepository = managementStatusRepository;
         this.deedManagementRepository = deedManagementRepository;
+        this.officeCalendar = officeCalendar;
     }
 
     @Override
@@ -152,7 +157,7 @@ public class HistoryOpsAdapter implements HistoryOpsPort {
         if (status == null || management == null) {
             return false;
         }
-        entity.setDate(command.date() != null ? command.date() : new Date());
+        entity.setDate(command.date() != null ? command.date() : officeCalendar.today());
         entity.setNotes(command.notes());
         entity.setFkIdManagementStatus(status);
         entity.setFkIdManagement(management);

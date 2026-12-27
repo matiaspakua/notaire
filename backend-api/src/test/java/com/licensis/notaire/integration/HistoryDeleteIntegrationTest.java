@@ -21,7 +21,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.transaction.TestTransaction;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -76,7 +76,7 @@ class HistoryDeleteIntegrationTest {
         ManagementStatus status = statusRepository.findById(1).orElseThrow();
 
         DeedManagement management = new DeedManagement();
-        management.setDateStart(new Date());
+        management.setDateStart(LocalDate.now());
         management.setNumber(1);
         management.setHeading("test");
         management.setFkIdNotaryPerson(person);
@@ -84,7 +84,7 @@ class HistoryDeleteIntegrationTest {
         management = managementRepository.save(management);
 
         History history = new History();
-        history.setDate(new Date());
+        history.setDate(LocalDate.now());
         history.setNotes("notes");
         history.setFkIdManagement(management);
         history.setFkIdManagementStatus(status);

@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -30,8 +30,8 @@ public interface SubstitutionRepository extends JpaRepository<Substitution, Inte
     List<Substitution> findByFkIdSubstitutedIdPerson(Integer substitutedId);
 
     @Query("SELECT s FROM Substitution s WHERE s.dateStart <= :date AND s.dateEnd >= :date")
-    List<Substitution> findByDateStartBeforeAndDateEndAfter(@Param("date") Date date);
+    List<Substitution> findByDateStartBeforeAndDateEndAfter(@Param("date") LocalDate date);
 
     List<Substitution> findByFkIdSubstitutedIdPersonAndDateStartLessThanEqualAndDateEndGreaterThanEqual(
-            Integer substitutedId, Date dateStart, Date dateEnd);
+            Integer substitutedId, LocalDate dateStart, LocalDate dateEnd);
 }

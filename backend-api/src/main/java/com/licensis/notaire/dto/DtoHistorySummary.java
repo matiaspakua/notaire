@@ -1,6 +1,6 @@
 package com.licensis.notaire.dto;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 /**
  * Read-model for history endpoints. A POJO record without dependencies
@@ -9,7 +9,7 @@ import java.util.Date;
  */
 public record DtoHistorySummary(
         Integer idHistory,
-        Date date,
+        LocalDate date,
         String notes,
         Integer managementId,
         Integer statusManagementId,

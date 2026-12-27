@@ -21,7 +21,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -79,7 +79,7 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
 
         testBudget = new Budget();
         testBudget.setNumber((int) (System.currentTimeMillis() % 10000));
-        testBudget.setDate(new Date());
+        testBudget.setDate(LocalDate.now());
         testBudget.setHeading("Budget Test");
         testBudget.setStatus("PENDIENTE");
         testBudget.setPropertyAmount(new java.math.BigDecimal("500000"));
@@ -87,18 +87,18 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
         testBudget = budgetRepository.save(testBudget);
     }
 
-    private PaymentDetails process(Integer budgetId, java.math.BigDecimal amount, Date date, String notes) {
+    private PaymentDetails process(Integer budgetId, java.math.BigDecimal amount, LocalDate date, String notes) {
         return processPayment.process(new ProcessPaymentCommand(budgetId, amount, date, notes, null));
     }
 
-    private PaymentDetails edit(Integer paymentId, java.math.BigDecimal amount, Date date, String notes) {
+    private PaymentDetails edit(Integer paymentId, java.math.BigDecimal amount, LocalDate date, String notes) {
         return editPayment.edit(new EditPaymentCommand(paymentId, amount, date, notes, null));
     }
 
     @Test
     @DisplayName("Should process a valid payment through service")
     void shouldProcessValidPaymentThroughService() {
-        PaymentDetails result = process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), new Date(), "First payment");
+        PaymentDetails result = process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), LocalDate.now(), "First payment");
 
         assertThat(result).isNotNull();
         assertThat(result.id()).isNotNull();
@@ -108,14 +108,14 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
     @Test
     @DisplayName("Should throw exception when budget not found")
     void shouldThrowExceptionWhenBudgetNotFound() {
-        assertThatThrownBy(() -> process(9999, new java.math.BigDecimal("100000"), new Date(), "Test"))
+        assertThatThrownBy(() -> process(9999, new java.math.BigDecimal("100000"), LocalDate.now(), "Test"))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     @DisplayName("Should calculate the pending balance correctly")
     void shouldCalculatePendingBalanceCorrectly() {
-        process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), new Date(), "Payment 1");
+        process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), LocalDate.now(), "Payment 1");
 
         java.math.BigDecimal pendingBalance = paymentStatus.pendingBalance(testBudget.getIdBudget());
 
@@ -125,8 +125,8 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
     @Test
     @DisplayName("Should calculate the pending balance with multiple payments")
     void shouldCalculatePendingBalanceWithMultiplePayments() {
-        process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), new Date(), "Payment 1");
-        process(testBudget.getIdBudget(), new java.math.BigDecimal("150000"), new Date(), "Payment 2");
+        process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), LocalDate.now(), "Payment 1");
+        process(testBudget.getIdBudget(), new java.math.BigDecimal("150000"), LocalDate.now(), "Payment 2");
 
         java.math.BigDecimal pendingBalance = paymentStatus.pendingBalance(testBudget.getIdBudget());
 
@@ -136,7 +136,7 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
     @Test
     @DisplayName("Should reject a payment that exceeds the outstanding balance and not persist it")
     void shouldRejectPaymentExceedingPendingBalance() {
-        assertThatThrownBy(() -> process(testBudget.getIdBudget(), new java.math.BigDecimal("600000"), new Date(), "Overpay attempt"))
+        assertThatThrownBy(() -> process(testBudget.getIdBudget(), new java.math.BigDecimal("600000"), LocalDate.now(), "Overpay attempt"))
                 .isInstanceOf(PendingBalanceExceededException.class);
 
         List<PaymentDetails> payments = paymentQueries.findByBudget(testBudget.getIdBudget());
@@ -146,10 +146,10 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
     @Test
     @DisplayName("Should reject a payment that exceeds the balance already reduced by a prior payment")
     void shouldRejectPaymentExceedingBalanceReducedByPriorPayment() {
-        process(testBudget.getIdBudget(), new java.math.BigDecimal("400000"), new Date(), "Payment 1");
+        process(testBudget.getIdBudget(), new java.math.BigDecimal("400000"), LocalDate.now(), "Payment 1");
 
         assertThatThrownBy(() ->
-                process(testBudget.getIdBudget(), new java.math.BigDecimal("150000"), new Date(), "Overpay against reduced balance"))
+                process(testBudget.getIdBudget(), new java.math.BigDecimal("150000"), LocalDate.now(), "Overpay against reduced balance"))
                 .isInstanceOf(PendingBalanceExceededException.class);
 
         List<PaymentDetails> payments = paymentQueries.findByBudget(testBudget.getIdBudget());
@@ -159,7 +159,7 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
     @Test
     @DisplayName("Should find payments by budget through service")
     void shouldFindPaymentsByBudgetThroughService() {
-        process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), new Date(), "Payment 1");
+        process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), LocalDate.now(), "Payment 1");
 
         List<PaymentDetails> found = paymentQueries.findByBudget(testBudget.getIdBudget());
 
@@ -171,7 +171,7 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
     @Test
     @DisplayName("Should find all payments through service")
     void shouldFindAllPaymentsThroughService() {
-        process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), new Date(), "Payment");
+        process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), LocalDate.now(), "Payment");
 
         List<PaymentDetails> all = paymentQueries.findAll();
 
@@ -181,7 +181,7 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
     @Test
     @DisplayName("Should find a payment by id through service")
     void shouldFindPaymentByIdThroughService() {
-        PaymentDetails saved = process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), new Date(), "Payment");
+        PaymentDetails saved = process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), LocalDate.now(), "Payment");
 
         Optional<PaymentDetails> found = paymentQueries.findById(saved.id());
 
@@ -192,11 +192,11 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
     @Test
     @DisplayName("Should find payments by date range through service")
     void shouldFindPaymentsByDateRangeThroughService() {
-        Date now = new Date();
+        LocalDate now = LocalDate.now();
         process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), now, "Payment");
 
-        Date startDate = new Date(now.getTime() - 86400000);
-        Date endDate = new Date(now.getTime() + 86400000);
+        LocalDate startDate = now.minusDays(1);
+        LocalDate endDate = now.plusDays(1);
 
         List<PaymentDetails> found = paymentQueries.findByDateRange(startDate, endDate);
 
@@ -206,7 +206,7 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
     @Test
     @DisplayName("Should delete the payment through service")
     void shouldDeletePaymentThroughService() {
-        PaymentDetails saved = process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), new Date(), "Payment");
+        PaymentDetails saved = process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), LocalDate.now(), "Payment");
 
         deletePayment.delete(saved.id());
 
@@ -217,9 +217,9 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
     @Test
     @DisplayName("Should edit the payment through service")
     void shouldEditPaymentThroughService() {
-        PaymentDetails saved = process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), new Date(), "Payment");
+        PaymentDetails saved = process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), LocalDate.now(), "Payment");
 
-        PaymentDetails edited = edit(saved.id(), new java.math.BigDecimal("120000"), new Date(), "Edited");
+        PaymentDetails edited = edit(saved.id(), new java.math.BigDecimal("120000"), LocalDate.now(), "Edited");
 
         assertThat(edited).isNotNull();
         assertThat(edited.amount()).isEqualByComparingTo(new java.math.BigDecimal("120000"));
@@ -228,14 +228,14 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
     @Test
     @DisplayName("Should enforce amount validation in service")
     void shouldEnforcAmountValidationInService() {
-        assertThatThrownBy(() -> process(testBudget.getIdBudget(), new java.math.BigDecimal("-100"), new Date(), "Invalid"))
+        assertThatThrownBy(() -> process(testBudget.getIdBudget(), new java.math.BigDecimal("-100"), LocalDate.now(), "Invalid"))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     @DisplayName("Should maintain transaction consistency across service methods")
     void shouldMaintainTransactionConsistency() {
-        PaymentDetails saved = process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), new Date(), "Payment");
+        PaymentDetails saved = process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), LocalDate.now(), "Payment");
 
         deletePayment.delete(saved.id());
 
@@ -246,9 +246,9 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
     @Test
     @DisplayName("Should handle updatePayment with null amount")
     void shouldHandleEditPaymentWithNullAmount() {
-        PaymentDetails saved = process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), new Date(), "Payment Original");
+        PaymentDetails saved = process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), LocalDate.now(), "Payment Original");
 
-        PaymentDetails edited = edit(saved.id(), null, new Date(), "Updated");
+        PaymentDetails edited = edit(saved.id(), null, LocalDate.now(), "Updated");
 
         assertThat(edited).isNotNull();
         assertThat(edited.amount()).isEqualByComparingTo(new java.math.BigDecimal("100000"));
@@ -258,7 +258,7 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
     @Test
     @DisplayName("Should handle updatePayment with null date")
     void shouldHandleEditPaymentWithNullDate() {
-        Date originalDate = new Date();
+        LocalDate originalDate = LocalDate.now();
         PaymentDetails saved = process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), originalDate, "Payment");
 
         PaymentDetails edited = edit(saved.id(), new java.math.BigDecimal("120000"), null, "Updated");
@@ -271,9 +271,9 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
     @Test
     @DisplayName("Should handle updatePayment with null notes")
     void shouldHandleEditPaymentWithNullNotes() {
-        PaymentDetails saved = process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), new Date(), "Original");
+        PaymentDetails saved = process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), LocalDate.now(), "Original");
 
-        PaymentDetails edited = edit(saved.id(), new java.math.BigDecimal("120000"), new Date(), null);
+        PaymentDetails edited = edit(saved.id(), new java.math.BigDecimal("120000"), LocalDate.now(), null);
 
         assertThat(edited).isNotNull();
         assertThat(edited.amount()).isEqualByComparingTo(new java.math.BigDecimal("120000"));
@@ -283,9 +283,9 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
     @Test
     @DisplayName("Should reject negative amount in updatePayment")
     void shouldRejectNegativeAmountInEditPayment() {
-        PaymentDetails saved = process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), new Date(), "Payment");
+        PaymentDetails saved = process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), LocalDate.now(), "Payment");
 
-        assertThatThrownBy(() -> edit(saved.id(), new java.math.BigDecimal("-50000"), new Date(), "Invalid"))
+        assertThatThrownBy(() -> edit(saved.id(), new java.math.BigDecimal("-50000"), LocalDate.now(), "Invalid"))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("greater than zero");
     }
@@ -293,7 +293,7 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
     @Test
     @DisplayName("Should throw exception when editing a payment that does not exist")
     void shouldThrowExceptionWhenEditingNonExistentPayment() {
-        assertThatThrownBy(() -> edit(9999, new java.math.BigDecimal("100000"), new Date(), "Test"))
+        assertThatThrownBy(() -> edit(9999, new java.math.BigDecimal("100000"), LocalDate.now(), "Test"))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("not found");
     }
@@ -317,13 +317,13 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
 
         assertThat(result).isNotNull();
         assertThat(result.date()).isNotNull();
-        assertThat(result.date().getTime()).isBetween(beforeTime, afterTime);
+        assertThat(result.date()).isEqualTo(LocalDate.now());
     }
 
     @Test
     @DisplayName("Should handle zero amount in processPayment")
     void shouldRejectZeroAmountInProcessarPayment() {
-        assertThatThrownBy(() -> process(testBudget.getIdBudget(), new java.math.BigDecimal("0"), new Date(), "Invalid"))
+        assertThatThrownBy(() -> process(testBudget.getIdBudget(), new java.math.BigDecimal("0"), LocalDate.now(), "Invalid"))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("greater than zero");
     }
@@ -335,9 +335,9 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
         java.math.BigDecimal amount2 = new java.math.BigDecimal("75000");
         java.math.BigDecimal amount3 = new java.math.BigDecimal("125000");
 
-        process(testBudget.getIdBudget(), amount1, new Date(), "Payment 1");
-        process(testBudget.getIdBudget(), amount2, new Date(), "Payment 2");
-        process(testBudget.getIdBudget(), amount3, new Date(), "Payment 3");
+        process(testBudget.getIdBudget(), amount1, LocalDate.now(), "Payment 1");
+        process(testBudget.getIdBudget(), amount2, LocalDate.now(), "Payment 2");
+        process(testBudget.getIdBudget(), amount3, LocalDate.now(), "Payment 3");
 
         List<PaymentDetails> payments = paymentQueries.findByBudget(testBudget.getIdBudget());
 
@@ -356,16 +356,16 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
     @DisplayName("Should find payments by date range with multiple entries")
     void shouldFindPaymentsByDateRangeWithMultipleEntries() {
         long now = System.currentTimeMillis();
-        Date date1 = new Date(now - 2 * 86400000);
-        Date date2 = new Date(now - 86400000);
-        Date date3 = new Date(now);
+        LocalDate date1 = java.time.Instant.ofEpochMilli(now - 2 * 86400000).atZone(java.time.ZoneOffset.UTC).toLocalDate();
+        LocalDate date2 = java.time.Instant.ofEpochMilli(now - 86400000).atZone(java.time.ZoneOffset.UTC).toLocalDate();
+        LocalDate date3 = java.time.Instant.ofEpochMilli(now).atZone(java.time.ZoneOffset.UTC).toLocalDate();
 
         process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), date1, "Payment 1");
         process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), date2, "Payment 2");
         process(testBudget.getIdBudget(), new java.math.BigDecimal("100000"), date3, "Payment 3");
 
-        Date startDate = new Date(now - 3 * 86400000);
-        Date endDate = new Date(now + 86400000);
+        LocalDate startDate = java.time.Instant.ofEpochMilli(now - 3 * 86400000).atZone(java.time.ZoneOffset.UTC).toLocalDate();
+        LocalDate endDate = java.time.Instant.ofEpochMilli(now + 86400000).atZone(java.time.ZoneOffset.UTC).toLocalDate();
 
         List<PaymentDetails> found = paymentQueries.findByDateRange(startDate, endDate);
 
@@ -378,7 +378,7 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
     @Test
     @DisplayName("Should calculate the balance correctly with a full payment")
     void shouldCalculateBalanceWithFullPayment() {
-        process(testBudget.getIdBudget(), new java.math.BigDecimal("500000"), new Date(), "Full payment");
+        process(testBudget.getIdBudget(), new java.math.BigDecimal("500000"), LocalDate.now(), "Full payment");
 
         java.math.BigDecimal pendingBalance = paymentStatus.pendingBalance(testBudget.getIdBudget());
         assertThat(pendingBalance).isZero();

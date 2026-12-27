@@ -1,12 +1,12 @@
 package com.licensis.notaire.adapter.in.web.document;
 
+import com.licensis.notaire.application.calendar.OfficeCalendar;
 import com.licensis.notaire.application.port.in.document.QueryUpcomingExpirationsUseCase;
 import com.licensis.notaire.dto.DtoUpcomingExpiration;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.time.LocalDate;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,9 +20,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class UpcomingExpirationController {
 
     private final QueryUpcomingExpirationsUseCase queryUpcomingExpirations;
+    private final OfficeCalendar officeCalendar;
 
-    public UpcomingExpirationController(QueryUpcomingExpirationsUseCase queryUpcomingExpirations) {
+    public UpcomingExpirationController(QueryUpcomingExpirationsUseCase queryUpcomingExpirations,
+            OfficeCalendar officeCalendar) {
         this.queryUpcomingExpirations = queryUpcomingExpirations;
+        this.officeCalendar = officeCalendar;
     }
 
     @ApiResponses({
@@ -35,6 +38,6 @@ public class UpcomingExpirationController {
                        + "not released, ordered by expiration date")
     public ResponseEntity<List<DtoUpcomingExpiration>> getUpcoming(
             @RequestParam(name = "days", required = false) Integer days) {
-        return ResponseEntity.ok(queryUpcomingExpirations.findUpcoming(days, LocalDate.now()));
+        return ResponseEntity.ok(queryUpcomingExpirations.findUpcoming(days, officeCalendar.today()));
     }
 }

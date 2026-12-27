@@ -5,6 +5,7 @@
 import { apiDelete, apiGet, apiGetPage, apiPost, apiPut, ApiError } from "@/lib/api-client";
 import type { Budget, BudgetItem, BudgetSummary } from "@/core/budget/domain/budget";
 import type { BudgetGateway, BudgetInput, BudgetPage, BudgetPageRequest } from "@/core/budget/application/ports";
+import { calendarDayField } from "@/lib/dates";
 
 /** Wire shape from BudgetResponse / related DTOs — kept loose for OpenAPI drift. */
 type BudgetDto = Budget;
@@ -19,7 +20,7 @@ function toDomain(dto: BudgetDto): Budget {
     status: dto.status,
     propertyAmount: dto.propertyAmount,
     notes: dto.notes,
-    date: dto.date,
+    date: calendarDayField(dto.date) ?? undefined,
     person: dto.person
       ? {
           personId: dto.person.personId,
@@ -39,7 +40,7 @@ function toWire(input: BudgetInput): BudgetDto {
     status: input.status,
     propertyAmount: input.propertyAmount,
     notes: input.notes,
-    date: input.date,
+    date: calendarDayField(input.date) ?? undefined,
     person: input.person,
     version: input.version,
   };

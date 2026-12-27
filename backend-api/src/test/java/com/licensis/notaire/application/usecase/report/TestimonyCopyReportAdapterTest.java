@@ -17,7 +17,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.sql.Date;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -120,7 +119,7 @@ class TestimonyCopyReportAdapterTest {
         Deed deed = new Deed();
         deed.setNumber(number);
         deed.setBody(body);
-        deed.setDateDeedrecording(Date.valueOf(LocalDate.of(2026, 6, 16)));
+        deed.setDateDeedrecording(LocalDate.of(2026, 6, 16));
         return deed;
     }
 

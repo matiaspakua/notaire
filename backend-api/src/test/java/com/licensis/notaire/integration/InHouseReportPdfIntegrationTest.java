@@ -46,7 +46,6 @@ import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.Date;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -102,7 +101,7 @@ class InHouseReportPdfIntegrationTest extends ServiceIntegrationTest {
     private Integer budgetId;
     private Integer managementId;
     private Integer submittedDocumentId;
-    private Date dueDate;
+    private LocalDate dueDate;
 
     @BeforeEach
     void seedCurrentSchemaData() {
@@ -237,7 +236,7 @@ class InHouseReportPdfIntegrationTest extends ServiceIntegrationTest {
 
         assertThat(text).contains("Ownership report", "Ownership report 567",
                 String.valueOf(MANAGEMENT_NUMBER), "Management Peña", "Lucía Peña", "77", "$ 3.000,00",
-                new SimpleDateFormat("dd/MM/yyyy").format(dueDate), "Expires in 10 days");
+                dueDate.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")), "Expires in 10 days");
     }
 
     @Test
@@ -285,8 +284,8 @@ class InHouseReportPdfIntegrationTest extends ServiceIntegrationTest {
         }
     }
 
-    private static Date date(LocalDate localDate) {
-        return Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+    private static LocalDate date(LocalDate localDate) {
+        return localDate;
     }
 
     private static Item item(Budget budget, String name, String value) {

@@ -1,9 +1,10 @@
 package com.licensis.notaire.adapter.in.web.registrationdraft;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -42,6 +43,7 @@ import jakarta.validation.constraints.NotNull;
 public class RegistrationDraftController {
 
     private static final ObjectMapper JSON = new ObjectMapper()
+            .registerModule(new JavaTimeModule())
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     public static DtoRegistrationDraft toDto(RegistrationDraftView view) {
@@ -69,13 +71,13 @@ public class RegistrationDraftController {
             Integer idDeed) {
     }
 
-    public record SubmitRequest(Date dateSubmission, String registryEntryNumber) {
+    public record SubmitRequest(LocalDate dateSubmission, String registryEntryNumber) {
     }
 
-    public record ObserveRequest(String registryNotes, Date dateCorrection) {
+    public record ObserveRequest(String registryNotes, LocalDate dateCorrection) {
     }
 
-    public record RegisterRequest(Date dateReception, String finalRegistrationNumber) {
+    public record RegisterRequest(LocalDate dateReception, String finalRegistrationNumber) {
     }
 
     private DtoRegistrationDraft requireOk(DraftResult result) {

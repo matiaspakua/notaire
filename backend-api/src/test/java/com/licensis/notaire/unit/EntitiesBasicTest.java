@@ -52,7 +52,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -191,11 +191,11 @@ class EntitiesBasicTest {
         void all() {
             Copy c1 = new Copy();
             Copy c2 = new Copy(1);
-            Copy c3 = new Copy(2, 100, new Date());
+            Copy c3 = new Copy(2, 100, LocalDate.now());
             assertThat(c2.getIdCopy()).isEqualTo(1);
             assertThat(c3.getNumber()).isEqualTo(100);
 
-            Date d = new Date();
+            LocalDate d = LocalDate.now();
             c1.setIdCopy(10);
             c1.setNumber(5);
             c1.setDatePrinting(d);
@@ -347,7 +347,7 @@ class EntitiesBasicTest {
             assertThat(h1.getIdHistory()).isEqualTo(BusinessConstants.INVALID_OBJECT_ID);
             History h2 = new History(1);
             assertThat(h2.getIdHistory()).isEqualTo(1);
-            Date d = new Date();
+            LocalDate d = LocalDate.now();
             History h3 = new History(2, d);
             assertThat(h3.getDate()).isEqualTo(d);
 
@@ -563,7 +563,7 @@ class EntitiesBasicTest {
             TestimonyMovement m2 = new TestimonyMovement(1);
             assertThat(m2.getIdTestimonyMovement()).isEqualTo(1);
 
-            Date d = new Date();
+            LocalDate d = LocalDate.now();
             m1.setIdTestimonyMovement(10);
             m1.setCardNumber(5);
             m1.setNotes("notes");
@@ -701,7 +701,7 @@ class EntitiesBasicTest {
         @DisplayName("All")
         void all() {
             AuditRecord r1 = new AuditRecord();
-            Date d = new Date();
+            java.util.Date d = new java.util.Date();
             AuditRecord r2 = new AuditRecord(1);
             assertThat(r2.getIdAuditRecord()).isEqualTo(1);
             AuditRecord r3 = new AuditRecord(2, "detail", d);
@@ -1017,7 +1017,7 @@ class EntitiesBasicTest {
         void basic() {
             Substitution s1 = new Substitution();
             Substitution s2 = new Substitution(1);
-            Date d = new Date();
+            LocalDate d = LocalDate.now();
             Substitution s3 = new Substitution(2, d, d);
             assertThat(s2.getIdSubstitution()).isEqualTo(1);
             assertThat(s3.getDateStart()).isEqualTo(d);

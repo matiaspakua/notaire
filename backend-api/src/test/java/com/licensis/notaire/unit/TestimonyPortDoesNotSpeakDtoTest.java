@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -53,7 +53,7 @@ class TestimonyPortDoesNotSpeakDtoTest {
         DtoTestimonyMovement movement = new DtoTestimonyMovement();
         movement.setIdTestimonyMovement(3);
         movement.setCardNumber(4);
-        movement.setDateEntry(new Date(1_700_000_000_000L));
+        movement.setDateEntry(java.time.Instant.ofEpochMilli(1_700_000_000_000L).atZone(java.time.ZoneOffset.UTC).toLocalDate());
         movement.setNotes("seen");
         DtoTestimony nested = new DtoTestimony();
         nested.setIdTestimony(8);

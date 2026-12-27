@@ -1,0 +1,889 @@
+# #2617: calendar days are yyyy-MM-dd. The web application already sends and reads that day.
+# A client that sent a date with a time now gets 400 naming the field; nothing is saved.
+GET /api/v1/audit-log/user/{idUser} the `items/users/persons/birthDate` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/user/{idUser} the `items/users/persons/notaryDeedManagements/items/associatedProcedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/user/{idUser} the `items/users/persons/notaryDeedManagements/items/associatedProcedures/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/user/{idUser} the `items/users/persons/notaryDeedManagements/items/associatedProcedures/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/user/{idUser} the `items/users/persons/notaryDeedManagements/items/associatedProcedures/items/deed/folios/items/copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/user/{idUser} the `items/users/persons/notaryDeedManagements/items/associatedProcedures/items/deed/folios/items/copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/user/{idUser} the `items/users/persons/notaryDeedManagements/items/associatedProcedures/items/deed/folios/items/copies/items/testimony/testimonyMovements/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/user/{idUser} the `items/users/persons/notaryDeedManagements/items/associatedProcedures/items/deed/folios/items/copies/items/testimony/testimonyMovements/items/dateExit` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/user/{idUser} the `items/users/persons/notaryDeedManagements/items/associatedProcedures/items/deed/folios/items/copies/items/testimony/testimonyMovements/items/dateRegistration` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/user/{idUser} the `items/users/persons/notaryDeedManagements/items/associatedProcedures/items/deedManagement/dateStart` response's property `format` changed from `date-time` to `date` for status `200` (shared schema: `DtoDeedManagement`, also at `items/users/persons/notaryDeedManagements/items/dateStart`)
+GET /api/v1/audit-log/user/{idUser} the `items/users/persons/notaryDeedManagements/items/associatedProcedures/items/deedManagement/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/user/{idUser} the `items/users/persons/notaryDeedManagements/items/associatedProcedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/user/{idUser} the `items/users/persons/notaryDeedManagements/items/associatedProcedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/user/{idUser} the `items/users/persons/notaryDeedManagements/items/associatedProcedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/user/{idUser} the `items/users/persons/notaryDeedManagements/items/associatedProcedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/user/{idUser} the `items/users/persons/notaryDeedManagements/items/associatedProcedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/{id} the `users/persons/birthDate` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/{id} the `users/persons/birthDate` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/deed/folios/items/copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/deed/folios/items/copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/deed/folios/items/copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/deed/folios/items/copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/deed/folios/items/copies/items/testimony/testimonyMovements/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/deed/folios/items/copies/items/testimony/testimonyMovements/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/deed/folios/items/copies/items/testimony/testimonyMovements/items/dateExit` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/deed/folios/items/copies/items/testimony/testimonyMovements/items/dateExit` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/deed/folios/items/copies/items/testimony/testimonyMovements/items/dateRegistration` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/deed/folios/items/copies/items/testimony/testimonyMovements/items/dateRegistration` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/deedManagement/dateStart` response's property `format` changed from `date-time` to `date` for status `200` (shared schema: `DtoDeedManagement`, also at `users/persons/notaryDeedManagements/items/dateStart`)
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/deedManagement/dateStart` response's property `format` changed from `date-time` to `date` for status `404` (shared schema: `DtoDeedManagement`, also at `users/persons/notaryDeedManagements/items/dateStart`)
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/deedManagement/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/deedManagement/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/audit-log/{id} the `users/persons/notaryDeedManagements/items/associatedProcedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/auxiliary-protocol/deeds the `dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/auxiliary-protocol/deeds the `dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/auxiliary-protocol/deeds the `dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/auxiliary-protocol/deeds the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/auxiliary-protocol/deeds the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/auxiliary-protocol/deeds the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/budgets the `content/items/date` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/budgets the `date` request property `format` changed from `date-time` to `date`
+POST /api/v1/budgets the `date` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/budgets the `date` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/budgets the `date` response's property `format` changed from `date-time` to `date` for status `409`
+GET /api/v1/budgets/person/{idPerson} the `items/date` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/budgets/search the `items/date` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/budgets/search the `items/date` response's property `format` changed from `date-time` to `date` for status `400`
+GET /api/v1/budgets/{id} the `date` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/budgets/{id} the `date` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/budgets/{id} the `date` request property `format` changed from `date-time` to `date`
+PUT /api/v1/budgets/{id} the `date` response's property `format` changed from `date-time` to `date` for status `200`
+PUT /api/v1/budgets/{id} the `date` response's property `format` changed from `date-time` to `date` for status `400`
+PUT /api/v1/budgets/{id} the `date` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/budgets/{id}/summary the `payments/items/date` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/budgets/{id}/summary the `payments/items/date` response's property `format` changed from `date-time` to `date` for status `400`
+GET /api/v1/budgets/{id}/summary the `payments/items/date` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/copies the `content/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/copies the `content/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/copies the `datePrinting` request property `format` changed from `date-time` to `date`
+POST /api/v1/copies the `dateWithdrawal` request property `format` changed from `date-time` to `date`
+POST /api/v1/copies the `datePrinting` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/copies the `datePrinting` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/copies the `datePrinting` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/copies the `dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/copies the `dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/copies the `dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `409`
+GET /api/v1/copies/{id} the `datePrinting` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/copies/{id} the `datePrinting` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/copies/{id} the `dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/copies/{id} the `dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/copies/{id} the `datePrinting` request property `format` changed from `date-time` to `date`
+PUT /api/v1/copies/{id} the `dateWithdrawal` request property `format` changed from `date-time` to `date`
+GET /api/v1/deeds the `content/items/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/deeds the `content/items/dateRegistration` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/deeds the `dateDeedrecording` request property `format` changed from `date-time` to `date`
+POST /api/v1/deeds the `dateRegistration` request property `format` changed from `date-time` to `date`
+POST /api/v1/deeds the `dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/deeds the `dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/deeds the `dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/deeds the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/deeds the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/deeds the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `409`
+GET /api/v1/deeds/available-notaries the `items/birthDate` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/deeds/search the `items/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/deeds/search the `items/dateRegistration` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/deeds/{id} the `dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/deeds/{id} the `dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/deeds/{id} the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/deeds/{id} the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/deeds/{id} the `dateDeedrecording` request property `format` changed from `date-time` to `date`
+PUT /api/v1/deeds/{id} the `dateRegistration` request property `format` changed from `date-time` to `date`
+PUT /api/v1/deeds/{id} the `dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `200`
+PUT /api/v1/deeds/{id} the `dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/deeds/{id} the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `200`
+PUT /api/v1/deeds/{id} the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/deeds/{id}/sign the `dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/deeds/{id}/sign the `dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/deeds/{id}/sign the `dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/deeds/{id}/sign the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/deeds/{id}/sign the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/deeds/{id}/sign the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/history the `content/items/date` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/history the `date` request property `format` changed from `date-time` to `date`
+POST /api/v1/history the `date` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/history the `date` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/history the `date` response's property `format` changed from `date-time` to `date` for status `409`
+GET /api/v1/history/management/{idManagement} the `items/date` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/history/{id} the `date` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/history/{id} the `date` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/history/{id} the `date` request property `format` changed from `date-time` to `date`
+GET /api/v1/managements the `content/items/dateStart` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/managements the `dateStart` request property `format` changed from `date-time` to `date`
+POST /api/v1/managements the `dateStart` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/managements the `dateStart` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/managements the `dateStart` response's property `format` changed from `date-time` to `date` for status `409`
+GET /api/v1/managements/client/{idPerson} the `items/dateStart` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/managements/complete-case the `dateStart` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/managements/number/{number} the `dateStart` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/managements/{id} the `dateStart` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/managements/{id} the `dateStart` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/managements/{id} the `dateStart` request property `format` changed from `date-time` to `date`
+PUT /api/v1/managements/{id}/complete-case the `dateStart` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/managements/{id}/current-status the `date` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/managements/{id}/external-entity-documents the `dateStart` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/managements/{id}/external-entity-documents the `dateStart` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/managements/{id}/external-entity-documents the `documents/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/managements/{id}/external-entity-documents the `documents/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/managements/{id}/external-entity-documents the `documents/items/dateExit` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/managements/{id}/external-entity-documents the `documents/items/dateExit` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/managements/{id}/external-entity-documents the `documents/items/datePayment` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/managements/{id}/external-entity-documents the `documents/items/datePayment` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/managements/{id}/external-entity-documents the `documents/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/managements/{id}/external-entity-documents the `documents/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/managements/{id}/external-entity-documents/{idSubmittedDocument} the `dateEntry` request property `format` changed from `date-time` to `date`
+PUT /api/v1/managements/{id}/external-entity-documents/{idSubmittedDocument} the `dateExit` request property `format` changed from `date-time` to `date`
+PUT /api/v1/managements/{id}/external-entity-documents/{idSubmittedDocument} the `datePayment` request property `format` changed from `date-time` to `date`
+PUT /api/v1/managements/{id}/external-entity-documents/{idSubmittedDocument} the `dateReleased` request property `format` changed from `date-time` to `date`
+PUT /api/v1/managements/{id}/external-entity-documents/{idSubmittedDocument} the `dateEntry` response's property `format` changed from `date-time` to `date` for status `200`
+PUT /api/v1/managements/{id}/external-entity-documents/{idSubmittedDocument} the `dateEntry` response's property `format` changed from `date-time` to `date` for status `400`
+PUT /api/v1/managements/{id}/external-entity-documents/{idSubmittedDocument} the `dateEntry` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/managements/{id}/external-entity-documents/{idSubmittedDocument} the `dateExit` response's property `format` changed from `date-time` to `date` for status `200`
+PUT /api/v1/managements/{id}/external-entity-documents/{idSubmittedDocument} the `dateExit` response's property `format` changed from `date-time` to `date` for status `400`
+PUT /api/v1/managements/{id}/external-entity-documents/{idSubmittedDocument} the `dateExit` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/managements/{id}/external-entity-documents/{idSubmittedDocument} the `datePayment` response's property `format` changed from `date-time` to `date` for status `200`
+PUT /api/v1/managements/{id}/external-entity-documents/{idSubmittedDocument} the `datePayment` response's property `format` changed from `date-time` to `date` for status `400`
+PUT /api/v1/managements/{id}/external-entity-documents/{idSubmittedDocument} the `datePayment` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/managements/{id}/external-entity-documents/{idSubmittedDocument} the `dateReleased` response's property `format` changed from `date-time` to `date` for status `200`
+PUT /api/v1/managements/{id}/external-entity-documents/{idSubmittedDocument} the `dateReleased` response's property `format` changed from `date-time` to `date` for status `400`
+PUT /api/v1/managements/{id}/external-entity-documents/{idSubmittedDocument} the `dateReleased` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/managements/{id}/history the `items/date` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/managements/{id}/history the `items/date` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/managements/{id}/workflow-trace the `dateStart` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/managements/{id}/workflow-trace the `dateStart` response's property `format` changed from `date-time` to `date` for status `400`
+GET /api/v1/managements/{id}/workflow-trace the `dateStart` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/managements/{id}/workflow-trace the `history/items/date` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/managements/{id}/workflow-trace the `history/items/date` response's property `format` changed from `date-time` to `date` for status `400`
+GET /api/v1/managements/{id}/workflow-trace the `history/items/date` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/managements/{id}/workflow-trace the `testimonyMovements/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/managements/{id}/workflow-trace the `testimonyMovements/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `400`
+GET /api/v1/managements/{id}/workflow-trace the `testimonyMovements/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/managements/{id}/workflow-trace the `testimonyMovements/items/dateExit` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/managements/{id}/workflow-trace the `testimonyMovements/items/dateExit` response's property `format` changed from `date-time` to `date` for status `400`
+GET /api/v1/managements/{id}/workflow-trace the `testimonyMovements/items/dateExit` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/managements/{id}/workflow-trace the `testimonyMovements/items/dateRegistration` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/managements/{id}/workflow-trace the `testimonyMovements/items/dateRegistration` response's property `format` changed from `date-time` to `date` for status `400`
+GET /api/v1/managements/{id}/workflow-trace the `testimonyMovements/items/dateRegistration` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/payments the `content/items/date` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/payments the `date` request property `format` changed from `date-time` to `date`
+POST /api/v1/payments the `date` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/payments the `date` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/payments the `date` response's property `format` changed from `date-time` to `date` for status `409`
+GET /api/v1/payments/budget/{idBudget} the `items/date` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/payments/date for the `query` request parameter `endDate`, the `format` was changed from `date-time` to `date`
+GET /api/v1/payments/date for the `query` request parameter `startDate`, the `format` was changed from `date-time` to `date`
+GET /api/v1/payments/date the `items/date` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/payments/date the `items/date` response's property `format` changed from `date-time` to `date` for status `400`
+GET /api/v1/payments/{id} the `date` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/payments/{id} the `date` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/payments/{id} the `date` request property `format` changed from `date-time` to `date`
+PUT /api/v1/payments/{id} the `date` response's property `format` changed from `date-time` to `date` for status `200`
+PUT /api/v1/payments/{id} the `date` response's property `format` changed from `date-time` to `date` for status `400`
+PUT /api/v1/payments/{id} the `date` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/people the `content/items/birthDate` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/people the `birthDate` request property `format` changed from `date-time` to `date`
+POST /api/v1/people the `birthDate` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/people the `birthDate` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/people the `birthDate` response's property `format` changed from `date-time` to `date` for status `409`
+GET /api/v1/people/search the `items/birthDate` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/people/{id} the `birthDate` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/people/{id} the `birthDate` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/people/{id} the `birthDate` request property `format` changed from `date-time` to `date`
+PUT /api/v1/people/{id} the `birthDate` response's property `format` changed from `date-time` to `date` for status `200`
+PUT /api/v1/people/{id} the `birthDate` response's property `format` changed from `date-time` to `date` for status `400`
+PUT /api/v1/people/{id} the `birthDate` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/people/{id} the `birthDate` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/registration-drafts the `dateCorrection` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/registration-drafts the `dateCorrection` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/registration-drafts the `dateCorrection` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/registration-drafts the `dateCorrection` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/registration-drafts the `dateGeneration` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/registration-drafts the `dateGeneration` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/registration-drafts the `dateGeneration` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/registration-drafts the `dateGeneration` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/registration-drafts the `dateReception` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/registration-drafts the `dateReception` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/registration-drafts the `dateReception` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/registration-drafts the `dateReception` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/registration-drafts the `dateSubmission` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/registration-drafts the `dateSubmission` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/registration-drafts the `dateSubmission` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/registration-drafts the `dateSubmission` response's property `format` changed from `date-time` to `date` for status `409`
+GET /api/v1/registration-drafts/{id} the `dateCorrection` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/registration-drafts/{id} the `dateCorrection` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/registration-drafts/{id} the `dateGeneration` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/registration-drafts/{id} the `dateGeneration` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/registration-drafts/{id} the `dateReception` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/registration-drafts/{id} the `dateReception` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/registration-drafts/{id} the `dateSubmission` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/registration-drafts/{id} the `dateSubmission` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/registration-drafts/{id}/observe the `dateCorrection` request property `format` changed from `date-time` to `date`
+PUT /api/v1/registration-drafts/{id}/observe the `dateCorrection` response's property `format` changed from `date-time` to `date` for status `200`
+PUT /api/v1/registration-drafts/{id}/observe the `dateCorrection` response's property `format` changed from `date-time` to `date` for status `400`
+PUT /api/v1/registration-drafts/{id}/observe the `dateCorrection` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/registration-drafts/{id}/observe the `dateGeneration` response's property `format` changed from `date-time` to `date` for status `200`
+PUT /api/v1/registration-drafts/{id}/observe the `dateGeneration` response's property `format` changed from `date-time` to `date` for status `400`
+PUT /api/v1/registration-drafts/{id}/observe the `dateGeneration` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/registration-drafts/{id}/observe the `dateReception` response's property `format` changed from `date-time` to `date` for status `200`
+PUT /api/v1/registration-drafts/{id}/observe the `dateReception` response's property `format` changed from `date-time` to `date` for status `400`
+PUT /api/v1/registration-drafts/{id}/observe the `dateReception` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/registration-drafts/{id}/observe the `dateSubmission` response's property `format` changed from `date-time` to `date` for status `200`
+PUT /api/v1/registration-drafts/{id}/observe the `dateSubmission` response's property `format` changed from `date-time` to `date` for status `400`
+PUT /api/v1/registration-drafts/{id}/observe the `dateSubmission` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/registration-drafts/{id}/register the `dateReception` request property `format` changed from `date-time` to `date`
+PUT /api/v1/registration-drafts/{id}/register the `dateCorrection` response's property `format` changed from `date-time` to `date` for status `200`
+PUT /api/v1/registration-drafts/{id}/register the `dateCorrection` response's property `format` changed from `date-time` to `date` for status `400`
+PUT /api/v1/registration-drafts/{id}/register the `dateCorrection` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/registration-drafts/{id}/register the `dateGeneration` response's property `format` changed from `date-time` to `date` for status `200`
+PUT /api/v1/registration-drafts/{id}/register the `dateGeneration` response's property `format` changed from `date-time` to `date` for status `400`
+PUT /api/v1/registration-drafts/{id}/register the `dateGeneration` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/registration-drafts/{id}/register the `dateReception` response's property `format` changed from `date-time` to `date` for status `200`
+PUT /api/v1/registration-drafts/{id}/register the `dateReception` response's property `format` changed from `date-time` to `date` for status `400`
+PUT /api/v1/registration-drafts/{id}/register the `dateReception` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/registration-drafts/{id}/register the `dateSubmission` response's property `format` changed from `date-time` to `date` for status `200`
+PUT /api/v1/registration-drafts/{id}/register the `dateSubmission` response's property `format` changed from `date-time` to `date` for status `400`
+PUT /api/v1/registration-drafts/{id}/register the `dateSubmission` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/registration-drafts/{id}/submit the `dateSubmission` request property `format` changed from `date-time` to `date`
+PUT /api/v1/registration-drafts/{id}/submit the `dateCorrection` response's property `format` changed from `date-time` to `date` for status `200`
+PUT /api/v1/registration-drafts/{id}/submit the `dateCorrection` response's property `format` changed from `date-time` to `date` for status `400`
+PUT /api/v1/registration-drafts/{id}/submit the `dateCorrection` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/registration-drafts/{id}/submit the `dateGeneration` response's property `format` changed from `date-time` to `date` for status `200`
+PUT /api/v1/registration-drafts/{id}/submit the `dateGeneration` response's property `format` changed from `date-time` to `date` for status `400`
+PUT /api/v1/registration-drafts/{id}/submit the `dateGeneration` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/registration-drafts/{id}/submit the `dateReception` response's property `format` changed from `date-time` to `date` for status `200`
+PUT /api/v1/registration-drafts/{id}/submit the `dateReception` response's property `format` changed from `date-time` to `date` for status `400`
+PUT /api/v1/registration-drafts/{id}/submit the `dateReception` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/registration-drafts/{id}/submit the `dateSubmission` response's property `format` changed from `date-time` to `date` for status `200`
+PUT /api/v1/registration-drafts/{id}/submit the `dateSubmission` response's property `format` changed from `date-time` to `date` for status `400`
+PUT /api/v1/registration-drafts/{id}/submit the `dateSubmission` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/substitutions the `items/dateEnd` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/substitutions the `items/dateStart` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/substitutions the `dateEnd` request property `format` changed from `date-time` to `date`
+POST /api/v1/substitutions the `dateStart` request property `format` changed from `date-time` to `date`
+POST /api/v1/substitutions the `dateEnd` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/substitutions the `dateEnd` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/substitutions the `dateEnd` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/substitutions the `dateStart` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/substitutions the `dateStart` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/substitutions the `dateStart` response's property `format` changed from `date-time` to `date` for status `409`
+GET /api/v1/substitutions/{id} the `dateEnd` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/substitutions/{id} the `dateEnd` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/substitutions/{id} the `dateStart` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/substitutions/{id} the `dateStart` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/substitutions/{id} the `dateEnd` request property `format` changed from `date-time` to `date`
+PUT /api/v1/substitutions/{id} the `dateStart` request property `format` changed from `date-time` to `date`
+GET /api/v1/testimonies the `items/copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies the `items/copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies the `items/copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies the `items/copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies the `items/copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies the `items/copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies the `items/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `200` (shared schema: `DtoDeedManagement`, also at `items/copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+GET /api/v1/testimonies the `items/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies the `items/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies the `items/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies the `items/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies the `items/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies the `items/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies the `items/testimonyMovements/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies the `items/testimonyMovements/items/dateExit` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies the `items/testimonyMovements/items/dateRegistration` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimonies the `copies/items/datePrinting` request property `format` changed from `date-time` to `date` (shared schema: `DtoCopy`, also at `deed/folios/items/copies/items/datePrinting`, `deed/procedures/items/deed/folios/items/copies/items/datePrinting` and 2 more)
+POST /api/v1/testimonies the `copies/items/dateWithdrawal` request property `format` changed from `date-time` to `date` (shared schema: `DtoCopy`, also at `deed/folios/items/copies/items/dateWithdrawal`, `deed/procedures/items/deed/folios/items/copies/items/dateWithdrawal` and 2 more)
+POST /api/v1/testimonies the `copies/items/folios/items/deed/dateDeedrecording` request property `format` changed from `date-time` to `date` (shared schema: `DtoDeed`, also at `deed/dateDeedrecording`, `deed/folios/items/copies/items/person/notaryDeedManagements/items/associatedProcedures/items/deed/dateDeedrecording` and 3 more)
+POST /api/v1/testimonies the `copies/items/folios/items/deed/dateRegistration` request property `format` changed from `date-time` to `date` (shared schema: `DtoDeed`, also at `deed/dateRegistration`, `deed/folios/items/copies/items/person/notaryDeedManagements/items/associatedProcedures/items/deed/dateRegistration` and 3 more)
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/budget/date` request property `format` changed from `date-time` to `date` (shared schema: `DtoBudget`, also at `deed/folios/items/copies/items/person/notaryDeedManagements/items/associatedProcedures/items/budget/date`, `deed/procedures/items/budget/date` and 2 more)
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/budget/person/birthDate` request property `format` changed from `date-time` to `date` (shared schema: `DtoPerson`, also at `deed/folios/items/copies/items/person/birthDate`, `deed/procedures/items/budget/person/birthDate` and 2 more)
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` request property `format` changed from `date-time` to `date` (shared schema: `DtoDeedManagement`, also at `copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`, `deed/folios/items/copies/items/person/notaryDeedManagements/items/associatedProcedures/items/deedManagement/dateStart` and 7 more)
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` request property `format` changed from `date-time` to `date` (shared schema: `DtoHistory`, also at `deed/folios/items/copies/items/person/notaryDeedManagements/items/associatedProcedures/items/deedManagement/recordHistory/items/date`, `deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` and 2 more)
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` request property `format` changed from `date-time` to `date` (shared schema: `DtoSubmittedDocument`, also at `deed/folios/items/copies/items/person/notaryDeedManagements/items/associatedProcedures/items/documentsNotSubmitted/items/dateDue`, `deed/procedures/items/documentsNotSubmitted/items/dateDue` and 2 more)
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` request property `format` changed from `date-time` to `date` (shared schema: `DtoSubmittedDocument`, also at `deed/folios/items/copies/items/person/notaryDeedManagements/items/associatedProcedures/items/documentsNotSubmitted/items/dateEntry`, `deed/procedures/items/documentsNotSubmitted/items/dateEntry` and 2 more)
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` request property `format` changed from `date-time` to `date` (shared schema: `DtoSubmittedDocument`, also at `deed/folios/items/copies/items/person/notaryDeedManagements/items/associatedProcedures/items/documentsNotSubmitted/items/dateExit`, `deed/procedures/items/documentsNotSubmitted/items/dateExit` and 2 more)
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` request property `format` changed from `date-time` to `date` (shared schema: `DtoSubmittedDocument`, also at `deed/folios/items/copies/items/person/notaryDeedManagements/items/associatedProcedures/items/documentsNotSubmitted/items/datePayment`, `deed/procedures/items/documentsNotSubmitted/items/datePayment` and 2 more)
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` request property `format` changed from `date-time` to `date` (shared schema: `DtoSubmittedDocument`, also at `deed/folios/items/copies/items/person/notaryDeedManagements/items/associatedProcedures/items/documentsNotSubmitted/items/dateReleased`, `deed/procedures/items/documentsNotSubmitted/items/dateReleased` and 2 more)
+POST /api/v1/testimonies the `copies/items/folios/items/deed/testimonies/items/testimonyMovements/items/dateEntry` request property `format` changed from `date-time` to `date` (shared schema: `DtoTestimonyMovement`, also at `deed/folios/items/copies/items/person/notaryDeedManagements/items/associatedProcedures/items/deed/testimonies/items/testimonyMovements/items/dateEntry`, `deed/procedures/items/deed/folios/items/copies/items/testimony/testimonyMovements/items/dateEntry` and 2 more)
+POST /api/v1/testimonies the `copies/items/folios/items/deed/testimonies/items/testimonyMovements/items/dateExit` request property `format` changed from `date-time` to `date` (shared schema: `DtoTestimonyMovement`, also at `deed/folios/items/copies/items/person/notaryDeedManagements/items/associatedProcedures/items/deed/testimonies/items/testimonyMovements/items/dateExit`, `deed/procedures/items/deed/folios/items/copies/items/testimony/testimonyMovements/items/dateExit` and 2 more)
+POST /api/v1/testimonies the `copies/items/folios/items/deed/testimonies/items/testimonyMovements/items/dateRegistration` request property `format` changed from `date-time` to `date` (shared schema: `DtoTestimonyMovement`, also at `deed/folios/items/copies/items/person/notaryDeedManagements/items/associatedProcedures/items/deed/testimonies/items/testimonyMovements/items/dateRegistration`, `deed/procedures/items/deed/folios/items/copies/items/testimony/testimonyMovements/items/dateRegistration` and 2 more)
+POST /api/v1/testimonies the `copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies the `copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies the `copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies the `copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimonies the `copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies the `copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies the `copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies the `copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `201` (shared schema: `DtoDeedManagement`, also at `copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `400` (shared schema: `DtoDeedManagement`, also at `copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `404` (shared schema: `DtoDeedManagement`, also at `copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `409` (shared schema: `DtoDeedManagement`, also at `copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimonies the `testimonyMovements/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies the `testimonyMovements/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies the `testimonyMovements/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies the `testimonyMovements/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimonies the `testimonyMovements/items/dateExit` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies the `testimonyMovements/items/dateExit` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies the `testimonyMovements/items/dateExit` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies the `testimonyMovements/items/dateExit` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimonies the `testimonyMovements/items/dateRegistration` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies the `testimonyMovements/items/dateRegistration` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies the `testimonyMovements/items/dateRegistration` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies the `testimonyMovements/items/dateRegistration` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `201` (shared schema: `DtoDeedManagement`, also at `copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `400` (shared schema: `DtoDeedManagement`, also at `copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `404` (shared schema: `DtoDeedManagement`, also at `copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies/{idDeed}/generate the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{idDeed}/generate the `testimonyMovements/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies/{idDeed}/generate the `testimonyMovements/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies/{idDeed}/generate the `testimonyMovements/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{idDeed}/generate the `testimonyMovements/items/dateExit` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies/{idDeed}/generate the `testimonyMovements/items/dateExit` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies/{idDeed}/generate the `testimonyMovements/items/dateExit` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{idDeed}/generate the `testimonyMovements/items/dateRegistration` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimonies/{idDeed}/generate the `testimonyMovements/items/dateRegistration` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimonies/{idDeed}/generate the `testimonyMovements/items/dateRegistration` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimonies/{id} the `copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies/{id} the `copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimonies/{id} the `copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies/{id} the `copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimonies/{id} the `copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies/{id} the `copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimonies/{id} the `copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies/{id} the `copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `200` (shared schema: `DtoDeedManagement`, also at `copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+GET /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `404` (shared schema: `DtoDeedManagement`, also at `copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+GET /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimonies/{id} the `testimonyMovements/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies/{id} the `testimonyMovements/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimonies/{id} the `testimonyMovements/items/dateExit` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies/{id} the `testimonyMovements/items/dateExit` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimonies/{id} the `testimonyMovements/items/dateRegistration` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimonies/{id} the `testimonyMovements/items/dateRegistration` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/testimonies/{id} the `copies/items/datePrinting` request property `format` changed from `date-time` to `date` (shared schema: `DtoCopy`, also at `deed/folios/items/copies/items/datePrinting`, `testimonyMovements/items/testimony/copies/items/datePrinting`)
+PUT /api/v1/testimonies/{id} the `copies/items/dateWithdrawal` request property `format` changed from `date-time` to `date` (shared schema: `DtoCopy`, also at `deed/folios/items/copies/items/dateWithdrawal`, `testimonyMovements/items/testimony/copies/items/dateWithdrawal`)
+PUT /api/v1/testimonies/{id} the `copies/items/folios/items/deed/dateDeedrecording` request property `format` changed from `date-time` to `date` (shared schema: `DtoDeed`, also at `deed/dateDeedrecording`, `testimonyMovements/items/testimony/copies/items/folios/items/deed/dateDeedrecording`)
+PUT /api/v1/testimonies/{id} the `copies/items/folios/items/deed/dateRegistration` request property `format` changed from `date-time` to `date` (shared schema: `DtoDeed`, also at `deed/dateRegistration`, `testimonyMovements/items/testimony/copies/items/folios/items/deed/dateRegistration`)
+PUT /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/budget/date` request property `format` changed from `date-time` to `date` (shared schema: `DtoBudget`, also at `deed/folios/items/copies/items/person/notaryDeedManagements/items/associatedProcedures/items/budget/date`, `testimonyMovements/items/testimony/copies/items/folios/items/deed/procedures/items/budget/date`)
+PUT /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/budget/person/birthDate` request property `format` changed from `date-time` to `date` (shared schema: `DtoPerson`, also at `deed/folios/items/copies/items/person/birthDate`, `testimonyMovements/items/testimony/copies/items/folios/items/deed/procedures/items/budget/person/birthDate`)
+PUT /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` request property `format` changed from `date-time` to `date` (shared schema: `DtoDeedManagement`, also at `copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`, `deed/folios/items/copies/items/person/notaryDeedManagements/items/associatedProcedures/items/deedManagement/dateStart` and 3 more)
+PUT /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` request property `format` changed from `date-time` to `date` (shared schema: `DtoHistory`, also at `deed/folios/items/copies/items/person/notaryDeedManagements/items/associatedProcedures/items/deedManagement/recordHistory/items/date`, `testimonyMovements/items/testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date`)
+PUT /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` request property `format` changed from `date-time` to `date` (shared schema: `DtoSubmittedDocument`, also at `deed/folios/items/copies/items/person/notaryDeedManagements/items/associatedProcedures/items/documentsNotSubmitted/items/dateDue`, `testimonyMovements/items/testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue`)
+PUT /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` request property `format` changed from `date-time` to `date` (shared schema: `DtoSubmittedDocument`, also at `deed/folios/items/copies/items/person/notaryDeedManagements/items/associatedProcedures/items/documentsNotSubmitted/items/dateEntry`, `testimonyMovements/items/testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry`)
+PUT /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` request property `format` changed from `date-time` to `date` (shared schema: `DtoSubmittedDocument`, also at `deed/folios/items/copies/items/person/notaryDeedManagements/items/associatedProcedures/items/documentsNotSubmitted/items/dateExit`, `testimonyMovements/items/testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit`)
+PUT /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` request property `format` changed from `date-time` to `date` (shared schema: `DtoSubmittedDocument`, also at `deed/folios/items/copies/items/person/notaryDeedManagements/items/associatedProcedures/items/documentsNotSubmitted/items/datePayment`, `testimonyMovements/items/testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment`)
+PUT /api/v1/testimonies/{id} the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` request property `format` changed from `date-time` to `date` (shared schema: `DtoSubmittedDocument`, also at `deed/folios/items/copies/items/person/notaryDeedManagements/items/associatedProcedures/items/documentsNotSubmitted/items/dateReleased`, `testimonyMovements/items/testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased`)
+PUT /api/v1/testimonies/{id} the `copies/items/folios/items/deed/testimonies/items/testimonyMovements/items/dateEntry` request property `format` changed from `date-time` to `date` (shared schema: `DtoTestimonyMovement`, also at `deed/folios/items/copies/items/testimony/testimonyMovements/items/dateEntry`, `testimonyMovements/items/dateEntry`)
+PUT /api/v1/testimonies/{id} the `copies/items/folios/items/deed/testimonies/items/testimonyMovements/items/dateExit` request property `format` changed from `date-time` to `date` (shared schema: `DtoTestimonyMovement`, also at `deed/folios/items/copies/items/testimony/testimonyMovements/items/dateExit`, `testimonyMovements/items/dateExit`)
+PUT /api/v1/testimonies/{id} the `copies/items/folios/items/deed/testimonies/items/testimonyMovements/items/dateRegistration` request property `format` changed from `date-time` to `date` (shared schema: `DtoTestimonyMovement`, also at `deed/folios/items/copies/items/testimony/testimonyMovements/items/dateRegistration`, `testimonyMovements/items/dateRegistration`)
+POST /api/v1/testimonies/{id}/verify the `copies/items/datePrinting` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimonies/{id}/verify the `copies/items/dateWithdrawal` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/dateDeedrecording` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/dateRegistration` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/budget/date` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/budget/person/birthDate` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` request property `format` changed from `date-time` to `date` (shared schema: `DtoDeedManagement`, also at `copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimonies/{id}/verify the `testimonyMovements/items/dateEntry` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimonies/{id}/verify the `testimonyMovements/items/dateExit` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimonies/{id}/verify the `testimonyMovements/items/dateRegistration` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimonies/{id}/verify the `copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimonies/{id}/verify the `copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{id}/verify the `copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimonies/{id}/verify the `copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `200` (shared schema: `DtoDeedManagement`, also at `copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `404` (shared schema: `DtoDeedManagement`, also at `copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimonies/{id}/verify the `copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{id}/verify the `testimonyMovements/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimonies/{id}/verify the `testimonyMovements/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{id}/verify the `testimonyMovements/items/dateExit` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimonies/{id}/verify the `testimonyMovements/items/dateExit` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimonies/{id}/verify the `testimonyMovements/items/dateRegistration` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimonies/{id}/verify the `testimonyMovements/items/dateRegistration` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimony-movements the `content/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements the `content/items/dateExit` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements the `content/items/dateRegistration` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements the `content/items/testimony/copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements the `content/items/testimony/copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements the `content/items/testimony/copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements the `content/items/testimony/copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements the `content/items/testimony/copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements the `content/items/testimony/copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements the `content/items/testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `200` (shared schema: `DtoDeedManagement`, also at `content/items/testimony/copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+GET /api/v1/testimony-movements the `content/items/testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements the `content/items/testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements the `content/items/testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements the `content/items/testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements the `content/items/testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements the `content/items/testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements the `dateEntry` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements the `dateExit` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements the `dateRegistration` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements the `testimony/copies/items/datePrinting` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements the `testimony/copies/items/dateWithdrawal` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/dateDeedrecording` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/dateRegistration` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/budget/date` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/birthDate` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` request property `format` changed from `date-time` to `date` (shared schema: `DtoDeedManagement`, also at `testimony/copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements the `testimony/testimonyMovements/items/dateEntry` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements the `testimony/testimonyMovements/items/dateExit` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements the `testimony/testimonyMovements/items/dateRegistration` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements the `dateEntry` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements the `dateEntry` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements the `dateEntry` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimony-movements the `dateExit` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements the `dateExit` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements the `dateExit` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimony-movements the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimony-movements the `testimony/copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements the `testimony/copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements the `testimony/copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimony-movements the `testimony/copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements the `testimony/copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements the `testimony/copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `201` (shared schema: `DtoDeedManagement`, also at `testimony/copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `400` (shared schema: `DtoDeedManagement`, also at `testimony/copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `409` (shared schema: `DtoDeedManagement`, also at `testimony/copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `409`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `dateEntry` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `dateEntry` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `dateEntry` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `dateExit` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `dateExit` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `dateExit` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `201` (shared schema: `DtoDeedManagement`, also at `testimony/copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `400` (shared schema: `DtoDeedManagement`, also at `testimony/copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `404` (shared schema: `DtoDeedManagement`, also at `testimony/copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/enter-registration the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `dateEntry` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `dateExit` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `dateRegistration` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/datePrinting` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/dateWithdrawal` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/dateDeedrecording` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/dateRegistration` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/budget/date` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/birthDate` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` request property `format` changed from `date-time` to `date` (shared schema: `DtoDeedManagement`, also at `testimony/copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `dateEntry` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `dateEntry` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `dateEntry` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `dateExit` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `dateExit` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `dateExit` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `201` (shared schema: `DtoDeedManagement`, also at `testimony/copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `400` (shared schema: `DtoDeedManagement`, also at `testimony/copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `404` (shared schema: `DtoDeedManagement`, also at `testimony/copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `201`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/reenter the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `dateEntry` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `dateEntry` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `dateEntry` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `dateExit` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `dateExit` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `dateExit` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `200` (shared schema: `DtoDeedManagement`, also at `testimony/copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `400` (shared schema: `DtoDeedManagement`, also at `testimony/copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `404` (shared schema: `DtoDeedManagement`, also at `testimony/copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/register-inscription the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `dateEntry` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `dateExit` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `dateRegistration` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/datePrinting` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/dateWithdrawal` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/dateDeedrecording` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/dateRegistration` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/budget/date` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/birthDate` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` request property `format` changed from `date-time` to `date` (shared schema: `DtoDeedManagement`, also at `testimony/copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` request property `format` changed from `date-time` to `date`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `dateEntry` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `dateEntry` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `dateEntry` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `dateExit` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `dateExit` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `dateExit` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `200` (shared schema: `DtoDeedManagement`, also at `testimony/copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `400` (shared schema: `DtoDeedManagement`, also at `testimony/copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `404` (shared schema: `DtoDeedManagement`, also at `testimony/copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `404`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `200`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `400`
+POST /api/v1/testimony-movements/{idTestimony}/withdraw the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimony-movements/{id} the `dateEntry` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements/{id} the `dateEntry` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimony-movements/{id} the `dateExit` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements/{id} the `dateExit` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimony-movements/{id} the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements/{id} the `dateRegistration` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/datePrinting` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/dateWithdrawal` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/dateDeedrecording` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/dateRegistration` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/budget/date` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/birthDate` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `200` (shared schema: `DtoDeedManagement`, also at `testimony/copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` response's property `format` changed from `date-time` to `date` for status `404` (shared schema: `DtoDeedManagement`, also at `testimony/copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` response's property `format` changed from `date-time` to `date` for status `404`
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `200`
+GET /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` response's property `format` changed from `date-time` to `date` for status `404`
+PUT /api/v1/testimony-movements/{id} the `dateEntry` request property `format` changed from `date-time` to `date`
+PUT /api/v1/testimony-movements/{id} the `dateExit` request property `format` changed from `date-time` to `date`
+PUT /api/v1/testimony-movements/{id} the `dateRegistration` request property `format` changed from `date-time` to `date`
+PUT /api/v1/testimony-movements/{id} the `testimony/copies/items/datePrinting` request property `format` changed from `date-time` to `date`
+PUT /api/v1/testimony-movements/{id} the `testimony/copies/items/dateWithdrawal` request property `format` changed from `date-time` to `date`
+PUT /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/dateDeedrecording` request property `format` changed from `date-time` to `date`
+PUT /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/dateRegistration` request property `format` changed from `date-time` to `date`
+PUT /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/budget/date` request property `format` changed from `date-time` to `date`
+PUT /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/birthDate` request property `format` changed from `date-time` to `date`
+PUT /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/dateStart` request property `format` changed from `date-time` to `date` (shared schema: `DtoDeedManagement`, also at `testimony/copies/items/folios/items/deed/procedures/items/deedManagement/dateStart`)
+PUT /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/budget/person/notaryDeedManagements/items/recordHistory/items/date` request property `format` changed from `date-time` to `date`
+PUT /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateDue` request property `format` changed from `date-time` to `date`
+PUT /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateEntry` request property `format` changed from `date-time` to `date`
+PUT /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateExit` request property `format` changed from `date-time` to `date`
+PUT /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/datePayment` request property `format` changed from `date-time` to `date`
+PUT /api/v1/testimony-movements/{id} the `testimony/copies/items/folios/items/deed/procedures/items/documentsNotSubmitted/items/dateReleased` request property `format` changed from `date-time` to `date`
+PUT /api/v1/testimony-movements/{id} the `testimony/testimonyMovements/items/dateEntry` request property `format` changed from `date-time` to `date`
+PUT /api/v1/testimony-movements/{id} the `testimony/testimonyMovements/items/dateExit` request property `format` changed from `date-time` to `date`
+PUT /api/v1/testimony-movements/{id} the `testimony/testimonyMovements/items/dateRegistration` request property `format` changed from `date-time` to `date`

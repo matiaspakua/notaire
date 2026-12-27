@@ -13,7 +13,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -45,7 +45,7 @@ class BudgetServiceTest {
         testBudget.setNumber(1001);
         testBudget.setHeading("Budget test");
         testBudget.setStatus("PENDIENTE");
-        testBudget.setDate(new Date());
+        testBudget.setDate(LocalDate.now());
     }
 
     @Nested
@@ -175,7 +175,7 @@ class BudgetServiceTest {
             Budget p = new Budget();
             p.setNumber(100);
             p.setStatus("PENDIENTE");
-            p.setDate(new Date());
+            p.setDate(LocalDate.now());
             when(budgetRepository.save(any(Budget.class))).thenAnswer(inv -> inv.getArgument(0));
 
             Budget result = budgetService.create(p);
@@ -189,7 +189,7 @@ class BudgetServiceTest {
             Budget p = new Budget();
             p.setHeading("Test");
             p.setStatus("PENDIENTE");
-            p.setDate(new Date());
+            p.setDate(LocalDate.now());
             p.setNumber(0);
             when(budgetRepository.save(any(Budget.class))).thenAnswer(inv -> inv.getArgument(0));
 

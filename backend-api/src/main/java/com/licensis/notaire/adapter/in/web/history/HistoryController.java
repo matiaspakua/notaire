@@ -1,10 +1,11 @@
 package com.licensis.notaire.adapter.in.web.history;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -48,6 +49,7 @@ import jakarta.validation.constraints.NotNull;
 public class HistoryController {
 
     private static final ObjectMapper JSON = new ObjectMapper()
+            .registerModule(new JavaTimeModule())
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     public static DtoHistorySummary toDto(HistorySummaryView view) {
@@ -55,7 +57,7 @@ public class HistoryController {
     }
 
     record HistoryRequest(
-            Date date,
+            LocalDate date,
             String notes,
             @NotNull Integer managementStatusId,
             @NotNull Integer managementId) {}

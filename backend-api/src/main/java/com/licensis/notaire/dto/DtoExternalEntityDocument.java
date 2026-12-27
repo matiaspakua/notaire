@@ -2,7 +2,7 @@ package com.licensis.notaire.dto;
 
 import java.math.BigDecimal;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 /**
  * CU10 — Read model for one external-entity document on a management. Exposes
@@ -15,12 +15,12 @@ public record DtoExternalEntityDocument(
         String name,
         Boolean prepared,
         Integer cardNumber,
-        Date dateEntry,
-        Date dateExit,
+        LocalDate dateEntry,
+        LocalDate dateExit,
         Boolean flagged,
         BigDecimal amountToPay,
-        Date datePayment,
-        Date dateReleased,
+        LocalDate datePayment,
+        LocalDate dateReleased,
         String notes,
         Boolean delivered) {
 }

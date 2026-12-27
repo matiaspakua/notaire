@@ -12,7 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -31,7 +31,7 @@ class DeedManagementEntityTest {
             DeedManagement management = new DeedManagement();
             management.setIdManagement(1);
             management.setNumber(1001);
-            management.setDateStart(new Date());
+            management.setDateStart(LocalDate.now());
             management.setHeading("Sale - Perez Garcia");
 
             assertThat(management.getNumber()).isEqualTo(1001);

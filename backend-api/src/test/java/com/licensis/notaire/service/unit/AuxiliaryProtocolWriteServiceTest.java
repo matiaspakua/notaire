@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -50,7 +50,7 @@ class AuxiliaryProtocolWriteServiceTest {
     @Test
     @DisplayName("Should delegate start deed and return the created view")
     void shouldDelegateStartDeed() {
-        Date when = new Date();
+        LocalDate when = LocalDate.now();
         DeedView view = new DeedView(7, 1, "body", "Draft", when, null, null, null, 0);
         when(ops.startDeed(3, "body", when)).thenReturn(new StartResult.Created(view));
 
@@ -64,7 +64,7 @@ class AuxiliaryProtocolWriteServiceTest {
     @Test
     @DisplayName("Should propagate bad-request start results from the ops port")
     void shouldPropagateBadRequest() {
-        Date when = new Date();
+        LocalDate when = LocalDate.now();
         when(ops.startDeed(null, "body", when))
                 .thenReturn(new StartResult.BadRequest("The auxiliary folio where the deed starts is required"));
 

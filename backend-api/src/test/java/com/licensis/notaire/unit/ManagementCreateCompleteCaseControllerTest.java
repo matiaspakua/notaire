@@ -7,7 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -82,7 +82,7 @@ class ManagementCreateCompleteCaseControllerTest {
     @Test
     @DisplayName("POST /managements/complete-case returns 201 with the created management summary")
     void shouldCreateCompleteCase() throws Exception {
-        var summary = new ManagementSummaryView(7, 42, "Deed", new Date(), "Draft", 1, "note");
+        var summary = new ManagementSummaryView(7, 42, "Deed", LocalDate.now(), "Draft", 1, "note");
         when(manageManagements.createCompleteCase(any())).thenReturn(new CompleteCaseResult.Created(summary));
 
         mockMvc.perform(post("/api/v1/managements/complete-case")

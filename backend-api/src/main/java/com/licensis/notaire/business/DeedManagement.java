@@ -19,7 +19,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.io.Serializable;
 import org.springframework.data.domain.Persistable;
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import jakarta.persistence.Basic;
 import jakarta.persistence.CascadeType;
@@ -34,8 +34,6 @@ import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;
 import jakarta.persistence.Version;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlTransient;
@@ -62,8 +60,7 @@ public class DeedManagement implements Serializable, Persistable<Integer> {
 
     @Basic(optional = false)
     @Column(name = "start_date")
-    @Temporal(TemporalType.DATE)
-    private Date dateStart;
+    private LocalDate dateStart;
     @JoinColumn(name = "fk_id_management_status", referencedColumnName = "id")
     @ManyToOne
     private ManagementStatus fkIdManagementStatus;
@@ -113,7 +110,7 @@ public class DeedManagement implements Serializable, Persistable<Integer> {
         this.historyList = new ArrayList<>();
     }
 
-    public DeedManagement(Integer idManagement, int number, Date dateStart, String heading) {
+    public DeedManagement(Integer idManagement, int number, LocalDate dateStart, String heading) {
         this.idManagement = idManagement;
         this.number = number;
         this.dateStart = dateStart;
@@ -153,11 +150,11 @@ public class DeedManagement implements Serializable, Persistable<Integer> {
         this.number = number;
     }
 
-    public Date getDateStart() {
+    public LocalDate getDateStart() {
         return dateStart;
     }
 
-    public void setDateStart(Date dateStart) {
+    public void setDateStart(LocalDate dateStart) {
         this.dateStart = dateStart;
     }
 

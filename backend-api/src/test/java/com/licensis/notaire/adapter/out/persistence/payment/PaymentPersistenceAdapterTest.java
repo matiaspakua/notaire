@@ -25,7 +25,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -67,20 +67,21 @@ class PaymentPersistenceAdapterTest {
 
     private Budget testBudget;
     private Payment testPayment;
-    private Date testDate;
+    private LocalDate testDate;
 
     @BeforeEach
     void setUp() {
         PaymentPersistenceAdapter payments = new PaymentPersistenceAdapter(paymentRepository, budgetRepository);
         BudgetLookupAdapter budgets = new BudgetLookupAdapter(budgetRepository, procedureRepository);
 
-        processPayment = new ProcessPaymentService(payments, budgets);
+        processPayment = new ProcessPaymentService(payments, budgets,
+                new com.licensis.notaire.application.calendar.OfficeCalendar(java.time.Instant::now));
         editPayment = new EditPaymentService(payments);
         deletePayment = new DeletePaymentService(payments);
         paymentQueries = new PaymentQueryService(payments);
         paymentStatus = new PaymentStatusService(payments, budgets);
 
-        testDate = new Date();
+        testDate = LocalDate.now();
 
         testBudget = new Budget();
         testBudget.setIdBudget(1);
@@ -290,8 +291,8 @@ class PaymentPersistenceAdapterTest {
     @Test
     @DisplayName("Should find payments by date range")
     void shouldFindPaymentsByDateRange() {
-        Date startDate = new Date(testDate.getTime() - 86400000);
-        Date endDate = new Date(testDate.getTime() + 86400000);
+        LocalDate startDate = testDate.minusDays(1);
+        LocalDate endDate = testDate.plusDays(1);
         List<Payment> payments = new ArrayList<>();
         payments.add(testPayment);
 

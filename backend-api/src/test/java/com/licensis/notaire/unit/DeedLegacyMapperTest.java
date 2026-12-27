@@ -3,7 +3,7 @@ package com.licensis.notaire.unit;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Arrays;
-import java.util.Date;
+import java.time.LocalDate;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -17,8 +17,8 @@ class DeedLegacyMapperTest {
     @Test
     @DisplayName("shouldCopyDeedFieldsOntoTheDto")
     void shouldCopyDeedFieldsOntoTheDto() {
-        Date recorded = new Date(1_700_000_000_000L);
-        Date registered = new Date(1_700_100_000_000L);
+        LocalDate recorded = java.time.Instant.ofEpochMilli(1_700_000_000_000L).atZone(java.time.ZoneOffset.UTC).toLocalDate();
+        LocalDate registered = java.time.Instant.ofEpochMilli(1_700_100_000_000L).atZone(java.time.ZoneOffset.UTC).toLocalDate();
         Deed deed = new Deed(8);
         deed.setNumber(3001);
         deed.setBody("body");

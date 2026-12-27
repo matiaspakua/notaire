@@ -1,7 +1,7 @@
 package com.licensis.notaire.application.port.out.payment;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.LocalDate;
 
 /**
  * Write model handed to {@link PaymentRepositoryPort#register(NewPayment)}.
@@ -15,16 +15,16 @@ import java.util.Date;
 public record NewPayment(
         Integer budgetId,
         BigDecimal amount,
-        Date date,
+        LocalDate date,
         String notes,
         String paymentMethod) {
 
     public NewPayment {
-        date = date == null ? null : new Date(date.getTime());
+        date = date;
     }
 
     @Override
-    public Date date() {
-        return date == null ? null : new Date(date.getTime());
+    public LocalDate date() {
+        return date;
     }
 }

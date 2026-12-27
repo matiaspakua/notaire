@@ -1,5 +1,6 @@
 package com.licensis.notaire.adapter.out.persistence.registrationdraft;
 
+import com.licensis.notaire.application.calendar.OfficeCalendar;
 import com.licensis.notaire.exception.BusinessValidationException;
 import com.licensis.notaire.exception.ResourceNotFoundException;
 import com.licensis.notaire.business.BusinessConstants;
@@ -14,7 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -31,12 +32,15 @@ public class RegistrationDraftService {
     private final RegistrationDraftRepository registrationDraftRepository;
     private final DeedRepository deedRepository;
     private final ProcedureRepository procedureRepository;
+    private final OfficeCalendar officeCalendar;
 
     public RegistrationDraftService(RegistrationDraftRepository registrationDraftRepository,
-            DeedRepository deedRepository, ProcedureRepository procedureRepository) {
+            DeedRepository deedRepository, ProcedureRepository procedureRepository,
+            OfficeCalendar officeCalendar) {
         this.registrationDraftRepository = registrationDraftRepository;
         this.deedRepository = deedRepository;
         this.procedureRepository = procedureRepository;
+        this.officeCalendar = officeCalendar;
     }
 
     public RegistrationDraft generate(Integer idDeed) {
@@ -54,7 +58,7 @@ public class RegistrationDraftService {
         RegistrationDraft draft = new RegistrationDraft();
         draft.setNumber(calculateNextNumber());
         draft.setStatus(BusinessConstants.RegistrationDraftGenerated);
-        draft.setDateGeneration(new Date());
+        draft.setDateGeneration(officeCalendar.today());
         draft.setFkIdDeed(deed);
         return registrationDraftRepository.save(draft);
     }
@@ -109,7 +113,7 @@ public class RegistrationDraftService {
         return registrationDraftRepository.findById(id);
     }
 
-    public RegistrationDraft submit(Integer id, Date dateSubmission, String registryEntryNumber) {
+    public RegistrationDraft submit(Integer id, LocalDate dateSubmission, String registryEntryNumber) {
         RegistrationDraft draft = searchDraft(id);
         if (!BusinessConstants.RegistrationDraftGenerated.equals(draft.getStatus())) {
             throw new BusinessValidationException(
@@ -121,7 +125,7 @@ public class RegistrationDraftService {
         return registrationDraftRepository.save(draft);
     }
 
-    public RegistrationDraft observe(Integer id, String registryNotes, Date dateCorrection) {
+    public RegistrationDraft observe(Integer id, String registryNotes, LocalDate dateCorrection) {
         RegistrationDraft draft = searchDraft(id);
         if (!BusinessConstants.RegistrationDraftSubmitted.equals(draft.getStatus())) {
             throw new BusinessValidationException(
@@ -133,7 +137,7 @@ public class RegistrationDraftService {
         return registrationDraftRepository.save(draft);
     }
 
-    public RegistrationDraft recordRegistration(Integer id, Date dateReception, String finalRegistrationNumber) {
+    public RegistrationDraft recordRegistration(Integer id, LocalDate dateReception, String finalRegistrationNumber) {
         RegistrationDraft draft = searchDraft(id);
         if (!BusinessConstants.RegistrationDraftSubmitted.equals(draft.getStatus())) {
             throw new BusinessValidationException(

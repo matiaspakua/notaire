@@ -1,6 +1,6 @@
 package com.licensis.notaire.domain.history;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 /**
  * Read shape of a history row for the application. Property names match the JSON document.
@@ -8,7 +8,7 @@ import java.util.Date;
  */
 public record HistorySummaryView(
         Integer idHistory,
-        Date date,
+        LocalDate date,
         String notes,
         Integer managementId,
         Integer statusManagementId,

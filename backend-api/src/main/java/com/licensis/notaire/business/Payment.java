@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.io.Serializable;
-import java.util.Date;
+import java.time.LocalDate;
 import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -21,8 +21,6 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
-import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;
 import jakarta.persistence.Version;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import org.springframework.data.domain.Persistable;
@@ -54,8 +52,7 @@ public class Payment implements Serializable, Persistable<Integer>
     private BigDecimal amount;
     @Basic(optional = false)
     @Column(name = "payment_date")
-    @Temporal(TemporalType.DATE)
-    private Date date;
+    private LocalDate date;
     private static final long serialVersionUID = 1L;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -80,7 +77,7 @@ public class Payment implements Serializable, Persistable<Integer>
         this.idPayment = idPayment;
     }
 
-    public Payment(Integer idPayment, BigDecimal amount, Date date)
+    public Payment(Integer idPayment, BigDecimal amount, LocalDate date)
     {
         this.idPayment = idPayment;
         this.amount = amount;
@@ -200,12 +197,12 @@ public class Payment implements Serializable, Persistable<Integer>
         this.amount = amount;
     }
 
-    public Date getDate()
+    public LocalDate getDate()
     {
         return date;
     }
 
-    public void setDate(Date date)
+    public void setDate(LocalDate date)
     {
         this.date = date;
     }

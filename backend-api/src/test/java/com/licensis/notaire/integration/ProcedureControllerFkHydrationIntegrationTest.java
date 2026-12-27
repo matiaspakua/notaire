@@ -10,7 +10,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.licensis.notaire.business.Deed;
 import com.licensis.notaire.repository.DeedRepository;
-import java.util.Date;
+import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -64,7 +64,7 @@ class ProcedureControllerFkHydrationIntegrationTest {
     private Integer createSignedDeed(int number) {
         Deed deed = new Deed();
         deed.setNumber(number);
-        deed.setDateDeedrecording(new Date());
+        deed.setDateDeedrecording(LocalDate.now());
         deed.setBody("Test deed body");
         deed.setStatus("Firmada");
         deed = deedRepository.save(deed);

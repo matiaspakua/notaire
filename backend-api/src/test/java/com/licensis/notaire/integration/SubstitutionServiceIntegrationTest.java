@@ -13,7 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.Date;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -255,7 +254,7 @@ class SubstitutionServiceIntegrationTest extends ServiceIntegrationTest {
         return personRepository.save(person);
     }
 
-    private Date toDate(LocalDate localDate) {
-        return Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+    private LocalDate toDate(LocalDate localDate) {
+        return localDate;
     }
 }

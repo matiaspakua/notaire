@@ -8,7 +8,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -28,7 +28,7 @@ class BudgetEntityTest {
             Budget budget = new Budget();
             budget.setIdBudget(1);
             budget.setNumber(1001);
-            budget.setDate(new Date());
+            budget.setDate(LocalDate.now());
             budget.setHeading("Compraventa property");
             budget.setStatus("pending");
             budget.setPropertyAmount(new java.math.BigDecimal("500000.00"));
@@ -45,7 +45,7 @@ class BudgetEntityTest {
             Budget budget = new Budget();
             budget.setIdBudget(1);
             budget.setNumber(1001);
-            budget.setDate(new Date());
+            budget.setDate(LocalDate.now());
             budget.setHeading("Compraventa");
             budget.setStatus("pending");
 

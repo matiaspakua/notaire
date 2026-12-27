@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
 import java.util.Arrays;
-import java.util.Date;
+import java.time.LocalDate;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,10 +22,10 @@ class RegistrationDraftLegacyMapperTest {
     void shouldCopyDraftFieldsOntoTheDto() {
         Deed deed = new Deed();
         deed.setIdDeed(4);
-        Date generated = new Date(1_700_000_000_000L);
-        Date submitted = new Date(1_700_100_000_000L);
-        Date received = new Date(1_700_200_000_000L);
-        Date corrected = new Date(1_700_300_000_000L);
+        LocalDate generated = java.time.Instant.ofEpochMilli(1_700_000_000_000L).atZone(java.time.ZoneOffset.UTC).toLocalDate();
+        LocalDate submitted = java.time.Instant.ofEpochMilli(1_700_100_000_000L).atZone(java.time.ZoneOffset.UTC).toLocalDate();
+        LocalDate received = java.time.Instant.ofEpochMilli(1_700_200_000_000L).atZone(java.time.ZoneOffset.UTC).toLocalDate();
+        LocalDate corrected = java.time.Instant.ofEpochMilli(1_700_300_000_000L).atZone(java.time.ZoneOffset.UTC).toLocalDate();
 
         RegistrationDraft draft = new RegistrationDraft();
         draft.setIdRegistrationDraft(8);

@@ -28,7 +28,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -73,7 +73,8 @@ class PaymentUseCaseTest {
         PaymentPersistenceAdapter payments = new PaymentPersistenceAdapter(paymentRepository, budgetRepository);
         BudgetLookupAdapter budgets = new BudgetLookupAdapter(budgetRepository, procedureRepository);
 
-        processPayment = new ProcessPaymentService(payments, budgets);
+        processPayment = new ProcessPaymentService(payments, budgets,
+                new com.licensis.notaire.application.calendar.OfficeCalendar(java.time.Instant::now));
         editPayment = new EditPaymentService(payments);
         deletePayment = new DeletePaymentService(payments);
         paymentQueries = new PaymentQueryService(payments);
@@ -84,7 +85,7 @@ class PaymentUseCaseTest {
         testBudget.setPropertyAmount(new java.math.BigDecimal("10000.00"));
     }
 
-    private ProcessPaymentCommand command(Integer budgetId, java.math.BigDecimal amount, Date date, String notes) {
+    private ProcessPaymentCommand command(Integer budgetId, java.math.BigDecimal amount, LocalDate date, String notes) {
         return new ProcessPaymentCommand(budgetId, amount, date, notes, null);
     }
 
@@ -102,12 +103,12 @@ class PaymentUseCaseTest {
             Payment savedPayment = new Payment();
             savedPayment.setIdPayment(1);
             savedPayment.setAmount(new java.math.BigDecimal("2000.00"));
-            savedPayment.setDate(new Date());
+            savedPayment.setDate(LocalDate.now());
             savedPayment.setBudget(testBudget);
             when(paymentRepository.save(any(Payment.class))).thenReturn(savedPayment);
 
             // Act
-            PaymentDetails result = processPayment.process(command(1, new java.math.BigDecimal("2000.00"), new Date(), "Partial payment"));
+            PaymentDetails result = processPayment.process(command(1, new java.math.BigDecimal("2000.00"), LocalDate.now(), "Partial payment"));
 
             // Assert
             assertThat(result).isNotNull();
@@ -123,7 +124,7 @@ class PaymentUseCaseTest {
             when(budgetRepository.findById(999)).thenReturn(Optional.empty());
 
             // Act & Assert
-            assertThatThrownBy(() -> processPayment.process(command(999, new java.math.BigDecimal("1000.00"), new Date(), "Test")))
+            assertThatThrownBy(() -> processPayment.process(command(999, new java.math.BigDecimal("1000.00"), LocalDate.now(), "Test")))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessageContaining("Budget not found");
         }
@@ -135,7 +136,7 @@ class PaymentUseCaseTest {
             when(budgetRepository.findById(1)).thenReturn(Optional.of(testBudget));
 
             // Act & Assert
-            assertThatThrownBy(() -> processPayment.process(command(1, new java.math.BigDecimal("0.00"), new Date(), "Test")))
+            assertThatThrownBy(() -> processPayment.process(command(1, new java.math.BigDecimal("0.00"), LocalDate.now(), "Test")))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessageContaining("The payment amount must be greater than zero");
         }
@@ -147,7 +148,7 @@ class PaymentUseCaseTest {
             when(budgetRepository.findById(1)).thenReturn(Optional.of(testBudget));
 
             // Act & Assert
-            assertThatThrownBy(() -> processPayment.process(command(1, new java.math.BigDecimal("-500.00"), new Date(), "Test")))
+            assertThatThrownBy(() -> processPayment.process(command(1, new java.math.BigDecimal("-500.00"), LocalDate.now(), "Test")))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessageContaining("The payment amount must be greater than zero");
         }
@@ -159,7 +160,7 @@ class PaymentUseCaseTest {
             when(budgetRepository.findById(1)).thenReturn(Optional.of(testBudget));
 
             // Act & Assert
-            assertThatThrownBy(() -> processPayment.process(command(1, null, new Date(), "Test")))
+            assertThatThrownBy(() -> processPayment.process(command(1, null, LocalDate.now(), "Test")))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessageContaining("The payment amount must be greater than zero");
         }
@@ -177,10 +178,8 @@ class PaymentUseCaseTest {
 
             // Assert
             assertThat(result.date()).isNotNull();
-            assertThat(result.date()).isBetween(
-                    new Date(System.currentTimeMillis() - 1000),
-                    new Date(System.currentTimeMillis() + 1000)
-            );
+            assertThat(result.date()).isEqualTo(
+                    new com.licensis.notaire.application.calendar.OfficeCalendar(java.time.Instant::now).today());
         }
 
         @Test
@@ -317,7 +316,7 @@ class PaymentUseCaseTest {
             Payment payment = new Payment();
             payment.setIdPayment(id);
             payment.setAmount(amount);
-            payment.setDate(new Date());
+            payment.setDate(LocalDate.now());
             return payment;
         }
     }
@@ -334,7 +333,7 @@ class PaymentUseCaseTest {
             when(paymentRepository.save(any(Payment.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
             PaymentDetails result = processPayment.process(
-                    new ProcessPaymentCommand(1, new java.math.BigDecimal("2000.00"), new Date(), "Partial payment", "Efectivo"));
+                    new ProcessPaymentCommand(1, new java.math.BigDecimal("2000.00"), LocalDate.now(), "Partial payment", "Efectivo"));
 
             assertThat(result.paymentMethod()).isEqualTo("Efectivo");
         }
@@ -346,7 +345,7 @@ class PaymentUseCaseTest {
             when(paymentRepository.sumAmountByBudgetId(1)).thenReturn(new java.math.BigDecimal("0"));
             when(paymentRepository.save(any(Payment.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-            PaymentDetails result = processPayment.process(command(1, new java.math.BigDecimal("2000.00"), new Date(), "Partial payment"));
+            PaymentDetails result = processPayment.process(command(1, new java.math.BigDecimal("2000.00"), LocalDate.now(), "Partial payment"));
 
             assertThat(result.paymentMethod()).isNull();
         }
@@ -357,14 +356,14 @@ class PaymentUseCaseTest {
             Payment existing = new Payment();
             existing.setIdPayment(1);
             existing.setAmount(new java.math.BigDecimal("1000"));
-            existing.setDate(new Date());
+            existing.setDate(LocalDate.now());
             existing.setPaymentMethod("Efectivo");
             when(paymentRepository.existsById(1)).thenReturn(true);
             when(paymentRepository.findById(1)).thenReturn(Optional.of(existing));
             when(paymentRepository.save(any(Payment.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
             PaymentDetails result = editPayment.edit(
-                    new EditPaymentCommand(1, new java.math.BigDecimal("1000"), new Date(), "Edited", "Transferencia"));
+                    new EditPaymentCommand(1, new java.math.BigDecimal("1000"), LocalDate.now(), "Edited", "Transferencia"));
 
             assertThat(result.paymentMethod()).isEqualTo("Transferencia");
         }
@@ -375,7 +374,7 @@ class PaymentUseCaseTest {
             when(paymentRepository.existsById(999)).thenReturn(false);
 
             assertThatThrownBy(() -> editPayment.edit(
-                    new EditPaymentCommand(999, new java.math.BigDecimal("1000"), new Date(), "Test", "Efectivo")))
+                    new EditPaymentCommand(999, new java.math.BigDecimal("1000"), LocalDate.now(), "Test", "Efectivo")))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessageContaining("Payment not found");
 
@@ -398,7 +397,7 @@ class PaymentUseCaseTest {
             when(paymentRepository.sumAmountByBudgetId(1)).thenReturn(new java.math.BigDecimal("30000")); // Already paid 30k
 
             // Balance = 50k - 30k = 20k, trying to pay 25k should fail
-            assertThatThrownBy(() -> processPayment.process(command(1, new java.math.BigDecimal("25000"), new Date(), "Overpay attempt")))
+            assertThatThrownBy(() -> processPayment.process(command(1, new java.math.BigDecimal("25000"), LocalDate.now(), "Overpay attempt")))
                     .isInstanceOf(PendingBalanceExceededException.class)
                     .hasMessageContaining("cannot exceed the outstanding balance");
 
@@ -421,7 +420,7 @@ class PaymentUseCaseTest {
             });
 
             // Balance = 50k - 30k = 20k, paying exactly 20k should succeed
-            PaymentDetails result = processPayment.process(command(1, new java.math.BigDecimal("20000"), new Date(), "Exact payment"));
+            PaymentDetails result = processPayment.process(command(1, new java.math.BigDecimal("20000"), LocalDate.now(), "Exact payment"));
 
             assertThat(result).isNotNull();
             assertThat(result.amount()).isEqualByComparingTo(new java.math.BigDecimal("20000"));
@@ -444,7 +443,7 @@ class PaymentUseCaseTest {
             });
 
             // Balance = 50k - 30k = 20k, paying 15k should succeed
-            PaymentDetails result = processPayment.process(command(1, new java.math.BigDecimal("15000"), new Date(), "Partial payment"));
+            PaymentDetails result = processPayment.process(command(1, new java.math.BigDecimal("15000"), LocalDate.now(), "Partial payment"));
 
             assertThat(result).isNotNull();
             assertThat(result.amount()).isEqualByComparingTo(new java.math.BigDecimal("15000"));

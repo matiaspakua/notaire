@@ -20,7 +20,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
-import java.sql.Date;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -115,7 +114,7 @@ class RegistrationDraftReportAdapterTest {
         draft.setNumber(number);
         draft.setStatus(status);
         draft.setOperationPrice(price);
-        draft.setDateGeneration(Date.valueOf(LocalDate.of(2026, 6, 16)));
+        draft.setDateGeneration(LocalDate.of(2026, 6, 16));
         draft.setFkIdDeed(deed);
         draft.setRegistryNotes(notes);
         return draft;
@@ -125,7 +124,7 @@ class RegistrationDraftReportAdapterTest {
         Deed deed = new Deed();
         deed.setIdDeed(3);
         deed.setNumber(number);
-        deed.setDateDeedrecording(Date.valueOf(LocalDate.of(2026, 6, 16)));
+        deed.setDateDeedrecording(LocalDate.of(2026, 6, 16));
         return deed;
     }
 

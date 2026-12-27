@@ -25,7 +25,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -86,7 +86,7 @@ class HistoryWriteAuthorizationIntegrationTest {
 
         ManagementStatus status = statusRepository.findById(1).orElseThrow();
         DeedManagement management = new DeedManagement();
-        management.setDateStart(new Date());
+        management.setDateStart(LocalDate.now());
         management.setNumber(12500);
         management.setHeading("history authorization");
         management.setFkIdNotaryPerson(person);
@@ -94,7 +94,7 @@ class HistoryWriteAuthorizationIntegrationTest {
         managementId = managementRepository.save(management).getIdManagement();
 
         History history = new History();
-        history.setDate(new Date());
+        history.setDate(LocalDate.now());
         history.setNotes("original");
         history.setFkIdManagement(management);
         history.setFkIdManagementStatus(status);

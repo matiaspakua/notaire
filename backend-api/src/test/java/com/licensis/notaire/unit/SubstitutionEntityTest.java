@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.Date;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -17,8 +16,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DisplayName("Substitution Entity Tests")
 class SubstitutionEntityTest {
 
-    private Date toDate(LocalDate ld) {
-        return Date.from(ld.atStartOfDay(ZoneId.systemDefault()).toInstant());
+    private LocalDate toDate(LocalDate ld) {
+        return ld;
     }
 
     @Nested
@@ -45,8 +44,8 @@ class SubstitutionEntityTest {
         @Test
         @DisplayName("Should initialize with ID, dateStart and dateEnd constructor")
         void shouldInitializeWithFullConstructor() {
-            Date start = toDate(LocalDate.of(2026, 1, 1));
-            Date end = toDate(LocalDate.of(2026, 12, 31));
+            LocalDate start = toDate(LocalDate.of(2026, 1, 1));
+            LocalDate end = toDate(LocalDate.of(2026, 12, 31));
 
             Substitution substitution = new Substitution(10, start, end);
 
@@ -63,8 +62,8 @@ class SubstitutionEntityTest {
         @Test
         @DisplayName("Should set and get dates")
         void shouldSetAndGetDates() {
-            Date start = toDate(LocalDate.of(2026, 3, 1));
-            Date end = toDate(LocalDate.of(2026, 3, 31));
+            LocalDate start = toDate(LocalDate.of(2026, 3, 1));
+            LocalDate end = toDate(LocalDate.of(2026, 3, 31));
 
             Substitution substitution = new Substitution();
             substitution.setDateStart(start);

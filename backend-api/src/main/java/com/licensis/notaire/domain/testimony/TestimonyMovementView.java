@@ -1,6 +1,6 @@
 package com.licensis.notaire.domain.testimony;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.Map;
 
 /**
@@ -10,9 +10,9 @@ import java.util.Map;
 public record TestimonyMovementView(
         Integer idTestimonyMovement,
         Map<String, Object> testimony,
-        Date dateEntry,
-        Date dateExit,
-        Date dateRegistration,
+        LocalDate dateEntry,
+        LocalDate dateExit,
+        LocalDate dateRegistration,
         boolean registered,
         int cardNumber,
         String notes,

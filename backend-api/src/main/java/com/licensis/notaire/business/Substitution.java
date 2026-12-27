@@ -6,7 +6,7 @@ package com.licensis.notaire.business;
 
 import java.io.Serializable;
 import org.springframework.data.domain.Persistable;
-import java.util.Date;
+import java.time.LocalDate;
 import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -19,8 +19,6 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
-import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;
 import jakarta.persistence.Version;
 import jakarta.xml.bind.annotation.XmlRootElement;
 
@@ -51,12 +49,10 @@ public class Substitution implements Serializable, Persistable<Integer>
     private int version;
     @Basic(optional = false)
     @Column(name = "start_date")
-    @Temporal(TemporalType.DATE)
-    private Date dateStart;
+    private LocalDate dateStart;
     @Basic(optional = false)
     @Column(name = "end_date")
-    @Temporal(TemporalType.DATE)
-    private Date dateEnd;
+    private LocalDate dateEnd;
     private static final long serialVersionUID = 1L;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -81,7 +77,7 @@ public class Substitution implements Serializable, Persistable<Integer>
         this.idSubstitution = idSubstitution;
     }
 
-    public Substitution(Integer idSubstitution, Date dateStart, Date dateEnd)
+    public Substitution(Integer idSubstitution, LocalDate dateStart, LocalDate dateEnd)
     {
         this.idSubstitution = idSubstitution;
         this.dateStart = dateStart;
@@ -113,22 +109,22 @@ public class Substitution implements Serializable, Persistable<Integer>
         this.idSubstitution = idSubstitution;
     }
 
-    public Date getDateStart()
+    public LocalDate getDateStart()
     {
         return dateStart;
     }
 
-    public void setDateStart(Date dateStart)
+    public void setDateStart(LocalDate dateStart)
     {
         this.dateStart = dateStart;
     }
 
-    public Date getDateEnd()
+    public LocalDate getDateEnd()
     {
         return dateEnd;
     }
 
-    public void setDateEnd(Date dateEnd)
+    public void setDateEnd(LocalDate dateEnd)
     {
         this.dateEnd = dateEnd;
     }

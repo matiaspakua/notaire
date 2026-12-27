@@ -5,6 +5,7 @@
 import { apiDelete, apiGet, apiGetPage, apiPost, apiPut } from "@/lib/api-client";
 import type { Payment, PaymentStatus } from "@/core/payment/domain/payment";
 import type { PaymentGateway, PaymentInput, PaymentPage, PaymentPageRequest } from "@/core/payment/application/ports";
+import { calendarDayField } from "@/lib/dates";
 
 /** Wire shape from DtoPaymentResponse / PaymentRequest — kept loose for OpenAPI drift. */
 type PaymentDto = Payment;
@@ -14,7 +15,7 @@ function toDomain(dto: PaymentDto): Payment {
     idPayment: dto.idPayment,
     idBudget: dto.idBudget ?? dto.fkIdBudget?.idBudget,
     amount: dto.amount,
-    date: dto.date,
+    date: calendarDayField(dto.date) ?? undefined,
     paymentMethod: dto.paymentMethod,
     notes: dto.notes,
     fkIdBudget: dto.fkIdBudget ? { idBudget: dto.fkIdBudget.idBudget } : undefined,
@@ -25,7 +26,7 @@ function toCreateWire(input: PaymentInput): PaymentDto {
   return {
     idBudget: input.idBudget,
     amount: input.amount,
-    date: input.date,
+    date: calendarDayField(input.date) ?? undefined,
     paymentMethod: input.paymentMethod,
     notes: input.notes,
   };
@@ -34,7 +35,7 @@ function toCreateWire(input: PaymentInput): PaymentDto {
 function toUpdateWire(input: PaymentInput): PaymentDto {
   return {
     amount: input.amount,
-    date: input.date,
+    date: calendarDayField(input.date) ?? undefined,
     paymentMethod: input.paymentMethod,
     notes: input.notes,
   };

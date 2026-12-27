@@ -2,7 +2,7 @@ package com.licensis.notaire.application.usecase.history;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -18,7 +18,7 @@ class HistoryMapperTest {
     @Test
     @DisplayName("Should map all fields when management and status are present")
     void shouldMapAllFieldsWhenManagementAndStatusArePresent() {
-        Date date = new Date();
+        LocalDate date = LocalDate.now();
         DeedManagement management = new DeedManagement();
         management.setIdManagement(7);
         ManagementStatus status = new ManagementStatus();
@@ -47,7 +47,7 @@ class HistoryMapperTest {
         status.setIdManagementStatus(3);
         status.setName("En proceso");
 
-        History history = new History(1, new Date());
+        History history = new History(1, LocalDate.now());
         history.setFkIdManagement(null);
         history.setFkIdManagementStatus(status);
 
@@ -64,7 +64,7 @@ class HistoryMapperTest {
         DeedManagement management = new DeedManagement();
         management.setIdManagement(7);
 
-        History history = new History(1, new Date());
+        History history = new History(1, LocalDate.now());
         history.setFkIdManagement(management);
         history.setFkIdManagementStatus(null);
 
@@ -78,7 +78,7 @@ class HistoryMapperTest {
     @Test
     @DisplayName("Should map both management and status as null when both FKs are absent")
     void shouldMapBothNullWhenBothForeignKeysAreAbsent() {
-        History history = new History(1, new Date());
+        History history = new History(1, LocalDate.now());
         history.setFkIdManagement(null);
         history.setFkIdManagementStatus(null);
 

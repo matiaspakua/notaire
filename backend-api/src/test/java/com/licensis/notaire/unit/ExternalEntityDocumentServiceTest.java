@@ -27,7 +27,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -78,7 +78,7 @@ class ExternalEntityDocumentServiceTest {
         management.setIdManagement(1);
         management.setNumber(100);
         management.setHeading("Compraventa");
-        management.setDateStart(new Date());
+        management.setDateStart(LocalDate.now());
         management.setFkIdNotaryPerson(notary);
 
         procedure = new Procedure();
@@ -155,7 +155,7 @@ class ExternalEntityDocumentServiceTest {
             when(submittedDocumentRepository.save(any(SubmittedDocument.class)))
                     .thenAnswer(invocation -> invocation.getArgument(0));
 
-            Date dateEntry = new Date();
+            LocalDate dateEntry = LocalDate.now();
             DtoExternalEntityDocumentMovement movement = new DtoExternalEntityDocumentMovement(
                     true, 7, dateEntry, null, false, new java.math.BigDecimal("1500"), null, null, "Withdrawn on time", false);
 

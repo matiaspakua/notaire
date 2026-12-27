@@ -10,7 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -66,8 +66,8 @@ class BudgetSummaryServiceTest {
     @Test
     @DisplayName("Should keep total equal to pending balance plus everything paid")
     void shouldKeepTotalConsistentWithPayments() {
-        payments.given(new PaymentDetails(null, BUDGET_ID, new java.math.BigDecimal("2500"), new Date(), null, null));
-        payments.given(new PaymentDetails(null, BUDGET_ID, new java.math.BigDecimal("1500"), new Date(), null, null));
+        payments.given(new PaymentDetails(null, BUDGET_ID, new java.math.BigDecimal("2500"), LocalDate.now(), null, null));
+        payments.given(new PaymentDetails(null, BUDGET_ID, new java.math.BigDecimal("1500"), LocalDate.now(), null, null));
 
         BudgetSummary summary = budgetSummary.summary(BUDGET_ID);
 

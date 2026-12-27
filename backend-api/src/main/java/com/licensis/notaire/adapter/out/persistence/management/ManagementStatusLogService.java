@@ -1,5 +1,6 @@
 package com.licensis.notaire.adapter.out.persistence.management;
 
+import com.licensis.notaire.application.calendar.OfficeCalendar;
 import com.licensis.notaire.exception.BusinessValidationException;
 import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 import com.licensis.notaire.business.DeedManagement;
@@ -9,7 +10,6 @@ import com.licensis.notaire.repository.HistoryRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Date;
 import java.util.List;
 
 /**
@@ -19,9 +19,11 @@ import java.util.List;
 public class ManagementStatusLogService {
 
     private final HistoryRepository historyRepository;
+    private final OfficeCalendar officeCalendar;
 
-    public ManagementStatusLogService(HistoryRepository historyRepository) {
+    public ManagementStatusLogService(HistoryRepository historyRepository, OfficeCalendar officeCalendar) {
         this.historyRepository = historyRepository;
+        this.officeCalendar = officeCalendar;
     }
 
     /**
@@ -40,7 +42,7 @@ public class ManagementStatusLogService {
         History history = new History();
         history.setFkIdManagement(management);
         history.setFkIdManagementStatus(currentStatus);
-        history.setDate(new Date());
+        history.setDate(officeCalendar.today());
         history.setNotes(notes);
 
         return historyRepository.save(history);

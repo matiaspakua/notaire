@@ -355,6 +355,12 @@ Step-by-step apply (image pinning, Secret creation, render and validate) lives i
 topology mirrors `docker-compose.prod.yml`; CD stays publish-only, so applying the manifests
 is a manual operator step.
 
+## Calendar dates
+
+A date without a time is one calendar day. The API accepts and returns `yyyy-MM-dd`. The server's time zone does not change the stored day. When the server fills in today's date, it uses the day in `America/Argentina/Buenos_Aires` (ADR-038, #2617).
+
+After an update, the operator checks the rule: save a record with a known date, for example a deed dated `2026-06-16`, and read the same day back from the API and the screen. If the day moved, stop and restore the previous images. No database change is needed for this rule.
+
 ## Production Considerations
 
 For production deployment, ensure:

@@ -1,6 +1,6 @@
 package com.licensis.notaire.adapter.in.web.substitution;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -56,8 +56,8 @@ public class SubstitutionController {
      * form ({@code fkIdSubstitute: { personId }}).
      */
     record SubstitutionRequest(
-            @NotNull Date dateStart,
-            @NotNull Date dateEnd,
+            @NotNull LocalDate dateStart,
+            @NotNull LocalDate dateEnd,
             String notes,
             Integer substitutePersonId,
             Integer substitutedPersonId,
@@ -68,8 +68,8 @@ public class SubstitutionController {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record SubstitutionResponse(
             Integer idSubstitution,
-            Date dateStart,
-            Date dateEnd,
+            LocalDate dateStart,
+            LocalDate dateEnd,
             String notes,
             Integer substitutePersonId,
             Integer substitutedPersonId,

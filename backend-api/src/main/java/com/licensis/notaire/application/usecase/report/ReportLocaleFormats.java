@@ -7,8 +7,9 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.Date;
 import java.util.Locale;
+
+import com.licensis.notaire.application.calendar.OfficeCalendar;
 
 /**
  * Deterministic {@code es-AR} money and date formatting shared by report builders.
@@ -16,7 +17,7 @@ import java.util.Locale;
 public final class ReportLocaleFormats {
 
     public static final Locale ES_AR = Locale.of("es", "AR");
-    public static final ZoneId ZONE = ZoneId.of("America/Argentina/Buenos_Aires");
+    public static final ZoneId ZONE = OfficeCalendar.ZONE;
     public static final String NOT_RECORDED = "N/A";
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -38,31 +39,12 @@ public final class ReportLocaleFormats {
         return date == null ? NOT_RECORDED : DAY.format(date);
     }
 
-    /**
-     * {@code java.sql.Date} (JPA {@code TemporalType.DATE}) rejects {@code toInstant()}.
-     */
-    public static LocalDate localDate(Date date) {
-        if (date == null) {
-            return null;
-        }
-        if (date instanceof java.sql.Date sqlDate) {
-            return sqlDate.toLocalDate();
-        }
-        return Instant.ofEpochMilli(date.getTime()).atZone(ZONE).toLocalDate();
+    public static String dayMonth(LocalDate date) {
+        return date == null ? NOT_RECORDED : DAY_MONTH.format(date);
     }
 
-    public static String day(Date date) {
-        return day(localDate(date));
-    }
-
-    public static String dayMonth(Date date) {
-        LocalDate local = localDate(date);
-        return local == null ? NOT_RECORDED : DAY_MONTH.format(local);
-    }
-
-    public static String dayOfMonth(Date date) {
-        LocalDate local = localDate(date);
-        return local == null ? NOT_RECORDED : String.valueOf(local.getDayOfMonth());
+    public static String dayOfMonth(LocalDate date) {
+        return date == null ? NOT_RECORDED : String.valueOf(date.getDayOfMonth());
     }
 
     public static String fallback(String value) {

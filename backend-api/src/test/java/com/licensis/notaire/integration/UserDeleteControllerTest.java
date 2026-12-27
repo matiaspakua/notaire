@@ -7,7 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -145,7 +145,7 @@ class UserDeleteControllerTest {
         // Simulate a prior operation — create audit record referencing this user
         User savedUser = userRepository.findById(userId).orElseThrow();
         AuditRecord audit = new AuditRecord();
-        audit.setDate(new Date());
+        audit.setDate(new java.util.Date());
         audit.setModule("Users");
         audit.setOperationDetail("POST");
         audit.setFkIdUser(savedUser);

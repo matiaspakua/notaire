@@ -7,7 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -27,7 +27,7 @@ class EditPaymentServiceTest {
     void setUp() {
         payments = new InMemoryPaymentRepository();
         editPayment = new EditPaymentService(payments);
-        existing = payments.given(new PaymentDetails(1, 10, new java.math.BigDecimal("500"), new Date(), "EFECTIVO", "Original"));
+        existing = payments.given(new PaymentDetails(1, 10, new java.math.BigDecimal("500"), LocalDate.now(), "EFECTIVO", "Original"));
     }
 
     @Test
@@ -53,7 +53,7 @@ class EditPaymentServiceTest {
     @Test
     @DisplayName("Should update notes, date and payment method when supplied")
     void shouldUpdateRemainingFields() {
-        Date newDate = new Date(0L);
+        LocalDate newDate = java.time.Instant.ofEpochMilli(0L).atZone(java.time.ZoneOffset.UTC).toLocalDate();
 
         PaymentDetails updated = editPayment.edit(
                 new EditPaymentCommand(existing.id(), null, newDate, "Corrected", "TRANSFERENCIA"));

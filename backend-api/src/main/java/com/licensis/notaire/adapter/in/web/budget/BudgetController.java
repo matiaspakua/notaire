@@ -1,6 +1,6 @@
 package com.licensis.notaire.adapter.in.web.budget;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springdoc.core.annotations.ParameterObject;
@@ -67,7 +67,7 @@ public class BudgetController {
 
     record BudgetRequest(
             Integer number,
-            Date date,
+            LocalDate date,
             String heading,
             @NotBlank
             @Schema(allowableValues = {"BORRADOR", "PENDIENTE", "APROBADO", "RECHAZADO", "FACTURADO"},
@@ -85,7 +85,7 @@ public class BudgetController {
     record BudgetResponse(
             Integer idBudget,
             int number,
-            Date date,
+            LocalDate date,
             String heading,
             String status,
             java.math.BigDecimal propertyAmount,

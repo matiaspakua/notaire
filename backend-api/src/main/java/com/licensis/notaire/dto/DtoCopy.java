@@ -3,7 +3,7 @@ package com.licensis.notaire.dto;
 
 import com.licensis.notaire.dto.interfaces.ValidDto;
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -16,8 +16,8 @@ public class DtoCopy implements ValidDto
     private DtoPerson person = null;
     private DtoTestimony testimony = null;
     private int number;
-    private Date datePrinting;
-    private Date dateWithdrawal;
+    private LocalDate datePrinting;
+    private LocalDate dateWithdrawal;
     private String notes;
     private int version = 0;
     private List<DtoFolio> folios = new ArrayList();
@@ -76,22 +76,22 @@ public class DtoCopy implements ValidDto
         this.number = number;
     }
 
-    public Date getDatePrinting()
+    public LocalDate getDatePrinting()
     {
         return this.datePrinting;
     }
 
-    public void setDatePrinting(Date datePrinting)
+    public void setDatePrinting(LocalDate datePrinting)
     {
         this.datePrinting = datePrinting;
     }
 
-    public Date getDateWithdrawal()
+    public LocalDate getDateWithdrawal()
     {
         return this.dateWithdrawal;
     }
 
-    public void setDateWithdrawal(Date dateWithdrawal)
+    public void setDateWithdrawal(LocalDate dateWithdrawal)
     {
         this.dateWithdrawal = dateWithdrawal;
     }

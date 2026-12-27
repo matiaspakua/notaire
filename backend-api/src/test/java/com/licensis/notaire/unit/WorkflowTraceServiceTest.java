@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -44,7 +44,7 @@ class WorkflowTraceServiceTest {
     }
 
     private History makeHistory(int id, int statusId, long epochMillis) {
-        History history = new History(id, new Date(epochMillis));
+        History history = new History(id, java.time.Instant.ofEpochMilli(epochMillis).atZone(java.time.ZoneOffset.UTC).toLocalDate());
         history.setFkIdManagementStatus(new ManagementStatus(statusId));
         return history;
     }
@@ -52,9 +52,9 @@ class WorkflowTraceServiceTest {
     private TestimonyMovement makeMovement(
             int id, long entryEpoch, Long exitEpoch, boolean registered) {
         TestimonyMovement movement = new TestimonyMovement(
-                id, new Date(entryEpoch), registered, 1);
+                id, java.time.Instant.ofEpochMilli(entryEpoch).atZone(java.time.ZoneOffset.UTC).toLocalDate(), registered, 1);
         if (exitEpoch != null) {
-            movement.setDateExit(new Date(exitEpoch));
+            movement.setDateExit(java.time.Instant.ofEpochMilli(exitEpoch).atZone(java.time.ZoneOffset.UTC).toLocalDate());
         }
         return movement;
     }
@@ -106,7 +106,7 @@ class WorkflowTraceServiceTest {
         management.setIdManagement(100);
         management.setNumber(1001);
         management.setHeading("Trace with testimony");
-        management.setDateStart(new Date(1_000L));
+        management.setDateStart(java.time.Instant.ofEpochMilli(1_000L).atZone(java.time.ZoneOffset.UTC).toLocalDate());
         management.setFkIdManagementStatus(new ManagementStatus(12));
         management.setProcedureList(List.of(procedure));
         return management;
@@ -129,7 +129,7 @@ class WorkflowTraceServiceTest {
         management.setIdManagement(200);
         management.setNumber(2002);
         management.setHeading("Trace without testimony");
-        management.setDateStart(new Date(1_000L));
+        management.setDateStart(java.time.Instant.ofEpochMilli(1_000L).atZone(java.time.ZoneOffset.UTC).toLocalDate());
         management.setFkIdManagementStatus(new ManagementStatus(2));
         management.setProcedureList(List.of(procedure));
         return management;
@@ -240,11 +240,11 @@ class WorkflowTraceServiceTest {
         assertThat(trace.getTestimonyMovements()).hasSize(3);
         assertThat(trace.getTestimonyMovements())
                 .extracting(DtoTestimonyMovementEntry::getDateEntry)
-                .containsExactly(new Date(1_000L), new Date(3_000L), new Date(5_000L));
+                .containsExactly(java.time.Instant.ofEpochMilli(1_000L).atZone(java.time.ZoneOffset.UTC).toLocalDate(), java.time.Instant.ofEpochMilli(3_000L).atZone(java.time.ZoneOffset.UTC).toLocalDate(), java.time.Instant.ofEpochMilli(5_000L).atZone(java.time.ZoneOffset.UTC).toLocalDate());
         assertThat(trace.getTestimonyMovements().get(0).isReturnedObserved()).isTrue();
         assertThat(trace.getTestimonyMovements().get(1).isReturnedObserved()).isFalse();
         assertThat(trace.getTestimonyMovements().get(2).isReturnedObserved()).isFalse();
-        assertThat(trace.getTestimonyMovements().get(0).getDateExit()).isEqualTo(new Date(2_000L));
+        assertThat(trace.getTestimonyMovements().get(0).getDateExit()).isEqualTo(java.time.Instant.ofEpochMilli(2_000L).atZone(java.time.ZoneOffset.UTC).toLocalDate());
         assertThat(trace.getTestimonyMovements().get(1).getDateRegistration()).isNull();
     }
 

@@ -9,7 +9,6 @@ import com.licensis.notaire.repository.SubmittedDocumentRepository;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
@@ -44,7 +43,7 @@ public class UpcomingExpirationService implements QueryUpcomingExpirationsUseCas
             throw new BusinessValidationException(
                     "The expiration window must be between 1 and " + MAX_WINDOW_DAYS + " days");
         }
-        return repository.findUpcomingExpirations(toDate(today), toDate(today.plusDays(window))).stream()
+        return repository.findUpcomingExpirations(today, today.plusDays(window)).stream()
                 .map(document -> toDto(document, today))
                 .toList();
     }
@@ -52,33 +51,22 @@ public class UpcomingExpirationService implements QueryUpcomingExpirationsUseCas
     private static DtoUpcomingExpiration toDto(SubmittedDocument document, LocalDate today) {
         Optional<DeedManagement> management = Optional.ofNullable(document.getFkIdProcedure())
                 .map(procedure -> procedure.getFkIdManagement());
-        LocalDate dateDue = toLocalDate(document.getDateDue());
+        LocalDate dateDue = document.getDateDue();
         return new DtoUpcomingExpiration(
                 document.getIdSubmittedDocument(),
                 document.getName(),
                 management.map(DeedManagement::getNumber).orElse(null),
                 management.map(DeedManagement::getHeading).orElse(null),
                 document.getPrepared(),
-                toLocalDate(document.getDateEntry()),
-                toLocalDate(document.getDateExit()),
+                document.getDateEntry(),
+                document.getDateExit(),
                 document.getCardNumber(),
                 Boolean.TRUE.equals(document.getFlagged()),
                 document.getAmountToPay(),
-                toLocalDate(document.getDatePayment()),
-                toLocalDate(document.getDateReleased()),
+                document.getDatePayment(),
+                document.getDateReleased(),
                 document.getNotes(),
                 dateDue,
                 ChronoUnit.DAYS.between(today, dateDue));
-    }
-
-    private static Date toDate(LocalDate day) {
-        return Date.from(day.atStartOfDay(ZoneId.systemDefault()).toInstant());
-    }
-
-    private static LocalDate toLocalDate(Date date) {
-        if (date == null) {
-            return null;
-        }
-        return new Date(date.getTime()).toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
     }
 }

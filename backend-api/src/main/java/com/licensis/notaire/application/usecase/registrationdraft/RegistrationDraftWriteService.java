@@ -1,6 +1,6 @@
 package com.licensis.notaire.application.usecase.registrationdraft;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import org.springframework.stereotype.Service;
 
@@ -27,17 +27,17 @@ public class RegistrationDraftWriteService implements ManageRegistrationDraftsUs
     }
 
     @Override
-    public DraftResult submit(Integer id, Date dateSubmission, String registryEntryNumber) {
+    public DraftResult submit(Integer id, LocalDate dateSubmission, String registryEntryNumber) {
         return ops.submit(id, dateSubmission, registryEntryNumber);
     }
 
     @Override
-    public DraftResult observe(Integer id, String registryNotes, Date dateCorrection) {
+    public DraftResult observe(Integer id, String registryNotes, LocalDate dateCorrection) {
         return ops.observe(id, registryNotes, dateCorrection);
     }
 
     @Override
-    public DraftResult recordRegistration(Integer id, Date dateReception, String finalRegistrationNumber) {
+    public DraftResult recordRegistration(Integer id, LocalDate dateReception, String finalRegistrationNumber) {
         return ops.recordRegistration(id, dateReception, finalRegistrationNumber);
     }
 }

@@ -1,6 +1,6 @@
 package com.licensis.notaire.dto;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 /**
  * Read-model for management list/detail endpoints. Avoids serializing the JPA
@@ -11,7 +11,7 @@ public record DtoManagementSummary(
         Integer idManagement,
         int number,
         String heading,
-        Date dateStart,
+        LocalDate dateStart,
         String currentStatus,
         int procedureCount,
         String notes) {

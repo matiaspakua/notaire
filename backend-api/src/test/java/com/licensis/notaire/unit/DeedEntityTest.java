@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -31,7 +31,7 @@ class DeedEntityTest {
             Deed deed = new Deed();
             deed.setIdDeed(1);
             deed.setNumber(1001);
-            deed.setDateDeedrecording(new Date());
+            deed.setDateDeedrecording(LocalDate.now());
             deed.setBody("Sale deed");
             deed.setStatus("signed");
 
@@ -80,7 +80,7 @@ class DeedEntityTest {
         @Test
         @DisplayName("Should initialize with full constructor")
         void shouldInitializeWithFullConstructor() {
-            Date date = new Date();
+            LocalDate date = LocalDate.now();
             Deed deed = new Deed(7, 2025007, date, "Notarial body", "FIRMADA");
 
             assertThat(deed.getIdDeed()).isEqualTo(7);
@@ -107,7 +107,7 @@ class DeedEntityTest {
         @Test
         @DisplayName("Should set and get dateRegistration")
         void shouldSetAndGetDateRegistration() {
-            Date date = new Date();
+            LocalDate date = LocalDate.now();
             Deed deed = new Deed();
             deed.setDateRegistration(date);
 

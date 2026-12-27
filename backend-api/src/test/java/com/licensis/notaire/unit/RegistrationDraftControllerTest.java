@@ -20,7 +20,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -138,7 +138,7 @@ class RegistrationDraftControllerTest {
         mockMvc.perform(put("/api/v1/registration-drafts/1/submit")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(
-                                new RegistrationDraftController.SubmitRequest(new Date(), "ENT-123"))))
+                                new RegistrationDraftController.SubmitRequest(LocalDate.now(), "ENT-123"))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("The registration draft is not in status Generada"));
     }
@@ -151,7 +151,7 @@ class RegistrationDraftControllerTest {
         mockMvc.perform(put("/api/v1/registration-drafts/999/submit")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(
-                                new RegistrationDraftController.SubmitRequest(new Date(), "ENT-123"))))
+                                new RegistrationDraftController.SubmitRequest(LocalDate.now(), "ENT-123"))))
                 .andExpect(status().isNotFound())
                 .andExpect(content().string(""));
     }
@@ -165,7 +165,7 @@ class RegistrationDraftControllerTest {
         mockMvc.perform(put("/api/v1/registration-drafts/1/submit")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(
-                                new RegistrationDraftController.SubmitRequest(new Date(), "ENT-123"))))
+                                new RegistrationDraftController.SubmitRequest(LocalDate.now(), "ENT-123"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(BusinessConstants.RegistrationDraftSubmitted));
     }
@@ -179,7 +179,7 @@ class RegistrationDraftControllerTest {
         mockMvc.perform(put("/api/v1/registration-drafts/1/observe")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(
-                                new RegistrationDraftController.ObserveRequest("Missing plan", new Date()))))
+                                new RegistrationDraftController.ObserveRequest("Missing plan", LocalDate.now()))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(BusinessConstants.RegistrationDraftObserved));
     }
@@ -193,7 +193,7 @@ class RegistrationDraftControllerTest {
         mockMvc.perform(put("/api/v1/registration-drafts/1/observe")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(
-                                new RegistrationDraftController.ObserveRequest("Missing plan", new Date()))))
+                                new RegistrationDraftController.ObserveRequest("Missing plan", LocalDate.now()))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("The registration draft is not submitted"));
     }
@@ -206,7 +206,7 @@ class RegistrationDraftControllerTest {
         mockMvc.perform(put("/api/v1/registration-drafts/999/observe")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(
-                                new RegistrationDraftController.ObserveRequest("Missing plan", new Date()))))
+                                new RegistrationDraftController.ObserveRequest("Missing plan", LocalDate.now()))))
                 .andExpect(status().isNotFound())
                 .andExpect(content().string(""));
     }
@@ -220,7 +220,7 @@ class RegistrationDraftControllerTest {
         mockMvc.perform(put("/api/v1/registration-drafts/1/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(
-                                new RegistrationDraftController.RegisterRequest(new Date(), "INS-456"))))
+                                new RegistrationDraftController.RegisterRequest(LocalDate.now(), "INS-456"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(BusinessConstants.RegistrationDraftRegistered));
     }
@@ -234,7 +234,7 @@ class RegistrationDraftControllerTest {
         mockMvc.perform(put("/api/v1/registration-drafts/1/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(
-                                new RegistrationDraftController.RegisterRequest(new Date(), "INS-456"))))
+                                new RegistrationDraftController.RegisterRequest(LocalDate.now(), "INS-456"))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("The registration draft is not submitted"));
     }
@@ -248,7 +248,7 @@ class RegistrationDraftControllerTest {
         mockMvc.perform(put("/api/v1/registration-drafts/999/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(
-                                new RegistrationDraftController.RegisterRequest(new Date(), "INS-456"))))
+                                new RegistrationDraftController.RegisterRequest(LocalDate.now(), "INS-456"))))
                 .andExpect(status().isNotFound())
                 .andExpect(content().string(""));
     }

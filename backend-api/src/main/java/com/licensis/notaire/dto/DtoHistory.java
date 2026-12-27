@@ -1,23 +1,23 @@
 package com.licensis.notaire.dto;
 
 import com.licensis.notaire.dto.interfaces.ValidDto;
-import java.util.Date;
+import java.time.LocalDate;
 
 public class DtoHistory implements ValidDto {
     private Integer idHistory;
     private DtoDeedManagement deedManagement;
     private DtoManagementStatus managementStatus;
-    private Date date;
+    private LocalDate date;
     private String notes;
     private Integer version;
 
     public DtoHistory() {}
-    public DtoHistory(DtoDeedManagement deedManagement, DtoManagementStatus managementStatus, Date date) {
+    public DtoHistory(DtoDeedManagement deedManagement, DtoManagementStatus managementStatus, LocalDate date) {
         this.deedManagement = deedManagement;
         this.managementStatus = managementStatus;
         this.date = date;
     }
-    public DtoHistory(DtoDeedManagement deedManagement, DtoManagementStatus managementStatus, Date date, String notes) {
+    public DtoHistory(DtoDeedManagement deedManagement, DtoManagementStatus managementStatus, LocalDate date, String notes) {
         this.deedManagement = deedManagement;
         this.managementStatus = managementStatus;
         this.date = date;
@@ -30,8 +30,8 @@ public class DtoHistory implements ValidDto {
     public void setDeedManagement(DtoDeedManagement deedManagement) { this.deedManagement = deedManagement; }
     public DtoManagementStatus getManagementStatus() { return managementStatus; }
     public void setManagementStatus(DtoManagementStatus managementStatus) { this.managementStatus = managementStatus; }
-    public Date getDate() { return date; }
-    public void setDate(Date date) { this.date = date; }
+    public LocalDate getDate() { return date; }
+    public void setDate(LocalDate date) { this.date = date; }
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
     public Integer getVersion() { return version; }

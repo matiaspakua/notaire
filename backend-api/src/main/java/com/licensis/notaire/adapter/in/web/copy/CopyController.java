@@ -1,6 +1,6 @@
 package com.licensis.notaire.adapter.in.web.copy;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
@@ -53,8 +53,8 @@ public class CopyController {
             @NotNull @Schema(description = "Number of copy", requiredMode = Schema.RequiredMode.REQUIRED)
             Integer number,
             @NotNull @Schema(description = "Print date", requiredMode = Schema.RequiredMode.REQUIRED)
-            Date datePrinting,
-            Date dateWithdrawal,
+            LocalDate datePrinting,
+            LocalDate dateWithdrawal,
             String notes,
             Integer personId,
             Integer testimonyId) {}
@@ -62,8 +62,8 @@ public class CopyController {
     record CopyResponse(
             Integer idCopy,
             int number,
-            Date datePrinting,
-            Date dateWithdrawal,
+            LocalDate datePrinting,
+            LocalDate dateWithdrawal,
             String notes,
             Integer personId,
             Integer testimonyId,

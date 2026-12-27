@@ -54,7 +54,7 @@ components:
     BudgetRequest:
       properties:
         date:
-          format: date-time
+          format: date
           type: string
         heading:
           type: string
@@ -87,7 +87,7 @@ components:
     BudgetResponse:
       properties:
         date:
-          format: date-time
+          format: date
           type: string
         heading:
           type: string
@@ -246,10 +246,10 @@ components:
       properties:
         datePrinting:
           description: Print date
-          format: date-time
+          format: date
           type: string
         dateWithdrawal:
-          format: date-time
+          format: date
           type: string
         notes:
           type: string
@@ -270,10 +270,10 @@ components:
     CopyResponse:
       properties:
         datePrinting:
-          format: date-time
+          format: date
           type: string
         dateWithdrawal:
-          format: date-time
+          format: date
           type: string
         idCopy:
           format: int32
@@ -369,10 +369,10 @@ components:
         body:
           type: string
         dateDeedrecording:
-          format: date-time
+          format: date
           type: string
         dateRegistration:
-          format: date-time
+          format: date
           type: string
         idFolio:
           format: int32
@@ -392,10 +392,10 @@ components:
         body:
           type: string
         dateDeedrecording:
-          format: date-time
+          format: date
           type: string
         dateRegistration:
-          format: date-time
+          format: date
           type: string
         idDeed:
           format: int32
@@ -491,7 +491,7 @@ components:
     DtoBudget:
       properties:
         date:
-          format: date-time
+          format: date
           type: string
         heading:
           type: string
@@ -656,10 +656,10 @@ components:
     DtoCopy:
       properties:
         datePrinting:
-          format: date-time
+          format: date
           type: string
         dateWithdrawal:
-          format: date-time
+          format: date
           type: string
         folios:
           items:
@@ -688,10 +688,10 @@ components:
         body:
           type: string
         dateDeedrecording:
-          format: date-time
+          format: date
           type: string
         dateRegistration:
-          format: date-time
+          format: date
           type: string
         folios:
           items:
@@ -736,7 +736,7 @@ components:
           format: int32
           type: integer
         dateStart:
-          format: date-time
+          format: date
           type: string
         heading:
           type: string
@@ -841,16 +841,16 @@ components:
           format: int32
           type: integer
         dateEntry:
-          format: date-time
+          format: date
           type: string
         dateExit:
-          format: date-time
+          format: date
           type: string
         datePayment:
-          format: date-time
+          format: date
           type: string
         dateReleased:
-          format: date-time
+          format: date
           type: string
         delivered:
           type: boolean
@@ -874,16 +874,16 @@ components:
           format: int32
           type: integer
         dateEntry:
-          format: date-time
+          format: date
           type: string
         dateExit:
-          format: date-time
+          format: date
           type: string
         datePayment:
-          format: date-time
+          format: date
           type: string
         dateReleased:
-          format: date-time
+          format: date
           type: string
         delivered:
           type: boolean
@@ -951,7 +951,7 @@ components:
     DtoHistory:
       properties:
         date:
-          format: date-time
+          format: date
           type: string
         deedManagement:
           $ref: '#/components/schemas/DtoDeedManagement'
@@ -971,7 +971,7 @@ components:
     DtoHistoryEntry:
       properties:
         date:
-          format: date-time
+          format: date
           type: string
         idHistory:
           format: int32
@@ -987,7 +987,7 @@ components:
     DtoHistorySummary:
       properties:
         date:
-          format: date-time
+          format: date
           type: string
         idHistory:
           format: int32
@@ -1092,7 +1092,7 @@ components:
         cadastralDesignation:
           type: string
         dateStart:
-          format: date-time
+          format: date
           type: string
         documents:
           items:
@@ -1148,7 +1148,7 @@ components:
         currentStatus:
           type: string
         dateStart:
-          format: date-time
+          format: date
           type: string
         heading:
           type: string
@@ -1169,7 +1169,7 @@ components:
         currentStatus:
           type: string
         dateStart:
-          format: date-time
+          format: date
           type: string
         heading:
           type: string
@@ -1207,7 +1207,7 @@ components:
         amount:
           type: number
         date:
-          format: date-time
+          format: date
           type: string
         idBudget:
           format: int32
@@ -1230,7 +1230,7 @@ components:
         address:
           type: string
         birthDate:
-          format: date-time
+          format: date
           type: string
         budgets:
           items: {}
@@ -1468,16 +1468,16 @@ components:
     DtoRegistrationDraft:
       properties:
         dateCorrection:
-          format: date-time
+          format: date
           type: string
         dateGeneration:
-          format: date-time
+          format: date
           type: string
         dateReception:
-          format: date-time
+          format: date
           type: string
         dateSubmission:
-          format: date-time
+          format: date
           type: string
         finalRegistrationNumber:
           type: string
@@ -1525,19 +1525,19 @@ components:
           format: int32
           type: integer
         dateDue:
-          format: date-time
+          format: date
           type: string
         dateEntry:
-          format: date-time
+          format: date
           type: string
         dateExit:
-          format: date-time
+          format: date
           type: string
         datePayment:
-          format: date-time
+          format: date
           type: string
         dateReleased:
-          format: date-time
+          format: date
           type: string
         delivered:
           type: boolean
@@ -1607,13 +1607,13 @@ components:
           format: int32
           type: integer
         dateEntry:
-          format: date-time
+          format: date
           type: string
         dateExit:
-          format: date-time
+          format: date
           type: string
         dateRegistration:
-          format: date-time
+          format: date
           type: string
         idTestimonyMovement:
           format: int32
@@ -1635,13 +1635,13 @@ components:
     DtoTestimonyMovementEntry:
       properties:
         dateEntry:
-          format: date-time
+          format: date
           type: string
         dateExit:
-          format: date-time
+          format: date
           type: string
         dateRegistration:
-          format: date-time
+          format: date
           type: string
         returnedObserved:
           type: boolean
@@ -1905,7 +1905,7 @@ components:
     HistoryRequest:
       properties:
         date:
-          format: date-time
+          format: date
           type: string
         managementId:
           format: int32
@@ -2091,7 +2091,7 @@ components:
     ManagementRequest:
       properties:
         dateStart:
-          format: date-time
+          format: date
           type: string
         heading:
           minLength: 1
@@ -2115,7 +2115,7 @@ components:
     ManagementResponse:
       properties:
         dateStart:
-          format: date-time
+          format: date
           type: string
         heading:
           type: string
@@ -2215,7 +2215,7 @@ components:
     ObserveRequest:
       properties:
         dateCorrection:
-          format: date-time
+          format: date
           type: string
         registryNotes:
           type: string
@@ -2564,7 +2564,7 @@ components:
           exclusiveMinimum: 0
           type: number
         date:
-          format: date-time
+          format: date
           type: string
         idBudget:
           format: int32
@@ -2583,7 +2583,7 @@ components:
           exclusiveMinimum: 0
           type: number
         date:
-          format: date-time
+          format: date
           type: string
         notes:
           type: string
@@ -2615,7 +2615,7 @@ components:
         address:
           type: string
         birthDate:
-          format: date-time
+          format: date
           type: string
         email:
           type: string
@@ -2666,7 +2666,7 @@ components:
         address:
           type: string
         birthDate:
-          format: date-time
+          format: date
           type: string
         email:
           type: string
@@ -2896,7 +2896,7 @@ components:
     RegisterRequest:
       properties:
         dateReception:
-          format: date-time
+          format: date
           type: string
         finalRegistrationNumber:
           type: string
@@ -2963,7 +2963,7 @@ components:
     SubmitRequest:
       properties:
         dateSubmission:
-          format: date-time
+          format: date
           type: string
         registryEntryNumber:
           type: string
@@ -3030,10 +3030,10 @@ components:
     SubstitutionRequest:
       properties:
         dateEnd:
-          format: date-time
+          format: date
           type: string
         dateStart:
-          format: date-time
+          format: date
           type: string
         fkIdSubstitute:
           $ref: '#/components/schemas/PersonRef'
@@ -3054,10 +3054,10 @@ components:
     SubstitutionResponse:
       properties:
         dateEnd:
-          format: date-time
+          format: date
           type: string
         dateStart:
-          format: date-time
+          format: date
           type: string
         fkIdSubstitute:
           $ref: '#/components/schemas/PersonRef'
@@ -3117,13 +3117,13 @@ components:
           format: int32
           type: integer
         dateEntry:
-          format: date-time
+          format: date
           type: string
         dateExit:
-          format: date-time
+          format: date
           type: string
         dateRegistration:
-          format: date-time
+          format: date
           type: string
         idTestimonyMovement:
           format: int32
@@ -6618,14 +6618,14 @@ paths:
         name: startDate
         required: true
         schema:
-          format: date-time
+          format: date
           type: string
       - description: End date (YYYY-MM-DD)
         in: query
         name: endDate
         required: true
         schema:
-          format: date-time
+          format: date
           type: string
       responses:
         '200':
@@ -8458,6 +8458,8 @@ paths:
           description: Deleted
         '404':
           description: Not found
+        '409':
+          description: A user still holds this role
       summary: Delete role
       tags:
       - Roles

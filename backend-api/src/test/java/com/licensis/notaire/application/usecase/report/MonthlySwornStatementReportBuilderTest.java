@@ -26,7 +26,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
-import java.sql.Date;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -178,7 +177,7 @@ class MonthlySwornStatementReportBuilderTest {
         Deed deed = new Deed();
         deed.setIdDeed(id);
         deed.setNumber(number);
-        deed.setDateDeedrecording(Date.valueOf(recording));
+        deed.setDateDeedrecording(recording);
         return deed;
     }
 

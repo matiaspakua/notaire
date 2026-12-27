@@ -1,5 +1,6 @@
 package com.licensis.notaire.adapter.out.report;
 
+import com.licensis.notaire.application.calendar.OfficeCalendar;
 import com.licensis.notaire.application.usecase.report.ReportLocaleFormats;
 
 import com.licensis.notaire.application.port.in.payment.BudgetSummary;
@@ -41,7 +42,6 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -72,12 +72,14 @@ public class ReportDocumentFactory {
     private final HistoryRepository historyRepository;
     private final SubmittedDocumentRepository submittedDocumentRepository;
     private final GetBudgetSummaryUseCase budgetSummary;
+    private final OfficeCalendar officeCalendar;
 
     public ReportDocumentFactory(BudgetRepository budgetRepository, ProcedureRepository procedureRepository,
             ProcedureTypeRepository procedureTypeRepository,
             ProcedureTemplateRepository procedureTemplateRepository,
             DeedManagementRepository deedManagementRepository, HistoryRepository historyRepository,
-            SubmittedDocumentRepository submittedDocumentRepository, GetBudgetSummaryUseCase budgetSummary) {
+            SubmittedDocumentRepository submittedDocumentRepository, GetBudgetSummaryUseCase budgetSummary,
+            OfficeCalendar officeCalendar) {
         this.budgetRepository = budgetRepository;
         this.procedureRepository = procedureRepository;
         this.procedureTypeRepository = procedureTypeRepository;
@@ -86,6 +88,7 @@ public class ReportDocumentFactory {
         this.historyRepository = historyRepository;
         this.submittedDocumentRepository = submittedDocumentRepository;
         this.budgetSummary = budgetSummary;
+        this.officeCalendar = officeCalendar;
     }
 
     /**
@@ -213,7 +216,7 @@ public class ReportDocumentFactory {
                                 new Field("Procedures", joinedOr(procedureTypeNames(procedures), "Without procedures")),
                                 new Field("Notes", orNotRecorded(management.getNotes())))),
                         new Table("Status history",
-                                List.of(Column.left("Date", 1), Column.left("Status", 1.5f),
+                                List.of(Column.left("LocalDate", 1), Column.left("Status", 1.5f),
                                         Column.left("Notes", 4)),
                                 rows, "No recorded movements", List.of())),
                 Identity.of("CU13", "management-" + management.getNumber(), null));
@@ -243,8 +246,8 @@ public class ReportDocumentFactory {
                         new Field("Exit date", day(document.getDateExit())))),
                 new Fields("Expiration", List.of(
                         new Field("Expires", yesNo(document.getExpires())),
-                        new Field("Date of expiration", day(document.getDateDue())),
-                        new Field("Status", expiryStatus(document.getDateDue())),
+                        new Field("LocalDate of expiration", day(document.getDateDue())),
+                        new Field("Status", expiryStatus(document.getDateDue(), officeCalendar.today())),
                         new Field("Release date", day(document.getDateReleased())))),
                 new Fields("Payment", List.of(
                         new Field("Amount due", document.getAmountToPay() == null
@@ -315,11 +318,11 @@ public class ReportDocumentFactory {
         return owes ? PAYMENT_PENDING : NOT_RECORDED;
     }
 
-    static String expiryStatus(Date dateDue) {
+    static String expiryStatus(LocalDate dateDue, LocalDate today) {
         if (dateDue == null) {
             return "No expiration recorded";
         }
-        long days = ChronoUnit.DAYS.between(LocalDate.now(), localDate(dateDue));
+        long days = ChronoUnit.DAYS.between(today, dateDue);
         if (days < 0) {
             long overdue = -days;
             return "Expired " + overdue + (overdue == 1 ? " day" : " days") + " ago";
@@ -382,16 +385,8 @@ public class ReportDocumentFactory {
         return value ? "Yes" : "No";
     }
 
-    static String day(Date date) {
-        return date == null ? NOT_RECORDED : DAY.format(localDate(date));
-    }
-
-    /** {@code java.sql.Date} does not support {@code toInstant()}; both kinds are mapped here. */
-    private static LocalDate localDate(Date date) {
-        if (date instanceof java.sql.Date sqlDate) {
-            return sqlDate.toLocalDate();
-        }
-        return date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+    static String day(LocalDate date) {
+        return date == null ? NOT_RECORDED : DAY.format(date);
     }
 
     /** Amounts in the Argentine format used across the UI: {@code $ 1.234,56}. */

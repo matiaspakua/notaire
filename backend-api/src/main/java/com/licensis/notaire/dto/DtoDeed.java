@@ -3,7 +3,7 @@ package com.licensis.notaire.dto;
 
 import com.licensis.notaire.dto.interfaces.ValidDto;
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -13,11 +13,11 @@ public class DtoDeed implements ValidDto {
 
     private Integer idDeed;
     private int number;
-    private Date dateDeedrecording;
+    private LocalDate dateDeedrecording;
     private String body;
     private String status;
     private String registrationEntryNumber;
-    private Date dateRegistration;
+    private LocalDate dateRegistration;
     private String notes;
     private int version = 0;
     private List<DtoProcedure> procedures = new ArrayList<>();
@@ -25,7 +25,7 @@ public class DtoDeed implements ValidDto {
     public DtoDeed() {
     }
 
-    public DtoDeed(int number, Date dateDeedrecording, String body, String status) {
+    public DtoDeed(int number, LocalDate dateDeedrecording, String body, String status) {
         this.number = number;
         this.dateDeedrecording = dateDeedrecording;
         this.body = body;
@@ -56,19 +56,19 @@ public class DtoDeed implements ValidDto {
         this.status = status;
     }
 
-    public Date getDateDeedrecording() {
+    public LocalDate getDateDeedrecording() {
         return dateDeedrecording;
     }
 
-    public void setDateDeedrecording(Date dateDeedrecording) {
+    public void setDateDeedrecording(LocalDate dateDeedrecording) {
         this.dateDeedrecording = dateDeedrecording;
     }
 
-    public Date getDateRegistration() {
+    public LocalDate getDateRegistration() {
         return dateRegistration;
     }
 
-    public void setDateRegistration(Date dateRegistration) {
+    public void setDateRegistration(LocalDate dateRegistration) {
         this.dateRegistration = dateRegistration;
     }
 

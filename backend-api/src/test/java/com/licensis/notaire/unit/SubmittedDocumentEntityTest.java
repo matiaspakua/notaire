@@ -38,7 +38,8 @@ class SubmittedDocumentEntityTest {
         @Test
         @DisplayName("Should initialize with full constructor")
         void shouldInitializeWithFullConstructor() {
-            java.util.Date entry = new java.util.Date(1_700_000_000_000L);
+            java.time.LocalDate entry = java.time.Instant.ofEpochMilli(1_700_000_000_000L)
+                    .atZone(java.time.ZoneOffset.UTC).toLocalDate();
             SubmittedDocument doc = new SubmittedDocument(10, "Doc test", entry, true, false, true, false);
             assertThat(doc.getIdSubmittedDocument()).isEqualTo(10);
             assertThat(doc.getName()).isEqualTo("Doc test");

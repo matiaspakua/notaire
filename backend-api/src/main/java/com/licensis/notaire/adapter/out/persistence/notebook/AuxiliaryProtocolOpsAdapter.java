@@ -1,6 +1,6 @@
 package com.licensis.notaire.adapter.out.persistence.notebook;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.stereotype.Component;
@@ -32,7 +32,7 @@ public class AuxiliaryProtocolOpsAdapter implements AuxiliaryProtocolOpsPort {
     }
 
     @Override
-    public StartResult startDeed(Integer idFolio, String body, Date dateDeedrecording) {
+    public StartResult startDeed(Integer idFolio, String body, LocalDate dateDeedrecording) {
         // No outer @Transactional: catching BusinessValidationException into BadRequest must not
         // mark the Spring TX rollback-only (UnexpectedRollbackException → 500 instead of 400).
         try {

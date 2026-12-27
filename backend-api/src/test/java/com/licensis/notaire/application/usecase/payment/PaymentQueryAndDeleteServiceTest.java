@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.Date;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -30,11 +29,11 @@ class PaymentQueryAndDeleteServiceTest {
         deletePayment = new DeletePaymentService(payments);
     }
 
-    private static Date at(int year, int month, int day) {
-        return Date.from(LocalDate.of(year, month, day).atStartOfDay(ZoneId.systemDefault()).toInstant());
+    private static LocalDate at(int year, int month, int day) {
+        return LocalDate.of(year, month, day);
     }
 
-    private PaymentDetails givenPayment(Integer budgetId, java.math.BigDecimal amount, Date date) {
+    private PaymentDetails givenPayment(Integer budgetId, java.math.BigDecimal amount, LocalDate date) {
         return payments.given(new PaymentDetails(null, budgetId, amount, date, null, null));
     }
 

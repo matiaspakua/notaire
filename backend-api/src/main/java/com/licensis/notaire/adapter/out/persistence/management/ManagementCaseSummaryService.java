@@ -19,7 +19,6 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -81,11 +80,7 @@ public class ManagementCaseSummaryService {
                 type == null ? null : type.getName(), document.getFkIdProcedure().getIdProcedure(),
                 document.getPrepared(), Boolean.TRUE.equals(document.getReleased()),
                 Boolean.TRUE.equals(document.getFlagged()), Boolean.TRUE.equals(document.getDelivered()),
-                Boolean.TRUE.equals(document.getReentered()), toLocalDate(document.getDateDue()));
-    }
-
-    private static LocalDate toLocalDate(Date date) {
-        return date == null ? null : new Date(date.getTime()).toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+                Boolean.TRUE.equals(document.getReentered()), document.getDateDue());
     }
 
     private static DtoCaseDeed toCaseDeed(Deed deed) {

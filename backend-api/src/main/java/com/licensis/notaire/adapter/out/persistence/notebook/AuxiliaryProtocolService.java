@@ -10,7 +10,7 @@ import com.licensis.notaire.repository.FolioRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -47,7 +47,7 @@ public class AuxiliaryProtocolService {
         return folioRepository.findMaxAuxiliaryDeedNumber().orElse(0) + 1;
     }
 
-    public Deed startDeed(Integer idFolio, String body, Date dateDeedrecording) {
+    public Deed startDeed(Integer idFolio, String body, LocalDate dateDeedrecording) {
         if (idFolio == null) {
             throw new BusinessValidationException("The auxiliary folio where the deed starts is required");
         }

@@ -21,7 +21,7 @@ import com.licensis.notaire.repository.DeedManagementRepository;
 import com.licensis.notaire.repository.ProcedureRepository;
 import com.licensis.notaire.repository.SubmittedDocumentRepository;
 import com.licensis.notaire.testing.RequirementCoverage;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
@@ -56,17 +56,17 @@ class ManagementCaseSummaryServiceTest {
         return management;
     }
 
-    private static TestimonyMovement movement(int id, Date exit, boolean registered) {
+    private static TestimonyMovement movement(int id, LocalDate exit, boolean registered) {
         TestimonyMovement movement = new TestimonyMovement();
         movement.setIdTestimonyMovement(id);
-        movement.setDateEntry(new Date());
+        movement.setDateEntry(LocalDate.now());
         movement.setDateExit(exit);
         movement.setRegistered(registered);
         return movement;
     }
 
     private static Procedure procedureWithTestimony(Testimony testimony) {
-        Deed deed = new Deed(9, 55, new Date(), "body", "Firmada");
+        Deed deed = new Deed(9, 55, LocalDate.now(), "body", "Firmada");
         deed.setTestimonyList(List.of(testimony));
         Procedure procedure = new Procedure(1);
         procedure.setFkIdDeed(deed);
@@ -128,7 +128,7 @@ class ManagementCaseSummaryServiceTest {
     @DisplayName("Should report RETIRADO from the latest movement even when an earlier one was registered")
     void shouldReportRetiradoFromTheLatestMovement() {
         givenProcedures(procedureWithTestimony(
-                testimony(List.of(movement(2, new Date(), true), movement(1, null, true)), 0)));
+                testimony(List.of(movement(2, LocalDate.now(), true), movement(1, null, true)), 0)));
 
         assertThat(onlyTestimony(service.getSummary(4)).state()).isEqualTo("RETIRADO");
     }

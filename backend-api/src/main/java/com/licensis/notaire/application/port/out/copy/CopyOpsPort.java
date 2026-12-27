@@ -1,6 +1,6 @@
 package com.licensis.notaire.application.port.out.copy;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,8 +13,8 @@ public interface CopyOpsPort {
     record CopyView(
             Integer idCopy,
             int number,
-            Date datePrinting,
-            Date dateWithdrawal,
+            LocalDate datePrinting,
+            LocalDate dateWithdrawal,
             String notes,
             Integer personId,
             Integer testimonyId,
@@ -22,8 +22,8 @@ public interface CopyOpsPort {
 
     record CopyCommand(
             Integer number,
-            Date datePrinting,
-            Date dateWithdrawal,
+            LocalDate datePrinting,
+            LocalDate dateWithdrawal,
             String notes,
             Integer personId,
             Integer testimonyId) {}

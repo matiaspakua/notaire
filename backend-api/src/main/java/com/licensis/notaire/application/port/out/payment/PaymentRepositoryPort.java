@@ -2,7 +2,7 @@ package com.licensis.notaire.application.port.out.payment;
 
 import com.licensis.notaire.domain.payment.PaymentDetails;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,7 +22,7 @@ public interface PaymentRepositoryPort {
 
     List<PaymentDetails> findByBudgetId(Integer budgetId);
 
-    List<PaymentDetails> findByDateRange(Date startDate, Date endDate);
+    List<PaymentDetails> findByDateRange(LocalDate startDate, LocalDate endDate);
 
     PageResult findPage(int page, int size, String sort);
 

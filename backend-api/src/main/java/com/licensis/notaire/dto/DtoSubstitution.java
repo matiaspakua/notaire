@@ -2,7 +2,7 @@ package com.licensis.notaire.dto;
 // Generated 19/04/2012 16:59:26 by Hibernate Tools 3.2.1.GA
 
 import com.licensis.notaire.dto.interfaces.ValidDto;
-import java.util.Date;
+import java.time.LocalDate;
 
 /**
  * Substitution DTO. Generated originally by hbm2java.
@@ -12,23 +12,23 @@ public class DtoSubstitution implements ValidDto {
     private Integer idSubstitution;
     private DtoPerson personsByFkIdSubstitute;
     private DtoPerson personsByFkIdSubstituted;
-    private Date dateStart;
-    private Date dateEnd;
+    private LocalDate dateStart;
+    private LocalDate dateEnd;
     private String notes;
 
     public DtoSubstitution() {
     }
 
-    public DtoSubstitution(DtoPerson personsByFkIdSubstitute, DtoPerson personsByFkIdSubstituted, Date dateStart,
-            Date dateEnd) {
+    public DtoSubstitution(DtoPerson personsByFkIdSubstitute, DtoPerson personsByFkIdSubstituted, LocalDate dateStart,
+            LocalDate dateEnd) {
         this.personsByFkIdSubstitute = personsByFkIdSubstitute;
         this.personsByFkIdSubstituted = personsByFkIdSubstituted;
         this.dateStart = dateStart;
         this.dateEnd = dateEnd;
     }
 
-    public DtoSubstitution(DtoPerson personsByFkIdSubstitute, DtoPerson personsByFkIdSubstituted, Date dateStart,
-            Date dateEnd, String notes) {
+    public DtoSubstitution(DtoPerson personsByFkIdSubstitute, DtoPerson personsByFkIdSubstituted, LocalDate dateStart,
+            LocalDate dateEnd, String notes) {
         this.personsByFkIdSubstitute = personsByFkIdSubstitute;
         this.personsByFkIdSubstituted = personsByFkIdSubstituted;
         this.dateStart = dateStart;
@@ -60,19 +60,19 @@ public class DtoSubstitution implements ValidDto {
         this.personsByFkIdSubstituted = personsByFkIdSubstituted;
     }
 
-    public Date getDateStart() {
+    public LocalDate getDateStart() {
         return this.dateStart;
     }
 
-    public void setDateStart(Date dateStart) {
+    public void setDateStart(LocalDate dateStart) {
         this.dateStart = dateStart;
     }
 
-    public Date getDateEnd() {
+    public LocalDate getDateEnd() {
         return this.dateEnd;
     }
 
-    public void setDateEnd(Date dateEnd) {
+    public void setDateEnd(LocalDate dateEnd) {
         this.dateEnd = dateEnd;
     }
 

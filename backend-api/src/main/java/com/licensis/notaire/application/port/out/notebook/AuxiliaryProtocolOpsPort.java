@@ -1,6 +1,6 @@
 package com.licensis.notaire.application.port.out.notebook;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import com.licensis.notaire.domain.folio.Folio;
@@ -15,8 +15,8 @@ public interface AuxiliaryProtocolOpsPort {
             int number,
             String body,
             String status,
-            Date dateDeedrecording,
-            Date dateRegistration,
+            LocalDate dateDeedrecording,
+            LocalDate dateRegistration,
             String registrationEntryNumber,
             String notes,
             int version) {}
@@ -31,5 +31,5 @@ public interface AuxiliaryProtocolOpsPort {
 
     List<Folio> listAvailableFolios();
 
-    StartResult startDeed(Integer idFolio, String body, Date dateDeedrecording);
+    StartResult startDeed(Integer idFolio, String body, LocalDate dateDeedrecording);
 }

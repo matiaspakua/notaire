@@ -6,7 +6,7 @@ import com.licensis.notaire.domain.payment.PaymentDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -42,7 +42,7 @@ public class PaymentQueryService implements QueryPaymentsUseCase {
 
     @Override
     @Transactional(readOnly = true)
-    public List<PaymentDetails> findByDateRange(Date startDate, Date endDate) {
+    public List<PaymentDetails> findByDateRange(LocalDate startDate, LocalDate endDate) {
         return payments.findByDateRange(startDate, endDate);
     }
 

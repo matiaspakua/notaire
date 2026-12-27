@@ -79,7 +79,8 @@ class ManagementControllerDeleteLogTest {
                 mock(com.licensis.notaire.adapter.out.persistence.management.ManagementStatusLogService.class),
                 mock(com.licensis.notaire.adapter.out.persistence.management.ManagementStatusWriteGuard.class),
                 mock(com.licensis.notaire.adapter.out.persistence.procedure.ProcedureFolderService.class),
-                mock(com.licensis.notaire.adapter.out.persistence.procedure.RequiredDocumentationOnConfirmService.class));
+                mock(com.licensis.notaire.adapter.out.persistence.procedure.RequiredDocumentationOnConfirmService.class),
+                new com.licensis.notaire.application.calendar.OfficeCalendar(java.time.Instant::now));
 
         MockMvc mvc = standaloneSetup(new ManagementController(
                 mock(QueryManagementsUseCase.class),

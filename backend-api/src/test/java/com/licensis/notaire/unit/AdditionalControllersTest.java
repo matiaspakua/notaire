@@ -22,7 +22,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -160,11 +160,11 @@ class AdditionalControllersTest {
                     .build();
 
             var summary = new com.licensis.notaire.domain.management.ManagementSummaryView(
-                    1, 10, "Management", new Date(), null, 0, null);
+                    1, 10, "Management", LocalDate.now(), null, 0, null);
             var view = new com.licensis.notaire.application.port.out.management.ManagementOpsPort.ManagementView(
-                    1, 10, "Management", new Date(), null, 99, null, null, 0);
+                    1, 10, "Management", LocalDate.now(), null, 99, null, null, 0);
             var history = new com.licensis.notaire.domain.history.HistorySummaryView(
-                    1, new Date(), null, 1, null, null);
+                    1, LocalDate.now(), null, 1, null, null);
             when(query.findAll(anyInt(), anyInt(), any()))
                     .thenReturn(new com.licensis.notaire.application.port.out.management.ManagementOpsPort.PageResult(
                             List.of(summary), 0, 20, 1));

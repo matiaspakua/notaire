@@ -9,7 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -37,7 +37,7 @@ class PaymentStatusServiceTest {
     }
 
     private void givenPaymentOf(java.math.BigDecimal amount) {
-        payments.given(new PaymentDetails(null, BUDGET_ID, amount, new Date(), null, null));
+        payments.given(new PaymentDetails(null, BUDGET_ID, amount, LocalDate.now(), null, null));
     }
 
     @Test

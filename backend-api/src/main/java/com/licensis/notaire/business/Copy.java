@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.io.Serializable;
 import org.springframework.data.domain.Persistable;
 import java.util.Collection;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import jakarta.persistence.Basic;
 import jakarta.persistence.CascadeType;
@@ -25,8 +25,6 @@ import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;
 import jakarta.persistence.Version;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlTransient;
@@ -52,11 +50,9 @@ public class Copy implements Serializable, Persistable<Integer>
 
     @Basic(optional = false)
     @Column(name = "print_date")
-    @Temporal(TemporalType.DATE)
-    private Date datePrinting;
+    private LocalDate datePrinting;
     @Column(name = "pickup_date")
-    @Temporal(TemporalType.DATE)
-    private Date dateWithdrawal;
+    private LocalDate dateWithdrawal;
     @Basic(optional = false)
     @Column(name = "version")
     @Version
@@ -92,7 +88,7 @@ public class Copy implements Serializable, Persistable<Integer>
         this.idCopy = idCopy;
     }
 
-    public Copy(Integer idCopy, int number, Date datePrinting)
+    public Copy(Integer idCopy, int number, LocalDate datePrinting)
     {
         this.idCopy = idCopy;
         this.number = number;
@@ -134,22 +130,22 @@ public class Copy implements Serializable, Persistable<Integer>
         this.number = number;
     }
 
-    public Date getDatePrinting()
+    public LocalDate getDatePrinting()
     {
         return datePrinting;
     }
 
-    public void setDatePrinting(Date datePrinting)
+    public void setDatePrinting(LocalDate datePrinting)
     {
         this.datePrinting = datePrinting;
     }
 
-    public Date getDateWithdrawal()
+    public LocalDate getDateWithdrawal()
     {
         return dateWithdrawal;
     }
 
-    public void setDateWithdrawal(Date dateWithdrawal)
+    public void setDateWithdrawal(LocalDate dateWithdrawal)
     {
         this.dateWithdrawal = dateWithdrawal;
     }

@@ -12,7 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -53,7 +53,7 @@ class BudgetRepositoryIntegrationTest extends ServiceIntegrationTest {
     void shouldCreateBudget() {
         Budget budget = new Budget();
         budget.setNumber(1001);
-        budget.setDate(new Date());
+        budget.setDate(LocalDate.now());
         budget.setHeading("Budget Test");
         budget.setStatus("BORRADOR");
         budget.setPropertyAmount(new java.math.BigDecimal("100000.0"));
@@ -71,7 +71,7 @@ class BudgetRepositoryIntegrationTest extends ServiceIntegrationTest {
     void shouldRetrieveBudgetById() {
         Budget budget = new Budget();
         budget.setNumber(2001);
-        budget.setDate(new Date());
+        budget.setDate(LocalDate.now());
         budget.setHeading("Budget recovery");
         budget.setStatus("PENDIENTE");
         budget.setFkIdPerson(person);
@@ -89,7 +89,7 @@ class BudgetRepositoryIntegrationTest extends ServiceIntegrationTest {
     void shouldUpdateBudgetState() {
         Budget budget = new Budget();
         budget.setNumber(3001);
-        budget.setDate(new Date());
+        budget.setDate(LocalDate.now());
         budget.setHeading("Updatable budget");
         budget.setStatus("BORRADOR");
         budget.setFkIdPerson(person);
@@ -111,7 +111,7 @@ class BudgetRepositoryIntegrationTest extends ServiceIntegrationTest {
         for (int i = 0; i < statuses.length; i++) {
             Budget budget = new Budget();
             budget.setNumber(4000 + i);
-            budget.setDate(new Date());
+            budget.setDate(LocalDate.now());
             budget.setHeading(uniqueHeading + " " + statuses[i]);
             budget.setStatus(statuses[i]);
             budget.setFkIdPerson(person);

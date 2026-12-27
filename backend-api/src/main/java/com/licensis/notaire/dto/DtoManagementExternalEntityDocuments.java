@@ -1,6 +1,6 @@
 package com.licensis.notaire.dto;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -13,7 +13,7 @@ public record DtoManagementExternalEntityDocuments(
         Integer idManagement,
         int number,
         String heading,
-        Date dateStart,
+        LocalDate dateStart,
         String notary,
         String cadastralDesignation,
         List<DtoExternalEntityDocument> documents) {

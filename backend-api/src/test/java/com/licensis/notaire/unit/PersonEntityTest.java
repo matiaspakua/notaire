@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -57,7 +57,7 @@ class PersonEntityTest {
             person.setFkIdIdentificationType(typeId);
             person.setIsClient(true);
             person.setNationality("Argentina");
-            person.setBirthDate(new Date(1990 - 1900, 5, 15));
+            person.setBirthDate(LocalDate.of(1990, 6, 15));
             person.setTaxId("27-87654321-5");
             person.setMaritalStatus("soltero");
             person.setSex("femenino");

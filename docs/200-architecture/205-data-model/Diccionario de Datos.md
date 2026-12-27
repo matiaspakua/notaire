@@ -14,6 +14,8 @@
 
 This data dictionary lists the tables, columns, data types, constraints, and foreign keys of the Notaire relational database.
 
+A `DATE` column is one calendar day. The application stores and reads it as `yyyy-MM-dd`, with no time zone conversion, on every server. The 26 date columns of deeds, testimonies and their movements, copies, registration drafts, submitted documents, substitutions, managements, history, budgets, payments and people are already `DATE`; this rule does not migrate them (ADR-038, #2617).
+
 ### Normalization and how the schema evolved
 
 1. **Third normal form:**

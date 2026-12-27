@@ -1,12 +1,12 @@
 package com.licensis.notaire.application.port.in.payment;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.LocalDate;
 
 /**
  * Input of {@link ProcessPaymentUseCase} (CU15).
  *
- * <p>{@link Date} is mutable, so it is defensively copied on construction and access.
+ * <p>{@link LocalDate} is mutable, so it is defensively copied on construction and access.
  *
  * @param budgetId      budget the payment applies to
  * @param amount        amount to pay; must be positive
@@ -17,16 +17,16 @@ import java.util.Date;
 public record ProcessPaymentCommand(
         Integer budgetId,
         BigDecimal amount,
-        Date date,
+        LocalDate date,
         String notes,
         String paymentMethod) {
 
     public ProcessPaymentCommand {
-        date = date == null ? null : new Date(date.getTime());
+        date = date;
     }
 
     @Override
-    public Date date() {
-        return date == null ? null : new Date(date.getTime());
+    public LocalDate date() {
+        return date;
     }
 }

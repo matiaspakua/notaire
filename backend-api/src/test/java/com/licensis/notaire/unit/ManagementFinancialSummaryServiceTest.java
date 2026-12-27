@@ -19,7 +19,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -55,7 +55,7 @@ class ManagementFinancialSummaryServiceTest {
     }
 
     private static PaymentDetails paymentOf(java.math.BigDecimal amount) {
-        return new PaymentDetails(null, null, amount, new Date(), null, null);
+        return new PaymentDetails(null, null, amount, LocalDate.now(), null, null);
     }
 
     @Nested

@@ -20,7 +20,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -52,7 +52,8 @@ class RegistrationDraftServiceTest {
     @BeforeEach
     void setUp() {
         registrationDraftService = new RegistrationDraftService(registrationDraftRepository, deedRepository,
-                procedureRepository);
+                procedureRepository,
+                new com.licensis.notaire.application.calendar.OfficeCalendar(java.time.Instant::now));
 
         deed = new Deed();
         deed.setIdDeed(1);
@@ -129,7 +130,7 @@ class RegistrationDraftServiceTest {
         when(registrationDraftRepository.findById(1)).thenReturn(Optional.of(draft));
         when(registrationDraftRepository.save(any(RegistrationDraft.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        RegistrationDraft result = registrationDraftService.submit(1, new Date(), "ENT-123");
+        RegistrationDraft result = registrationDraftService.submit(1, LocalDate.now(), "ENT-123");
 
         assertThat(result.getStatus()).isEqualTo(BusinessConstants.RegistrationDraftSubmitted);
         assertThat(result.getRegistryEntryNumber()).isEqualTo("ENT-123");
@@ -142,7 +143,7 @@ class RegistrationDraftServiceTest {
         RegistrationDraft draft = buildDraft(1, BusinessConstants.RegistrationDraftSubmitted);
         when(registrationDraftRepository.findById(1)).thenReturn(Optional.of(draft));
 
-        assertThatThrownBy(() -> registrationDraftService.submit(1, new Date(), "ENT-123"))
+        assertThatThrownBy(() -> registrationDraftService.submit(1, LocalDate.now(), "ENT-123"))
                 .isInstanceOf(BusinessValidationException.class);
     }
 
@@ -153,7 +154,7 @@ class RegistrationDraftServiceTest {
         when(registrationDraftRepository.findById(1)).thenReturn(Optional.of(draft));
         when(registrationDraftRepository.save(any(RegistrationDraft.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        RegistrationDraft result = registrationDraftService.observe(1, "Missing survey plan", new Date());
+        RegistrationDraft result = registrationDraftService.observe(1, "Missing survey plan", LocalDate.now());
 
         assertThat(result.getStatus()).isEqualTo(BusinessConstants.RegistrationDraftObserved);
         assertThat(result.getRegistryNotes()).isEqualTo("Missing survey plan");
@@ -166,7 +167,7 @@ class RegistrationDraftServiceTest {
         RegistrationDraft draft = buildDraft(1, BusinessConstants.RegistrationDraftGenerated);
         when(registrationDraftRepository.findById(1)).thenReturn(Optional.of(draft));
 
-        assertThatThrownBy(() -> registrationDraftService.observe(1, "Observation", new Date()))
+        assertThatThrownBy(() -> registrationDraftService.observe(1, "Observation", LocalDate.now()))
                 .isInstanceOf(BusinessValidationException.class);
     }
 
@@ -177,7 +178,7 @@ class RegistrationDraftServiceTest {
         when(registrationDraftRepository.findById(1)).thenReturn(Optional.of(draft));
         when(registrationDraftRepository.save(any(RegistrationDraft.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        RegistrationDraft result = registrationDraftService.recordRegistration(1, new Date(), "INS-456");
+        RegistrationDraft result = registrationDraftService.recordRegistration(1, LocalDate.now(), "INS-456");
 
         assertThat(result.getStatus()).isEqualTo(BusinessConstants.RegistrationDraftRegistered);
         assertThat(result.getFinalRegistrationNumber()).isEqualTo("INS-456");
@@ -190,7 +191,7 @@ class RegistrationDraftServiceTest {
         RegistrationDraft draft = buildDraft(1, BusinessConstants.RegistrationDraftObserved);
         when(registrationDraftRepository.findById(1)).thenReturn(Optional.of(draft));
 
-        assertThatThrownBy(() -> registrationDraftService.recordRegistration(1, new Date(), "INS-456"))
+        assertThatThrownBy(() -> registrationDraftService.recordRegistration(1, LocalDate.now(), "INS-456"))
                 .isInstanceOf(BusinessValidationException.class);
     }
 
@@ -199,7 +200,7 @@ class RegistrationDraftServiceTest {
     void shouldThrowWhenDraftNotFound() {
         when(registrationDraftRepository.findById(999)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> registrationDraftService.submit(999, new Date(), "ENT-1"))
+        assertThatThrownBy(() -> registrationDraftService.submit(999, LocalDate.now(), "ENT-1"))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
 

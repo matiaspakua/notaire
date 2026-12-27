@@ -11,7 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -37,7 +37,8 @@ class ProcessPaymentServiceTest {
     void setUp() {
         payments = new InMemoryPaymentRepository();
         budgets = new InMemoryBudgetLookup();
-        processPayment = new ProcessPaymentService(payments, budgets);
+        processPayment = new ProcessPaymentService(payments, budgets,
+                new com.licensis.notaire.application.calendar.OfficeCalendar(java.time.Instant::now));
         givenBudgetWorth(Money.of("10000.00"));
     }
 
@@ -46,7 +47,7 @@ class ProcessPaymentServiceTest {
     }
 
     private ProcessPaymentCommand command(BigDecimal amount) {
-        return new ProcessPaymentCommand(BUDGET_ID, amount, new Date(), "Test payment", "EFECTIVO");
+        return new ProcessPaymentCommand(BUDGET_ID, amount, LocalDate.now(), "Test payment", "EFECTIVO");
     }
 
     @Test
@@ -138,7 +139,7 @@ class ProcessPaymentServiceTest {
     @DisplayName("Should reject a payment for an unknown budget")
     void shouldRejectUnknownBudget() {
         assertThatThrownBy(() -> processPayment.process(
-                new ProcessPaymentCommand(999, Money.of("100.00"), new Date(), null, null)))
+                new ProcessPaymentCommand(999, Money.of("100.00"), LocalDate.now(), null, null)))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Budget not found with ID: 999");
     }
@@ -147,7 +148,7 @@ class ProcessPaymentServiceTest {
     @DisplayName("Should reject an unknown budget before validating the amount")
     void shouldCheckBudgetBeforeAmount() {
         assertThatThrownBy(() -> processPayment.process(
-                new ProcessPaymentCommand(999, Money.of("-1.00"), new Date(), null, null)))
+                new ProcessPaymentCommand(999, Money.of("-1.00"), LocalDate.now(), null, null)))
                 .hasMessage("Budget not found with ID: 999");
     }
 }

@@ -240,7 +240,7 @@ class SimpleControllersTest {
             DtoTestimony testimony = new DtoTestimony();
             testimony.setIdTestimony(1);
             dto.setTestimony(testimony);
-            dto.setDateEntry(new java.util.Date());
+            dto.setDateEntry(java.time.LocalDate.now());
             return dto;
         }
 

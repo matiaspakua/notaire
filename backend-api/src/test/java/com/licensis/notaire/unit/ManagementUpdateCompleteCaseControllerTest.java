@@ -8,7 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -83,7 +83,7 @@ class ManagementUpdateCompleteCaseControllerTest {
     @Test
     @DisplayName("PUT /managements/{id}/complete-case returns 200 with the updated management summary")
     void shouldUpdateCompleteCase() throws Exception {
-        var summary = new ManagementSummaryView(7, 42, "Deed", new Date(), "Draft", 1, "note");
+        var summary = new ManagementSummaryView(7, 42, "Deed", LocalDate.now(), "Draft", 1, "note");
         when(manageManagements.updateCompleteCase(eq(7), any()))
                 .thenReturn(new CompleteCaseResult.Updated(summary));
 

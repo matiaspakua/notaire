@@ -1,7 +1,7 @@
 package com.licensis.notaire.domain.payment;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.LocalDate;
 
 /**
  * A payment applied to a budget, as the application layer sees it (CU15 / CU47).
@@ -10,7 +10,7 @@ import java.util.Date;
  * layer boundaries: it carries the owning budget's identifier instead of the entity
  * relation, so no lazy proxy can escape a transaction.
  *
- * <p>{@link Date} is mutable, so it is defensively copied on both construction and
+ * <p>{@link LocalDate} is mutable, so it is defensively copied on both construction and
  * access to keep this value object immutable.
  *
  * @param id            payment identifier, {@code null} before it is persisted
@@ -24,7 +24,7 @@ public record PaymentDetails(
         Integer id,
         Integer budgetId,
         BigDecimal amount,
-        Date date,
+        LocalDate date,
         String paymentMethod,
         String notes) {
 
@@ -34,11 +34,11 @@ public record PaymentDetails(
     }
 
     @Override
-    public Date date() {
+    public LocalDate date() {
         return copy(date);
     }
 
-    private static Date copy(Date value) {
-        return value == null ? null : new Date(value.getTime());
+    private static LocalDate copy(LocalDate value) {
+        return value;
     }
 }

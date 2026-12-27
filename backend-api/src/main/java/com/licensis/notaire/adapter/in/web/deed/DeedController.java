@@ -1,6 +1,6 @@
 package com.licensis.notaire.adapter.in.web.deed;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springdoc.core.annotations.ParameterObject;
@@ -54,8 +54,8 @@ public class DeedController {
             String body,
             // Optional: frontend create form omits status; default applied in the ops adapter (CU05).
             String status,
-            Date dateDeedrecording,
-            Date dateRegistration,
+            LocalDate dateDeedrecording,
+            LocalDate dateRegistration,
             String registrationEntryNumber,
             String notes,
             Integer idFolio) {}
@@ -65,8 +65,8 @@ public class DeedController {
             int number,
             String body,
             String status,
-            Date dateDeedrecording,
-            Date dateRegistration,
+            LocalDate dateDeedrecording,
+            LocalDate dateRegistration,
             String registrationEntryNumber,
             String notes,
             int version) {}

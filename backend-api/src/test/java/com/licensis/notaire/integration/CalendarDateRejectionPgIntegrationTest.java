@@ -81,7 +81,7 @@ class CalendarDateRejectionPgIntegrationTest extends BaseIntegrationTest {
     @DisplayName("personBudgetPaymentSubstitutionAndManagementRejectATimedDate")
     void personBudgetPaymentSubstitutionAndManagementRejectATimedDate() throws Exception {
         assertRejected("/api/v1/people", "birthDate", """
-                {"firstName": "Bad", "lastName": "Date", "identificationNumber": "B%d",
+                {"firstName": "Bad", "lastName": "LocalDate", "identificationNumber": "B%d",
                  "isClient": true, "birthDate": %s}
                 """.formatted(CalendarDatePgSupport.nextId(), "\"2026-06-16T00:00:00Z\""), "people");
         int personId = CalendarDatePgSupport.postCreated(mockMvc, mapper, "/api/v1/people", """

@@ -35,7 +35,7 @@ import com.licensis.notaire.business.TestimonyMovement;
  * business date-time left in the contract is DtoAuditRecord.date. A bad sample of
  * each kind must fail and name the field.
  */
-@DisplayName("Date-only fields are declared as calendar days (#2617)")
+@DisplayName("LocalDate-only fields are declared as calendar days (#2617)")
 class CalendarDateDeclarationTest {
 
     /** The one contract field that stays a moment in time. Size is fixed by this test. */

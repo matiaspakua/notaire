@@ -3,6 +3,8 @@ package com.licensis.notaire.adapter.out.pdf;
 import java.time.ZoneId;
 import java.util.Locale;
 
+import com.licensis.notaire.application.calendar.OfficeCalendar;
+
 /**
  * Print tokens for the PDF adapter only. Application and domain code must not
  * depend on this type (issue #1593).
@@ -11,7 +13,7 @@ public final class ReportTheme {
 
     public static final Locale LOCALE = Locale.forLanguageTag("es-AR");
     public static final String LANGUAGE = "es-AR";
-    public static final ZoneId ZONE = ZoneId.of("America/Argentina/Buenos_Aires");
+    public static final ZoneId ZONE = OfficeCalendar.ZONE;
 
     /** PDF point per millimetre. */
     public static final float MM_TO_PT = 72f / 25.4f;

@@ -1,6 +1,5 @@
 package com.licensis.notaire.adapter.out.persistence.management;
 
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -12,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.licensis.notaire.application.calendar.OfficeCalendar;
 import com.licensis.notaire.application.port.out.management.ManagementOpsPort;
 import com.licensis.notaire.adapter.out.persistence.history.HistoryMapper;
 import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureFolderService;
@@ -92,6 +92,7 @@ public class ManagementOpsAdapter implements ManagementOpsPort {
     private final ManagementStatusWriteGuard managementStatusWriteGuard;
     private final ProcedureFolderService procedureFolderService;
     private final RequiredDocumentationOnConfirmService requiredDocumentationOnConfirmService;
+    private final OfficeCalendar officeCalendar;
 
     public ManagementOpsAdapter(
             DeedManagementRepository repository,
@@ -110,7 +111,8 @@ public class ManagementOpsAdapter implements ManagementOpsPort {
             ManagementStatusLogService statusLogService,
             ManagementStatusWriteGuard managementStatusWriteGuard,
             ProcedureFolderService procedureFolderService,
-            RequiredDocumentationOnConfirmService requiredDocumentationOnConfirmService) {
+            RequiredDocumentationOnConfirmService requiredDocumentationOnConfirmService,
+            OfficeCalendar officeCalendar) {
         this.repository = repository;
         this.historyRepository = historyRepository;
         this.personRepository = personRepository;
@@ -128,6 +130,7 @@ public class ManagementOpsAdapter implements ManagementOpsPort {
         this.managementStatusWriteGuard = managementStatusWriteGuard;
         this.procedureFolderService = procedureFolderService;
         this.requiredDocumentationOnConfirmService = requiredDocumentationOnConfirmService;
+        this.officeCalendar = officeCalendar;
     }
 
     private record CaseDependencies(Budget budget, Person notary, ManagementStatus status,
@@ -221,7 +224,7 @@ public class ManagementOpsAdapter implements ManagementOpsPort {
             entity.setNumber(request.number());
         }
         entity.setHeading(request.heading());
-        entity.setDateStart(request.dateStart() != null ? request.dateStart() : new Date());
+        entity.setDateStart(request.dateStart() != null ? request.dateStart() : officeCalendar.today());
         String notes = request.notes();
         if (request.pendingDebtAtArchiving() != null) {
             entity.setPendingDebtAtArchiving(request.pendingDebtAtArchiving());
@@ -279,7 +282,7 @@ public class ManagementOpsAdapter implements ManagementOpsPort {
         managementStatusWriteGuard.validateInitialStatus(
                 deps.typeProcedure().getWorkflowDefinition(), deps.status());
         DeedManagement management = new DeedManagement();
-        management.setDateStart(new Date());
+        management.setDateStart(officeCalendar.today());
         applyManagementFields(management, request, deps);
         management = repository.save(management);
         saveProcedure(management, deps);
@@ -490,7 +493,7 @@ public class ManagementOpsAdapter implements ManagementOpsPort {
         }
         return Optional.of(toView(new DtoHistorySummary(
                 null,
-                new Date(),
+                officeCalendar.today(),
                 null,
                 management.getIdManagement(),
                 status.getIdManagementStatus(),

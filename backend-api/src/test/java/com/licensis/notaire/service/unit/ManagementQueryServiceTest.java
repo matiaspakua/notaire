@@ -18,7 +18,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -49,7 +49,7 @@ class ManagementQueryServiceTest {
         testManagement.setIdManagement(1);
         testManagement.setNumber(100);
         testManagement.setHeading("Sale property");
-        testManagement.setDateStart(new Date());
+        testManagement.setDateStart(LocalDate.now());
         testManagement.setFkIdManagementStatus(testStatus);
     }
 
@@ -153,7 +153,7 @@ class ManagementQueryServiceTest {
         managementWithoutStatus.setIdManagement(1);
         managementWithoutStatus.setNumber(100);
         managementWithoutStatus.setHeading("Test");
-        managementWithoutStatus.setDateStart(new Date());
+        managementWithoutStatus.setDateStart(LocalDate.now());
         managementWithoutStatus.setFkIdManagementStatus(null);
 
         when(repository.findById(1)).thenReturn(Optional.of(managementWithoutStatus));
@@ -207,7 +207,7 @@ class ManagementQueryServiceTest {
     @Test
     @DisplayName("Should map start date correctly")
     void shouldMapDateStart() {
-        Date testDate = new Date();
+        LocalDate testDate = LocalDate.now();
         testManagement.setDateStart(testDate);
 
         when(repository.findById(1)).thenReturn(Optional.of(testManagement));

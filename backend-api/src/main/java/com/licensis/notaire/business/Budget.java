@@ -11,7 +11,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.io.Serializable;
 import org.springframework.data.domain.Persistable;
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import jakarta.persistence.Basic;
 import jakarta.persistence.CascadeType;
@@ -27,8 +27,6 @@ import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;
 import jakarta.persistence.Version;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlTransient;
@@ -63,8 +61,7 @@ public class Budget implements Serializable, Persistable<Integer> {
 
     @Basic(optional = false)
     @Column(name = "budget_date")
-    @Temporal(TemporalType.DATE)
-    private Date date;
+    private LocalDate date;
 
     @Basic(optional = false)
     @Column(name = "heading")
@@ -115,7 +112,7 @@ public class Budget implements Serializable, Persistable<Integer> {
         this.idBudget = idBudget;
     }
 
-    public Budget(Integer idBudget, int number, Date date, String heading, String status) {
+    public Budget(Integer idBudget, int number, LocalDate date, String heading, String status) {
         this.idBudget = idBudget;
         this.number = number;
         this.date = date;
@@ -263,11 +260,11 @@ public class Budget implements Serializable, Persistable<Integer> {
         this.version = version;
     }
 
-    public Date getDate() {
+    public LocalDate getDate() {
         return date;
     }
 
-    public void setDate(Date date) {
+    public void setDate(LocalDate date) {
         this.date = date;
     }
 

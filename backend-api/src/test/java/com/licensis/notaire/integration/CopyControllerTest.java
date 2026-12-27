@@ -16,7 +16,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -53,7 +53,7 @@ class CopyControllerTest extends ServiceIntegrationTest {
     private Testimony createTestimony() {
         Deed deed = new Deed();
         deed.setNumber((int) (System.currentTimeMillis() % 1_000_000));
-        deed.setDateDeedrecording(new Date());
+        deed.setDateDeedrecording(LocalDate.now());
         deed.setStatus("Firmada");
         deed = deedRepository.save(deed);
 
@@ -66,7 +66,7 @@ class CopyControllerTest extends ServiceIntegrationTest {
     private void addMovement(Testimony testimony, boolean registered) {
         TestimonyMovement movement = new TestimonyMovement();
         movement.setTestimony(testimony);
-        movement.setDateEntry(new Date());
+        movement.setDateEntry(LocalDate.now());
         movement.setRegistered(registered);
         movement.setCardNumber(1);
         testimonyMovementRepository.save(movement);

@@ -1,6 +1,6 @@
 package com.licensis.notaire.application.port.out.substitution;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,8 +14,8 @@ public interface SubstitutionOpsPort {
 
     record SubstitutionView(
             Integer idSubstitution,
-            Date dateStart,
-            Date dateEnd,
+            LocalDate dateStart,
+            LocalDate dateEnd,
             String notes,
             Integer substitutePersonId,
             Integer substitutedPersonId,
@@ -24,8 +24,8 @@ public interface SubstitutionOpsPort {
             int version) {}
 
     record SubstitutionCommand(
-            Date dateStart,
-            Date dateEnd,
+            LocalDate dateStart,
+            LocalDate dateEnd,
             String notes,
             Integer substitutePersonId,
             Integer substitutedPersonId) {}

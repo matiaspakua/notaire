@@ -25,7 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
 import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.time.LocalDate;
 
 @SpringBootTest
 @ActiveProfiles("test-h2")
@@ -79,7 +79,7 @@ class SubmittedDocumentPartialUpdateIntegrationTest {
         stored.setFlagged(true);
         stored.setReentered(true);
         stored.setFkIdProcedure(procedure);
-        stored.setDateEntry(new SimpleDateFormat("yyyy-MM-dd").parse("2026-01-01"));
+        stored.setDateEntry(LocalDate.parse("2026-01-01"));
         stored.setDeliveredBy("Cliente");
         stored = documentRepository.saveAndFlush(stored);
     }
@@ -128,7 +128,7 @@ class SubmittedDocumentPartialUpdateIntegrationTest {
     void shouldRecomputeTheDueDateWhenTheEntryDateChanges() throws Exception {
         putJson(stored.getIdSubmittedDocument(), "{\"date\":\"2026-03-01\"}", 200);
 
-        Date expectedDue = Date.from(new SimpleDateFormat("yyyy-MM-dd").parse("2026-03-11").toInstant());
+        LocalDate expectedDue = LocalDate.parse("2026-03-11");
         assertThat(reload().getDateDue()).isEqualTo(expectedDue);
     }
 
