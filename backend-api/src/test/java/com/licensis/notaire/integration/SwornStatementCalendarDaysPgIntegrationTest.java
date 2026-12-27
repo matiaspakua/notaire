@@ -13,6 +13,7 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -22,6 +23,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.web.context.WebApplicationContext;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
@@ -31,6 +33,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @SpringBootTest
 @ActiveProfiles("integration")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
+@Tag("pg-integration")
 @DisplayName("Sworn statements use calendar days in Buenos Aires (#2617)")
 class SwornStatementCalendarDaysPgIntegrationTest extends BaseIntegrationTest {
 
@@ -62,10 +65,23 @@ class SwornStatementCalendarDaysPgIntegrationTest extends BaseIntegrationTest {
     private void assertMonthEdges(String day, int number) throws Exception {
         TimeZone previous = CalendarDatePgSupport.enterZone("America/Argentina/Buenos_Aires", dataSource);
         try {
-            CalendarDatePgSupport.postCreated(mockMvc, mapper, "/api/v1/deeds", """
+            JsonNode deed = CalendarDatePgSupport.postCreated(mockMvc, mapper, "/api/v1/deeds", """
                     {"number": %d, "body": "Sworn statement %s", "status": "Firmada",
                      "dateDeedrecording": "%s"}
                     """.formatted(number, day, day));
+            int deedId = deed.path("idDeed").asInt();
+            int notaryId = CalendarDatePgSupport.postCreated(mockMvc, mapper, "/api/v1/people", """
+                    {"firstName": "Not", "lastName": "Sworn", "identificationNumber": "S%d",
+                     "isClient": false, "notaryRegistrationNumber": %d}
+                    """.formatted(CalendarDatePgSupport.nextId(), CalendarDatePgSupport.nextId() % 10000))
+                    .path("personId").asInt();
+            int typeId = CalendarDatePgSupport.postCreated(mockMvc, mapper, "/api/v1/folio-types", """
+                    {"name": "Protocol %d", "enabled": true, "isAuxiliary": false}
+                    """.formatted(number)).path("idFolioType").asInt();
+            CalendarDatePgSupport.postCreated(mockMvc, mapper, "/api/v1/folios", """
+                    {"number": %d, "year": 2026, "status": "Utilizado",
+                     "typeFolioId": %d, "notaryId": %d, "deedId": %d}
+                    """.formatted(number, typeId, notaryId, deedId));
 
             String june25 = pdf("/api/v1/reports/monthly-sworn-statement", 2026, 6);
             String may25 = pdf("/api/v1/reports/monthly-sworn-statement", 2026, 5);

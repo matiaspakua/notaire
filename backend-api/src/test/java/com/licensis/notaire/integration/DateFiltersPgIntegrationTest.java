@@ -10,6 +10,7 @@ import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -29,6 +30,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @SpringBootTest
 @ActiveProfiles("integration")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
+@Tag("pg-integration")
 @DisplayName("Payment date filters keep the first and last day (#2617)")
 class DateFiltersPgIntegrationTest extends BaseIntegrationTest {
 
@@ -104,7 +106,7 @@ class DateFiltersPgIntegrationTest extends BaseIntegrationTest {
             int procedureId = procedure();
             int dueToday = document(procedureId, officeToday.minusDays(30).toString());
             int dueYesterday = document(procedureId, officeToday.minusDays(31).toString());
-            MvcResult upcoming = mockMvc.perform(get("/api/v1/upcoming-expirations").param("days", "1"))
+            MvcResult upcoming = mockMvc.perform(get("/api/v1/submitted-documents/upcoming-expirations").param("days", "1"))
                     .andExpect(status().isOk())
                     .andReturn();
             String body = upcoming.getResponse().getContentAsString();

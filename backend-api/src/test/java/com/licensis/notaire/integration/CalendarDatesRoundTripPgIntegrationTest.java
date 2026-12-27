@@ -12,6 +12,7 @@ import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -24,6 +25,7 @@ import org.springframework.web.context.WebApplicationContext;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.licensis.notaire.business.BusinessConstants;
 
 /**
  * Issue #2617, scenarios 2 and 3: each of the 26 DATE columns keeps the typed
@@ -33,6 +35,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @SpringBootTest
 @ActiveProfiles("integration")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
+@Tag("pg-integration")
 @DisplayName("Calendar dates round-trip on PostgreSQL in four zones (#2617)")
 class CalendarDatesRoundTripPgIntegrationTest extends BaseIntegrationTest {
 
@@ -244,8 +247,9 @@ class CalendarDatesRoundTripPgIntegrationTest extends BaseIntegrationTest {
                 """.formatted(deedId, managementId));
         int procedureId = procedure.path("idProcedure").asInt();
         JsonNode document = CalendarDatePgSupport.postCreated(mockMvc, mapper, "/api/v1/submitted-documents", """
-                {"typeId": 1, "date": "%s", "delivered": false, "procedureId": %d, "name": "Round trip"}
-                """.formatted(day, procedureId));
+                {"typeId": 1, "date": "%s", "delivered": false, "procedureId": %d, "name": "Round trip",
+                 "deliveredBy": "%s"}
+                """.formatted(day, procedureId, BusinessConstants.DocumentationExternalEntity));
         int documentId = document.path("idSubmittedDocument").asInt();
         assertDay(zone, day, "submitted_documents", "entry_date", "id", documentId, document.path("date"));
 
