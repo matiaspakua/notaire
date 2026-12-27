@@ -125,6 +125,13 @@ class DateFiltersPgIntegrationTest extends BaseIntegrationTest {
                     {"number": %d, "year": 2026, "status": "Utilizado",
                      "typeFolioId": %d, "notaryId": %d, "deedId": %d}
                     """.formatted(number, typeId, substitute, deedId));
+            int budgetId = CalendarDatePgSupport.postCreated(mockMvc, mapper, "/api/v1/budgets", """
+                    {"person": {"personId": %d}, "date": "2026-01-01", "heading": "Index book edge",
+                     "status": "PENDIENTE", "propertyAmount": 100000}
+                    """.formatted(substituted)).path("idBudget").asInt();
+            CalendarDatePgSupport.postCreated(mockMvc, mapper, "/api/v1/procedures", """
+                    {"idProcedureType": 1, "idDeed": %d, "idBudget": %d}
+                    """.formatted(deedId, budgetId));
             assertThat(pdf("/api/v1/reports/index-book", 2026)).contains(String.valueOf(number));
             assertThat(pdf("/api/v1/reports/index-book", 2025)).doesNotContain(String.valueOf(number));
         } finally {
