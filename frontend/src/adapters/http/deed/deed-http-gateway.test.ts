@@ -83,4 +83,33 @@ describe("deedHttpGateway", () => {
     await deedHttpGateway.delete(12);
     expect(apiDeleteMock).toHaveBeenCalledWith("/deeds/12");
   });
+
+  it.each([
+    ["2026-06-16T03:00:00.000Z", "2026-06-16"],
+    ["2026-06-16T00:00:00.000Z", "2026-06-16"],
+    ["2026-06-15T22:00:00.000Z", "2026-06-16"],
+    ["2026-06-16", "2026-06-16"],
+  ])("reads deed date %s as %s and sends that day back", async (wire, day) => {
+    apiGetMock.mockResolvedValue({
+      idDeed: 7,
+      number: 700,
+      status: "Sin Firmar",
+      dateDeedrecording: wire,
+      dateRegistration: wire,
+      version: 0,
+    });
+    await expect(deedHttpGateway.getById(7)).resolves.toMatchObject({
+      dateDeedrecording: day,
+      dateRegistration: day,
+    });
+
+    apiPutMock.mockResolvedValue(undefined);
+    await deedHttpGateway.update(7, { idDeed: 7, number: 700, dateDeedrecording: wire, dateRegistration: "" });
+    expect(apiPutMock).toHaveBeenCalledWith(
+      "/deeds/7",
+      expect.objectContaining({ dateDeedrecording: day }),
+    );
+    const sent = apiPutMock.mock.calls[0][1] as { dateRegistration?: string };
+    expect(sent.dateRegistration === undefined || sent.dateRegistration === null).toBe(true);
+  });
 });

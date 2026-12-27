@@ -93,4 +93,17 @@ describe("budgetHttpGateway", () => {
     ]);
     expect(apiPostMock).toHaveBeenCalledWith("/budgets/8/items-from-catalog", { idItems: [2, 5] });
   });
+
+  it.each([
+    ["2026-06-16T03:00:00.000Z", "2026-06-16"],
+    ["2026-06-16T00:00:00.000Z", "2026-06-16"],
+    ["2026-06-15T22:00:00.000Z", "2026-06-16"],
+    ["2026-06-16", "2026-06-16"],
+  ])("reads budget date %s as %s and sends that day back", async (wire, day) => {
+    vi.mocked(apiGet).mockResolvedValue({ idBudget: 4, date: wire, heading: "H", status: "PENDIENTE" });
+    await expect(budgetHttpGateway.getById(4)).resolves.toMatchObject({ date: day });
+    vi.mocked(apiPut).mockResolvedValue(undefined);
+    await budgetHttpGateway.update(4, { date: wire, heading: "H" });
+    expect(apiPut).toHaveBeenCalledWith("/budgets/4", expect.objectContaining({ date: day }));
+  });
 });

@@ -88,4 +88,19 @@ describe("paymentHttpGateway", () => {
     await paymentHttpGateway.delete(3);
     expect(apiDeleteMock).toHaveBeenCalledWith("/payments/3");
   });
+
+  it.each([
+    ["2026-06-16T03:00:00.000Z", "2026-06-16"],
+    ["2026-06-16T00:00:00.000Z", "2026-06-16"],
+    ["2026-06-15T22:00:00.000Z", "2026-06-16"],
+    ["2026-06-16", "2026-06-16"],
+  ])("reads payment date %s as %s and sends that day back", async (wire, day) => {
+    apiGetMock.mockResolvedValue([{ idPayment: 3, idBudget: 1, amount: 10, date: wire }]);
+    await expect(paymentHttpGateway.list()).resolves.toEqual([
+      expect.objectContaining({ date: day }),
+    ]);
+    apiPutMock.mockResolvedValue(undefined);
+    await paymentHttpGateway.update(3, { amount: 10, date: wire });
+    expect(apiPutMock).toHaveBeenCalledWith("/payments/3", expect.objectContaining({ date: day }));
+  });
 });
