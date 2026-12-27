@@ -3,7 +3,7 @@
 > Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md). This proposal documents
 > **only this change**; permanent documentation remains the single source of truth.
 > The full plan (scenarios, tests, write set, decision, threats) is the change record
-> [`../deed-date-is-the-day-typed.md`](../deed-date-is-the-day-typed.md) (factory intent NOTA-7).
+> [`../../deed-date-is-the-day-typed.md`](../../deed-date-is-the-day-typed.md) (factory intent NOTA-7).
 
 | Field | Value |
 |-------|-------|

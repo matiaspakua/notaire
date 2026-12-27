@@ -2,7 +2,7 @@
 
 Issue: NOTA-7 (GitHub issue #2617). Use case: CU05, Preparar escritura; the same rule holds in every other use
 case with a date without a time.
-OpenSpec Gate 1 change: `docs/openspec/changes/fix-2617-calendar-day-end-to-end/`.
+OpenSpec Gate 1 change: `docs/openspec/changes/archive/2026-12-27-fix-2617-calendar-day-end-to-end/`.
 
 ## Why
 
