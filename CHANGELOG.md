@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+* **infra:** the backup check leaves no copy of the office's data behind, however it ends. The dump is piped into the restore, the test database is removed on every ending, and a leftover from a forced stop is removed when the next check starts (Refs #2632)
 * **gate:** the pull-request gate resolves Tomcat and Jackson from Spring Boot 4.2.1 (Tomcat 11.0.30, Jackson 2.21.9 and 3.1.9) and no longer pins Tomcat 11.0.26, which carries CVE-2026-118028. Closed in, the same gate reads prepared vulnerability data and writes temp files only in `TMPDIR` (Refs #2611)
 
 ### Changed
