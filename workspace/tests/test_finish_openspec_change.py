@@ -92,6 +92,7 @@ class FinishChangeTest(unittest.TestCase):
 
     def test_a_link_to_the_active_folder_fails_after_archive_and_does_not_commit(self):
         root = self._repo()
+        plant_linter(root)
         write(root / "docs/openspec/changes/my-change/proposal.md", "# change\n")
         write(
             root / "docs/200-architecture/202-ADR/ADR-033.md",
@@ -116,15 +117,16 @@ class FinishChangeTest(unittest.TestCase):
 
     def test_a_resolved_archive_link_is_committed_with_closes(self):
         root = self._repo()
-        write(
-            root / "docs/openspec/changes/archive/2026-12-10-my-change/proposal.md",
-            "# change\n",
-        )
+        plant_linter(root)
         write(
             root / "docs/200-architecture/202-ADR/ADR-033.md",
             "[change](../../openspec/changes/archive/2026-12-10-my-change/proposal.md)\n",
         )
         commit_all(root)
+        write(
+            root / "docs/openspec/changes/archive/2026-12-10-my-change/proposal.md",
+            "# change\n",
+        )
         calls = []
 
         def run(cmd, cwd):
