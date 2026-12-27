@@ -11,8 +11,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 AGENTS = ROOT / "AGENTS.md"
 CONTRACT = ROOT / "docs" / "300-development" / "MULTI-TEAM-CONTRACT.md"
+README = ROOT / "README.md"
+PAGE = ROOT / "github-page" / "lib" / "docs-content.ts"
 PATHS = ("infra", "security", "framework/ai-sdlc")
 SHA = re.compile(r"\b[0-9a-f]{40}\b")
+VERSION_DOCS = {
+    "README.md": README,
+    "MULTI-TEAM-CONTRACT.md": CONTRACT,
+    "docs-content.ts": PAGE,
+}
 
 
 def gitlink(path: str) -> str:
@@ -49,6 +56,32 @@ class FleetPinsMatchSubmodulesTest(unittest.TestCase):
                 tag = re.search(r"`((?:infra|security)-v[^`]+)`", agents_tag or "")
                 if tag:
                     self.assertIn(tag.group(1), contract)
+
+    def test_every_document_names_the_infra_version_of_agents(self):
+        texts = {name: path.read_text(encoding="utf-8") for name, path in VERSION_DOCS.items()}
+        problems = documents_with_wrong_infra_version(AGENTS.read_text(encoding="utf-8"), texts)
+        self.assertEqual([], problems)
+
+    def test_a_forgotten_document_is_named(self):
+        agents = AGENTS.read_text(encoding="utf-8")
+        texts = {name: path.read_text(encoding="utf-8") for name, path in VERSION_DOCS.items()}
+        current = None
+        for line in agents.splitlines():
+            if "infra/" in line:
+                found = re.search(r"`(infra-v[^`]+)`", line)
+                if found:
+                    current = found.group(1)
+                    break
+        self.assertIsNotNone(current, "AGENTS.md does not name an infra tag")
+        for name, text in texts.items():
+            with self.subTest(document=name):
+                wrong = dict(texts)
+                wrong[name] = text.replace(current, "infra-v0.0.0")
+                problems = documents_with_wrong_infra_version(agents, wrong)
+                self.assertTrue(
+                    any(name in problem for problem in problems),
+                    f"{name} named another version and was not reported: {problems}",
+                )
 
 
 if __name__ == "__main__":
