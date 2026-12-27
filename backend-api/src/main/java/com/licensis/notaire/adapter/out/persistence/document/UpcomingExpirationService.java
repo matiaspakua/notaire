@@ -7,7 +7,6 @@ import com.licensis.notaire.dto.DtoUpcomingExpiration;
 import com.licensis.notaire.exception.BusinessValidationException;
 import com.licensis.notaire.repository.SubmittedDocumentRepository;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;

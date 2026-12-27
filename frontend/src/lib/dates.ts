@@ -63,8 +63,9 @@ export function calendarDayOrNull(value?: string | null): string | null {
 }
 
 /** Keep a missing field missing; turn any other date into `yyyy-MM-dd` or `null`. */
-export function calendarDayField(value?: string | null): string | null | undefined {
+export function calendarDayField(value?: unknown): string | null | undefined {
   if (value === undefined) return undefined;
+  if (value === null || typeof value !== "string") return null;
   return calendarDayOrNull(value);
 }
 

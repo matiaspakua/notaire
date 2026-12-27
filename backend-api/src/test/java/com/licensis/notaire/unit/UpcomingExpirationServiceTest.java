@@ -16,7 +16,6 @@ import com.licensis.notaire.repository.SubmittedDocumentRepository;
 import com.licensis.notaire.testing.RequirementCoverage;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

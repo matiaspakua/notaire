@@ -112,7 +112,7 @@ class SyntheticChromeEnglishTest(unittest.TestCase):
         self.assertNotIn("compraventa", document)
 
         summary = read(JAVA / "unit/ManagementCaseSummaryServiceTest.java")
-        self.assertIn('new Date(), "body", "Firmada"', summary)
+        self.assertIn('LocalDate.now(), "body", "Firmada"', summary)
         self.assertIn("Compraventa Pérez", summary)
         self.assertNotIn("cuerpo", summary)
 

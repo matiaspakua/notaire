@@ -2,7 +2,6 @@ package com.licensis.notaire.adapter.out.persistence.management;
 
 import com.licensis.notaire.application.calendar.OfficeCalendar;
 import com.licensis.notaire.exception.BusinessValidationException;
-import com.licensis.notaire.adapter.out.persistence.management.ManagementStatus;
 import com.licensis.notaire.business.DeedManagement;
 import com.licensis.notaire.business.History;
 import com.licensis.notaire.business.HistoryOrder;

@@ -42,7 +42,7 @@ import com.licensis.notaire.testing.RequirementCoverage;
 @DisplayName("Simple Controller unit tests")
 class SimpleControllersTest {
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = com.licensis.notaire.testing.CalendarDayObjectMapper.create();
 
     @Nested
     @DisplayName("CopyController")

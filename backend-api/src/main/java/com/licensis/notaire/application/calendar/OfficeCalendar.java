@@ -3,8 +3,6 @@ package com.licensis.notaire.application.calendar;
 import java.time.LocalDate;
 import java.time.ZoneId;
 
-import org.springframework.stereotype.Component;
-
 import com.licensis.notaire.application.port.out.mfa.ClockPort;
 
 /**
@@ -12,7 +10,6 @@ import com.licensis.notaire.application.port.out.mfa.ClockPort;
  * America/Argentina/Buenos_Aires of the instant from {@link ClockPort}, never the
  * server's own zone.
  */
-@Component
 public class OfficeCalendar {
 
     public static final ZoneId ZONE = ZoneId.of("America/Argentina/Buenos_Aires");
