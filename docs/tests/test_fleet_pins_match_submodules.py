@@ -28,13 +28,17 @@ def gitlink(path: str) -> str:
 
 
 def documents_with_wrong_infra_version(agents_text: str, documents: dict[str, str]) -> list[str]:
-    """Return each document that names another infra version than AGENTS.md.
-
-    Green writes the comparison. Until then the check reports that it is missing,
-    so both Red tests fail as assertions and a forgotten document is not named.
-    """
-    del agents_text, documents
-    return ["the version check is not written yet"]
+    """Return each document that names another infra version than AGENTS.md."""
+    current = None
+    for line in agents_text.splitlines():
+        if "infra/" in line:
+            found = re.search(r"`(infra-v[^`]+)`", line)
+            if found:
+                current = found.group(1)
+                break
+    if not current:
+        return ["AGENTS.md"]
+    return [name for name, text in documents.items() if current not in text]
 
 
 class FleetPinsMatchSubmodulesTest(unittest.TestCase):
