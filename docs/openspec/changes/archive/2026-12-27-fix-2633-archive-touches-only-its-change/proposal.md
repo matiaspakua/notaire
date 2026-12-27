@@ -3,7 +3,7 @@
 > Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only this change**; permanent documentation remains the single source of truth.
 > The full plan is the change record
-> [`../archive-touches-only-its-change.md`](../archive-touches-only-its-change.md)
+> [`../../archive-touches-only-its-change.md`](../../archive-touches-only-its-change.md)
 > (factory intent NOTA-21).
 
 | Field | Value |
@@ -78,6 +78,7 @@ archived change and the specifications that change updates.
 - `docs/openspec/specs/openspec-scaffold-markdownlint/spec.md`
 - `docs/openspec/changes/archive-touches-only-its-change.md`
 - `docs/openspec/changes/fix-2633-archive-touches-only-its-change/**`
+- `docs/openspec/changes/archive/*-fix-2633-archive-touches-only-its-change/**`
 - `.claude/rules/ai-agent-workflow.md`
 - `CHANGELOG.md`
 

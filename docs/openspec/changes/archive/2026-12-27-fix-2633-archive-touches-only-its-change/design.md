@@ -5,7 +5,7 @@
 
 ## Context
 
-See the change record [`../archive-touches-only-its-change.md`](../archive-touches-only-its-change.md).
+See the change record [`../../archive-touches-only-its-change.md`](../../archive-touches-only-its-change.md).
 The current command calls the linter without `--no-globs`, stages whole folders,
 reads specifications from `git diff HEAD`, and matches archives by suffix.
 
