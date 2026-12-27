@@ -14,13 +14,4 @@ import java.time.LocalDate;
  * @param paymentMethod new payment method, or {@code null} to leave unchanged
  */
 public record PaymentChanges(BigDecimal amount, LocalDate date, String notes, String paymentMethod) {
-
-    public PaymentChanges {
-        date = date;
-    }
-
-    @Override
-    public LocalDate date() {
-        return date;
-    }
 }

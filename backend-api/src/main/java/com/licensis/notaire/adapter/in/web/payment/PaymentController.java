@@ -225,14 +225,6 @@ public class PaymentController {
             String notes,
             String paymentMethod
     ) {
-        public PaymentRequest {
-            date = date;
-        }
-
-        @Override
-        public LocalDate date() {
-            return date;
-        }
     }
 
     /**
@@ -246,13 +238,5 @@ public class PaymentController {
             String notes,
             String paymentMethod
     ) {
-        public PaymentUpdateRequest {
-            date = date;
-        }
-
-        @Override
-        public LocalDate date() {
-            return date;
-        }
     }
 }

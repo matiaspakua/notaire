@@ -19,13 +19,4 @@ public record EditPaymentCommand(
         LocalDate date,
         String notes,
         String paymentMethod) {
-
-    public EditPaymentCommand {
-        date = date;
-    }
-
-    @Override
-    public LocalDate date() {
-        return date;
-    }
 }

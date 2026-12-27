@@ -9,6 +9,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -18,6 +20,12 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
+import com.tngtech.archunit.core.importer.ImportOption;
+
+import com.licensis.notaire.business.AuditRecord;
 import com.licensis.notaire.business.Budget;
 import com.licensis.notaire.business.Copy;
 import com.licensis.notaire.business.Deed;
@@ -31,9 +39,11 @@ import com.licensis.notaire.business.Substitution;
 import com.licensis.notaire.business.TestimonyMovement;
 
 /**
- * Issue #2617, scenario 11: every mapped DATE column is a LocalDate, and the only
- * business date-time left in the contract is DtoAuditRecord.date. A bad sample of
- * each kind must fail and name the field.
+ * Issue #2617, scenario 11: every mapped DATE column is a LocalDate, every entity
+ * date is a LocalDate except AuditRecord.date, and the only business date-time
+ * left in the contract is DtoAuditRecord.date. A bad sample of each kind must
+ * fail and name the field. Instant fields on login, session and rate-limit
+ * entities stay moments in time.
  */
 @DisplayName("LocalDate-only fields are declared as calendar days (#2617)")
 class CalendarDateDeclarationTest {
@@ -80,6 +90,26 @@ class CalendarDateDeclarationTest {
     void aDateFieldDeclaredAsAMomentIsNamed() throws Exception {
         List<MappedDate> sample = List.of(new MappedDate(BadDateSample.class, "deedDate", "sample.deed_date"));
         assertThat(mappedDateOffenders(sample)).containsExactly("sample.deed_date");
+    }
+
+    @Test
+    @DisplayName("everyEntityDateIsALocalDateExceptTheAuditMoment")
+    void everyEntityDateIsALocalDateExceptTheAuditMoment() {
+        List<Class<?>> entities = productionEntities();
+        assertThat(entities)
+                .as("production entities")
+                .isNotEmpty()
+                .contains(AuditRecord.class);
+        assertThat(entityDateOffenders(entities))
+                .as("entity dates declared as a moment in time")
+                .isEmpty();
+    }
+
+    @Test
+    @DisplayName("anEntityDateOutsideTheMappedListIsNamed")
+    void anEntityDateOutsideTheMappedListIsNamed() {
+        assertThat(entityDateOffenders(List.of(OutsideListDateSample.class)))
+                .containsExactly("OutsideListDateSample.deedDate");
     }
 
     @Test
@@ -156,6 +186,52 @@ class CalendarDateDeclarationTest {
         Set<String> unexpected = new TreeSet<>(found);
         unexpected.removeAll(ALLOWED_DATE_TIME);
         assertThat(unexpected).containsExactly("SampleDeed.deedDate");
+    }
+
+    static List<Class<?>> productionEntities() {
+        JavaClasses classes = new ClassFileImporter()
+                .withImportOption(new ImportOption.DoNotIncludeTests())
+                .importPackages("com.licensis.notaire");
+        List<Class<?>> entities = new ArrayList<>();
+        for (JavaClass type : classes) {
+            if (!type.isAnnotatedWith(jakarta.persistence.Entity.class) || type.isAnonymousClass()) {
+                continue;
+            }
+            try {
+                entities.add(Class.forName(type.getName()));
+            } catch (ClassNotFoundException e) {
+                throw new IllegalStateException(type.getName(), e);
+            }
+        }
+        return entities;
+    }
+
+    /**
+     * Date-like fields that are a moment in time. Instant stays: login locks,
+     * revoked tokens and rate windows are real moments, not calendar days.
+     * Only AuditRecord.date may stay a java.util.Date.
+     */
+    static List<String> entityDateOffenders(List<Class<?>> types) {
+        List<String> offenders = new ArrayList<>();
+        for (Class<?> type : types) {
+            for (Class<?> current = type; current != null && current != Object.class; current = current.getSuperclass()) {
+                for (Field field : current.getDeclaredFields()) {
+                    if (!isMomentDate(field.getType())) {
+                        continue;
+                    }
+                    if (AuditRecord.class.equals(current) && "date".equals(field.getName())) {
+                        continue;
+                    }
+                    offenders.add(type.getSimpleName() + "." + field.getName());
+                }
+            }
+        }
+        offenders.sort(String::compareTo);
+        return offenders;
+    }
+
+    static boolean isMomentDate(Class<?> type) {
+        return Date.class.isAssignableFrom(type) || Calendar.class.isAssignableFrom(type);
     }
 
     static List<String> mappedDateOffenders(List<MappedDate> fields) {
@@ -238,6 +314,12 @@ class CalendarDateDeclarationTest {
     record MappedDate(Class<?> type, String field, String column) {}
 
     static final class BadDateSample {
+        @SuppressWarnings("unused")
+        java.util.Date deedDate;
+    }
+
+    /** Not one of the 23 mapped DATE columns: a new entity date declared as Date. */
+    static final class OutsideListDateSample {
         @SuppressWarnings("unused")
         java.util.Date deedDate;
     }

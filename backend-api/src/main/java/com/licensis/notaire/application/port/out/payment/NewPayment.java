@@ -18,13 +18,4 @@ public record NewPayment(
         LocalDate date,
         String notes,
         String paymentMethod) {
-
-    public NewPayment {
-        date = date;
-    }
-
-    @Override
-    public LocalDate date() {
-        return date;
-    }
 }

@@ -215,7 +215,7 @@ public class ReportDocumentFactory {
                                 new Field("Procedures", joinedOr(procedureTypeNames(procedures), "Without procedures")),
                                 new Field("Notes", orNotRecorded(management.getNotes())))),
                         new Table("Status history",
-                                List.of(Column.left("LocalDate", 1), Column.left("Status", 1.5f),
+                                List.of(Column.left("Date", 1), Column.left("Status", 1.5f),
                                         Column.left("Notes", 4)),
                                 rows, "No recorded movements", List.of())),
                 Identity.of("CU13", "management-" + management.getNumber(), null));
@@ -245,7 +245,7 @@ public class ReportDocumentFactory {
                         new Field("Exit date", day(document.getDateExit())))),
                 new Fields("Expiration", List.of(
                         new Field("Expires", yesNo(document.getExpires())),
-                        new Field("LocalDate of expiration", day(document.getDateDue())),
+                        new Field("Date of expiration", day(document.getDateDue())),
                         new Field("Status", expiryStatus(document.getDateDue(), officeCalendar.today())),
                         new Field("Release date", day(document.getDateReleased())))),
                 new Fields("Payment", List.of(

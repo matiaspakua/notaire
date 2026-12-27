@@ -10,9 +10,6 @@ import java.time.LocalDate;
  * layer boundaries: it carries the owning budget's identifier instead of the entity
  * relation, so no lazy proxy can escape a transaction.
  *
- * <p>{@link LocalDate} is mutable, so it is defensively copied on both construction and
- * access to keep this value object immutable.
- *
  * @param id            payment identifier, {@code null} before it is persisted
  * @param budgetId      identifier of the budget the payment applies to
  * @param amount        amount paid
