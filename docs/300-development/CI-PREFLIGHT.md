@@ -43,7 +43,7 @@ The release workflows are:
 
 | Workflow | Gates |
 |---|---|
-| `ci.yml` | Build & Compile, Unit Tests, Integration Tests, Coverage Gate, Security Scan (Trivy fs, report-only), Docker Build (image build + Trivy image scan, report-only), Code Quality (SpotBugs, report-only) |
+| `ci.yml` | Build & Compile, Unit Tests, Integration Tests, Coverage Gate, Security Scan (pinned scanners and data prepared first, then the case catalog and Trivy fs, blocking on CRITICAL/HIGH), Docker Build (image build + Trivy image scan, blocking on CRITICAL), Code Quality (SpotBugs, report-only) |
 | `codeql.yml` | CodeQL analysis for Java, JavaScript/TypeScript, and GitHub Actions (GitHub-hosted only; uploads SARIF to code scanning; findings do not fail the job) |
 | `pr-validation.yml` | Validate PR, Quick Build, Dependency Analysis (report-only), **Code Lint (Checkstyle + Spotless)**, Branch Naming |
 | `frontend-ci.yml` | TypeScript Check, **ESLint (blocking, #1048)**, Unit Tests (Vitest), Build (Next.js) |

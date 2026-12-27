@@ -67,7 +67,8 @@ lint gate), `frontend-ci.yml`, `playwright-e2e.yml`, `sdlc-process.yml`, and the
 
 #### 5. Security Scan
 
-- Runs Trivy vulnerability scanner on source code; fails the build on fixed CRITICAL/HIGH findings (#712). The image scan in `docker-build` stays report-only
+- Prepares the pinned scanners and the vulnerability data with `bash security/tools/ensure_local_tools.sh` and the same command with `--db`, then runs the security case catalog. SEC-IAC-01 blocks on HIGH and CRITICAL. The run summary lists every check, the scanner versions and the dates of the data
+- Runs Trivy vulnerability scanner on source code; fails the build on fixed CRITICAL/HIGH findings (#712). The image scan in `docker-build` fails on CRITICAL (#566)
 - Uploads JSON results as artifact
 
 #### 6. Build Docker Image
