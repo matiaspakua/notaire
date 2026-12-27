@@ -55,7 +55,7 @@ class RegistrationDraftControllerTest {
                         new RegistrationDraftController(queryRegistrationDrafts, manageRegistrationDrafts))
                 .setControllerAdvice(new RegistrationDraftExceptionHandler(), new GlobalExceptionHandler())
                 .build();
-        mapper = new ObjectMapper();
+        mapper = com.licensis.notaire.testing.CalendarDayObjectMapper.create();
     }
 
     private com.licensis.notaire.domain.registrationdraft.RegistrationDraftView buildDto(

@@ -116,7 +116,7 @@ class TestimonyPersonConstraintErrorsTest {
 
     private static final String PERSON = "{\"firstName\":\"Ana\",\"lastName\":\"Paz\",\"identificationNumber\":\"1\","
             + "\"isClient\":false}";
-    private static final String MOVEMENT = "{\"testimony\":{\"idTestimony\":1},\"dateEntry\":\"2026-01-01T12:00:00.000+00:00\"}";
+    private static final String MOVEMENT = "{\"testimony\":{\"idTestimony\":1},\"dateEntry\":\"2026-01-01\"}";
     private static final String TESTIMONY = "{\"number\":1,\"deed\":{\"idDeed\":1,\"number\":1}}";
     /** PUT /testimonies/{id} requires number, flagged, verified and version (#655). */
     private static final String TESTIMONY_UPDATE = "{\"number\":1,\"flagged\":false,\"verified\":false,\"version\":0,"

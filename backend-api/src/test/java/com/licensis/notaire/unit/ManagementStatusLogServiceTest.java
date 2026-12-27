@@ -103,11 +103,11 @@ class ManagementStatusLogServiceTest {
     @DisplayName("Should return ordered history for a management")
     void shouldReturnOrderedHistory() {
         History h1 = new History(1);
-        h1.setDate(java.time.Instant.ofEpochMilli(1000).atZone(java.time.ZoneOffset.UTC).toLocalDate());
+        h1.setDate(LocalDate.of(2026, 6, 1));
         History h2 = new History(2);
-        h2.setDate(java.time.Instant.ofEpochMilli(3000).atZone(java.time.ZoneOffset.UTC).toLocalDate());
+        h2.setDate(LocalDate.of(2026, 6, 3));
         History h3 = new History(3);
-        h3.setDate(java.time.Instant.ofEpochMilli(2000).atZone(java.time.ZoneOffset.UTC).toLocalDate());
+        h3.setDate(LocalDate.of(2026, 6, 2));
 
         when(historyRepository.findByFkIdManagementIdManagement(1)).thenReturn(List.of(h1, h2, h3));
 
@@ -118,11 +118,11 @@ class ManagementStatusLogServiceTest {
     @Test
     @DisplayName("#1383 Should order same-day entries by idHistory (insertion order)")
     void shouldOrderSameDayEntriesByIdHistory() {
-        LocalDate sameDay = java.time.Instant.ofEpochMilli(86_400_000L).atZone(java.time.ZoneOffset.UTC).toLocalDate();
+        LocalDate sameDay = LocalDate.of(2026, 6, 2);
         History h1 = new History(1, sameDay);
         History h2 = new History(2, sameDay);
         History h3 = new History(3, sameDay);
-        History earlier = new History(9, java.time.Instant.ofEpochMilli(1000).atZone(java.time.ZoneOffset.UTC).toLocalDate());
+        History earlier = new History(9, LocalDate.of(2026, 6, 1));
 
         when(historyRepository.findByFkIdManagementIdManagement(1)).thenReturn(List.of(h3, h1, earlier, h2));
 

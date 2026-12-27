@@ -9,7 +9,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Stream;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.licensis.notaire.domain.registrationdraft.RegistrationDraftView;
 import com.licensis.notaire.dto.DtoRegistrationDraft;
@@ -44,7 +43,7 @@ class RegistrationDraftPortDoesNotSpeakDtoTest {
 
     @Test
     void aRegistrationDraftDtoRoundTripsThroughTheDomainView() {
-        ObjectMapper json = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        ObjectMapper json = com.licensis.notaire.testing.CalendarDayObjectMapper.create();
         LocalDate generated = java.time.Instant.ofEpochMilli(1_700_000_000_000L).atZone(java.time.ZoneOffset.UTC).toLocalDate();
         LocalDate submitted = java.time.Instant.ofEpochMilli(1_700_086_400_000L).atZone(java.time.ZoneOffset.UTC).toLocalDate();
         DtoRegistrationDraft dto = new DtoRegistrationDraft(

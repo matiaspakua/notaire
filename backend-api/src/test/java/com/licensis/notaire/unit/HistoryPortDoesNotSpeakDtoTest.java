@@ -8,7 +8,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Stream;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.licensis.notaire.domain.history.HistorySummaryView;
 import com.licensis.notaire.dto.DtoHistorySummary;
@@ -43,7 +42,7 @@ class HistoryPortDoesNotSpeakDtoTest {
 
     @Test
     void aHistoryDtoRoundTripsThroughTheDomainView() {
-        ObjectMapper json = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        ObjectMapper json = com.licensis.notaire.testing.CalendarDayObjectMapper.create();
         LocalDate date = java.time.Instant.ofEpochMilli(1_700_000_000_000L).atZone(java.time.ZoneOffset.UTC).toLocalDate();
         DtoHistorySummary dto = new DtoHistorySummary(3, date, "seen", 4, 8, "Draft");
         HistorySummaryView view = json.convertValue(dto, HistorySummaryView.class);
