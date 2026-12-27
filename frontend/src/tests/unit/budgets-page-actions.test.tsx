@@ -14,6 +14,7 @@ const apiPost = vi.fn();
 const apiPut = vi.fn();
 const apiDelete = vi.fn();
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() }));
+const localeState = vi.hoisted(() => ({ locale: "es" as "es" | "en" }));
 
 vi.mock("@/lib/api-client", async (orig) => ({
   ...(await orig<typeof import("@/lib/api-client")>()),
@@ -32,7 +33,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("next-intl", () => ({
   useTranslations: (ns: string) => (key: string, values?: Record<string, unknown>) =>
     values ? `${ns}.${key}:${JSON.stringify(values)}` : `${ns}.${key}`,
-  useLocale: () => "es",
+  useLocale: () => localeState.locale,
 }));
 vi.mock("@/components/shared/PersonPicker", () => ({
   PersonPicker: (props: {
@@ -122,6 +123,7 @@ async function renderPage() {
 }
 
 beforeEach(() => {
+  localeState.locale = "es";
   summary = { idBudget: 1, numberBudget: 1, total: 1000, pendingBalance: 400, payments: [] };
   apiGet.mockReset().mockImplementation(route);
   apiGetPage.mockReset().mockResolvedValue({ content: ROWS, number: 0, size: 20, totalElements: 3, totalPages: 1 });
@@ -410,6 +412,41 @@ describe("items dialog", () => {
 
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
     expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it.each(
+    (["APROBADO", "FACTURADO"] as const).flatMap((status) =>
+      (["es", "en"] as const).map((locale) => [status, locale] as const),
+    ),
+  )("an agreed %s budget offers no item change and says why in %s", async (status, locale) => {
+    localeState.locale = locale;
+    apiGetPage.mockResolvedValue({
+      content: [{ ...ROWS[0], status }, ROWS[1], ROWS[2]],
+      number: 0, size: 20, totalElements: 3, totalPages: 1,
+    });
+    await renderPage();
+    fireEvent.click(await screen.findByTestId("btn-items-budget-1"));
+    expect(await screen.findByTestId("agreed-budget-locked")).toHaveTextContent(
+      "presupuestos.items.agreedLocked",
+    );
+    expect(screen.queryByTestId("btn-load-template")).toBeNull();
+    expect(screen.queryByTestId("btn-add-from-catalog")).toBeNull();
+  });
+
+  it.each(
+    (["BORRADOR", "PENDIENTE", "RECHAZADO"] as const).flatMap((status) =>
+      (["es", "en"] as const).map((locale) => [status, locale] as const),
+    ),
+  )("an open %s budget still offers item changes in %s", async (status, locale) => {
+    localeState.locale = locale;
+    apiGetPage.mockResolvedValue({
+      content: [{ ...ROWS[0], status }, ROWS[1], ROWS[2]],
+      number: 0, size: 20, totalElements: 3, totalPages: 1,
+    });
+    await renderPage();
+    fireEvent.click(await screen.findByTestId("btn-items-budget-1"));
+    expect(await screen.findByTestId("btn-load-template")).toBeInTheDocument();
+    expect(screen.getByTestId("btn-add-from-catalog")).toBeInTheDocument();
   });
 
   it("tells the reader when there are no procedure types or catalog items to choose from", async () => {

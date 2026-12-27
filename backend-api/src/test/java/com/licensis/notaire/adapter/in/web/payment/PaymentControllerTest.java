@@ -360,7 +360,31 @@ class PaymentControllerTest {
         mockMvc.perform(post("/api/v1/payments")
                 .contentType("application/json")
                 .content(json))
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.message").isNotEmpty())
+                .andExpect(jsonPath("$.details.rule").value("PAYMENT_ABOVE_BALANCE"));
+    }
+
+    @Test
+    @DisplayName("PUT /api/v1/payments/{id} returns 409 with the standard error body when the edit exceeds the balance")
+    void shouldReturn409BodyWhenEditedAmountExceedsPendingBalance() throws Exception {
+        when(editPaymentUseCase.edit(any(EditPaymentCommand.class)))
+                .thenThrow(new PendingBalanceExceededException("cannot exceed the outstanding balance"));
+
+        mockMvc.perform(put("/api/v1/payments/1")
+                .contentType("application/json")
+                .content("""
+                        {
+                            "amount": 999.0,
+                            "date": "2026-06-16",
+                            "notes": "Overpay edit"
+                        }
+                        """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.message").isNotEmpty())
+                .andExpect(jsonPath("$.details.rule").value("PAYMENT_ABOVE_BALANCE"));
     }
 
     @Test

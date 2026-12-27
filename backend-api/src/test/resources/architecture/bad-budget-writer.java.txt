@@ -1,0 +1,7 @@
+package sample;
+
+class BadBudgetWriter {
+    void write() {
+        itemRepository.save(item);
+    }
+}
