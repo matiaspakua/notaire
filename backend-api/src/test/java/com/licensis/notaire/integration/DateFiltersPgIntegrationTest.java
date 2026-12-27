@@ -114,10 +114,17 @@ class DateFiltersPgIntegrationTest extends BaseIntegrationTest {
             assertThat(body).doesNotContain("\"idSubmittedDocument\":" + dueYesterday);
 
             int number = 261780;
-            CalendarDatePgSupport.postCreated(mockMvc, mapper, "/api/v1/deeds", """
+            int deedId = CalendarDatePgSupport.postCreated(mockMvc, mapper, "/api/v1/deeds", """
                     {"number": %d, "body": "Index book edge", "status": "Firmada",
                      "dateDeedrecording": "2026-01-01"}
-                    """.formatted(number));
+                    """.formatted(number)).path("idDeed").asInt();
+            int typeId = CalendarDatePgSupport.postCreated(mockMvc, mapper, "/api/v1/folio-types", """
+                    {"name": "Protocol %d", "enabled": true, "isAuxiliary": false}
+                    """.formatted(number)).path("idFolioType").asInt();
+            CalendarDatePgSupport.postCreated(mockMvc, mapper, "/api/v1/folios", """
+                    {"number": %d, "year": 2026, "status": "Utilizado",
+                     "typeFolioId": %d, "notaryId": %d, "deedId": %d}
+                    """.formatted(number, typeId, substitute, deedId));
             assertThat(pdf("/api/v1/reports/index-book", 2026)).contains(String.valueOf(number));
             assertThat(pdf("/api/v1/reports/index-book", 2025)).doesNotContain(String.valueOf(number));
         } finally {

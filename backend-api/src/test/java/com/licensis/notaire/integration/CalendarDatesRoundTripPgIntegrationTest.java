@@ -256,7 +256,8 @@ class CalendarDatesRoundTripPgIntegrationTest extends BaseIntegrationTest {
         mockMvc.perform(put("/api/v1/managements/" + managementId + "/external-entity-documents/" + documentId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"dateEntry": "%s", "dateExit": "%s", "datePayment": "%s", "dateReleased": "%s"}
+                                {"dateEntry": "%s", "dateExit": "%s", "datePayment": "%s", "dateReleased": "%s",
+                                 "flagged": false}
                                 """.formatted(day, day, day, day)))
                 .andExpect(status().isOk());
         assertThat(CalendarDatePgSupport.sqlDay(jdbcTemplate, "submitted_documents", "entry_date", "id", documentId))
