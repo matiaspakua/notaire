@@ -8,7 +8,7 @@ export const SATELLITES = [
   {
     name: "infrastructure",
     url: "https://github.com/matiaspakua/infrastructure",
-    pin: "infra-v1.1.1",
+    pin: "infra-v1.1.2",
     how: "git submodule at infra/",
   },
   {
@@ -94,7 +94,7 @@ export const MODULES = [
   {
     name: "infra",
     fleet: "infrastructure",
-    responsibility: "Submodule of matiaspakua/infrastructure @ infra-v1.1.1 — observability, Kustomize, k6",
+    responsibility: "Submodule of matiaspakua/infrastructure @ infra-v1.1.2 — observability, Kustomize, k6",
     verify: "bash infra/verify.sh",
   },
   {
