@@ -16,8 +16,8 @@ main `9348dcd1c` and on this base, `7a9088adb`.
 the `infra` submodule, `infra/deploy/kustomize/base/{backend,frontend,postgres,reverse-proxy}-deployment.yaml`: KSV-0014
 (the container can write to its own file system) four times and KSV-0118 (no security context) eight times. None is
 in Notaire or notaire-security. Today they are counted and passed. The intent asks to correct a real problem, never to
-hide it; that correction belongs to `matiaspakua/infrastructure`, which this line does not have. The question
-and a recommendation are in `decision.md`.
+hide it. They are corrected in `matiaspakua/infrastructure`, in a change of its own, **before Notaire's `security`
+pointer moves**; this change is built without waiting for it (see Decision and Delivery).
 
 ## What changes
 
@@ -41,14 +41,14 @@ Unchanged: the application, its screens, API, database, Flyway migrations, the a
 
 ### Build order
 
-0. **Before the build:** the corrected `infra` version is on this branch (see `decision.md`). Without it the corrected
-   gate fails in Notaire's own pre-push check, and rightly so.
 1. **Gate 1.** Seed `fix-2631-release-security-check` with `workspace/sdlc/seed-openspec-change.sh` (issue 2631, CU78,
    branch `factory/NOTA-19`) and fill it from the two records. Validate it with `openspec validate … --strict` (in
    `docs/`) and `workspace/sdlc/validate-sdlc-plan.sh`. No other change before this passes.
 2. **Red.** The guard and the other new tests below, in the existing file. The guard must name `ci.yml`, job `security`.
-3. **notaire-security.** The whole build of the other record. Then copy its changed files into `notaire/security/`, so
-   that Notaire's checks run the new gate. Git does not record them there.
+3. **notaire-security.** The whole build of the other record. **Do not copy its files into `notaire/security/`:**
+   Notaire's own checks keep running the version its pointer names, which is what this commit contains. That old gate
+   passing on SEC-IAC-01 proves nothing about the 12 problems, and nobody may report it as proof.
+   The new gate meets Notaire's tree in a temporary copy, as the other record says.
 4. **Green.** Workflow, specification, pages, changelog. **Leave the `security` pointer, its documents and
    `test_security_pin.py` alone:** the final SHA does not exist yet.
 5. **Counts.** Before each stage that changes files ends, run `python3 workspace/sdlc/generate-repo-facts.py` and
@@ -58,12 +58,17 @@ Unchanged: the application, its screens, API, database, Flyway migrations, the a
 
 ### Delivery, by a person
 
-1. Merge the notaire-security pull request first, with a **merge commit**, and create its tag (`security-v1.0.6` is assumed).
-2. On Notaire's branch, up to date with main, one commit moves everything together: the pointer
+1. **The infrastructure correction.** A change of its own in `matiaspakua/infrastructure` corrects the 12 problems, is
+   tried on a cluster, merged and tagged, and reaches Notaire's main with its pointer and documented pins
+   (`AGENTS.md:92`, `README.md:208` and `:210`, `MULTI-TEAM-CONTRACT.md:8`, `docs-content.ts:11` and `:97`). What was found
+   and a starting point are below. **Until then steps 3 to 5 wait**, and the release check stays red, the safe side.
+2. Merge the notaire-security pull request, with a **merge commit**, and create its tag (`security-v1.0.6` is assumed).
+   It comes before Notaire's, and need not wait for step 1: Notaire uses the version its pointer names.
+3. On Notaire's branch, up to date with main, one commit moves everything together: the pointer
    (`git update-index --cacheinfo "160000,<sha>,security"`); SHA and tag in `AGENTS.md:93`; the tag in `README.md:212`,
    `docs/300-development/MULTI-TEAM-CONTRACT.md:9` and `github-page/lib/docs-content.ts:17` and `:109`; `PIN`, `TAG` and the
    refused old tag in `workspace/tests/test_security_pin.py`. Push it.
-3. **The Owner's proof**, only after step 2, because the job uses the version the pointer names:
+4. **The Owner's proof**, only after step 3, because the job uses the version the pointer names:
 
    ```bash
    gh workflow run ci.yml --repo matiaspakua/notaire --ref factory/NOTA-19
@@ -76,7 +81,31 @@ Unchanged: the application, its screens, API, database, Flyway migrations, the a
      with a component count above zero (819 on this base, on a developer's machine);
    - Trivy 0.75.0, Semgrep 1.180.0 and the date of the data in the same summary;
    - no new image version in the repository's packages.
-4. Merge Notaire's pull request only after that run passed.
+5. Merge Notaire's pull request only after that run passed.
+
+### The 12 problems, for the infrastructure change
+
+Each of the four files has KSV-0014 once and KSV-0118 twice (pod and container). In a scratch copy these lines brought
+Trivy to 0 HIGH and 0 CRITICAL. **They were never started on a cluster.**
+
+```yaml
+# each pod: spec.template.spec
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000   # backend 1000, frontend 1001, postgres 999, reverse-proxy 101
+  runAsGroup: 1000  # the same number
+  fsGroup: 1000     # the same number
+  seccompProfile: {type: RuntimeDefault}
+# each container
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities: {drop: [ALL]}
+```
+
+To settle there: 999 and 101 are assumed for the official images; every container needs a writable `emptyDir` for `/tmp`,
+postgres one for `/var/run/postgresql`, the frontend perhaps one for its cache; and nginx listens on port 80 without
+being root, which depends on the cluster.
 
 ### Engineering rules
 
@@ -138,13 +167,19 @@ notaire-security repository, whose record describes each test.
 Chosen: the release job uses the preparation command the process jobs already use, and a guard reads every workflow.
 Not chosen: installing the scanners inside `run_gates.py --profile ci`, because the gate should judge prepared data and
 download nothing; a guard for `ci.yml` alone, because the next job would repeat the mistake; a check at run time only,
-because it is noticed on the day of the release. No ADR: it applies the existing preparation to one more job.
+because it is noticed on the day of the release.
+
+The 12 problems are corrected in a change of their own in the infrastructure repository. Not chosen: adding that
+repository to this intent, because its scope and delivery name only notaire and notaire-security, and those files start
+staging and production, so they need a cluster trial this line cannot do; holding the build until then, because the
+build does not need it; an exception, a lower level or a narrower scan, because the intent forbids them. No ADR: it applies the existing preparation to one more job.
 
 ## Threats
 
 - A new job runs the gate unprepared, or a preparation that may fail is taken for one. The guard refuses both and names the job.
 - The preparation brings a changed scanner into the release job. The checksums of the other record stop it before it runs. The job gets no new permission or secret.
 - Someone moves the pointer without the documents. `test_security_pin.py` and `test_fleet_pins_match_submodules.py` fail.
+- The pointer moves before the infrastructure is corrected, or somebody loosens the check to get past it. The new gate then fails on the 12 problems, and `test_no_check_is_removed_or_less_blocking` refuses the second.
 - A person reads "report-only" and ignores a red job. The pages now say what blocks.
 
 ## Write set
@@ -171,5 +206,6 @@ because it is noticed on the day of the release. No ADR: it applies the existing
 ## Open questions
 
 - [not blocking] `aquasecurity/trivy-action`, the job's dependency scan, brings its own Trivy, with neither our version nor our checksum. Pinning outside actions and SEC-SCA-01 in a release are out of scope; default: it stays as it is.
-- [not blocking] Scenario 1 is complete only after a person's pointer commit and the Owner's run. Until then the line proves the order of the steps and the gate's behaviour, not the run on GitHub.
+- [not blocking] Who opens the infrastructure change, and when? This line cannot open it. The build does not need it; steps 3 to 5 of the delivery do.
+- [not blocking] Scenario 1 is complete only after the infrastructure correction, a person's pointer commit and the Owner's run. Until then the line proves the order of the steps and the gate's behaviour, not the run on GitHub.
 - [not blocking] The assessment of 2026-12-06 records SEC-IAC-01 with HIGH=0. The cause of the difference with today's 12 was not established; default: that dated record stays as written.
