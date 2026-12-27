@@ -239,7 +239,7 @@ def finish(root: Path, change: str, issue: int, test: str | None = None, run=def
             if pending_under(root, [rel]):
                 print(f"pending edits in specification {rel}", file=sys.stderr)
                 return 1
-        if shutil.which("openspec") is None:
+        if run is default_run and shutil.which("openspec") is None:
             print("openspec is not installed", file=sys.stderr)
             return 1
         docs = root / "docs"

@@ -352,6 +352,50 @@ class FinishChangeTest(unittest.TestCase):
         self.assertIn("kept-cap", err.getvalue())
         self.assertEqual("chore: root", git(root, "log", "-1", "--pretty=%s").strip())
 
+    def test_injected_runner_archives_when_openspec_is_absent_from_path(self):
+        root = self._repo()
+        plant_linter(root)
+        write(root / "docs/openspec/changes/my-change/proposal.md", "# change\n")
+        commit_all(root)
+        calls = []
+        err = io.StringIO()
+
+        def run(cmd, cwd):
+            calls.append(list(cmd))
+            if cmd[:2] == ["openspec", "archive"]:
+                archive_in_place(root, "my-change")
+            return 0
+
+        previous = os.environ.get("PATH", "")
+        os.environ["PATH"] = "/usr/bin:/bin:/usr/sbin:/sbin"
+        try:
+            with redirect_stderr(err):
+                code = self.mod.finish(root, "my-change", issue=2633, run=run)
+        finally:
+            os.environ["PATH"] = previous
+        self.assertEqual(0, code, err.getvalue())
+        self.assertTrue(any(cmd[:2] == ["openspec", "validate"] for cmd in calls))
+        self.assertTrue(any(cmd[:2] == ["openspec", "archive"] for cmd in calls))
+        self.assertNotIn("openspec is not installed", err.getvalue())
+
+    def test_missing_openspec_stops_a_real_run_before_the_archive(self):
+        root = self._repo()
+        plant_linter(root)
+        write(root / "docs/openspec/changes/my-change/proposal.md", "# change\n")
+        commit_all(root)
+        err = io.StringIO()
+        previous = os.environ.get("PATH", "")
+        os.environ["PATH"] = "/usr/bin:/bin:/usr/sbin:/sbin"
+        try:
+            with redirect_stderr(err):
+                code = self.mod.finish(root, "my-change", issue=2633)
+        finally:
+            os.environ["PATH"] = previous
+        self.assertNotEqual(0, code)
+        self.assertIn("openspec is not installed", err.getvalue())
+        self.assertTrue((root / "docs/openspec/changes/my-change").is_dir())
+        self.assertEqual("chore: root", git(root, "log", "-1", "--pretty=%s").strip())
+
 
 if __name__ == "__main__":
     unittest.main()
