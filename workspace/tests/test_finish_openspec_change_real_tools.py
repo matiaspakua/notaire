@@ -669,6 +669,35 @@ class RealToolsTest(unittest.TestCase):
         self.assertEqual([], self.archive_dirs("sample-change"))
         self.assert_invariants(before, after, (), success=False)
 
+    def test_archived_links_open_from_the_archive(self):
+        write(self.root / "CONSTITUTION.md", "# Constitution\n")
+        write(self.root / "docs" / "openspec" / "specs" / "docs-quality" / "spec.md", "# Spec\n")
+        folder = self.plant_change()
+        write(
+            folder / "proposal.md",
+            PROPOSAL
+            + "\n> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md).\n"
+            + "See [spec](../../specs/docs-quality/spec.md) and [design](design.md).\n",
+        )
+        self.commit_root()
+        before = snapshot(self.root)
+        result = self.run_finish()
+        after = snapshot(self.root)
+        self.assertEqual(0, result.returncode, self.output(result))
+        archives = self.archive_dirs("sample-change")
+        self.assertEqual(1, len(archives))
+        proposal = archives[0] / "proposal.md"
+        text = proposal.read_text(encoding="utf-8")
+        for target in (
+            match.group(1)
+            for match in __import__("re").finditer(r"\[[^\]]*\]\(([^)]+)\)", text)
+        ):
+            if "://" in target or target.startswith("#"):
+                continue
+            opened = (proposal.parent / target).resolve()
+            self.assertTrue(opened.exists(), f"{proposal}: {target}")
+        self.assert_invariants(before, after, self.prefixes_for("sample-change"), success=True)
+
 
 if __name__ == "__main__":
     unittest.main()
