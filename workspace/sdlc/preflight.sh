@@ -33,7 +33,6 @@ case " ${MAVEN_ARGS:-} " in
   *" -o "*|*" --offline "*) ;;
   *) export MAVEN_ARGS="${MAVEN_ARGS:+$MAVEN_ARGS }-o" ;;
 esac
-need_empty=0
 full=0
 for arg in "$@"; do
   case "$arg" in
@@ -41,29 +40,7 @@ for arg in "$@"; do
   esac
 done
 if [ "$full" -eq 1 ]; then
-  affected="$(python3 "$REPO_ROOT/workspace/sdlc/preflight_affected.py" --base origin/main 2>/dev/null || true)"
-  if [ -z "$affected" ]; then
-    affected=all
-  fi
-  case " $affected " in
-    *" stack "*|*" all "*|stack|all)
-      # shellcheck disable=SC1091
-      . "$REPO_ROOT/workspace/stack/installation.sh"
-      folder_project="$(installation_project_name "$REPO_ROOT")"
-      if docker info >/dev/null 2>&1; then
-        if ! docker volume inspect "${folder_project}_postgres_data" >/dev/null 2>&1; then
-          installation_create_volume "$folder_project"
-        fi
-      fi
-      if ! curl -sf http://localhost:8080/actuator/health >/dev/null 2>&1 \
-         || ! curl -sf -o /dev/null http://localhost:3000 >/dev/null 2>&1; then
-        need_empty=1
-      fi
-      ;;
-  esac
-fi
-if [ "$need_empty" -eq 1 ]; then
-  bash "$REPO_ROOT/workspace/sdlc/empty_stack.sh" --no-admin || exit 1
+  bash "$REPO_ROOT/workspace/sdlc/empty_stack.sh" --if-needed --no-admin || exit 1
 fi
 rm -f "${TMPDIR:-/tmp}/notaire-github-not-checked"
 github_unavailable=0
