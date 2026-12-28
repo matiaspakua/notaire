@@ -119,7 +119,7 @@ public class ItemController {
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Created"),
             @ApiResponse(responseCode = "400", description = "Invalid request"),
-            @ApiResponse(responseCode = "409", description = "Conflict")
+            @ApiResponse(responseCode = "409", description = "Agreed budget or total below paid (ErrorResponse, details.rule)")
     })
     @PostMapping
     @Operation(summary = "Create item")
@@ -136,7 +136,8 @@ public class ItemController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "OK"),
             @ApiResponse(responseCode = "400", description = "Invalid request"),
-            @ApiResponse(responseCode = "404", description = "Not found")
+            @ApiResponse(responseCode = "404", description = "Not found"),
+            @ApiResponse(responseCode = "409", description = "Agreed budget or total below paid (ErrorResponse, details.rule)")
     })
     @PutMapping("/{id}")
     @Operation(summary = "Update item")
@@ -152,7 +153,8 @@ public class ItemController {
 
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Deleted"),
-            @ApiResponse(responseCode = "404", description = "Not found")
+            @ApiResponse(responseCode = "404", description = "Not found"),
+            @ApiResponse(responseCode = "409", description = "Agreed budget or total below paid (ErrorResponse, details.rule)")
     })
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete item")

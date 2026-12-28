@@ -48,6 +48,12 @@ public class PersonService {
         return personRepository.findById(id);
     }
 
+    @Transactional(readOnly = true)
+    public List<Integer> budgetIdsOf(Integer personId) {
+        List<Integer> ids = personRepository.findBudgetIdsByPersonId(personId);
+        return ids == null ? List.of() : ids;
+    }
+
     public Person save(Person entity) {
         rejectDuplicateDocument(entity);
         logger.info("Saving person: {} {}", entity.getFirstName(), entity.getLastName());

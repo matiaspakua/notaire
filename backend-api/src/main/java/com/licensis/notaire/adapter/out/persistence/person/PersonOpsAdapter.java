@@ -4,14 +4,17 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.licensis.notaire.adapter.out.persistence.budget.BudgetMoneyGuard;
 import com.licensis.notaire.application.port.out.person.PersonOpsPort;
 import com.licensis.notaire.adapter.out.persistence.identification.IdentificationType;
 import com.licensis.notaire.business.Person;
+import com.licensis.notaire.exception.BudgetRuleViolationException;
 import com.licensis.notaire.exception.BusinessValidationException;
 import com.licensis.notaire.exception.DuplicatePersonException;
 import com.licensis.notaire.adapter.out.persistence.identification.IdentificationTypeRepository;
@@ -27,10 +30,18 @@ public class PersonOpsAdapter implements PersonOpsPort {
 
     private final PersonService personService;
     private final IdentificationTypeRepository identificationTypeRepository;
+    private final BudgetMoneyGuard budgetMoneyGuard;
 
     public PersonOpsAdapter(PersonService personService, IdentificationTypeRepository identificationTypeRepository) {
+        this(personService, identificationTypeRepository, null);
+    }
+
+    @Autowired
+    public PersonOpsAdapter(PersonService personService, IdentificationTypeRepository identificationTypeRepository,
+            BudgetMoneyGuard budgetMoneyGuard) {
         this.personService = personService;
         this.identificationTypeRepository = identificationTypeRepository;
+        this.budgetMoneyGuard = budgetMoneyGuard;
     }
 
     @Override
@@ -98,8 +109,15 @@ public class PersonOpsAdapter implements PersonOpsPort {
             return new DeleteResult.NotFound();
         }
         try {
-            personService.deleteById(id);
+            List<Integer> budgetIds = personService.budgetIdsOf(id);
+            if (budgetMoneyGuard != null) {
+                budgetMoneyGuard.deletePerson(budgetIds, () -> personService.deleteById(id));
+            } else {
+                personService.deleteById(id);
+            }
             return new DeleteResult.Deleted();
+        } catch (BudgetRuleViolationException e) {
+            throw e;
         } catch (Exception e) {
             return new DeleteResult.Conflict("Cannot delete: person is referenced by other records.");
         }

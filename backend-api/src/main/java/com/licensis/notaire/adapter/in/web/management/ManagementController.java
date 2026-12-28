@@ -216,6 +216,10 @@ public class ManagementController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "OK"),
+        @ApiResponse(responseCode = "409", description = "Agreed budget or total below paid (ErrorResponse, details.rule)")
+    })
     @PutMapping("/{id}/complete-case")
     @Operation(summary = "CU02/CU53 - Update a management with its required dependencies",
             description = "CU22/CU59 - If the requested notary has an active substitution for the management "
@@ -455,7 +459,8 @@ public class ManagementController {
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Movement registered"),
         @ApiResponse(responseCode = "400", description = "Invalid document for the management"),
-        @ApiResponse(responseCode = "404", description = "Management or document not found")
+        @ApiResponse(responseCode = "404", description = "Management or document not found"),
+        @ApiResponse(responseCode = "409", description = "Total below paid (ErrorResponse, details.rule)")
     })
     @PutMapping("/{id}/external-entity-documents/{idSubmittedDocument}")
     @Operation(summary = "CU10 - Register movement of an external-entity document")

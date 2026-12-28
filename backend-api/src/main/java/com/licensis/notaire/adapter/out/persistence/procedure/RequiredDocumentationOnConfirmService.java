@@ -1,5 +1,6 @@
 package com.licensis.notaire.adapter.out.persistence.procedure;
 
+import com.licensis.notaire.adapter.out.persistence.budget.BudgetMoneyGuard;
 import com.licensis.notaire.adapter.out.persistence.document.DocumentType;
 import com.licensis.notaire.business.Procedure;
 import com.licensis.notaire.business.ProcedureTemplate;
@@ -22,11 +23,13 @@ public class RequiredDocumentationOnConfirmService {
 
     private final ProcedureTemplateRepository procedureTemplateRepository;
     private final SubmittedDocumentRepository submittedDocumentRepository;
+    private final BudgetMoneyGuard budgetMoneyGuard;
 
     public RequiredDocumentationOnConfirmService(ProcedureTemplateRepository procedureTemplateRepository,
-            SubmittedDocumentRepository submittedDocumentRepository) {
+            SubmittedDocumentRepository submittedDocumentRepository, BudgetMoneyGuard budgetMoneyGuard) {
         this.procedureTemplateRepository = procedureTemplateRepository;
         this.submittedDocumentRepository = submittedDocumentRepository;
+        this.budgetMoneyGuard = budgetMoneyGuard;
     }
 
     /**
@@ -47,15 +50,23 @@ public class RequiredDocumentationOnConfirmService {
                 .findByFkIdProcedureIdProcedure(procedure.getIdProcedure())) {
             existingTypeIds.add(existing.getFkIdDocumentTypeNullable());
         }
-        int created = 0;
-        for (ProcedureTemplate template : templates) {
-            DocumentType documentType = template.getDocumentType();
-            if (existingTypeIds.add(documentType.getIdDocumentType())) {
-                submittedDocumentRepository.save(pendingDocument(procedure, documentType));
-                created++;
+        Integer budgetId = procedure.budgetId();
+        java.util.concurrent.atomic.AtomicInteger created = new java.util.concurrent.atomic.AtomicInteger();
+        Runnable seed = () -> {
+            for (ProcedureTemplate template : templates) {
+                DocumentType documentType = template.getDocumentType();
+                if (existingTypeIds.add(documentType.getIdDocumentType())) {
+                    submittedDocumentRepository.save(pendingDocument(procedure, documentType));
+                    created.incrementAndGet();
+                }
             }
+        };
+        if (budgetId == null) {
+            seed.run();
+        } else {
+            budgetMoneyGuard.write(java.util.List.of(budgetId), seed);
         }
-        return created;
+        return created.get();
     }
 
     private static SubmittedDocument pendingDocument(Procedure procedure, DocumentType documentType) {

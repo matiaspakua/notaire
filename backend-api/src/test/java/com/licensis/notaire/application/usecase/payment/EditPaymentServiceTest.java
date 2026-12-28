@@ -20,13 +20,20 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class EditPaymentServiceTest {
 
     private InMemoryPaymentRepository payments;
+    private InMemoryBudgetLookup budgets;
     private EditPaymentService editPayment;
     private PaymentDetails existing;
 
     @BeforeEach
     void setUp() {
         payments = new InMemoryPaymentRepository();
-        editPayment = new EditPaymentService(payments);
+        budgets = new InMemoryBudgetLookup();
+        budgets.given(10, new com.licensis.notaire.domain.payment.BudgetCharges(
+                java.util.List.of(com.licensis.notaire.domain.payment.ChargeLine.charge(
+                        new java.math.BigDecimal("1000"), null)),
+                null,
+                java.math.BigDecimal.ZERO));
+        editPayment = new EditPaymentService(payments, budgets);
         existing = payments.given(new PaymentDetails(1, 10, new java.math.BigDecimal("500"), LocalDate.now(), "EFECTIVO", "Original"));
     }
 
@@ -82,6 +89,29 @@ class EditPaymentServiceTest {
         assertThatThrownBy(() -> editPayment.edit(new EditPaymentCommand(999, new java.math.BigDecimal("100"), null, null, null)))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Payment not found with ID: 999");
+    }
+
+    @Test
+    @DisplayName("editingThe30OfABudgetPaid40And30To60LeavesTheOldAmountOutOfTheSum")
+    void editingThe30OfABudgetPaid40And30To60LeavesTheOldAmountOutOfTheSum() {
+        payments.given(new PaymentDetails(2, 10, new java.math.BigDecimal("40"), LocalDate.now(), "EFECTIVO", "First"));
+        PaymentDetails thirty = payments.given(
+                new PaymentDetails(3, 10, new java.math.BigDecimal("30"), LocalDate.now(), "EFECTIVO", "Second"));
+
+        PaymentDetails updated = editPayment.edit(
+                new EditPaymentCommand(thirty.id(), new java.math.BigDecimal("60"), null, null, null));
+
+        assertThat(updated.amount()).isEqualByComparingTo(new java.math.BigDecimal("60"));
+    }
+
+    @Test
+    @DisplayName("editingAPaymentAboveTheBalanceIsRefused")
+    void editingAPaymentAboveTheBalanceIsRefused() {
+        assertThatThrownBy(() -> editPayment.edit(
+                new EditPaymentCommand(existing.id(), new java.math.BigDecimal("1001"), null, null, null)))
+                .hasMessageContaining("cannot exceed the outstanding balance");
+        assertThat(payments.findById(existing.id()).orElseThrow().amount())
+                .isEqualByComparingTo(new java.math.BigDecimal("500"));
     }
 
     @Test

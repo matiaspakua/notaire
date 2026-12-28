@@ -116,7 +116,7 @@ The database is the result of Flyway V1–V49. Changes that matter for this mode
 | `properties` | `id` | — | No compensation | Real property |
 | `items` | `id` | `fk_id_budget` | `I: Restrict`, `M: Restrict`, `B: Cascade` | Belongs to a budget |
 | `testimony_movements` | `id` | `fk_id_testimony` | `I: Restrict`, `M: Restrict`, `B: Cascade` | Matches V5 |
-| `payments` | `id` | `fk_id_budget` | `I: Restrict`, `M: Restrict`, `B: Cascade` | Payment receipts |
+| `payments` | `id` | `fk_id_budget` | `I: Restrict`, `M: Restrict`, `B: Cascade` | Payment receipts. The API refuses to delete a budget that still has a payment (ADR-039, #2616); the cascade remains for a delete that goes through the repository. |
 | `people` | `id` | `fk_id_identification_type` | `I: Null` when it applies, `M: Restrict`, `B: Restrict` | Central entity |
 | `budget_templates` | `fk_id_procedure_type + fk_id_concept` | `fk_id_procedure_type`, `fk_id_concept` | `I: Restrict`, `M: Restrict`, `B: Cascade` on `concepts` | Fee template |
 | `procedure_templates` | `fk_id_procedure_type + fk_id_document_type` | `fk_id_procedure_type`, `fk_id_document_type` | `I: Restrict`, `M: Restrict`, `B: Cascade` on the document | Document requirements |

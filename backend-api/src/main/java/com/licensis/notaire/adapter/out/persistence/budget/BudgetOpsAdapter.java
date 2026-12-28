@@ -25,10 +25,13 @@ public class BudgetOpsAdapter implements BudgetOpsPort {
 
     private final BudgetService budgetService;
     private final PersonRepository personRepository;
+    private final BudgetMoneyGuard budgetMoneyGuard;
 
-    public BudgetOpsAdapter(BudgetService budgetService, PersonRepository personRepository) {
+    public BudgetOpsAdapter(BudgetService budgetService, PersonRepository personRepository,
+            BudgetMoneyGuard budgetMoneyGuard) {
         this.budgetService = budgetService;
         this.personRepository = personRepository;
+        this.budgetMoneyGuard = budgetMoneyGuard;
     }
 
     @Override
@@ -67,10 +70,10 @@ public class BudgetOpsAdapter implements BudgetOpsPort {
     @Override
     public SaveResult update(Integer id, BudgetCommand command) {
         try {
-            return budgetService.findById(id).<SaveResult>map(existing -> {
+            return budgetService.findById(id).<SaveResult>map(existing -> budgetMoneyGuard.write(List.of(id), () -> {
                 applyCommand(existing, command);
                 return new SaveResult.Updated(toView(budgetService.update(id, existing)));
-            }).orElseGet(SaveResult.NotFound::new);
+            })).orElseGet(SaveResult.NotFound::new);
         } catch (ResourceNotFoundException e) {
             return new SaveResult.NotFound();
         }
@@ -79,7 +82,7 @@ public class BudgetOpsAdapter implements BudgetOpsPort {
     @Override
     public DeleteResult delete(Integer id) {
         try {
-            budgetService.deleteById(id);
+            budgetMoneyGuard.deleteBudget(id, () -> budgetService.deleteById(id));
             return new DeleteResult.Deleted();
         } catch (ResourceNotFoundException e) {
             return new DeleteResult.NotFound();
@@ -134,7 +137,9 @@ public class BudgetOpsAdapter implements BudgetOpsPort {
             budget.setDate(command.date());
         }
         budget.setHeading(command.heading());
-        budget.setStatus(canonicalStatus(command.status()));
+        if (command.status() != null) {
+            budget.setStatus(canonicalStatus(command.status()));
+        }
         budget.setPropertyAmount(command.propertyAmount());
         budget.setNotes(command.notes());
         Integer personId = command.personId();

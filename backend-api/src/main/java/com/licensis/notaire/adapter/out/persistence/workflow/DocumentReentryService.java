@@ -1,5 +1,6 @@
 package com.licensis.notaire.adapter.out.persistence.workflow;
 
+import com.licensis.notaire.adapter.out.persistence.budget.BudgetMoneyGuard;
 import com.licensis.notaire.application.port.in.workflow.DocumentReentryUseCase;
 import com.licensis.notaire.dto.DtoRequiredDocument;
 import com.licensis.notaire.dto.DtoDocumentReentered;
@@ -35,14 +36,16 @@ public class DocumentReentryService implements DocumentReentryUseCase {
     private final ProcedureRepository procedureRepository;
     private final ProcedureTemplateRepository procedureTemplateRepository;
     private final SubmittedDocumentRepository submittedDocumentRepository;
+    private final BudgetMoneyGuard budgetMoneyGuard;
 
     public DocumentReentryService(DeedManagementRepository managementRepository,
             ProcedureRepository procedureRepository, ProcedureTemplateRepository procedureTemplateRepository,
-            SubmittedDocumentRepository submittedDocumentRepository) {
+            SubmittedDocumentRepository submittedDocumentRepository, BudgetMoneyGuard budgetMoneyGuard) {
         this.managementRepository = managementRepository;
         this.procedureRepository = procedureRepository;
         this.procedureTemplateRepository = procedureTemplateRepository;
         this.submittedDocumentRepository = submittedDocumentRepository;
+        this.budgetMoneyGuard = budgetMoneyGuard;
     }
 
     @Override
@@ -68,7 +71,10 @@ public class DocumentReentryService implements DocumentReentryUseCase {
         DocumentType documentType = validateRequiredDocumentation(procedure, request.idDocumentType());
 
         SubmittedDocument document = createSubmittedDocument(procedure, documentType);
-        SubmittedDocument saved = submittedDocumentRepository.save(document);
+        Integer budgetId = procedure.budgetId();
+        SubmittedDocument saved = budgetId == null
+                ? submittedDocumentRepository.save(document)
+                : budgetMoneyGuard.write(List.of(budgetId), () -> submittedDocumentRepository.save(document));
 
         return toDto(saved);
     }

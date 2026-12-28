@@ -1,5 +1,6 @@
 package com.licensis.notaire.adapter.out.persistence.item;
 
+import com.licensis.notaire.adapter.out.persistence.budget.BudgetMoneyGuard;
 import com.licensis.notaire.domain.item.TypeItem;
 import com.licensis.notaire.exception.BusinessValidationException;
 import com.licensis.notaire.exception.ResourceNotFoundException;
@@ -26,10 +27,12 @@ public class ItemService {
 
     private final ItemRepository itemRepository;
     private final BudgetOpsPort budgetOps;
+    private final BudgetMoneyGuard budgetMoneyGuard;
 
-    public ItemService(ItemRepository itemRepository, BudgetOpsPort budgetOps) {
+    public ItemService(ItemRepository itemRepository, BudgetOpsPort budgetOps, BudgetMoneyGuard budgetMoneyGuard) {
         this.itemRepository = itemRepository;
         this.budgetOps = budgetOps;
+        this.budgetMoneyGuard = budgetMoneyGuard;
     }
 
     @Transactional(readOnly = true)
@@ -63,27 +66,56 @@ public class ItemService {
 
     @Transactional
     public Item create(Item item) {
-        validateReason(item);
-        return itemRepository.save(item);
+        return guarded(budgetIdOf(item), () -> {
+            validateReason(item);
+            return itemRepository.save(item);
+        });
     }
 
     @Transactional
     public Item update(Integer id, Item item) {
-        if (!itemRepository.findById(id).isPresent()) {
-            throw new ResourceNotFoundException("Item not found with ID: " + id);
-        }
-        validateReason(item);
-        item.setIdItem(id);
-        return itemRepository.save(item);
+        Item existing = itemRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Item not found with ID: " + id));
+        return guarded(budgetIdOf(existing), budgetIdOf(item), () -> {
+            validateReason(item);
+            item.setIdItem(id);
+            return itemRepository.save(item);
+        });
     }
 
     @Transactional
     public void delete(Integer id) {
-        if (itemRepository.findById(id).isEmpty()) {
-            throw new ResourceNotFoundException("Item not found with ID: " + id);
+        Item existing = itemRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Item not found with ID: " + id));
+        guarded(budgetIdOf(existing), () -> {
+            existing.detachFromBudget();
+            itemRepository.delete(existing);
+            itemRepository.flush();
+            log.info("Item deleted successfully: ID={}", id);
+            return null;
+        });
+    }
+
+    private Integer budgetIdOf(Item item) {
+        return item.budgetId();
+    }
+
+    private <T> T guarded(Integer budgetId, java.util.function.Supplier<T> action) {
+        return guarded(budgetId, null, action);
+    }
+
+    private <T> T guarded(Integer first, Integer second, java.util.function.Supplier<T> action) {
+        java.util.List<Integer> ids = new java.util.ArrayList<>();
+        if (first != null) {
+            ids.add(first);
         }
-        itemRepository.deleteById(id);
-        log.info("Item deleted successfully: ID={}", id);
+        if (second != null) {
+            ids.add(second);
+        }
+        if (ids.isEmpty()) {
+            return action.get();
+        }
+        return budgetMoneyGuard.write(ids, action);
     }
 
     /**

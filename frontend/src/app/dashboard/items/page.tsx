@@ -100,7 +100,14 @@ export default function ItemsPage() {
       }
       setModalOpen(false);
     } catch (err) {
-      presentMutationError(err, { fallback: t("errorSave") });
+      presentMutationError(err, {
+        fallback: t("errorSave"),
+        translateRule: (rule) => {
+          if (rule === "AGREED_BUDGET_FIXED") return t("agreedLocked");
+          if (rule === "TOTAL_BELOW_PAID") return t("totalBelowPaid");
+          return undefined;
+        },
+      });
     }
   }
 
@@ -110,7 +117,11 @@ export default function ItemsPage() {
       await deleteMutation.mutateAsync(deleteId);
       toast.success(t("deleted"));
     } catch (err) {
-      showDeleteError(err, t("errorDelete"));
+      showDeleteError(err, t("errorDelete"), (rule) => {
+        if (rule === "AGREED_BUDGET_FIXED") return t("agreedLocked");
+        if (rule === "TOTAL_BELOW_PAID") return t("totalBelowPaid");
+        return undefined;
+      });
     } finally {
       setDeleteId(null);
     }

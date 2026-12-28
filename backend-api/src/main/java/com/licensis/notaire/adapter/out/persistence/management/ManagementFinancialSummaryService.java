@@ -1,7 +1,8 @@
 package com.licensis.notaire.adapter.out.persistence.management;
 
-import com.licensis.notaire.application.port.in.payment.GetPaymentStatusUseCase;
 import com.licensis.notaire.application.port.in.payment.QueryPaymentsUseCase;
+import com.licensis.notaire.application.port.out.payment.BudgetLookupPort;
+import com.licensis.notaire.domain.payment.BudgetCharges;
 import com.licensis.notaire.domain.payment.Money;
 import com.licensis.notaire.domain.payment.PaymentDetails;
 import com.licensis.notaire.dto.DtoManagementFinancialSummary;
@@ -24,15 +25,15 @@ import java.util.Set;
 public class ManagementFinancialSummaryService {
 
     private final ProcedureRepository procedureRepository;
-    private final GetPaymentStatusUseCase paymentStatus;
+    private final BudgetLookupPort budgets;
     private final QueryPaymentsUseCase paymentQueries;
     private final ManagementArchiveDebtService managementArchiveDebtService;
 
     public ManagementFinancialSummaryService(ProcedureRepository procedureRepository,
-            GetPaymentStatusUseCase paymentStatus, QueryPaymentsUseCase paymentQueries,
+            BudgetLookupPort budgets, QueryPaymentsUseCase paymentQueries,
             ManagementArchiveDebtService managementArchiveDebtService) {
         this.procedureRepository = procedureRepository;
-        this.paymentStatus = paymentStatus;
+        this.budgets = budgets;
         this.paymentQueries = paymentQueries;
         this.managementArchiveDebtService = managementArchiveDebtService;
     }
@@ -51,13 +52,15 @@ public class ManagementFinancialSummaryService {
             if (budget == null || !countedBudgetIds.add(budget.getIdBudget())) {
                 continue;
             }
-            BigDecimal outstandingBudget = paymentStatus.pendingBalance(budget.getIdBudget());
+            BudgetCharges charges = budgets.findCharges(budget.getIdBudget())
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Budget not found with ID: " + budget.getIdBudget()));
             BigDecimal collectedBudget = paymentQueries.findByBudget(budget.getIdBudget()).stream()
                     .map(PaymentDetails::amount)
                     .map(Money::nullToZero)
                     .reduce(Money.zero(), BigDecimal::add);
             totalCollected = Money.of(totalCollected.add(collectedBudget));
-            totalBudgeted = Money.of(totalBudgeted.add(outstandingBudget).add(collectedBudget));
+            totalBudgeted = Money.of(totalBudgeted.add(charges.total()));
         }
 
         return new DtoManagementFinancialSummary(idManagement, totalBudgeted, totalCollected, pendingBalance);

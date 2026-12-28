@@ -1,5 +1,6 @@
 package com.licensis.notaire.adapter.out.persistence.document;
 
+import com.licensis.notaire.adapter.out.persistence.budget.BudgetMoneyGuard;
 import com.licensis.notaire.application.port.in.document.ExternalEntityDocumentUseCase;
 import com.licensis.notaire.dto.DtoExternalEntityDocument;
 import com.licensis.notaire.dto.DtoManagementExternalEntityDocuments;
@@ -36,16 +37,19 @@ public class ExternalEntityDocumentService implements ExternalEntityDocumentUseC
     private final DeedManagementRepository managementRepository;
     private final ProcedureRepository procedureRepository;
     private final ManagementAutoTransitionPort managementAutoTransition;
+    private final BudgetMoneyGuard budgetMoneyGuard;
 
     public ExternalEntityDocumentService(
             SubmittedDocumentRepository submittedDocumentRepository,
             DeedManagementRepository managementRepository,
             ProcedureRepository procedureRepository,
-            ManagementAutoTransitionPort managementAutoTransition) {
+            ManagementAutoTransitionPort managementAutoTransition,
+            BudgetMoneyGuard budgetMoneyGuard) {
         this.submittedDocumentRepository = submittedDocumentRepository;
         this.managementRepository = managementRepository;
         this.procedureRepository = procedureRepository;
         this.managementAutoTransition = managementAutoTransition;
+        this.budgetMoneyGuard = budgetMoneyGuard;
     }
 
     @Override
@@ -69,10 +73,21 @@ public class ExternalEntityDocumentService implements ExternalEntityDocumentUseC
         validateBelongsToManagement(document, idManagement);
         validateIsExternalEntity(document);
 
-        applyMovement(document, movement);
-        SubmittedDocument saved = submittedDocumentRepository.save(document);
+        Integer budgetId = budgetIdOf(document);
+        if (budgetId == null) {
+            applyMovement(document, movement);
+            return toDto(submittedDocumentRepository.save(document));
+        }
+        return budgetMoneyGuard.write(java.util.List.of(budgetId), () -> {
+            applyMovement(document, movement);
+            SubmittedDocument saved = submittedDocumentRepository.save(document);
+            return toDto(saved);
+        });
+    }
 
-        return toDto(saved);
+    private static Integer budgetIdOf(SubmittedDocument document) {
+        Procedure procedure = document.getFkIdProcedure();
+        return procedure == null ? null : procedure.budgetId();
     }
 
     /**
@@ -128,7 +143,9 @@ public class ExternalEntityDocumentService implements ExternalEntityDocumentUseC
         document.setCardNumber(movement.cardNumber());
         document.setDateEntry(movement.dateEntry());
         document.setDateExit(movement.dateExit());
-        document.setFlagged(movement.flagged());
+        if (movement.flagged() != null) {
+            document.setFlagged(movement.flagged());
+        }
         document.setAmountToPay(movement.amountToPay());
         document.setDatePayment(movement.datePayment());
         document.setDateReleased(movement.dateReleased());

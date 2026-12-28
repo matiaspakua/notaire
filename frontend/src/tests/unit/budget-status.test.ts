@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import es from "../../../messages/es.json";
 import en from "../../../messages/en.json";
-import { BUDGET_STATUSES, DEFAULT_BUDGET_STATUS, normalizeBudgetStatus, budgetStatusLabelKey } from "@/lib/budget-status";
+import { BUDGET_STATUSES, DEFAULT_BUDGET_STATUS, normalizeBudgetStatus, budgetStatusLabelKey, isAgreedBudgetStatus } from "@/lib/budget-status";
 
 describe("budget status vocabulary (#1346)", () => {
   it("is the five stored codes, in workflow order, with BORRADOR as the default", () => {
@@ -39,5 +39,23 @@ describe("budget status vocabulary (#1346)", () => {
     const src = readFileSync(join(__dirname, "..", "..", "app", "dashboard", "budgets", "page.tsx"), "utf8");
     expect(src).not.toMatch(/>(Borrador|Aprobado|Rechazado|Facturado|Todos)</);
     expect(src).toMatch(/BUDGET_STATUSES\.map/);
+  });
+
+  it("treats APROBADO and FACTURADO as agreed, and the other three as open", () => {
+    expect(isAgreedBudgetStatus("APROBADO")).toBe(true);
+    expect(isAgreedBudgetStatus("FACTURADO")).toBe(true);
+    expect(isAgreedBudgetStatus("BORRADOR")).toBe(false);
+    expect(isAgreedBudgetStatus("PENDIENTE")).toBe(false);
+    expect(isAgreedBudgetStatus("RECHAZADO")).toBe(false);
+  });
+
+  it("has an agreed-budget lock reason in Spanish and in English", () => {
+    const spanish = "agreedLocked" in es.presupuestos.items ? es.presupuestos.items.agreedLocked : undefined;
+    const english = "agreedLocked" in en.presupuestos.items ? en.presupuestos.items.agreedLocked : undefined;
+    expect(spanish).toEqual(expect.any(String));
+    expect(english).toEqual(expect.any(String));
+    expect(String(spanish).length).toBeGreaterThan(0);
+    expect(String(english).length).toBeGreaterThan(0);
+    expect(spanish).not.toBe(english);
   });
 });

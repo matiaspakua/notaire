@@ -39,6 +39,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 @RequirementCoverage({"CU10"})
@@ -68,7 +69,8 @@ class ExternalEntityDocumentServiceTest {
     void setUp() {
         externalEntityDocumentService = new ExternalEntityDocumentService(
                 submittedDocumentRepository, managementRepository, procedureRepository,
-                managementAutoTransition);
+                managementAutoTransition,
+                mock(com.licensis.notaire.adapter.out.persistence.budget.BudgetMoneyGuard.class));
 
         Person notary = new Person();
         notary.setFirstName("Ana");
@@ -169,6 +171,26 @@ class ExternalEntityDocumentServiceTest {
             assertThat(result.notes()).isEqualTo("Withdrawn on time");
             assertThat(result.delivered()).isFalse();
             verify(managementAutoTransition, never()).transition(anyInt(), any());
+        }
+
+        @Test
+        @DisplayName("amountToPayOnlyLeavesObservedUnchanged")
+        void amountToPayOnlyLeavesObservedUnchanged() {
+            document.setFlagged(false);
+            when(managementRepository.findById(1)).thenReturn(Optional.of(management));
+            when(submittedDocumentRepository.findById(50)).thenReturn(Optional.of(document));
+            when(submittedDocumentRepository.save(any(SubmittedDocument.class)))
+                    .thenAnswer(invocation -> invocation.getArgument(0));
+
+            DtoExternalEntityDocumentMovement movement = new DtoExternalEntityDocumentMovement(
+                    null, null, null, null, null, new java.math.BigDecimal("400"), null, null, null, null);
+
+            DtoExternalEntityDocument result =
+                    externalEntityDocumentService.registerMovement(1, 50, movement);
+
+            assertThat(result.amountToPay()).isEqualByComparingTo(new java.math.BigDecimal("400"));
+            assertThat(result.flagged()).isFalse();
+            assertThat(document.getFlagged()).isFalse();
         }
 
         @Test

@@ -178,7 +178,8 @@ public class PersonController {
 
     @ApiResponses({
         @ApiResponse(responseCode = "204", description = "Deleted"),
-        @ApiResponse(responseCode = "404", description = "Not found")
+        @ApiResponse(responseCode = "404", description = "Not found"),
+        @ApiResponse(responseCode = "409", description = "A budget of the person has payments (ErrorResponse, details.rule)")
     })
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete person")

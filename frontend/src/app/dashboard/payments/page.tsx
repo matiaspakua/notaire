@@ -172,6 +172,7 @@ function PaymentsPageContent() {
     } catch (err) {
       presentMutationError(err, {
         fallback: httpStatus(err) === 409 ? t("saldoExcedido") : t("errorSave"),
+        translateRule: (rule) => (rule === "PAYMENT_ABOVE_BALANCE" ? t("paymentAboveBalance") : undefined),
         fieldNames: PAYMENT_FIELD_NAMES,
         setFieldErrors,
       });

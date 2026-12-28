@@ -8,8 +8,9 @@ import com.licensis.notaire.application.port.in.payment.GetPaymentStatusUseCase;
 import com.licensis.notaire.application.port.in.payment.ProcessPaymentCommand;
 import com.licensis.notaire.application.port.in.payment.ProcessPaymentUseCase;
 import com.licensis.notaire.application.port.in.payment.QueryPaymentsUseCase;
+import com.licensis.notaire.application.calendar.OfficeCalendar;
 import com.licensis.notaire.domain.payment.PaymentDetails;
-import com.licensis.notaire.exception.PendingBalanceExceededException;
+import com.licensis.notaire.exception.BudgetRuleViolationException;
 import com.licensis.notaire.business.Person;
 import com.licensis.notaire.business.Budget;
 import com.licensis.notaire.adapter.out.persistence.identification.IdentificationType;
@@ -59,6 +60,9 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
 
     @Autowired
     private IdentificationTypeRepository identificationTypeRepository;
+
+    @Autowired
+    private OfficeCalendar officeCalendar;
 
     private Budget testBudget;
     private Person testPerson;
@@ -137,7 +141,7 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
     @DisplayName("Should reject a payment that exceeds the outstanding balance and not persist it")
     void shouldRejectPaymentExceedingPendingBalance() {
         assertThatThrownBy(() -> process(testBudget.getIdBudget(), new java.math.BigDecimal("600000"), LocalDate.now(), "Overpay attempt"))
-                .isInstanceOf(PendingBalanceExceededException.class);
+                .isInstanceOf(BudgetRuleViolationException.class);
 
         List<PaymentDetails> payments = paymentQueries.findByBudget(testBudget.getIdBudget());
         assertThat(payments).isEmpty();
@@ -150,7 +154,7 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
 
         assertThatThrownBy(() ->
                 process(testBudget.getIdBudget(), new java.math.BigDecimal("150000"), LocalDate.now(), "Overpay against reduced balance"))
-                .isInstanceOf(PendingBalanceExceededException.class);
+                .isInstanceOf(BudgetRuleViolationException.class);
 
         List<PaymentDetails> payments = paymentQueries.findByBudget(testBudget.getIdBudget());
         assertThat(payments).hasSize(1);
@@ -317,7 +321,7 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
 
         assertThat(result).isNotNull();
         assertThat(result.date()).isNotNull();
-        assertThat(result.date()).isEqualTo(LocalDate.now());
+        assertThat(result.date()).isEqualTo(officeCalendar.today());
     }
 
     @Test

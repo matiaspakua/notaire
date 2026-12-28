@@ -62,7 +62,8 @@ class DocumentReentryServiceTest {
     @BeforeEach
     void setUp() {
         service = new DocumentReentryService(managementRepository, procedureRepository,
-                procedureTemplateRepository, submittedDocumentRepository);
+                procedureTemplateRepository, submittedDocumentRepository,
+                org.mockito.Mockito.mock(com.licensis.notaire.adapter.out.persistence.budget.BudgetMoneyGuard.class));
 
         management = new DeedManagement();
         management.setIdManagement(1);

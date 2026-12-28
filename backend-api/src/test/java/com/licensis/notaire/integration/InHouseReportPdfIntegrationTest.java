@@ -26,6 +26,7 @@ import com.licensis.notaire.repository.ProcedureTemplateRepository;
 import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureTypeRepository;
 import com.licensis.notaire.adapter.out.persistence.property.PropertyRepository;
 import com.licensis.notaire.repository.SubmittedDocumentRepository;
+import com.licensis.notaire.application.calendar.OfficeCalendar;
 import com.licensis.notaire.testing.RequirementCoverage;
 import jakarta.persistence.EntityManager;
 import org.apache.pdfbox.Loader;
@@ -94,6 +95,8 @@ class InHouseReportPdfIntegrationTest extends ServiceIntegrationTest {
     private HistoryRepository historyRepository;
     @Autowired
     private SubmittedDocumentRepository submittedDocumentRepository;
+    @Autowired
+    private OfficeCalendar officeCalendar;
 
     private MockMvc mockMvc;
     private Integer budgetId;
@@ -166,7 +169,7 @@ class InHouseReportPdfIntegrationTest extends ServiceIntegrationTest {
         historyRepository.save(history(management, status, LocalDate.of(2026, 9, 16), "Management start"));
         historyRepository.save(history(management, status, LocalDate.of(2026, 9, 20), "Documentation presented"));
 
-        dueDate = date(LocalDate.now().plusDays(10));
+        dueDate = date(officeCalendar.today().plusDays(10));
         SubmittedDocument document = new SubmittedDocument();
         document.setName("Ownership report");
         document.setDocumentType(ownershipReport);

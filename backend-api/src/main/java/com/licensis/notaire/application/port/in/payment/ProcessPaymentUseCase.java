@@ -16,7 +16,7 @@ public interface ProcessPaymentUseCase {
      * @param command the payment to register
      * @return the persisted payment
      * @throws IllegalArgumentException if the budget does not exist or the amount is not positive
-     * @throws com.licensis.notaire.exception.PendingBalanceExceededException if the amount exceeds
+     * @throws com.licensis.notaire.exception.BudgetRuleViolationException if the amount exceeds
      *         the budget's pending balance
      */
     PaymentDetails process(ProcessPaymentCommand command);

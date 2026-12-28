@@ -8,12 +8,15 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.licensis.notaire.adapter.out.persistence.budget.BudgetMoneyGuard;
 import com.licensis.notaire.application.port.out.item.ItemOpsPort;
 import com.licensis.notaire.business.Budget;
 import com.licensis.notaire.business.Item;
+import com.licensis.notaire.exception.BudgetRuleViolationException;
 import com.licensis.notaire.exception.BusinessValidationException;
 import com.licensis.notaire.exception.ResourceNotFoundException;
 import com.licensis.notaire.repository.BudgetRepository;
+import java.util.ArrayList;
 
 /**
  * Persistence/ops adapter for budget items. Holds entity/BudgetRepository access previously on
@@ -26,10 +29,13 @@ public class ItemOpsAdapter implements ItemOpsPort {
 
     private final ItemService itemService;
     private final BudgetRepository budgetRepository;
+    private final BudgetMoneyGuard budgetMoneyGuard;
 
-    public ItemOpsAdapter(ItemService itemService, BudgetRepository budgetRepository) {
+    public ItemOpsAdapter(ItemService itemService, BudgetRepository budgetRepository,
+            BudgetMoneyGuard budgetMoneyGuard) {
         this.itemService = itemService;
         this.budgetRepository = budgetRepository;
+        this.budgetMoneyGuard = budgetMoneyGuard;
     }
 
     @Override
@@ -64,9 +70,15 @@ public class ItemOpsAdapter implements ItemOpsPort {
     @Override
     public SaveResult create(ItemCommand command) {
         try {
-            Item entity = new Item();
-            applyCommand(entity, command);
-            return new SaveResult.Created(toView(itemService.create(entity)));
+            return budgetMoneyGuard.write(budgetIds(command.budgetId()), () -> {
+                Item entity = new Item();
+                applyCommand(entity, command);
+                return new SaveResult.Created(toView(itemService.create(entity)));
+            });
+        } catch (BudgetRuleViolationException e) {
+            throw e;
+        } catch (ResourceNotFoundException e) {
+            return new SaveResult.NotFound();
         } catch (BusinessValidationException e) {
             log.warn("Validation error while creating the item: {}", e.getMessage());
             return new SaveResult.BadRequest();
@@ -81,9 +93,14 @@ public class ItemOpsAdapter implements ItemOpsPort {
         try {
             Item entity = itemService.findById(id)
                     .orElseThrow(() -> new ResourceNotFoundException("Item not found: " + id));
-            applyCommand(entity, command);
-            itemService.update(id, entity);
-            return new SaveResult.Updated();
+            Integer oldBudgetId = entity.getFkIdBudget() != null ? entity.getFkIdBudget().getIdBudget() : null;
+            return budgetMoneyGuard.write(budgetIds(oldBudgetId, command.budgetId()), () -> {
+                applyCommand(entity, command);
+                itemService.update(id, entity);
+                return new SaveResult.Updated();
+            });
+        } catch (BudgetRuleViolationException e) {
+            throw e;
         } catch (ResourceNotFoundException e) {
             return new SaveResult.NotFound();
         } catch (BusinessValidationException e) {
@@ -98,14 +115,31 @@ public class ItemOpsAdapter implements ItemOpsPort {
     @Override
     public DeleteResult delete(Integer id) {
         try {
-            itemService.delete(id);
-            return new DeleteResult.Deleted();
+            Item entity = itemService.findById(id)
+                    .orElseThrow(() -> new ResourceNotFoundException("Item not found: " + id));
+            Integer budgetId = entity.getFkIdBudget() != null ? entity.getFkIdBudget().getIdBudget() : null;
+            return budgetMoneyGuard.write(budgetIds(budgetId), () -> {
+                itemService.delete(id);
+                return new DeleteResult.Deleted();
+            });
+        } catch (BudgetRuleViolationException e) {
+            throw e;
         } catch (ResourceNotFoundException e) {
             return new DeleteResult.NotFound();
         } catch (Exception e) {
             log.error("Failed to delete item id {}", id, e);
             return new DeleteResult.Conflict();
         }
+    }
+
+    private static List<Integer> budgetIds(Integer... ids) {
+        List<Integer> collected = new ArrayList<>();
+        for (Integer id : ids) {
+            if (id != null) {
+                collected.add(id);
+            }
+        }
+        return collected;
     }
 
     private void applyCommand(Item item, ItemCommand command) {
