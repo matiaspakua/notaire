@@ -199,6 +199,56 @@ class StackInstallationTest(unittest.TestCase):
         self.assertEqual(before_env, self.h.env_bytes())
         self.assertFalse(volume_removed(self.h.state()), output)
 
+    def assert_refused_unknown(self, result, before_env: bytes):
+        output = result.stdout + result.stderr
+        self.assertNotEqual(0, result.returncode, output)
+        self.assertIn("cannot be identified", output.lower(), output)
+        self.assertEqual([], changing_calls(self.h.state()), output)
+        self.assertEqual(before_env, self.h.env_bytes())
+        self.assertFalse(volume_removed(self.h.state()), output)
+
+    def worktree_root(self) -> Path:
+        git_env = {
+            **os.environ,
+            "GIT_AUTHOR_NAME": "t",
+            "GIT_AUTHOR_EMAIL": "t@t",
+            "GIT_COMMITTER_NAME": "t",
+            "GIT_COMMITTER_EMAIL": "t@t",
+        }
+        subprocess.run(["git", "init"], cwd=self.h.repo, check=True, capture_output=True)
+        subprocess.run(["git", "add", "-A"], cwd=self.h.repo, check=True, capture_output=True)
+        subprocess.run(
+            ["git", "commit", "-m", "seed"],
+            cwd=self.h.repo,
+            check=True,
+            capture_output=True,
+            env=git_env,
+        )
+        work = self.h.root / "notaire-wt"
+        subprocess.run(
+            ["git", "worktree", "add", str(work)],
+            cwd=self.h.repo,
+            check=True,
+            capture_output=True,
+        )
+        shutil.copytree(self.h.repo / "workspace", work / "workspace", dirs_exist_ok=True)
+        shutil.copytree(self.h.repo / "infra", work / "infra", dirs_exist_ok=True)
+        for compose in ("docker-compose.yml", "docker-compose.prod.yml", ".env"):
+            src = self.h.repo / compose
+            if src.is_file():
+                shutil.copy2(src, work / compose)
+        return work
+
+    def run_at(self, root: Path, args: list[str], extra: dict | None = None):
+        return subprocess.run(
+            ["bash", str(root / "workspace" / "stack" / "start.sh"), *args],
+            cwd=root,
+            env=self.h.env(extra),
+            capture_output=True,
+            text=True,
+            timeout=40,
+        )
+
     def test_start_erases_existing_data_on_every_start(self):
         """Bug: start.sh runs down --volumes on every start (#2612)."""
         state = self.h.state()
@@ -407,71 +457,26 @@ class StackInstallationTest(unittest.TestCase):
         self.assertIn("notaire_postgres_data", self.h.state().get("volumes", {}), output)
 
     def test_parallel_stack_and_worktree_keep_their_own_volumes(self):
-        git_env = {
-            **os.environ,
-            "GIT_AUTHOR_NAME": "t",
-            "GIT_AUTHOR_EMAIL": "t@t",
-            "GIT_COMMITTER_NAME": "t",
-            "GIT_COMMITTER_EMAIL": "t@t",
-        }
+        """An unlabelled volume of another project does not block a labelled parallel stack."""
         for extra, folder in (({"COMPOSE_PROJECT_NAME": "notaire_alt"}, "notaire"), ({}, "notaire")):
             with self.subTest(extra=extra, folder=folder):
                 self.h.close()
                 self.h = Harness(folder)
-                run_root = self.h.repo
-                if not extra:
-                    subprocess.run(["git", "init"], cwd=self.h.repo, check=True, capture_output=True)
-                    subprocess.run(["git", "add", "-A"], cwd=self.h.repo, check=True, capture_output=True)
-                    subprocess.run(
-                        ["git", "commit", "-m", "seed"],
-                        cwd=self.h.repo,
-                        check=True,
-                        capture_output=True,
-                        env=git_env,
-                    )
-                    work = self.h.root / "notaire-wt"
-                    subprocess.run(
-                        ["git", "worktree", "add", str(work)],
-                        cwd=self.h.repo,
-                        check=True,
-                        capture_output=True,
-                    )
-                    shutil.copytree(self.h.repo / "workspace", work / "workspace", dirs_exist_ok=True)
-                    shutil.copytree(self.h.repo / "infra", work / "infra", dirs_exist_ok=True)
-                    for compose in ("docker-compose.yml", "docker-compose.prod.yml", ".env"):
-                        src = self.h.repo / compose
-                        if src.is_file():
-                            shutil.copy2(src, work / compose)
-                    run_root = work
+                run_root = self.h.repo if extra else self.worktree_root()
                 project = extra.get("COMPOSE_PROJECT_NAME", "notaire")
                 state = self.h.state()
-                seed_volume(state, f"{project}_postgres_data", {})
+                development_volume(state, project)
                 seed_volume(state, "notaire-0120_postgres_data", {})
                 self.h.write_state(state)
-                result = subprocess.run(
-                    ["bash", str(run_root / "workspace" / "stack" / "start.sh"), "--skip-build", "--no-admin"],
-                    cwd=run_root,
-                    env=self.h.env(extra),
-                    capture_output=True,
-                    text=True,
-                    timeout=40,
-                )
+                result = self.run_at(run_root, ["--skip-build", "--no-admin"], extra)
                 output = result.stdout + result.stderr
+                self.assertEqual(0, result.returncode, output)
                 self.assertFalse(volume_removed(self.h.state()), output)
                 self.assertIn("kept", output.lower(), output)
-                reset = subprocess.run(
-                    [
-                        "bash",
-                        str(run_root / "workspace" / "stack" / "start.sh"),
-                        "--reset",
-                        "--skip-build",
-                        "--no-admin",
-                    ],
-                    cwd=run_root,
-                    env=self.h.env(extra),
-                    capture_output=True,
-                    text=True,
-                    timeout=40,
+                reset = self.run_at(
+                    run_root,
+                    ["--reset", "--skip-build", "--no-admin"],
+                    extra,
                 )
                 reset_output = reset.stdout + reset.stderr
                 self.assertEqual(0, reset.returncode, reset_output)
@@ -486,6 +491,62 @@ class StackInstallationTest(unittest.TestCase):
                 )
                 self.assertFalse(volume_removed(self.h.state(), "notaire-0120_postgres_data"), reset_output)
                 self.assertIn("notaire-0120_postgres_data", volumes, reset_output)
+
+    def test_worktree_or_parallel_name_refuses_unlabelled_own_volume(self):
+        """Bug: a worktree or a parallel name treated its own unlabelled volume as development (#2612)."""
+        cases = (
+            ("worktree", {}, True),
+            ("parallel", {"COMPOSE_PROJECT_NAME": "notaire_alt"}, False),
+        )
+        for name, extra, worktree in cases:
+            for args in (["--skip-build", "--no-admin"], ["--reset", "--skip-build", "--no-admin"]):
+                with self.subTest(case=name, args=args):
+                    self.h.close()
+                    self.h = Harness("notaire")
+                    run_root = self.worktree_root() if worktree else self.h.repo
+                    project = extra.get("COMPOSE_PROJECT_NAME", "notaire")
+                    state = self.h.state()
+                    seed_volume(state, f"{project}_postgres_data", {})
+                    seed_volume(state, "notaire-0120_postgres_data", {})
+                    self.h.write_state(state)
+                    before = self.h.env_bytes()
+                    result = self.run_at(run_root, args, extra)
+                    self.assert_refused_unknown(result, before)
+                    volumes = self.h.state().get("volumes", {})
+                    self.assertIn(f"{project}_postgres_data", volumes)
+                    self.assertIn("notaire-0120_postgres_data", volumes)
+
+    def test_worktree_reset_still_erases_a_labelled_development_volume(self):
+        self.h.close()
+        self.h = Harness("notaire")
+        run_root = self.worktree_root()
+        state = self.h.state()
+        development_volume(state)
+        self.h.write_state(state)
+        reset = self.run_at(run_root, ["--reset", "--skip-build", "--no-admin"])
+        output = reset.stdout + reset.stderr
+        self.assertEqual(0, reset.returncode, output)
+        self.assertTrue(volume_removed(self.h.state(), "notaire_postgres_data"), output)
+        volumes = self.h.state().get("volumes", {})
+        self.assertEqual(
+            "development",
+            volumes["notaire_postgres_data"].get("labels", {}).get("notaire.installation"),
+            output,
+        )
+
+    def test_worktree_refuses_when_production_marker_is_there(self):
+        self.h.close()
+        self.h = Harness("notaire")
+        run_root = self.worktree_root()
+        state = self.h.state()
+        seed_volume(state, "notaire_postgres_data", {})
+        seed_volume(state, "notaire_production_marker", {})
+        self.h.write_state(state)
+        before = self.h.env_bytes()
+        start = self.run_at(run_root, ["--skip-build", "--no-admin"])
+        self.assert_refused_production(start, before)
+        reset = self.run_at(run_root, ["--reset", "--skip-build", "--no-admin"])
+        self.assert_refused_production(reset, before)
 
     def test_parallel_stack_refuses_when_production_marker_is_there(self):
         state = self.h.state()

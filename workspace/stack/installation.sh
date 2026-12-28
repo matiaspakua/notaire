@@ -372,13 +372,6 @@ installation_identify() {
         return 0
     fi
 
-    # Parallel stacks and linked worktrees keep their own unlabelled volume.
-    if [ "$parallel" -eq 1 ]; then
-        INSTALLATION_ROW=d
-        INSTALLATION_REASON="development"
-        return 0
-    fi
-
     local saw_dev=0
     while IFS= read -r name; do
         [ -n "$name" ] || continue
