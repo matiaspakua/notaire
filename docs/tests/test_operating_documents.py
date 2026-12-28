@@ -72,6 +72,63 @@ def warning_before_command(text: str) -> bool:
     return bool(WARNING.search(before)) and "office" in before.lower()
 
 
+HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
+
+
+def github_anchor(heading: str) -> str:
+    """GitHub heading anchors: lower case, punctuation removed, spaces to hyphens."""
+    text = heading.strip().lstrip("#").strip().lower()
+    text = re.sub(r"[^\w\s-]", "", text)
+    return re.sub(r"\s+", "-", text)
+
+
+def section_for_anchor(text: str, anchor: str) -> str | None:
+    lines = text.splitlines()
+    start = None
+    level = None
+    in_fence = False
+    for index, line in enumerate(lines):
+        if line.startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        match = HEADING.match(line)
+        if not match:
+            continue
+        if github_anchor(match.group(2)) == anchor:
+            start = index
+            level = len(match.group(1))
+            break
+    if start is None or level is None:
+        return None
+    collected = []
+    in_fence = False
+    for line in lines[start + 1 :]:
+        if line.startswith("```"):
+            in_fence = not in_fence
+            collected.append(line)
+            continue
+        if not in_fence:
+            match = HEADING.match(line)
+            if match and len(match.group(1)) <= level:
+                break
+        collected.append(line)
+    return "\n".join(collected)
+
+
+def start_commands(text: str) -> list[str]:
+    starts = []
+    for block in re.findall(r"```(?:bash)?\n(.*?)```", text, re.S):
+        for line in block.splitlines():
+            command = line.strip()
+            if command.startswith("bash workspace/stack/start") or (
+                "docker compose" in command and " up" in command
+            ):
+                starts.append(command)
+    return starts
+
+
 class OperatingDocumentsTest(unittest.TestCase):
     def test_sample_pages_prove_the_kubernetes_rule(self):
         warning = "A pod restart loses the database. This installation must not hold an office's data.\n"
@@ -127,20 +184,25 @@ class OperatingDocumentsTest(unittest.TestCase):
 
     def test_installation_manual_reaches_the_production_start_command(self):
         manual = (ROOT / MANUAL).read_text(encoding="utf-8")
-        link = re.search(r"\(([^)]+README\.md)\)", manual)
-        self.assertIsNotNone(link, "the manual has no guide link")
-        target = ((ROOT / MANUAL).parent / link.group(1)).resolve()
+        self.assertNotIn(
+            "workspace/stack/start.sh",
+            manual,
+            "the installation manual still names the development start script",
+        )
+        links = re.findall(r"\(([^)]*README\.md[^)]*)\)", manual)
+        self.assertTrue(links, "the manual has no guide link")
+        href = links[0]
+        self.assertIn("#", href, "the manual's guide link has no anchor")
+        path, anchor = href.split("#", 1)
+        self.assertTrue(path.endswith("README.md"), href)
+        self.assertTrue(anchor, "the manual's guide link has an empty anchor")
+        target = ((ROOT / MANUAL).parent / path).resolve()
         self.assertTrue(target.is_file(), target)
         text = target.read_text(encoding="utf-8")
-        starts = []
-        for block in re.findall(r"```(?:bash)?\n(.*?)```", text, re.S):
-            for line in block.splitlines():
-                command = line.strip()
-                if command.startswith("bash workspace/stack/start") or (
-                    "docker compose" in command and " up" in command
-                ):
-                    starts.append(command)
-        self.assertTrue(starts, text)
+        section = section_for_anchor(text, anchor)
+        self.assertIsNotNone(section, f"no heading matches #{anchor}")
+        starts = start_commands(section)
+        self.assertTrue(starts, section)
         self.assertEqual(PROD_START, starts[0])
 
 
