@@ -78,7 +78,7 @@ deployment {
   }
 
   environment staging "Staging (Kustomize)" {
-    description "infra/deploy/kustomize/overlays/staging, namespace notaire, one replica each, images pinned to the release tag."
+    description "infra/deploy/kustomize/overlays/staging, namespace notaire, one replica each, images pinned to the release tag. Each pod runs as a user that is not root, on a read-only file system (ADR-040)."
 
     network cluster "namespace notaire" {
       pod proxyPod "reverse-proxy (Service LoadBalancer :80)" {
