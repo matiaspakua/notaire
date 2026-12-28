@@ -19,22 +19,22 @@ Issue → Specification → Tasks → Commits → PR → Merge → Release
 | Specification | `docs/openspec/changes/fix-2612-start-keeps-office-data/` | passed |
 | Branch | `factory/NOTA-2` | created |
 | Tasks | `tasks.md` | in progress |
-| Commits | | pending |
-| Pull Request | | pending |
-| CI run | | pending |
-| Merge commit | | pending |
-| Release / tag | | pending |
-| Smoke test | | pending |
+| Commits | branch `factory/NOTA-2` in infrastructure and in this repository | done |
+| Pull Request | matiaspakua/infrastructure#17, #2647 | merged |
+| CI run | https://github.com/matiaspakua/notaire/actions/runs/52360978065; https://github.com/matiaspakua/infrastructure/actions/runs/52362822180 (verify, manifest-scan, cluster) | passed |
+| Merge commit | `ce6c7b0ec2ab48a771b92ee4c3c6eb4555e451ff`; infrastructure `440aa6837744de039b034a34e7d3b924c9b1dd17` | merged |
+| Release / tag | infrastructure `infra-v1.2.1` | tagged |
+| Smoke test | full system in Docker with the end-to-end tests on `866123ba2`: 784 passed, 1 (TS-0165) failed and passed alone, 3 not run | passed on the validation system, not on an office's installation |
 
 ## Requirement coverage
 
 | Scenario (Acceptance Criterion) | Test | Status |
 |---------------------------------|------|--------|
-| Every start except reset keeps the data | `workspace/tests/test_stack_installation.py` | 15 of 17 pass; the parallel reset case still expects the volume to stay absent after the empty start |
-| A saved record survives stop and start | `workspace/tests/test_stack_data_lifecycle.py` | pending Docker |
+| Every start except reset keeps the data | `workspace/tests/test_stack_installation.py` | passing (22 of 22) |
+| A saved record survives stop and start | `workspace/tests/test_stack_data_lifecycle.py` | passing (real Docker, by hand on `866123ba2`) |
 | Production refuses start and reset | `workspace/tests/test_stack_installation.py` | passing |
-| A wrong password keeps the data | `workspace/tests/test_stack_data_lifecycle.py` | pending Docker |
-| Reset removes only this installation | `workspace/tests/test_stack_data_lifecycle.py` | pending Docker |
+| A wrong password keeps the data | `workspace/tests/test_stack_data_lifecycle.py` | passing (real Docker, by hand on `866123ba2`) |
+| Reset removes only this installation | `workspace/tests/test_stack_data_lifecycle.py` | passing (real Docker, by hand on `866123ba2`) |
 | Unknown option changes nothing | `workspace/tests/test_stack_installation.py` | passing |
 | Operating documents never delete a volume | `docs/tests/test_operating_documents.py` | passing |
 | Gates ask for the reset | `workspace/tests/test_gates_reset_stack.py` | passing |
@@ -43,9 +43,9 @@ Issue → Specification → Tasks → Commits → PR → Merge → Release
 
 | Document | Updated | Commit |
 |----------|---------|--------|
-| `docs/200-architecture/209-deployment/README.md` | yes | pending |
-| `docs/300-development/301-setup/README.md` | yes | pending |
-| `CHANGELOG.md` | yes | pending |
+| `docs/200-architecture/209-deployment/README.md` | yes | `50cabb6a2` |
+| `docs/300-development/301-setup/README.md` | yes | `50cabb6a2` |
+| `CHANGELOG.md` | yes | `50cabb6a2` |
 
 ## Gate log
 

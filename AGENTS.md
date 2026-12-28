@@ -89,7 +89,7 @@ After clone or pull: `git submodule update --init --recursive`.
 
 | Path | Product | Release pin |
 |------|---------|-------------|
-| `infra/` | https://github.com/matiaspakua/infrastructure | tag `infra-v1.2.0` (`f270e51e8afefa82c59ce7842f3aa4db631e5236`) |
+| `infra/` | https://github.com/matiaspakua/infrastructure | tag `infra-v1.2.1` (`440aa6837744de039b034a34e7d3b924c9b1dd17`) |
 | `security/` | https://github.com/matiaspakua/notaire-security | tag `security-v1.0.6` (`385a642dae5c840adf729ddbb9690776c2296486`) |
 | `framework/ai-sdlc/` | https://github.com/draclab/ai_sdlc | `maint/1.1` `f02c38bda5bf8cbc0d8947d07e43013bfed57cfb` (kit 2.0.0; includes #29; no git tag on this commit) |
 | `framework/repolens/` | https://github.com/draclab/repolens | `main` `6f6a74cd05e75ceb4cb1d4ceae73d5d86bf26cab` (0.12.0; no git tag) |
