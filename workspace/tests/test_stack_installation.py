@@ -476,8 +476,16 @@ class StackInstallationTest(unittest.TestCase):
                 reset_output = reset.stdout + reset.stderr
                 self.assertEqual(0, reset.returncode, reset_output)
                 self.assertIn(f"{project}_postgres_data", reset_output, reset_output)
-                self.assertNotIn(f"{project}_postgres_data", self.h.state().get("volumes", {}), reset_output)
-                self.assertIn("notaire-0120_postgres_data", self.h.state().get("volumes", {}), reset_output)
+                volumes = self.h.state().get("volumes", {})
+                self.assertTrue(volume_removed(self.h.state(), f"{project}_postgres_data"), reset_output)
+                self.assertIn(f"{project}_postgres_data", volumes, reset_output)
+                self.assertEqual(
+                    "development",
+                    volumes[f"{project}_postgres_data"].get("labels", {}).get("notaire.installation"),
+                    reset_output,
+                )
+                self.assertFalse(volume_removed(self.h.state(), "notaire-0120_postgres_data"), reset_output)
+                self.assertIn("notaire-0120_postgres_data", volumes, reset_output)
 
     def test_parallel_stack_refuses_when_production_marker_is_there(self):
         state = self.h.state()
