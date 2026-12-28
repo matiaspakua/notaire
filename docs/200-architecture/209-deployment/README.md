@@ -124,6 +124,19 @@ Same four services, one replica each; PostgreSQL, backend and frontend are `Clus
 manifests to a cluster by hand. The PostgreSQL pod keeps its data on `emptyDir`, so a restart loses it
 ([#2489](https://github.com/matiaspakua/notaire/issues/2489)).
 
+Each service runs as a user that is not root, on a read-only file system, with no privilege escalation, no
+capabilities and the default system call filter (#2641, ADR-040):
+
+| Service | User | Writable places |
+|---------|------|-----------------|
+| postgres | 999 | `/var/lib/postgresql/data`, `/var/run/postgresql` |
+| backend | 1000 | `/tmp` |
+| frontend | 1001 | none |
+| reverse-proxy | 101 | `/tmp` |
+
+The update, the verified copy to take first, how to see that the restrictions are active, and the undo live on
+the [infra operation page](../../../infra/docs/OPERATION.md). This guide does not repeat those steps.
+
 <!-- likec4-view: staging -->
 ```mermaid
 ---
