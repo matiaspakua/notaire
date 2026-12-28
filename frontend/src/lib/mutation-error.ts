@@ -6,9 +6,16 @@ import { toast } from "sonner";
 import { ApiError } from "@/lib/api-client";
 import { extractApiError } from "@/lib/utils";
 
+const BUDGET_RULES = new Set([
+  "PAYMENT_ABOVE_BALANCE",
+  "AGREED_BUDGET_FIXED",
+  "BUDGET_HAS_PAYMENTS",
+]);
+
 /** Rule code of a budget money refusal, or null when the body has none (#2616). */
 export function budgetRuleOf(err: unknown): string | null {
-  return ruleDetailsOf(err)?.rule ?? null;
+  const rule = ruleDetailsOf(err)?.rule ?? null;
+  return rule && BUDGET_RULES.has(rule) ? rule : null;
 }
 
 export type ProtocolNumberDetails = {
@@ -108,7 +115,7 @@ export function presentMutationError(
     return { message: "", fieldErrors: {}, toasted: false };
   }
 
-  const rule = budgetRuleOf(err);
+  const rule = ruleDetailsOf(err)?.rule ?? null;
   const translated = rule && options.translateRule ? options.translateRule(rule) : undefined;
   const message = options.preferFallback
     ? options.fallback

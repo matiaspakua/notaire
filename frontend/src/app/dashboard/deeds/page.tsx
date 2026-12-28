@@ -293,7 +293,7 @@ function DeedsList() {
                     <SelectValue placeholder={t("fields.folio")} />
                   </SelectTrigger>
                   <SelectContent>
-                    {folios.filter(f => f.status === "Nuevo").map(f => (
+                    {folios.filter(f => f.status === "Nuevo" && f.fkIdDeed == null).map(f => (
                       <SelectItem key={f.idFolio} value={String(f.idFolio)}>
                         {t("folioOption", { id: f.idFolio ?? "—", type: f.fkIdFolioType?.name ?? "—" })}
                       </SelectItem>

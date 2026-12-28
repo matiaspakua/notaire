@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api-client";
 import {
+  budgetRuleOf,
   parseFieldErrors,
+  presentDeleteError,
   presentMutationError,
 } from "@/lib/mutation-error";
 
 vi.mock("sonner", () => ({
-  toast: { error: vi.fn(), success: vi.fn() },
+  toast: { error: vi.fn(), success: vi.fn(), warning: vi.fn() },
 }));
 
 describe("parseFieldErrors()", () => {
@@ -152,5 +154,72 @@ describe("presentMutationError()", () => {
     expect(toast.error).toHaveBeenCalledWith(
       "El tipo de trámite seleccionado no tiene una plantilla configurada"
     );
+  });
+
+  it("reads a budget money rule and ignores a numbering rule", () => {
+    const payment = new ApiError(
+      409,
+      "/payments/1",
+      JSON.stringify({
+        message: "Payment exceeds the outstanding balance",
+        details: { rule: "PAYMENT_ABOVE_BALANCE" },
+      })
+    );
+    const numbering = new ApiError(
+      409,
+      "/deeds",
+      JSON.stringify({
+        message: "The number 1 was already used",
+        details: { rule: "DEED_NUMBER_TAKEN", number: 1, notaryId: 5, year: 2026, protocol: "principal" },
+      })
+    );
+
+    expect(budgetRuleOf(payment)).toBe("PAYMENT_ABOVE_BALANCE");
+    expect(budgetRuleOf(numbering)).toBeNull();
+  });
+
+  it("still toasts a payment refusal when the body also names the payment rule", async () => {
+    const { toast } = await import("sonner");
+    const err = new ApiError(
+      409,
+      "/payments/1",
+      JSON.stringify({
+        message: "Payment exceeds the outstanding balance",
+        details: { rule: "PAYMENT_ABOVE_BALANCE" },
+      })
+    );
+
+    const result = presentMutationError(err, {
+      fallback: "The amount exceeds the balance",
+      translateRule: (rule) => (rule === "PAYMENT_ABOVE_BALANCE" ? "The payment is above the balance" : undefined),
+    });
+
+    expect(result.toasted).toBe(true);
+    expect(toast.error).toHaveBeenCalledWith("The payment is above the balance");
+  });
+});
+
+describe("presentDeleteError() and numbering rules", () => {
+  it("warns that a folio is in use when the 409 names FOLIO_IN_USE", async () => {
+    const { toast } = await import("sonner");
+    vi.mocked(toast.error).mockClear();
+    const err = new ApiError(
+      409,
+      "/folios/1",
+      JSON.stringify({
+        message: "That folio is in use and cannot be changed or deleted (22799)",
+        details: { rule: "FOLIO_IN_USE", number: 22799, notaryId: 2, year: 2026, protocol: "principal" },
+      })
+    );
+
+    const result = presentDeleteError(err, {
+      fallback: "Could not delete",
+      inUse: "Still in use",
+      notFound: "Gone",
+    });
+
+    expect(result.kind).toBe("in-use");
+    expect(toast.warning).toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
   });
 });

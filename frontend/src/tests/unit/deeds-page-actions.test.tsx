@@ -132,6 +132,25 @@ describe("save", () => {
     expect(apiPost).not.toHaveBeenCalled();
   });
 
+  it("does not offer a new folio that already has a deed", async () => {
+    apiGet.mockImplementation((path: string) => {
+      if (path === "/folios") {
+        return Promise.resolve([
+          ...FOLIOS,
+          { idFolio: 12, status: "Nuevo", fkIdDeed: { idDeed: 4 }, fkIdFolioType: { name: "Simple" } },
+        ]);
+      }
+      return route(path);
+    });
+    await renderPage();
+    await openCreate();
+    fireEvent.click(screen.getByTestId("select-folio-deed"));
+
+    const options = await screen.findAllByRole("option");
+    expect(options).toHaveLength(2);
+    expect(screen.queryByRole("option", { name: /12/ })).toBeNull();
+  });
+
   it("creates with the chosen folio and offers only new folios", async () => {
     await renderPage();
     await openCreate();
