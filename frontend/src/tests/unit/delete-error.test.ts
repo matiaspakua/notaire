@@ -85,6 +85,26 @@ describe("presentDeleteError()", () => {
     expect(toast.error).toHaveBeenCalledWith(OPTS.fallback);
   });
 
+  it("409 with a budget money rule shows the translated reason", async () => {
+    const { toast } = await import("sonner");
+    const err = new ApiError(
+      409,
+      "/budgets/1",
+      JSON.stringify({
+        message: "A budget with payments cannot be deleted",
+        details: { rule: "BUDGET_HAS_PAYMENTS" },
+      })
+    );
+
+    const result = presentDeleteError(err, {
+      ...OPTS,
+      translateRule: (rule) => (rule === "BUDGET_HAS_PAYMENTS" ? "El presupuesto tiene pagos." : undefined),
+    });
+
+    expect(result.kind).toBe("error");
+    expect(toast.error).toHaveBeenCalledWith("El presupuesto tiene pagos.");
+  });
+
   it("401 is left to the session-expiry handler", async () => {
     const { toast } = await import("sonner");
     const result = presentDeleteError(new ApiError(401, "/x/1", ""), OPTS);

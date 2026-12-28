@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 * **payments:** a payment cannot be created or edited above the budget total, an agreed budget keeps its items until it is reopened, no change may take the total below what is paid, and a budget with payments cannot be deleted. Items are totalled in creation order. A refusal answers 409 with the rule code (ADR-039, Refs #2616)
+* **payments:** the test of a payment with no date now reads the office day, the same clock production uses (Refs #2616)
 
 ### Security
 

@@ -174,6 +174,26 @@ class ExternalEntityDocumentServiceTest {
         }
 
         @Test
+        @DisplayName("amountToPayOnlyLeavesObservedUnchanged")
+        void amountToPayOnlyLeavesObservedUnchanged() {
+            document.setFlagged(false);
+            when(managementRepository.findById(1)).thenReturn(Optional.of(management));
+            when(submittedDocumentRepository.findById(50)).thenReturn(Optional.of(document));
+            when(submittedDocumentRepository.save(any(SubmittedDocument.class)))
+                    .thenAnswer(invocation -> invocation.getArgument(0));
+
+            DtoExternalEntityDocumentMovement movement = new DtoExternalEntityDocumentMovement(
+                    null, null, null, null, null, new java.math.BigDecimal("400"), null, null, null, null);
+
+            DtoExternalEntityDocument result =
+                    externalEntityDocumentService.registerMovement(1, 50, movement);
+
+            assertThat(result.amountToPay()).isEqualByComparingTo(new java.math.BigDecimal("400"));
+            assertThat(result.flagged()).isFalse();
+            assertThat(document.getFlagged()).isFalse();
+        }
+
+        @Test
         @DisplayName("Throws BusinessValidationException when the document does not belong to the indicated management")
         void shouldThrowWhenDocumentDoesNotBelongToManagement() {
             DeedManagement otherManagement = new DeedManagement();

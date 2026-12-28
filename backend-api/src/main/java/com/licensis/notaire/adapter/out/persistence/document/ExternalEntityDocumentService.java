@@ -143,7 +143,9 @@ public class ExternalEntityDocumentService implements ExternalEntityDocumentUseC
         document.setCardNumber(movement.cardNumber());
         document.setDateEntry(movement.dateEntry());
         document.setDateExit(movement.dateExit());
-        document.setFlagged(movement.flagged());
+        if (movement.flagged() != null) {
+            document.setFlagged(movement.flagged());
+        }
         document.setAmountToPay(movement.amountToPay());
         document.setDatePayment(movement.datePayment());
         document.setDateReleased(movement.dateReleased());
