@@ -56,21 +56,31 @@ class AuxiliaryProtocolServiceTest {
     @Test
     @DisplayName("Should keep auxiliary numbering independent of the main protocol numbering")
     void shouldKeepAuxiliaryNumberingIndependentFromPrincipal() {
-        when(folioRepository.findMaxAuxiliaryDeedNumber()).thenReturn(Optional.of(5));
+        Folio folio = availableAuxiliaryFolio();
+        folio.setYear(2026);
+        when(folioRepository.findById(1)).thenReturn(Optional.of(folio));
+        when(folioRepository.findMaxNumberDeedByNotaryYearAndType(null, 2026, true, null))
+                .thenReturn(Optional.of(5));
+        when(deedRepository.save(any(Deed.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        int nextNumber = auxiliaryProtocolService.calculateNextAuxiliaryNumber();
+        Deed result = auxiliaryProtocolService.startDeed(1, "deed body", LocalDate.now());
 
-        assertThat(nextNumber).isEqualTo(6);
+        assertThat(result.getNumber()).isEqualTo(6);
     }
 
     @Test
     @DisplayName("Should start auxiliary numbering at one when no auxiliary deed exists yet")
     void shouldStartAuxiliaryNumberingAtOne() {
-        when(folioRepository.findMaxAuxiliaryDeedNumber()).thenReturn(Optional.empty());
+        Folio folio = availableAuxiliaryFolio();
+        folio.setYear(2026);
+        when(folioRepository.findById(1)).thenReturn(Optional.of(folio));
+        when(folioRepository.findMaxNumberDeedByNotaryYearAndType(null, 2026, true, null))
+                .thenReturn(Optional.empty());
+        when(deedRepository.save(any(Deed.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        int nextNumber = auxiliaryProtocolService.calculateNextAuxiliaryNumber();
+        Deed result = auxiliaryProtocolService.startDeed(1, "deed body", LocalDate.now());
 
-        assertThat(nextNumber).isEqualTo(1);
+        assertThat(result.getNumber()).isEqualTo(1);
     }
 
     @Test
@@ -78,7 +88,8 @@ class AuxiliaryProtocolServiceTest {
     void shouldNotGenerateFolderForAuxiliaryDeed() {
         Folio folio = availableAuxiliaryFolio();
         when(folioRepository.findById(1)).thenReturn(Optional.of(folio));
-        when(folioRepository.findMaxAuxiliaryDeedNumber()).thenReturn(Optional.empty());
+        when(folioRepository.findMaxNumberDeedByNotaryYearAndType(null, 0, true, null))
+                .thenReturn(Optional.empty());
         when(deedRepository.save(any(Deed.class))).thenAnswer(inv -> inv.getArgument(0));
 
         Deed result = auxiliaryProtocolService.startDeed(1, "deed body", LocalDate.now());

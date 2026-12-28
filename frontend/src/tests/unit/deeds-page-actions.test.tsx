@@ -14,6 +14,7 @@ const apiPost = vi.fn();
 const apiPut = vi.fn();
 const apiDelete = vi.fn();
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() }));
+const localeState = vi.hoisted(() => ({ locale: "es" as "es" | "en" }));
 
 vi.mock("@/lib/api-client", async (orig) => ({
   ...(await orig<typeof import("@/lib/api-client")>()),
@@ -32,7 +33,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("next-intl", () => ({
   useTranslations: (ns: string) => (key: string, values?: Record<string, unknown>) =>
     values ? `${ns}.${key}:${JSON.stringify(values)}` : `${ns}.${key}`,
-  useLocale: () => "es",
+  useLocale: () => localeState.locale,
 }));
 vi.mock("@/components/ui/select", async () => {
   const React = await import("react");
@@ -79,7 +80,12 @@ const ROWS = [
   { idDeed: 2, number: 702, dateDeedrecording: "2026-02-06", status: "Firmada" },
   { idDeed: 3, dateDeedrecording: "2026-03-07" },
 ];
-const FOLIOS = [
+const FOLIOS: {
+  idFolio: number;
+  status: string;
+  fkIdFolioType?: { name: string };
+  fkIdDeed?: { idDeed: number };
+}[] = [
   { idFolio: 9, status: "Nuevo", fkIdFolioType: { name: "Simple" } },
   { idFolio: 10, status: "Usado", fkIdDeed: { idDeed: 2 } },
   { idFolio: 11, status: "Nuevo" },
@@ -103,6 +109,7 @@ async function renderPage() {
 }
 
 beforeEach(() => {
+  localeState.locale = "es";
   apiGet.mockReset().mockImplementation(route);
   apiGetPage.mockReset().mockResolvedValue({ content: ROWS, number: 0, size: 20, totalElements: 3, totalPages: 1 });
   apiPost.mockReset().mockResolvedValue({ idDeed: 5, status: "Firmada" });
@@ -128,6 +135,25 @@ describe("save", () => {
 
     expect(await screen.findAllByText("common.fieldRequired")).toHaveLength(3);
     expect(apiPost).not.toHaveBeenCalled();
+  });
+
+  it("does not offer a new folio that already has a deed", async () => {
+    apiGet.mockImplementation((path: string) => {
+      if (path === "/folios") {
+        return Promise.resolve([
+          ...FOLIOS,
+          { idFolio: 12, status: "Nuevo", fkIdDeed: { idDeed: 4 }, fkIdFolioType: { name: "Simple" } },
+        ]);
+      }
+      return route(path);
+    });
+    await renderPage();
+    await openCreate();
+    fireEvent.click(screen.getByTestId("select-folio-deed"));
+
+    const options = await screen.findAllByRole("option");
+    expect(options).toHaveLength(2);
+    expect(screen.queryByRole("option", { name: /12/ })).toBeNull();
   });
 
   it("creates with the chosen folio and offers only new folios", async () => {
@@ -160,6 +186,104 @@ describe("save", () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
     expect(toast.success).not.toHaveBeenCalled();
     expect(screen.getByTestId("select-folio-deed")).toBeInTheDocument();
+  });
+
+  it("showsTheNamedDeedNumberRefusalInSpanishAndKeepsTheTypedData", async () => {
+    apiPost.mockRejectedValue(new ApiError(409, "/deeds", JSON.stringify({
+      message: "The number 800 was already used in the main protocol for year 2026",
+      details: { rule: "DEED_NUMBER_TAKEN", number: 800, notaryId: 5, year: 2026, protocol: "principal" },
+    })));
+    await renderPage();
+    await openCreate();
+    fireEvent.change(numberInput(), { target: { value: "800" } });
+    fireEvent.change(dateInput(), { target: { value: "2026-05-01" } });
+    fireEvent.change(screen.getByTestId("input-notes-deed"), { target: { value: "nota" } });
+    fireEvent.click(screen.getByTestId("select-folio-deed"));
+    fireEvent.click(await screen.findByRole("option", { name: /9/ }));
+
+    fireEvent.click(screen.getByRole("button", { name: "common.create" }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(toast.error.mock.calls[0][0]).toMatch(/escrituras\.(deedNumberTaken|folioTaken)/);
+    expect(toast.error.mock.calls[0][0]).not.toMatch(/already used|DEED_NUMBER_TAKEN/);
+    expect(numberInput()).toHaveValue(800);
+    expect(screen.getByTestId("input-notes-deed")).toHaveValue("nota");
+    expect(screen.getByTestId("select-folio-deed")).toBeInTheDocument();
+  });
+
+  it("showsTheNamedDeedNumberRefusalInEnglishAndKeepsTheTypedData", async () => {
+    localeState.locale = "en";
+    apiPost.mockRejectedValue(new ApiError(409, "/deeds", JSON.stringify({
+      message: "The number 800 was already used in the main protocol for year 2026",
+      details: { rule: "DEED_NUMBER_TAKEN", number: 800, notaryId: 5, year: 2026, protocol: "principal" },
+    })));
+    await renderPage();
+    await openCreate();
+    fireEvent.change(numberInput(), { target: { value: "800" } });
+    fireEvent.change(dateInput(), { target: { value: "2026-05-01" } });
+    fireEvent.change(screen.getByTestId("input-notes-deed"), { target: { value: "note" } });
+    fireEvent.click(screen.getByTestId("select-folio-deed"));
+    fireEvent.click(await screen.findByRole("option", { name: /9/ }));
+
+    fireEvent.click(screen.getByRole("button", { name: "common.create" }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(toast.error.mock.calls[0][0]).toMatch(/escrituras\.(deedNumberTaken|folioTaken)/);
+    expect(toast.error.mock.calls[0][0]).not.toMatch(/already used|DEED_NUMBER_TAKEN/);
+    expect(numberInput()).toHaveValue(800);
+    expect(screen.getByTestId("input-notes-deed")).toHaveValue("note");
+  });
+
+  it("dropsTheTakenFolioAfterARefusal", async () => {
+    let offered = FOLIOS;
+    apiGet.mockImplementation((path: string) => {
+      if (path === "/folios") return Promise.resolve(offered);
+      return route(path);
+    });
+    apiPost.mockImplementation(async () => {
+      offered = [
+        { idFolio: 9, status: "Utilizado", fkIdDeed: { idDeed: 8 }, fkIdFolioType: { name: "Simple" } },
+        { idFolio: 10, status: "Usado", fkIdDeed: { idDeed: 2 } },
+        { idFolio: 11, status: "Nuevo" },
+      ];
+      throw new ApiError(409, "/deeds", JSON.stringify({
+        details: { rule: "FOLIO_TAKEN", number: 9, notaryId: 5, year: 2026, protocol: "principal" },
+      }));
+    });
+    await renderPage();
+    await openCreate();
+    fireEvent.change(numberInput(), { target: { value: "800" } });
+    fireEvent.change(dateInput(), { target: { value: "2026-05-01" } });
+    fireEvent.click(screen.getByTestId("select-folio-deed"));
+    fireEvent.click(await screen.findByRole("option", { name: /9/ }));
+
+    fireEvent.click(screen.getByRole("button", { name: "common.create" }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    fireEvent.click(screen.getByTestId("select-folio-deed"));
+    await waitFor(() => expect(screen.queryByRole("option", { name: /9/ })).toBeNull());
+    expect(screen.getByRole("option", { name: /11/ })).toBeInTheDocument();
+  });
+
+  it("sendsTheCorrectedNumberAfterADeedNumberRefusal", async () => {
+    apiPost
+      .mockRejectedValueOnce(new ApiError(409, "/deeds", JSON.stringify({
+        details: { rule: "DEED_NUMBER_TAKEN", number: 800, notaryId: 5, year: 2026, protocol: "principal" },
+      })))
+      .mockResolvedValueOnce({ idDeed: 9 });
+    await renderPage();
+    await openCreate();
+    fireEvent.change(numberInput(), { target: { value: "800" } });
+    fireEvent.change(dateInput(), { target: { value: "2026-05-01" } });
+    fireEvent.click(screen.getByTestId("select-folio-deed"));
+    fireEvent.click(await screen.findByRole("option", { name: /9/ }));
+    fireEvent.click(screen.getByRole("button", { name: "common.create" }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+
+    fireEvent.change(numberInput(), { target: { value: "801" } });
+    fireEvent.click(screen.getByRole("button", { name: "common.create" }));
+
+    await waitFor(() => expect(apiPost).toHaveBeenCalledWith("/deeds", expect.objectContaining({ number: 801 })));
   });
 
   it("edits without asking for a folio and saves with PUT", async () => {

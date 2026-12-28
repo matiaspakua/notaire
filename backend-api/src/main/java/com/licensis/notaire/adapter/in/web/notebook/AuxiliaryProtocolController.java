@@ -2,6 +2,7 @@ package com.licensis.notaire.adapter.in.web.notebook;
 
 import java.time.LocalDate;
 import java.util.List;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,7 +17,10 @@ import com.licensis.notaire.application.calendar.OfficeCalendar;
 import com.licensis.notaire.application.port.in.notebook.ManageAuxiliaryProtocolUseCase;
 import com.licensis.notaire.application.port.in.notebook.QueryAuxiliaryProtocolUseCase;
 import com.licensis.notaire.application.port.out.notebook.AuxiliaryProtocolOpsPort.DeedView;
+import com.licensis.notaire.exception.ErrorResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -82,7 +86,9 @@ public class AuxiliaryProtocolController {
     @ApiResponses({
         @ApiResponse(responseCode = "201", description = "Created"),
         @ApiResponse(responseCode = "400", description = "Invalid request"),
-        @ApiResponse(responseCode = "404", description = "Folio not found")
+        @ApiResponse(responseCode = "404", description = "Folio not found"),
+        @ApiResponse(responseCode = "409", description = "Folio or deed number taken (ErrorResponse, details.rule)", content = @Content(
+                mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)))
     })
     @PostMapping("/deeds")
     @Operation(summary = "Start an auxiliary-protocol deed on an available folio")

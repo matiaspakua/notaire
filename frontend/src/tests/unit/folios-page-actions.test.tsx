@@ -13,6 +13,7 @@ const apiPost = vi.fn();
 const apiPut = vi.fn();
 const apiDelete = vi.fn();
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() }));
+const localeState = vi.hoisted(() => ({ locale: "es" as "es" | "en" }));
 
 vi.mock("@/lib/api-client", async (orig) => ({
   ...(await orig<typeof import("@/lib/api-client")>()),
@@ -29,7 +30,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next-intl", () => ({
   useTranslations: (ns: string) => (key: string) => `${ns}.${key}`,
-  useLocale: () => "es",
+  useLocale: () => localeState.locale,
 }));
 vi.mock("@/components/shared/DeedPicker", () => ({
   DeedPicker: ({ onChange, exclude }: {
@@ -91,6 +92,11 @@ const FOLIOS = [
   },
   { idFolio: 2, number: 1002, status: "Utilizado" },
   { idFolio: 3, number: 1003, year: 2025, fkIdDeed: { idDeed: 21 } },
+  {
+    idFolio: 5, number: 1005, year: 2026, status: "Nuevo", notes: "free",
+    fkIdFolioType: { idFolioType: 7, name: "Protocolo" }, fkIdNotaryPerson: { personId: 5 },
+  },
+  { idFolio: 6, number: 1006, year: 2025 },
 ];
 const ERRORED = [{ idFolio: 4, number: 1004, status: "Errose" }];
 const FOLIO_TYPES = [
@@ -126,6 +132,7 @@ async function renderPage() {
 }
 
 beforeEach(() => {
+  localeState.locale = "es";
   failFolios = false;
   typeInUse = false;
   typeInUseFails = false;
@@ -246,19 +253,85 @@ describe("folio form", () => {
     expect(toast.error).not.toHaveBeenCalledWith("administracion.folios.errorCreate");
   });
 
+  it.each([
+    ["FOLIO_NUMBER_TAKEN", "administracion.folios.folioNumberTaken"],
+    ["DEED_NUMBER_TAKEN", "administracion.folios.deedNumberTaken"],
+    ["FOLIO_TAKEN", "administracion.folios.folioTaken"],
+    ["FOLIO_IN_USE", "administracion.folios.folioTaken"],
+  ] as const)("showsTheNamedRefusalFor%sAndKeepsTheTypedNumber", async (rule, key) => {
+    apiPost.mockRejectedValue(new ApiError(409, "/folios", JSON.stringify({
+      message: "Folio number 2001 is taken",
+      details: { rule, number: 2001, notaryId: 5, year: 2026, protocol: "principal" },
+    })));
+    await renderPage();
+    fireEvent.click(screen.getByTestId("btn-new-folio"));
+    await screen.findByTestId("input-folio-number");
+    await fillRequired();
+    if (rule === "DEED_NUMBER_TAKEN") fireEvent.click(screen.getByTestId("pick-deed"));
+
+    fireEvent.click(saveButton());
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(key));
+    expect(String(toast.error.mock.calls[0][0])).not.toMatch(/Folio number 2001 is taken/);
+    expect(screen.getByTestId("input-folio-number")).toHaveValue(2001);
+  });
+
+  it("showsTheNamedFolioNumberRefusalInEnglishAndKeepsTheTypedNumber", async () => {
+    localeState.locale = "en";
+    apiPost.mockRejectedValue(new ApiError(409, "/folios", JSON.stringify({
+      message: "Folio number 2001 is taken",
+      details: { rule: "FOLIO_NUMBER_TAKEN", number: 2001, notaryId: 5, year: 2026, protocol: "principal" },
+    })));
+    await renderPage();
+    fireEvent.click(screen.getByTestId("btn-new-folio"));
+    await screen.findByTestId("input-folio-number");
+    await fillRequired();
+
+    fireEvent.click(saveButton());
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("administracion.folios.folioNumberTaken"));
+    expect(String(toast.error.mock.calls[0][0])).not.toMatch(/Folio number 2001 is taken/);
+    expect(screen.getByTestId("input-folio-number")).toHaveValue(2001);
+  });
+
+  it("showsTheNamedDeedNumberRefusalInEnglishAndKeepsTheTypedNumber", async () => {
+    localeState.locale = "en";
+    apiPost.mockRejectedValue(new ApiError(409, "/folios", JSON.stringify({
+      message: "Deed number 300 is taken",
+      details: { rule: "DEED_NUMBER_TAKEN", number: 300, notaryId: 5, year: 2026, protocol: "principal" },
+    })));
+    await renderPage();
+    fireEvent.click(screen.getByTestId("btn-new-folio"));
+    await screen.findByTestId("input-folio-number");
+    await fillRequired();
+    fireEvent.click(screen.getByTestId("pick-deed"));
+
+    fireEvent.click(saveButton());
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("administracion.folios.deedNumberTaken"));
+    expect(String(toast.error.mock.calls[0][0])).not.toMatch(/Deed number 300 is taken/);
+    expect(screen.getByTestId("input-folio-number")).toHaveValue(2001);
+  });
+
+  it("aLinkedFolioWithStatusNuevoOffersNoDelete", async () => {
+    await renderPage();
+    expect(within(rowOf("1001")).getByTestId("btn-delete-folio")).toBeDisabled();
+    expect(within(rowOf("1001")).getByTestId("btn-edit-folio")).toBeDisabled();
+  });
+
   it("edits a folio with its loaded values and saves with PUT", async () => {
     await renderPage();
-    fireEvent.click(within(rowOf("1001")).getByTestId("btn-edit-folio"));
+    fireEvent.click(within(rowOf("1005")).getByTestId("btn-edit-folio"));
 
-    expect(await screen.findByTestId("input-folio-number")).toHaveValue(1001);
+    expect(await screen.findByTestId("input-folio-number")).toHaveValue(1005);
     expect(yearInput()).toHaveValue(2026);
-    expect(screen.getByLabelText("common.observations")).toHaveValue("n1");
+    expect(screen.getByLabelText("common.observations")).toHaveValue("free");
     fireEvent.change(screen.getByTestId("input-folio-number"), { target: { value: "1010" } });
     fireEvent.click(saveButton());
 
     await waitFor(() =>
-      expect(apiPut).toHaveBeenCalledWith("/folios/1", {
-        number: 1010, year: 2026, status: "Nuevo", notes: "n1", typeFolioId: 7, notaryId: 5, deedId: 20,
+      expect(apiPut).toHaveBeenCalledWith("/folios/5", {
+        number: 1010, year: 2026, status: "Nuevo", notes: "free", typeFolioId: 7, notaryId: 5, deedId: undefined,
       }),
     );
     expect(toast.success).toHaveBeenCalledWith("administracion.folios.updated");
@@ -267,7 +340,7 @@ describe("folio form", () => {
 
   it("edits a folio that lacks status, notes, type and notary and asks for the type", async () => {
     await renderPage();
-    fireEvent.click(within(rowOf("1003")).getByTestId("btn-edit-folio"));
+    fireEvent.click(within(rowOf("1006")).getByTestId("btn-edit-folio"));
     await screen.findByTestId("input-folio-number");
     expect(screen.getByLabelText("common.observations")).toHaveValue("");
 
@@ -287,10 +360,7 @@ describe("folio form", () => {
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /common\.cancel/ }));
     await waitFor(() => expect(screen.queryByTestId("pick-deed")).toBeNull());
 
-    fireEvent.click(within(rowOf("1001")).getByTestId("btn-edit-folio"));
-
-    await screen.findByTestId("pick-deed");
-    expect(screen.getByTestId("excludes-20")).toHaveTextContent("false");
+    expect(within(rowOf("1001")).getByTestId("btn-edit-folio")).toBeDisabled();
   });
 });
 
@@ -319,7 +389,7 @@ describe("folio list", () => {
 
   it("deletes nothing when the confirmation is dismissed", async () => {
     await renderPage();
-    fireEvent.click(within(rowOf("1001")).getByTestId("btn-delete-folio"));
+    fireEvent.click(within(rowOf("1005")).getByTestId("btn-delete-folio"));
     await screen.findByTestId("confirm-dialog-confirm");
 
     fireEvent.keyDown(screen.getByRole("alertdialog"), { key: "Escape" });
@@ -331,7 +401,7 @@ describe("folio list", () => {
   it("reports a folio that cannot be deleted", async () => {
     apiDelete.mockRejectedValue(new ApiError(409, "/folios/1", "in use"));
     await renderPage();
-    fireEvent.click(within(rowOf("1001")).getByTestId("btn-delete-folio"));
+    fireEvent.click(within(rowOf("1005")).getByTestId("btn-delete-folio"));
     fireEvent.click(await screen.findByTestId("confirm-dialog-confirm"));
 
     await waitFor(() => expect(toast.warning.mock.calls.length + toast.error.mock.calls.length).toBeGreaterThan(0));

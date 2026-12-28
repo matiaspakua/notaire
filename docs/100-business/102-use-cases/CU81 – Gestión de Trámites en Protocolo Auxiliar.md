@@ -12,6 +12,8 @@
 | **Referencias Cruzadas** | RF #111 (Protocolo auxiliar), RF #112 (Flujo de trámite protocolo auxiliar), RF #119 (Diferencias entre protocolo principal y auxiliar); CU02, CU05, CU06, CU07, CU36, CU68 |
 | **GitHub ID** | #312 |
 
+Al iniciar escrituras auxiliares a la vez, cada una recibe el siguiente número de ese escribano y año, sin repetir ni saltar. Si el inicio falla, el número vuelve a quedar libre (ADR-041, #2614).
+
 ## Curso de Eventos
 
 | Paso | Actor | Sistema |

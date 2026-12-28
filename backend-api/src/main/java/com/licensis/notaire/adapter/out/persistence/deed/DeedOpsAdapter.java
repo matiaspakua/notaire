@@ -5,9 +5,11 @@ import java.util.Optional;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.licensis.notaire.adapter.out.persistence.folio.ProtocolNumberGuard;
 import com.licensis.notaire.application.port.out.deed.DeedOpsPort;
 import com.licensis.notaire.business.BusinessConstants;
 import com.licensis.notaire.business.Deed;
@@ -30,12 +32,23 @@ public class DeedOpsAdapter implements DeedOpsPort {
     private final DeedService deedService;
     private final DeedSigningService deedSigningService;
     private final FolioRepository folioRepository;
+    private final ProtocolNumberGuard protocolNumberGuard;
 
     public DeedOpsAdapter(
             DeedService deedService, DeedSigningService deedSigningService, FolioRepository folioRepository) {
+        this(deedService, deedSigningService, folioRepository, null);
+    }
+
+    @Autowired
+    public DeedOpsAdapter(
+            DeedService deedService,
+            DeedSigningService deedSigningService,
+            FolioRepository folioRepository,
+            ProtocolNumberGuard protocolNumberGuard) {
         this.deedService = deedService;
         this.deedSigningService = deedSigningService;
         this.folioRepository = folioRepository;
+        this.protocolNumberGuard = protocolNumberGuard;
     }
 
     @Override
@@ -69,8 +82,23 @@ public class DeedOpsAdapter implements DeedOpsPort {
     public SaveResult create(DeedCommand command) {
         Deed entity = new Deed();
         applyCommand(entity, command);
+        if (command.idFolio() != null && folioRepository.findById(command.idFolio()).isEmpty()) {
+            throw new BusinessValidationException("Folio not found: " + command.idFolio());
+        }
+        if (protocolNumberGuard != null && command.idFolio() != null) {
+            protocolNumberGuard.prepareDeedCreate(command.number(), command.idFolio());
+        }
         Deed saved = deedService.save(entity);
-        linkFolio(saved, command.idFolio());
+        if (command.idFolio() != null) {
+            if (protocolNumberGuard != null) {
+                protocolNumberGuard.linkDeedToFolio(saved.getIdDeed(), command.idFolio());
+            } else {
+                folioRepository.findById(command.idFolio()).ifPresent(folio -> {
+                    folio.setFkIdDeed(saved);
+                    folioRepository.save(folio);
+                });
+            }
+        }
         return new SaveResult.Created(toView(saved));
     }
 
@@ -138,18 +166,8 @@ public class DeedOpsAdapter implements DeedOpsPort {
         deed.setDateRegistration(command.dateRegistration());
         deed.setRegistrationEntryNumber(command.registrationEntryNumber());
         deed.setNotes(command.notes());
-        // Transient input. Numbering validation reads it inside save, before linkFolio.
+        // Transient input. Numbering validation reads it inside save, before the folio is linked.
         deed.setIdFolio(command.idFolio());
-    }
-
-    private void linkFolio(Deed deed, Integer idFolio) {
-        if (idFolio == null) {
-            return;
-        }
-        folioRepository.findById(idFolio).ifPresent(folio -> {
-            folio.setFkIdDeed(deed);
-            folioRepository.save(folio);
-        });
     }
 
     private DeedView toView(Deed deed) {

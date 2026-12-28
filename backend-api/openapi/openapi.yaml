@@ -3484,6 +3484,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/DeedResponse'
           description: Folio not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Folio or deed number taken (ErrorResponse, details.rule)
       summary: Start an auxiliary-protocol deed on an available folio
       tags:
       - Auxiliary protocol
@@ -4430,12 +4436,24 @@ paths:
               schema:
                 $ref: '#/components/schemas/DeedResponse'
           description: OK
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Invalid request or unjustified numbering gap
         '404':
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/DeedResponse'
           description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Deed number or folio taken (ErrorResponse, details.rule)
       summary: Update deed
       tags:
       - Deeds
@@ -4879,10 +4897,10 @@ paths:
           description: Invalid request
         '409':
           content:
-            '*/*':
+            application/json:
               schema:
-                $ref: '#/components/schemas/FolioResponse'
-          description: Conflict
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Folio or deed number taken (ErrorResponse, details.rule)
       summary: Create folio
       tags:
       - Folio
@@ -4922,6 +4940,12 @@ paths:
           description: Deleted
         '404':
           description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Folio in use (ErrorResponse, details.rule)
       summary: Delete folio
       tags:
       - Folio
@@ -4980,10 +5004,10 @@ paths:
           description: Not found
         '409':
           content:
-            '*/*':
+            application/json:
               schema:
-                $ref: '#/components/schemas/FolioResponse'
-          description: Conflict
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Folio in use, or number taken (ErrorResponse, details.rule)
       summary: Update folio
       tags:
       - Folio

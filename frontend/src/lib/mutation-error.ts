@@ -6,17 +6,50 @@ import { toast } from "sonner";
 import { ApiError } from "@/lib/api-client";
 import { extractApiError } from "@/lib/utils";
 
+const BUDGET_RULES = new Set([
+  "PAYMENT_ABOVE_BALANCE",
+  "AGREED_BUDGET_FIXED",
+  "BUDGET_HAS_PAYMENTS",
+]);
+
 /** Rule code of a budget money refusal, or null when the body has none (#2616). */
 export function budgetRuleOf(err: unknown): string | null {
+  const rule = ruleDetailsOf(err)?.rule ?? null;
+  return rule && BUDGET_RULES.has(rule) ? rule : null;
+}
+
+export type ProtocolNumberDetails = {
+  rule: string;
+  number?: number;
+  notaryId?: number;
+  year?: number;
+  protocol?: string;
+};
+
+/** Numbering fields of a protocol-number refusal, or null when the body has none (#2614). */
+export function ruleDetailsOf(err: unknown): ProtocolNumberDetails | null {
   if (!(err instanceof ApiError) || !err.body) {
     return null;
   }
   try {
-    const parsed = JSON.parse(err.body) as { details?: { rule?: unknown } };
-    return typeof parsed.details?.rule === "string" ? parsed.details.rule : null;
+    const parsed = JSON.parse(err.body) as { details?: ProtocolNumberDetails };
+    return typeof parsed.details?.rule === "string" ? parsed.details : null;
   } catch {
     return null;
   }
+}
+
+export function protocolNumberRuleOf(err: unknown): string | null {
+  const rule = ruleDetailsOf(err)?.rule ?? null;
+  if (
+    rule === "DEED_NUMBER_TAKEN" ||
+    rule === "FOLIO_NUMBER_TAKEN" ||
+    rule === "FOLIO_TAKEN" ||
+    rule === "FOLIO_IN_USE"
+  ) {
+    return rule;
+  }
+  return null;
 }
 
 export type PresentMutationErrorOptions = {
@@ -82,7 +115,7 @@ export function presentMutationError(
     return { message: "", fieldErrors: {}, toasted: false };
   }
 
-  const rule = budgetRuleOf(err);
+  const rule = ruleDetailsOf(err)?.rule ?? null;
   const translated = rule && options.translateRule ? options.translateRule(rule) : undefined;
   const message = options.preferFallback
     ? options.fallback

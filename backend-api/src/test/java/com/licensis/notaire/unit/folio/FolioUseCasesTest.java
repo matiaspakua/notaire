@@ -18,12 +18,13 @@ import org.junit.jupiter.api.Test;
 import com.licensis.notaire.application.port.in.folio.ManageFoliosUseCase.SaveFolioCommand;
 import com.licensis.notaire.application.port.out.deed.DeedLookupPort;
 import com.licensis.notaire.application.port.out.folio.FolioCatalogPort;
+import com.licensis.notaire.application.port.out.folio.ProtocolNumberGuardPort;
 import com.licensis.notaire.application.port.out.person.PersonLookupPort;
 import com.licensis.notaire.application.usecase.folio.FolioManagementService;
 import com.licensis.notaire.application.usecase.folio.FolioQueryService;
 import com.licensis.notaire.domain.folio.Folio;
-import com.licensis.notaire.domain.folio.FolioInUseException;
 import com.licensis.notaire.domain.folio.FolioInvalidException;
+import com.licensis.notaire.exception.ProtocolNumberConflictException;
 import com.licensis.notaire.domain.folio.FolioType;
 import com.licensis.notaire.testing.InMemoryFolioTypeCatalog;
 
@@ -45,10 +46,21 @@ class FolioUseCasesTest {
         deeds = new HashSet<>();
         PersonLookupPort personLookup = people::contains;
         DeedLookupPort deedLookup = deeds::contains;
-        manage = new FolioManagementService(catalog, types, personLookup, deedLookup);
+        manage = new FolioManagementService(catalog, types, personLookup, deedLookup, NO_GUARD);
         query = new FolioQueryService(catalog);
         types.save(FolioType.create("Protocol", "", true, false));
     }
+
+    private static final ProtocolNumberGuardPort NO_GUARD = new ProtocolNumberGuardPort() {
+        @Override
+        public void prepareFolioWrite(
+                Integer folioId, int number, int year, Integer typeId, Integer notaryId, Integer deedId) {
+        }
+
+        @Override
+        public void prepareFolioDelete(int folioId) {
+        }
+    };
 
     private SaveFolioCommand cmd(int number, String status, Integer deedId) {
         return new SaveFolioCommand(number, 2026, status, null, 1, 1, deedId);
@@ -67,7 +79,7 @@ class FolioUseCasesTest {
     @DisplayName("used folio cannot be deleted")
     void cannotDeleteUsed() {
         Folio created = manage.create(cmd(2, Folio.STATUS_USED, null));
-        assertThatThrownBy(() -> manage.delete(created.id())).isInstanceOf(FolioInUseException.class);
+        assertThatThrownBy(() -> manage.delete(created.id())).isInstanceOf(ProtocolNumberConflictException.class);
     }
 
     @Test
@@ -102,7 +114,40 @@ class FolioUseCasesTest {
         deeds.add(7);
         Folio created = manage.create(cmd(6, "New", 6));
         assertThatThrownBy(() -> manage.update(created.id(), cmd(6, "New", 7)))
-                .isInstanceOf(FolioInUseException.class);
+                .isInstanceOf(ProtocolNumberConflictException.class);
+    }
+
+    @Test
+    @DisplayName("linkedFolioReportsInUseAndCannotBeDeletedWhateverItsStatus")
+    void linkedFolioReportsInUseAndCannotBeDeletedWhateverItsStatus() {
+        for (String status : List.of("Nuevo", "New", Folio.STATUS_USED, "Errose", "Asignado")) {
+            Folio linked = catalog.save(Folio.restore(
+                    null, 80, 2026, status, null, 1, "Protocol", null, true, false,
+                    1, null, null, null, null, 10, 1, "Sin Firmar", 0));
+            Folio stored = catalog.findById(linked.id()).orElseThrow();
+            assertThat(stored.isInUse())
+                    .as("status %s with a deed", status)
+                    .isTrue();
+            assertThat(query.isInUse(stored.id())).contains(true);
+            assertThatThrownBy(() -> manage.delete(stored.id()))
+                    .as("delete status %s with a deed", status)
+                    .isInstanceOf(ProtocolNumberConflictException.class);
+            assertThat(catalog.findById(stored.id())).isPresent();
+        }
+    }
+
+    @Test
+    @DisplayName("folioWithoutADeedKeepsTheProtectionOfUtilizadoOnly")
+    void folioWithoutADeedKeepsTheProtectionOfUtilizadoOnly() {
+        for (String status : List.of("Nuevo", "New", "Errose")) {
+            Folio free = manage.create(cmd(90 + status.length(), status, null));
+            assertThat(free.isInUse()).as("status %s without a deed", status).isFalse();
+            manage.delete(free.id());
+            assertThat(catalog.findById(free.id())).isEmpty();
+        }
+        Folio used = manage.create(cmd(99, Folio.STATUS_USED, null));
+        assertThat(used.isInUse()).isTrue();
+        assertThatThrownBy(() -> manage.delete(used.id())).isInstanceOf(ProtocolNumberConflictException.class);
     }
 
     static final class InMemoryFolioCatalog implements FolioCatalogPort {

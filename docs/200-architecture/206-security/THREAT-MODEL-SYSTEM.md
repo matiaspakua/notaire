@@ -46,6 +46,7 @@ already in the tree. No exploitation procedure is specified here.
 | AT-7 | Dependency or image compromise | Tampering | Dependabot, Trivy, image pins, cosign | Partial (SR-13) |
 | AT-8 | Secret in git | Disclosure | This change's scanner; GitHub secret scanning is an admin setting | Partial (SR-14) |
 | AT-9 | Role conflation | Elevation | `Escribano` receives `ROLE_NOTARY`, not `ROLE_ADMIN` | Mitigated (SR-16, #1638) |
+| AT-10 | Concurrent protocol write | Tampering | Database unique and exclusion rules plus `ProtocolNumberGuard` (#2614, ADR-041) | Mitigated (SR-20, #2614) |
 
 ## STRIDE
 
@@ -60,6 +61,7 @@ already in the tree. No exploitation procedure is specified here.
 | SR-17 | Session | API | A phished or guessed password alone yields a session; or the second factor is bypassed (scoped-token reuse as a session, TOTP guessing, code replay, resetting the guess budget with the password) | High | Medium | TOTP (ADR-032). After a valid password a user with a confirmed enrolment gets only a 5-minute `mfa_challenge` token; `JwtTokenService.isValid` rejects any scoped token, and the `mfa_enrollment` token authenticates only `/api/v1/mfa/enrollment/**`. Wrong TOTP/recovery codes use the login lockout (`LoginAttemptService`, 429) and the password step does not clear the counter. Replay: last accepted step stored. `notaire.mfa.policy=ENFORCE` requires enrolment for ADMIN and NOTARY | `MfaLoginFlowIntegrationTest`, `UserLoginMfaControllerTest`, `JwtScopedTokenTest`, `LoginMfaPolicyTest` | Partial — default policy is OPTIONAL so existing installs are unchanged; UI is slice 3; no admin reset of a lost device yet |
 | SR-18 | Operations endpoints | Internet → ingress | The production ingress forwards every `/actuator/` path, so threaddump, loggers (writable), mappings, metrics and prometheus are one shared Basic credential away | High | Medium | The ingress forwards only `/actuator/health` and its probe groups and answers 404 to every other actuator path; Prometheus and the probes use the private network | `infra/tests/test_ingress_actuator.py`; `nginx -t` on `nginx:1.27.5-alpine` | Mitigated (#2487) |
 | SR-19 | Kubernetes container | Node → service | Whoever takes over a service's container acts as root, leaves a changed program or gains privileges | High | Medium | Each of the four Kubernetes services runs as a user that is not root, on a read-only file system, with no privilege escalation, no capabilities and the default system call filter (ADR-040) | `infra/tests/_restrictions.py`; cluster check inspect | Mitigated (#2641) |
+| SR-20 | Protocol numbers | API → PostgreSQL | Two writes at once store the same deed number, the same folio number, or the same folio on two deeds (AT-10) | High | Medium | V56 unique and exclusion rules plus `ProtocolNumberGuard`; a repeated number or a taken folio answers 409 (ADR-041) | `ProtocolNumberConcurrencyPgIntegrationTest`, `DeedNumberTakenPgIntegrationTest`, `ProtocolNumberSchemaPgIntegrationTest` | Mitigated (#2614) |
 
 `SR-06` in the auth model is **Partial**, not open: `hasRole(ADMIN)` is
 enforced for the paths listed in the

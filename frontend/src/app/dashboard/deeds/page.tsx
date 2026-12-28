@@ -12,7 +12,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FormContainer, FormSection, FormField, FormActions } from "@/theme/form-patterns";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { deedUseCases } from "@/composition/deed";
 import { folioUseCases } from "@/composition/folio";
 import type { Folio as DomainFolio } from "@/core/folio/domain/folio";
@@ -24,6 +24,7 @@ import {
   useSignDeed,
 } from "@/hooks/useDeeds";
 import { extractApiError } from "@/lib/utils";
+import { presentMutationError, protocolNumberRuleOf, ruleDetailsOf } from "@/lib/mutation-error";
 import { requiredFieldErrors } from "@/lib/required-field-errors";
 import { useClampPage, useUrlPagination } from "@/hooks/useUrlPagination";
 import type { Deed, Folio } from "@/types";
@@ -52,6 +53,7 @@ function DeedsList() {
   const showDeleteError = useDeleteError();
   const tc = useTranslations("common");
 
+  const queryClient = useQueryClient();
   const { data: folios = [] } = useQuery({
     queryKey: ["folios"],
     queryFn: async () => (await folioUseCases.list()).map(toWireFolio),
@@ -146,7 +148,31 @@ function DeedsList() {
         toast.success(t("created"));
       }
       setModalOpen(false);
-    } catch (err) { toast.error(extractApiError(err) ?? t("errorSave")); }
+    } catch (err) {
+      const rule = protocolNumberRuleOf(err);
+      if (rule) {
+        const details = ruleDetailsOf(err);
+        presentMutationError(err, {
+          fallback: t("errorSave"),
+          translateRule: (code) =>
+            code === "FOLIO_TAKEN" || code === "FOLIO_IN_USE"
+              ? t("folioTaken", { number: details?.number ?? "" })
+              : t("deedNumberTaken", { number: details?.number ?? "" }),
+          fieldNames: ["number", "idFolio"],
+          setFieldErrors,
+        });
+        setFieldErrors((prev) => ({
+          ...prev,
+          ...(rule === "DEED_NUMBER_TAKEN" ? { number: t("deedNumberTaken", { number: details?.number ?? "" }) } : {}),
+          ...(rule === "FOLIO_TAKEN" || rule === "FOLIO_IN_USE"
+            ? { idFolio: t("folioTaken", { number: details?.number ?? "" }) }
+            : {}),
+        }));
+        void queryClient.invalidateQueries({ queryKey: ["folios"] });
+        return;
+      }
+      toast.error(extractApiError(err) ?? t("errorSave"));
+    }
   }
 
   async function handleDelete() {
@@ -268,7 +294,7 @@ function DeedsList() {
                     <SelectValue placeholder={t("fields.folio")} />
                   </SelectTrigger>
                   <SelectContent>
-                    {folios.filter(f => f.status === "Nuevo").map(f => (
+                    {folios.filter(f => f.status === "Nuevo" && f.fkIdDeed == null).map(f => (
                       <SelectItem key={f.idFolio} value={String(f.idFolio)}>
                         {t("folioOption", { id: f.idFolio ?? "—", type: f.fkIdFolioType?.name ?? "—" })}
                       </SelectItem>

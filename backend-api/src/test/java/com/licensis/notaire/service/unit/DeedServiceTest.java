@@ -2,7 +2,8 @@ package com.licensis.notaire.service.unit;
 
 import com.licensis.notaire.application.port.in.deed.ValidateDeedNumberingUseCase;
 import com.licensis.notaire.domain.deed.DeedNumberingValidationResult;
-import com.licensis.notaire.exception.DuplicateDeedNumberException;
+import com.licensis.notaire.adapter.out.persistence.folio.ProtocolNumberGuard;
+import com.licensis.notaire.exception.ProtocolNumberConflictException;
 import com.licensis.notaire.exception.UnjustifiedNumberingGapException;
 import com.licensis.notaire.business.Deed;
 import com.licensis.notaire.business.Folio;
@@ -47,6 +48,9 @@ class DeedServiceTest {
 
     @Mock
     private ValidateDeedNumberingUseCase validateDeedNumberingUseCase;
+
+    @Mock
+    private ProtocolNumberGuard protocolNumberGuard;
 
     @InjectMocks
     private DeedService deedService;
@@ -162,12 +166,12 @@ class DeedServiceTest {
     void shouldRejectSaveWhenNumberIsDuplicate() {
         Folio folio = folioWithNotary(testNotary, 2026, false);
         testDeed.setIdFolio(10);
-        when(folioRepository.findById(10)).thenReturn(Optional.of(folio));
+        when(folioRepository.findAllByFkIdDeedIdDeed(1)).thenReturn(List.of(folio));
         when(validateDeedNumberingUseCase.validate(100, testNotary.getPersonId(), 2026, false, null, 1))
                 .thenReturn(DeedNumberingValidationResult.DUPLICATE);
 
         assertThatThrownBy(() -> deedService.save(testDeed))
-                .isInstanceOf(DuplicateDeedNumberException.class);
+                .isInstanceOf(ProtocolNumberConflictException.class);
 
         verify(deedRepository, never()).save(any());
     }
@@ -177,7 +181,7 @@ class DeedServiceTest {
     void shouldRejectSaveWhenGapIsNotJustified() {
         Folio folio = folioWithNotary(testNotary, 2026, false);
         testDeed.setIdFolio(10);
-        when(folioRepository.findById(10)).thenReturn(Optional.of(folio));
+        when(folioRepository.findAllByFkIdDeedIdDeed(1)).thenReturn(List.of(folio));
         when(validateDeedNumberingUseCase.validate(100, testNotary.getPersonId(), 2026, false, null, 1))
                 .thenReturn(DeedNumberingValidationResult.SKIP_UNJUSTIFIED);
 
@@ -192,7 +196,7 @@ class DeedServiceTest {
     void shouldSaveWhenNumberingIsOk() {
         Folio folio = folioWithNotary(testNotary, 2026, false);
         testDeed.setIdFolio(10);
-        when(folioRepository.findById(10)).thenReturn(Optional.of(folio));
+        when(folioRepository.findAllByFkIdDeedIdDeed(1)).thenReturn(List.of(folio));
         when(validateDeedNumberingUseCase.validate(100, testNotary.getPersonId(), 2026, false, null, 1))
                 .thenReturn(DeedNumberingValidationResult.OK);
         when(deedRepository.save(testDeed)).thenReturn(testDeed);
@@ -256,7 +260,7 @@ class DeedServiceTest {
     @DisplayName("Should search deed by number")
     void shouldSearchDeedByNumber() {
         when(deedRepository.findByNumber(100))
-                .thenReturn(Optional.of(testDeed));
+                .thenReturn(List.of(testDeed));
 
         List<Deed> result = deedService.searchByNumber(100);
 
@@ -272,7 +276,7 @@ class DeedServiceTest {
     @DisplayName("Should return empty list when deed number not found")
     void shouldReturnEmptyListWhenDeedNumernoNotFound() {
         when(deedRepository.findByNumber(999))
-                .thenReturn(Optional.empty());
+                .thenReturn(List.of());
 
         List<Deed> result = deedService.searchByNumber(999);
 

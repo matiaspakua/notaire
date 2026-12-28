@@ -40,6 +40,9 @@ class DeedServiceTest {
     @Mock
     private ValidateDeedNumberingUseCase validateDeedNumberingUseCase;
 
+    @Mock
+    private com.licensis.notaire.adapter.out.persistence.folio.ProtocolNumberGuard protocolNumberGuard;
+
     @InjectMocks
     private DeedService deedService;
 
@@ -184,7 +187,7 @@ class DeedServiceTest {
         @Test
         @DisplayName("Should return matching deed by number")
         void shouldReturnMatchingDeedByNumber() {
-            when(deedRepository.findByNumber(100)).thenReturn(Optional.of(testDeed));
+            when(deedRepository.findByNumber(100)).thenReturn(List.of(testDeed));
 
             List<Deed> result = deedService.searchByNumber(100);
 
@@ -194,7 +197,7 @@ class DeedServiceTest {
         @Test
         @DisplayName("Should return empty list when no deed matches number")
         void shouldReturnEmptyListWhenNoMatch() {
-            when(deedRepository.findByNumber(999)).thenReturn(Optional.empty());
+            when(deedRepository.findByNumber(999)).thenReturn(List.of());
 
             List<Deed> result = deedService.searchByNumber(999);
 

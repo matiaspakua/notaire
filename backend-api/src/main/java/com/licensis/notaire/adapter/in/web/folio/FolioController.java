@@ -3,6 +3,7 @@ package com.licensis.notaire.adapter.in.web.folio;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,8 +22,11 @@ import com.licensis.notaire.application.port.in.folio.ManageFoliosUseCase;
 import com.licensis.notaire.application.port.in.folio.ManageFoliosUseCase.SaveFolioCommand;
 import com.licensis.notaire.application.port.in.folio.QueryFoliosUseCase;
 import com.licensis.notaire.domain.folio.Folio;
+import com.licensis.notaire.exception.ErrorResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -154,7 +158,8 @@ public class FolioController {
     @ApiResponses({
         @ApiResponse(responseCode = "201", description = "Created"),
         @ApiResponse(responseCode = "400", description = "Invalid request"),
-        @ApiResponse(responseCode = "409", description = "Conflict")
+        @ApiResponse(responseCode = "409", description = "Folio or deed number taken (ErrorResponse, details.rule)", content = @Content(
+                mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)))
     })
     @PostMapping
     @Operation(summary = "Create folio")
@@ -167,7 +172,8 @@ public class FolioController {
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "OK"),
         @ApiResponse(responseCode = "404", description = "Not found"),
-        @ApiResponse(responseCode = "409", description = "Conflict")
+        @ApiResponse(responseCode = "409", description = "Folio in use, or number taken (ErrorResponse, details.rule)", content = @Content(
+                mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)))
     })
     @PutMapping("/{id}")
     @Operation(summary = "Update folio")
@@ -179,7 +185,9 @@ public class FolioController {
 
     @ApiResponses({
         @ApiResponse(responseCode = "204", description = "Deleted"),
-        @ApiResponse(responseCode = "404", description = "Not found")
+        @ApiResponse(responseCode = "404", description = "Not found"),
+        @ApiResponse(responseCode = "409", description = "Folio in use (ErrorResponse, details.rule)", content = @Content(
+                mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)))
     })
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete folio")

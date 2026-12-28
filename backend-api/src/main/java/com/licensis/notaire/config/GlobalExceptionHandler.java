@@ -3,6 +3,7 @@ package com.licensis.notaire.config;
 import com.licensis.notaire.adapter.in.web.support.ErrorResponses;
 import com.licensis.notaire.exception.BudgetRuleViolationException;
 import com.licensis.notaire.exception.BusinessValidationException;
+import com.licensis.notaire.exception.ProtocolNumberConflictException;
 import com.licensis.notaire.exception.ErrorResponse;
 import com.licensis.notaire.exception.NotaireException;
 import com.licensis.notaire.exception.ResourceNotFoundException;
@@ -26,6 +27,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -59,6 +61,45 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             request.getRequestURI()
         );
         errorResponse.setDetails(Map.of("rule", ex.getRule().name()));
+        return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
+    }
+
+    /**
+     * A protocol-number rule refused the write (issue #2614). One log line carries
+     * the rule, number, notary id, year and protocol; the body is the standard error.
+     */
+    @ExceptionHandler({ProtocolNumberConflictException.class})
+    public ResponseEntity<ErrorResponse> handleProtocolNumberConflict(
+            ProtocolNumberConflictException ex,
+            HttpServletRequest request) {
+        LOG.warn(
+                "numbering refused rule={} number={} notaryId={} year={} kind={}",
+                ex.getRule().name(),
+                ex.getNumber(),
+                ex.getNotaryId(),
+                ex.getYear(),
+                ex.getProtocol());
+        ErrorResponse errorResponse = new ErrorResponse(
+            409,
+            HttpStatus.CONFLICT.getReasonPhrase(),
+            ex.getMessage(),
+            request.getRequestURI()
+        );
+        Map<String, Object> details = new LinkedHashMap<>();
+        details.put("rule", ex.getRule().name());
+        if (ex.getNumber() != null) {
+            details.put("number", ex.getNumber());
+        }
+        if (ex.getNotaryId() != null) {
+            details.put("notaryId", ex.getNotaryId());
+        }
+        if (ex.getYear() != null) {
+            details.put("year", ex.getYear());
+        }
+        if (ex.getProtocol() != null) {
+            details.put("protocol", ex.getProtocol());
+        }
+        errorResponse.setDetails(details);
         return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
     }
 

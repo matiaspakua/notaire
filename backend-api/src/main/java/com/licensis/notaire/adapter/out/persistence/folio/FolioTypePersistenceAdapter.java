@@ -3,6 +3,7 @@ package com.licensis.notaire.adapter.out.persistence.folio;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
@@ -20,10 +21,18 @@ public class FolioTypePersistenceAdapter implements FolioTypeCatalogPort, FolioT
 
     private final FolioTypeRepository types;
     private final FolioRepository folios;
+    private final ProtocolNumberGuard protocolNumberGuard;
 
     public FolioTypePersistenceAdapter(FolioTypeRepository types, FolioRepository folios) {
+        this(types, folios, null);
+    }
+
+    @Autowired
+    public FolioTypePersistenceAdapter(
+            FolioTypeRepository types, FolioRepository folios, ProtocolNumberGuard protocolNumberGuard) {
         this.types = types;
         this.folios = folios;
+        this.protocolNumberGuard = protocolNumberGuard;
     }
 
     @Override
@@ -49,8 +58,20 @@ public class FolioTypePersistenceAdapter implements FolioTypeCatalogPort, FolioT
         entity.setName(type.name());
         entity.setNotes(type.notes());
         entity.setEnabled(type.enabled());
+        if (protocolNumberGuard != null && type.id() != null && entity.isIsAuxiliary() != type.auxiliary()) {
+            protocolNumberGuard.prepareTypeProtocolChange(type.id(), type.auxiliary());
+        }
         entity.setIsAuxiliary(type.auxiliary());
-        return toDomain(types.save(entity));
+        try {
+            FolioType saved = types.save(entity);
+            types.flush();
+            return toDomain(saved);
+        } catch (DataIntegrityViolationException ex) {
+            if (protocolNumberGuard != null) {
+                throw protocolNumberGuard.translate(ex, null, null, null, null, null);
+            }
+            throw ex;
+        }
     }
 
     @Override

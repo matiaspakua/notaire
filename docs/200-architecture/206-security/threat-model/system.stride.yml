@@ -66,6 +66,11 @@ requirements:
     asset: api
     status: Mitigated
     verification: infra/tests/_restrictions.py; cluster check inspect (#2641, ADR-040)
+  - id: SR-20
+    stride: Tampering
+    asset: deed
+    status: Mitigated
+    verification: ProtocolNumberConcurrencyPgIntegrationTest; DeedNumberTakenPgIntegrationTest; ProtocolNumberSchemaPgIntegrationTest (#2614, ADR-041)
 linddun:
   - id: LD-1
     threat: Identifiability of Person fields

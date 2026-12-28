@@ -407,6 +407,10 @@ docker exec -i notary-postgres psql -U "$POSTGRES_USER" "$POSTGRES_DB" < backup.
 docker compose -f docker-compose.prod.yml --env-file .env up -d
 ```
 
+## Protocol numbers (V56)
+
+Before upgrading to V56, run the read-only check and follow [PROTOCOL-NUMBERS-UPGRADE.md](PROTOCOL-NUMBERS-UPGRADE.md).
+
 ## Related Documentation
 
 - [Monitoring Guide](../207-monitoring/README.md)

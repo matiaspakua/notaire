@@ -22,10 +22,10 @@ class NumberingNamesEnglishTest(unittest.TestCase):
             source = read(relative)
             self.assertNotIn("findMaxNumberDeedAuxiliary", source, relative)
             self.assertNotIn("calculateNextNumberAuxiliary", source, relative)
-        self.assertIn("findMaxAuxiliaryDeedNumber", read(names[0]))
+        self.assertIn("findMaxNumberDeedByNotaryYearAndType", read(names[0]))
         service = read(names[1])
-        self.assertIn("calculateNextAuxiliaryNumber", service)
-        self.assertIn("findMaxAuxiliaryDeedNumber", service)
+        self.assertIn("nextAuxiliaryNumber", service)
+        self.assertIn("findMaxNumberDeedByNotaryYearAndType", service)
 
         movement = read(
             "backend-api/src/test/java/com/licensis/notaire/unit/TestimonyMovementServiceTest.java"

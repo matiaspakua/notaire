@@ -25,6 +25,6 @@
 
 | Paso | Condición / Evento | Acción del Sistema / Actor |
 |---|---|---|
-| 3.1 | El número ingresado ya fue usado por otra escritura del mismo protocolo/año | El sistema rechaza el guardado y notifica el número duplicado. |
+| 3.1 | El número ingresado ya fue usado por otra escritura del mismo protocolo/año | El sistema rechaza el guardado y notifica el número duplicado. La base de datos también rechaza el duplicado, aunque dos personas guarden a la vez (ADR-041, #2614). |
 | 3.2 | El número ingresado deja un salto respecto al correlativo esperado | El sistema alerta el salto y solicita justificación (por ejemplo, escritura anulada o "no pasó"), registrando la observación junto al número saltado. |
 | 3.3 | La escritura se registra en protocolo auxiliar (CU81) | El sistema aplica la correlatividad dentro de la numeración propia del protocolo auxiliar, independiente de la del protocolo principal. |

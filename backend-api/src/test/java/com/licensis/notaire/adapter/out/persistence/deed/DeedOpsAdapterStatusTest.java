@@ -13,7 +13,10 @@ import org.mockito.ArgumentCaptor;
 
 import com.licensis.notaire.application.port.out.deed.DeedOpsPort.DeedCommand;
 import com.licensis.notaire.application.port.out.deed.DeedOpsPort.SaveResult;
+import java.util.Optional;
+
 import com.licensis.notaire.business.Deed;
+import com.licensis.notaire.business.Folio;
 import com.licensis.notaire.exception.BusinessValidationException;
 import com.licensis.notaire.repository.FolioRepository;
 
@@ -64,6 +67,8 @@ class DeedOpsAdapterStatusTest {
             saved.setIdDeed(7);
             return saved;
         });
+
+        when(folioRepository.findById(15)).thenReturn(Optional.of(new Folio()));
 
         adapter.create(new DeedCommand(1, null, null, null, null, null, null, 15));
 

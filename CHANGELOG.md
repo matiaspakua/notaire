@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+* **protocol:** a deed number, a folio number and a folio's deed stay unique when people write at once. The database refuses a repeat, a taken folio is not given away, and a refusal answers 409 naming the number (ADR-041, Refs #2614)
 * **docs:** every relative link in every tracked Markdown document opens a file that exists, archives included, and the pull-request check keeps it so (Refs #2628)
 
 ### Changed

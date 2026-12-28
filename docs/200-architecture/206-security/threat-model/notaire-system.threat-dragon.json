@@ -235,6 +235,16 @@
                   "modelType": "STRIDE",
                   "description": "Elevation of privilege affecting api. The register row is the engineering record.",
                   "mitigation": "infra/tests/_restrictions.py; cluster check inspect (#2641, ADR-040)"
+                },
+                {
+                  "id": "SR-20",
+                  "title": "SR-20",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "modelType": "STRIDE",
+                  "description": "Tampering affecting deed. The register row is the engineering record.",
+                  "mitigation": "ProtocolNumberConcurrencyPgIntegrationTest; DeedNumberTakenPgIntegrationTest; ProtocolNumberSchemaPgIntegrationTest (#2614, ADR-041)"
                 }
               ]
             }
