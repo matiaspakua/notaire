@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 import tempfile
 import textwrap
 import unittest
+from pathlib import Path
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SCRIPTS = os.path.join(REPO, "workspace", "sdlc")
@@ -437,6 +439,17 @@ class SeedOpenspecChangeTest(unittest.TestCase):
         if not os.path.isfile(seed_src):
             self.fail("workspace/sdlc/seed-openspec-change.sh is missing — write it after observing RED")
         shutil.copy(seed_src, scripts)
+        module_src = os.path.join(SCRIPTS, "markdown_links.py")
+        if os.path.isfile(module_src):
+            shutil.copy(module_src, scripts)
+        subprocess.run(["git", "init", "-q", "-b", "main"], cwd=self.root, check=True, capture_output=True)
+        subprocess.run(["git", "config", "user.email", "seed@example.invalid"], cwd=self.root, check=True)
+        subprocess.run(["git", "config", "user.name", "seed"], cwd=self.root, check=True)
+        subprocess.run(["git", "config", "commit.gpgsign", "false"], cwd=self.root, check=True)
+        with open(os.path.join(self.root, "CONSTITUTION.md"), "w") as f:
+            f.write("# Constitution\n")
+        subprocess.run(["git", "add", "-A"], cwd=self.root, check=True, capture_output=True)
+        subprocess.run(["git", "commit", "-q", "-m", "chore: root"], cwd=self.root, check=True, capture_output=True)
         self.scripts = scripts
         self.change = changes
 
@@ -500,6 +513,55 @@ class SeedOpenspecChangeTest(unittest.TestCase):
         self.assertIn("cursor/chore-1108-openspec-template-seed-30a2", trace)
         self.assertIn("seeded-change", trace)
 
+    def _broken_seeded_links(self) -> list[str]:
+        broken = []
+        change = Path(self.change)
+        root = Path(self.root)
+        for path in sorted(change.glob("*.md")):
+            text = path.read_text(encoding="utf-8")
+            for target in re.findall(r"\[[^\]]*\]\(([^)\s]+)\)", text):
+                if target.startswith(("http:", "https:", "mailto:", "#")):
+                    continue
+                resolved = (path.parent / target.split("#", 1)[0]).resolve()
+                if not resolved.exists():
+                    broken.append(f"{path.relative_to(root)} -> {target}")
+        return broken
 
-if __name__ == "__main__":
-    unittest.main()
+    def test_a_seeded_change_has_no_broken_link(self):
+        result = self._seed()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual([], self._broken_seeded_links())
+
+    def test_seeding_again_changes_no_link(self):
+        first = self._seed()
+        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+        before = {
+            name: Path(self.change, name).read_text(encoding="utf-8")
+            for name in ("proposal.md", "design.md", "tasks.md", "traceability.md")
+        }
+        second = self._seed()
+        self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
+        for name, text in before.items():
+            self.assertEqual(text, Path(self.change, name).read_text(encoding="utf-8"), name)
+
+    def test_a_failed_seed_keeps_its_exit_code(self):
+        failing = os.path.join(self.root, "fail-seed.sh")
+        with open(failing, "w") as fh:
+            fh.write("#!/bin/sh\nexit 7\n")
+        os.chmod(failing, 0o755)
+        env = {**os.environ, "AISDLC_OPENSPEC_SEED": failing}
+        result = subprocess.run(
+            ["bash", os.path.join(self.scripts, "seed-openspec-change.sh"), "seeded-change"],
+            cwd=self.root,
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        self.assertEqual(7, result.returncode, result.stdout + result.stderr)
+
+    def test_a_templates_link_one_folder_too_long_after_seeding_is_the_bug(self):
+        result = self._seed()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        proposal = Path(self.change, "proposal.md").read_text(encoding="utf-8")
+        self.assertNotIn("../../../../../CONSTITUTION.md", proposal)
+        self.assertEqual([], self._broken_seeded_links())

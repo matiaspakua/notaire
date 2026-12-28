@@ -6,6 +6,7 @@ from __future__ import annotations
 import importlib.util
 import io
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -395,6 +396,89 @@ class FinishChangeTest(unittest.TestCase):
         self.assertIn("openspec is not installed", err.getvalue())
         self.assertTrue((root / "docs/openspec/changes/my-change").is_dir())
         self.assertEqual("chore: root", git(root, "log", "-1", "--pretty=%s").strip())
+
+    def _archive_run(self, root: Path):
+        def run(cmd, cwd):
+            if cmd[:2] == ["openspec", "validate"]:
+                return 0
+            if cmd[:2] == ["openspec", "archive"]:
+                archive_in_place(root, "my-change")
+                return 0
+            if cmd and "markdownlint-cli2" in str(cmd[0]):
+                return 0
+            return self.mod.default_run(cmd, cwd)
+
+        return run
+
+    def _link_opens(self, root: Path, document: Path, target: str) -> bool:
+        resolved = (document.parent / target).resolve()
+        try:
+            resolved.relative_to(root.resolve())
+        except ValueError:
+            return False
+        return resolved.exists()
+
+    def test_archived_links_open_from_the_archive(self):
+        root = self._repo()
+        plant_linter(root)
+        write(root / "CONSTITUTION.md", "# Constitution\n")
+        write(root / "docs" / "openspec" / "specs" / "docs-quality" / "spec.md", "# Spec\n")
+        write(
+            root / "docs/openspec/changes/my-change/proposal.md",
+            "> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md).\n"
+            "See [spec](../../specs/docs-quality/spec.md) and [design](design.md).\n",
+        )
+        write(root / "docs/openspec/changes/my-change/design.md", "# Design\n")
+        commit_all(root)
+        code = self.mod.finish(root, "my-change", issue=2628, run=self._archive_run(root))
+        self.assertEqual(0, code)
+        archive = root / "docs/openspec/changes/archive/2026-12-10-my-change"
+        proposal = archive / "proposal.md"
+        text = proposal.read_text(encoding="utf-8")
+        for target in re.findall(r"\[[^\]]*\]\(([^)]+)\)", text):
+            self.assertTrue(self._link_opens(root, proposal, target), target)
+        self.assertIn("design.md", text)
+
+    def test_a_rerun_corrects_an_archived_change(self):
+        root = self._repo()
+        plant_linter(root)
+        write(root / "CONSTITUTION.md", "# Constitution\n")
+        archive = root / "docs/openspec/changes/archive/2026-12-10-my-change"
+        write(
+            archive / "proposal.md",
+            "> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md).\n",
+        )
+        commit_all(root)
+        code = self.mod.finish(root, "my-change", issue=2628, run=self._archive_run(root))
+        self.assertEqual(0, code)
+        proposal = archive / "proposal.md"
+        target = re.search(r"\[CONSTITUTION\.md\]\(([^)]+)\)", proposal.read_text(encoding="utf-8")).group(1)
+        self.assertTrue(self._link_opens(root, proposal, target), target)
+
+    def test_a_broken_link_stops_before_archiving(self):
+        root = self._repo()
+        plant_linter(root)
+        write(root / "CONSTITUTION.md", "# Constitution\n")
+        write(
+            root / "docs/openspec/changes/my-change/proposal.md",
+            "> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md).\n",
+        )
+        commit_all(root)
+        calls = []
+
+        def run(cmd, cwd):
+            calls.append(list(cmd))
+            if cmd[:2] == ["openspec", "archive"]:
+                archive_in_place(root, "my-change")
+            return 0
+
+        err = io.StringIO()
+        with redirect_stderr(err):
+            code = self.mod.finish(root, "my-change", issue=2628, run=run)
+        self.assertNotEqual(0, code)
+        self.assertFalse(any(cmd[:2] == ["openspec", "archive"] for cmd in calls))
+        self.assertTrue((root / "docs/openspec/changes/my-change").is_dir())
+        self.assertIn("CONSTITUTION.md", err.getvalue())
 
 
 if __name__ == "__main__":
