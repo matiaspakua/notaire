@@ -1,6 +1,6 @@
 # fix: make an exact-symbol search skip the embedding and report adoption honestly
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md).
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md).
 
 | Field | Value |
 |-------|-------|

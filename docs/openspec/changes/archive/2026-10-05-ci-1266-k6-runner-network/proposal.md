@@ -1,6 +1,6 @@
 # Run the k6 load test on the runner so it can reach the backend
 
-> Governed by [CONSTITUTION.md](../../../CONSTITUTION.md). This proposal documents
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only this change**; permanent documentation remains the single source of truth.
 
 | Field | Value |

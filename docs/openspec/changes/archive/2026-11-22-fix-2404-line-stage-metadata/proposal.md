@@ -1,6 +1,6 @@
 # fix(aisdlc): /factory/line stages omit agents, skills, tools, model, effort and guardrails
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md). This proposal documents
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only this change**; permanent documentation remains the single source of truth.
 
 | Field | Value |

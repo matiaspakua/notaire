@@ -1,6 +1,6 @@
 # Pages Architecture links enterprise assessment reports
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md).
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md).
 
 | Field | Value |
 |-------|-------|

@@ -1,4 +1,4 @@
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md) — §6 Quality Gates.
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md) — §6 Quality Gates.
 
 
 ## Context

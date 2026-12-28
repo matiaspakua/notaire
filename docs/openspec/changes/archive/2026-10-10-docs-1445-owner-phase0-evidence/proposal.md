@@ -1,6 +1,6 @@
 # Pages + ADR-024 surface Phase 0 done and metrics baseline for Owner
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md).
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md).
 
 | Field | Value |
 |-------|-------|

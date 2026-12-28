@@ -378,7 +378,7 @@ still only the template HTML comment. Self-tests:
 
 **Skill**: `.claude/skills/openspec-archive-change/SKILL.md` (vendor, `metadata.author: openspec`)
 
-The archive mechanism needed no adaptation. It is used as shipped.
+The archive mechanism is used as shipped. `openspec archive` moves the change one folder deeper and corrects no link, so `workspace/sdlc/finish_openspec_change.py` rewrites the links that leave the folder, and `python3 workspace/sdlc/markdown_links.py repair` corrects a change archived by hand.
 `docs/openspec/config.yaml`'s `operations.archive.guidance` pins the sequence
 so an agent cannot archive early:
 

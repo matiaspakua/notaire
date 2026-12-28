@@ -1,6 +1,6 @@
 # Tasks
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md) — §5 Official SDLC
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md) — §5 Official SDLC
 > Workflow, §6 Quality Gates. Groups 1-12 are **mandatory**.
 
 ## 1. Gate 1 — Prerequisites

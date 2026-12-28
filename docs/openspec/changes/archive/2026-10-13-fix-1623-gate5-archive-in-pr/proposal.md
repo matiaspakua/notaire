@@ -1,6 +1,6 @@
 # Archive OpenSpec changes in the implementing PR; validate delta ops; run process checks on main
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md). This proposal documents
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only this change**; permanent documentation remains the single source of truth.
 
 | Field | Value |

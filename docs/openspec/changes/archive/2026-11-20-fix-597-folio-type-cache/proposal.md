@@ -1,6 +1,6 @@
 # Cache the folio-type catalog list
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md). This proposal documents
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only this change**.
 
 | Field | Value |

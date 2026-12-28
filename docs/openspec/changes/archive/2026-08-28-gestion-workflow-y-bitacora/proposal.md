@@ -1,6 +1,6 @@
 # Conectar el motor de estados y la bitácora a la pantalla real de gestión
 
-> Governed by [CONSTITUTION.md](../../../CONSTITUTION.md). This proposal documents
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only this change**; permanent documentation remains the single source of truth.
 
 | Field | Value |
@@ -110,7 +110,7 @@ validación y de registro sobre las acciones que ya existen.
 
 Sigue el layering existente (`service` para las reglas de negocio, `api`
 para los controllers de acción) y reutiliza el motor de workflow ya
-implementado bajo [ADR-014](../../200-architecture/202-ADR/ADR-014-workflow-engine.md).
+implementado bajo [ADR-014](../../../../200-architecture/202-ADR/ADR-014-workflow-engine.md).
 No introduce un patrón arquitectónico nuevo, no requiere un nuevo ADR.
 
 ## Documentation Impact

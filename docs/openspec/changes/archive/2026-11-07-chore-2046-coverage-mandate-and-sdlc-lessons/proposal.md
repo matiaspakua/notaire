@@ -1,6 +1,6 @@
 # Coverage mandate docs + JaCoCo ratchet + AI SDLC lessons (#2046)
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md).
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md).
 
 | Field | Value |
 |-------|-------|

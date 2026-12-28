@@ -1,6 +1,6 @@
 # Test: translate the Bruno API suite to English and make it idempotent
 
-> Governed by [CONSTITUTION.md](../../../CONSTITUTION.md). This proposal documents
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only this change**; permanent documentation remains the single source of truth.
 
 | Field | Value |

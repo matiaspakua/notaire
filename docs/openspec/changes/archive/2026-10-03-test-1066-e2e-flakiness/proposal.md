@@ -1,6 +1,6 @@
 # Harden Playwright E2E: arrange data, no fixed sleeps, honest skips
 
-> Governed by [CONSTITUTION.md](../../../CONSTITUTION.md). This proposal documents
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only this change**; permanent documentation remains the single source of truth.
 
 | Field | Value |

@@ -1,6 +1,6 @@
 # Traceability
 
-> Governed by [CONSTITUTION.md](../../../CONSTITUTION.md) — P4 Traceability.
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md) — P4 Traceability.
 > This is the change's ledger. It is created during planning with the upstream
 > links filled in, and completed as the change moves through the gates. Rows below
 > Tasks stay `pending` until the corresponding step actually happens — never
@@ -15,7 +15,7 @@ Issue → Specification → Tasks → Commits → PR → Merge → Release
 | Link | Reference | Status |
 |------|-----------|--------|
 | Issue | #984 | open |
-| Use Case | CU15 – Procesar Pago; CU47 – Consultar Estado de Pago (alcance de negocio del piloto; la decisión en sí es [ADR-021](../../../docs/200-architecture/202-ADR/ADR-021-hexagonal-architecture-pilot.md)) | exists |
+| Use Case | CU15 – Procesar Pago; CU47 – Consultar Estado de Pago (alcance de negocio del piloto; la decisión en sí es [ADR-021](../../../../200-architecture/202-ADR/ADR-021-hexagonal-architecture-pilot.md)) | exists |
 | Specification | `proposal.md` + `design.md`; sin delta de spec (`skip_specs: true` — refactor puro, sin cambio de comportamiento) | done |
 | Branch | `refactor/984_hexagonal-architecture-payment-pilot` | created |
 | Tasks | `tasks.md` | 47/60 complete |

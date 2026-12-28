@@ -1,6 +1,6 @@
 # Archive shipped OpenSpec packaging changes and link business README
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md).
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md).
 
 | Field | Value |
 |-------|-------|

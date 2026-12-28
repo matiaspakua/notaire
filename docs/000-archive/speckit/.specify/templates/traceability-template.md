@@ -1,6 +1,6 @@
 # Traceability
 
-> Governed by [CONSTITUTION.md](../../../CONSTITUTION.md) — P4 Traceability.
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md) — P4 Traceability.
 > This is the feature's ledger — SpecKit has no native equivalent, so it is a
 > project-owned addition (mirrors `openspec/schemas/notaire-sdlc/templates/
 > traceability.md`). It is created during `/speckit-plan` with the upstream

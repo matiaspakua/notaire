@@ -1,6 +1,6 @@
 # Retire workspace/sdlc checks the kit already has: commits, TDD evidence, context budget
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md). This proposal documents
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only this change**; permanent documentation remains the single source of truth.
 
 | Field | Value |

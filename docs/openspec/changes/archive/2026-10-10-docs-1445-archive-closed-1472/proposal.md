@@ -1,6 +1,6 @@
 # Archive closed-issue OpenSpec trees after #1472 / #1471 / #1460 / #1470
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md).
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md).
 
 | Field | Value |
 |-------|-------|

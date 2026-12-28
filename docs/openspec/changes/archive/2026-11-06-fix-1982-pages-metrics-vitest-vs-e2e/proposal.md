@@ -1,6 +1,6 @@
 # Fix github-page metrics: Vitest vs Playwright counts (#1982)
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md).
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md).
 
 | Field | Value |
 |-------|-------|

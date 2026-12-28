@@ -1,6 +1,6 @@
 # Archive the 32 shipped OpenSpec changes whose issues are closed (Gate 5 sweep, slice 1)
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md). This proposal documents
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only this change**; permanent documentation remains the single source of truth.
 
 | Field | Value |

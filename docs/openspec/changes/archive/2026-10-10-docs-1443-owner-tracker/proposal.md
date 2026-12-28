@@ -1,6 +1,6 @@
 # Point topology docs at live Owner tracker #1443 after #1197 auto-close
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md).
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md).
 
 | Field | Value |
 |-------|-------|

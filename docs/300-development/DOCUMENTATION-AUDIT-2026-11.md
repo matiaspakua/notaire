@@ -43,7 +43,7 @@ The public [Engineering artifacts](https://matiaspakua.github.io/notaire/docs/ar
 
 | Check | Command | Result |
 |-------|---------|--------|
-| Relative links | `python3 docs/tests/test_docs_links.py` | Pass |
+| Relative links | `python3 docs/tests/test_docs_links.py` | Pass: every tracked Markdown document, archives included |
 | Use-case template | `python3 docs/tests/test_business_docs_traceability.py` | Pass |
 | Matrix is current (new) | `python3 docs/tests/test_traceability_matrix_current.py` | Failed before this change, passes after |
 | ADR index complete (new) | `python3 docs/tests/test_adr_index_complete.py` | Failed on ADR-030, passes after |
@@ -68,7 +68,7 @@ The public [Engineering artifacts](https://matiaspakua.github.io/notaire/docs/ar
 
 October findings re-checked:
 
-- **F1 links:** pass.
+- **F1 links:** pass. The check reads every tracked Markdown document; a broken relative link fails the pull request.
 - **F3 dictionary:** closed by #1222, guarded.
 - **F4 SRS:** fixed here as N3.
 - **F6 CHANGELOG:** `[Unreleased]` is 23 lines after release cuts; resolved.

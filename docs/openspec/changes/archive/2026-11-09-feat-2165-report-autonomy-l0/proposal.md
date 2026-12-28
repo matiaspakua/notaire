@@ -1,6 +1,6 @@
 # feat: surface Wilson L0 autonomy in evidence report
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md).
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md).
 
 | Field | Value |
 |-------|-------|

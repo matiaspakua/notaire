@@ -1,4 +1,4 @@
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md). Groups 1-12 are mandatory.
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). Groups 1-12 are mandatory.
 
 ## 1. Gate 1 — Prerequisites
 

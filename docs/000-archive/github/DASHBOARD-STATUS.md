@@ -99,7 +99,7 @@
 - **[Backlog](MIGRATION-BACKLOG.md)** - Complete issue tracking
 - **[GitHub Issues](https://github.com/matiaspakua/notaire/issues)** - Live issue list
 - **[CI/CD Pipeline](https://github.com/matiaspakua/notaire/actions)** - Build status
-- **[SAD Document](docs/200-architecture/201-SAD/sad.md)** - Architecture docs
+- **[SAD Document](../../200-architecture/201-SAD/sad.md)** - Architecture docs
 
 ---
 

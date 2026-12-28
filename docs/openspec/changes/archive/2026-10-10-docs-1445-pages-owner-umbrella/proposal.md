@@ -1,6 +1,6 @@
 # Surface live Owner umbrella #1445 on Pages Architecture
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md).
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md).
 
 | Field | Value |
 |-------|-------|

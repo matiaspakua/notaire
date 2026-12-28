@@ -1,4 +1,4 @@
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md) — §10 Rules for AI Agents, §12 Governance.
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md) — §10 Rules for AI Agents, §12 Governance.
 
 ## Context
 

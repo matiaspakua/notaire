@@ -1,6 +1,6 @@
 # Record that Notaire stays proprietary
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md). This proposal documents only this change.
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents only this change.
 
 | Field | Value |
 |-------|-------|

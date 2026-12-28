@@ -1,6 +1,6 @@
 # Type FolioType/DocumentType write returns (shrink #577 loose baseline)
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md).
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md).
 
 | Field | Value |
 |-------|-------|

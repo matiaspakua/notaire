@@ -1,6 +1,6 @@
 # Testimony edit and delete from the UI, with a read-only movement history; DELETE keeps a testimony that has movements (#1364)
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md). This proposal documents
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only this change**; permanent documentation remains the single source of truth.
 
 | Field | Value |

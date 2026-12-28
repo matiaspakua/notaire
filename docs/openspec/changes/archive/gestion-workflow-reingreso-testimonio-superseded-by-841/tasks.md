@@ -1,4 +1,4 @@
-> Governed by [CONSTITUTION.md](../../../CONSTITUTION.md) — §5 Official SDLC
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md) — §5 Official SDLC
 > Workflow, §6 Quality Gates. Groups 1-12 are **mandatory**: a plan that omits one
 > is incomplete and `scripts/validate-sdlc-plan.sh` will reject it. Add
 > change-specific work inside group 4; do not renumber the mandatory groups.
@@ -9,7 +9,7 @@
 - [ ] 1.2 Use Case documentation exists at `docs/100-business/102-use-cases/CU83 – Definir Workflow de Estados y Transiciones.md`; update it before implementing to document that the standard workflow now covers the post-firma circuit up to inscripción, and that reingreso is shown as a movement, not a node
 - [ ] 1.3 Acceptance Criteria defined as scenarios in `specs/workflow-testimonio-movimiento-tracker/spec.md`
 - [ ] 1.4 Impact Analysis and affected modules confirmed in `proposal.md`; confirm #832 (`escritura-post-firma-legal-cycle`) and #833 (`gestion-workflow-y-bitacora`) are merged before starting Group 4 — this change's new states/nodes are inert without #833's transition-writing service, and its movements are only populated by #832's business actions (see design.md — Riesgos / Migration Plan)
-- [ ] 1.5 n/a — no ADR required; this change extends the existing workflow engine's seed data and read-only trace under [ADR-014](../../200-architecture/202-ADR/ADR-014-workflow-engine.md), it does not introduce a new architectural pattern (see design.md — Decisions)
+- [ ] 1.5 n/a — no ADR required; this change extends the existing workflow engine's seed data and read-only trace under [ADR-014](../../../../200-architecture/202-ADR/ADR-014-workflow-engine.md), it does not introduce a new architectural pattern (see design.md — Decisions)
 - [ ] 1.6 Move the Issue to IN PROGRESS (`gh issue edit 841 --add-label "in-progress"`)
 
 ## 2. Crear branch

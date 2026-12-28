@@ -1,6 +1,6 @@
 # Point module-ownership surfaces at live Owner tracker #1445
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md).
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md).
 
 | Field | Value |
 |-------|-------|
