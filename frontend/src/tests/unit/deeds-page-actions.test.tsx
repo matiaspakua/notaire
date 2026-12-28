@@ -80,7 +80,12 @@ const ROWS = [
   { idDeed: 2, number: 702, dateDeedrecording: "2026-02-06", status: "Firmada" },
   { idDeed: 3, dateDeedrecording: "2026-03-07" },
 ];
-const FOLIOS = [
+const FOLIOS: {
+  idFolio: number;
+  status: string;
+  fkIdFolioType?: { name: string };
+  fkIdDeed?: { idDeed: number };
+}[] = [
   { idFolio: 9, status: "Nuevo", fkIdFolioType: { name: "Simple" } },
   { idFolio: 10, status: "Usado", fkIdDeed: { idDeed: 2 } },
   { idFolio: 11, status: "Nuevo" },
