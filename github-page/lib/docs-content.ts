@@ -14,7 +14,7 @@ export const SATELLITES = [
   {
     name: "notaire-security",
     url: "https://github.com/matiaspakua/notaire-security",
-    pin: "security-v1.0.5",
+    pin: "security-v1.0.6",
     how: "git submodule at security/",
   },
   {
@@ -106,7 +106,7 @@ export const MODULES = [
   {
     name: "security",
     fleet: "security",
-    responsibility: "Submodule of matiaspakua/notaire-security @ security-v1.0.5 — gates, policy, program docs",
+    responsibility: "Submodule of matiaspakua/notaire-security @ security-v1.0.6 — gates, policy, program docs",
     verify: "bash security/verify.sh",
   },
   {
