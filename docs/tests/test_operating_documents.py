@@ -138,7 +138,7 @@ class OperatingDocumentsTest(unittest.TestCase):
             "kubectl-before": warning + "kubectl apply -f rendered.yaml\n",
             "kubectl-after": "kubectl apply -f rendered.yaml\n" + warning,
             "kubectl-missing": "kubectl apply -f rendered.yaml\n",
-            "kustomize-before": warning + "kustomize build deploy/kustomize/overlays/staging\n",
+            "kustomize-before": warning + "kustomize build infra/deploy/kustomize/overlays/staging\n",
             "kustomize-after": "kustomize build overlays/prod\n" + warning,
             "kustomize-missing": "kustomize build infra/deploy/kustomize/overlays/staging\n",
         }
