@@ -72,17 +72,14 @@ components:
           type: number
         status:
           description: Budget status (#1346). Accepts any uppercase/lowercase and stores the code; any other value returns
-            400.
+            400. Omitted on update keeps the stored status.
           enum:
           - BORRADOR
           - PENDIENTE
           - APROBADO
           - RECHAZADO
           - FACTURADO
-          minLength: 1
           type: string
-      required:
-      - status
       type: object
     BudgetResponse:
       properties:
@@ -3762,6 +3759,8 @@ paths:
           description: Deleted
         '404':
           description: Not found
+        '409':
+          description: Budget has payments (ErrorResponse, details.rule)
       summary: Delete budget
       tags:
       - Budgets
@@ -3824,6 +3823,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/BudgetResponse'
           description: Not found
+        '409':
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/BudgetResponse'
+          description: Agreed budget or total below paid (ErrorResponse, details.rule)
       summary: Update budget
       tags:
       - Budgets
@@ -3897,6 +3902,14 @@ paths:
                   $ref: '#/components/schemas/ItemResponse'
                 type: array
           description: Budget not found
+        '409':
+          content:
+            '*/*':
+              schema:
+                items:
+                  $ref: '#/components/schemas/ItemResponse'
+                type: array
+          description: Agreed budget or total below paid (ErrorResponse, details.rule)
       summary: CU39 - Load budget items from the template of the procedure type
       tags:
       - Budgets
@@ -5323,7 +5336,7 @@ paths:
             '*/*':
               schema:
                 $ref: '#/components/schemas/ItemResponse'
-          description: Conflict
+          description: Agreed budget or total below paid (ErrorResponse, details.rule)
       summary: Create item
       tags:
       - Items
@@ -5394,6 +5407,8 @@ paths:
           description: Deleted
         '404':
           description: Not found
+        '409':
+          description: Agreed budget or total below paid (ErrorResponse, details.rule)
       summary: Delete item
       tags:
       - Items
@@ -5444,6 +5459,8 @@ paths:
           description: Invalid request
         '404':
           description: Not found
+        '409':
+          description: Agreed budget or total below paid (ErrorResponse, details.rule)
       summary: Update item
       tags:
       - Items
@@ -5934,6 +5951,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoManagementSummary'
           description: OK
+        '409':
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/DtoManagementSummary'
+          description: Agreed budget or total below paid (ErrorResponse, details.rule)
       summary: CU02/CU53 - Update a management with its required dependencies
       tags:
       - Managements
@@ -6089,6 +6112,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoExternalEntityDocument'
           description: Management or document not found
+        '409':
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/DtoExternalEntityDocument'
+          description: Total below paid (ErrorResponse, details.rule)
       summary: CU10 - Register movement of an external-entity document
       tags:
       - Managements
@@ -6529,7 +6558,7 @@ paths:
             '*/*':
               schema:
                 $ref: '#/components/schemas/DtoPaymentResponse'
-          description: Conflict
+          description: Payment above the outstanding balance (ErrorResponse, details.rule)
       summary: CU15 - Process a payment (JSON body)
       tags:
       - Payment
@@ -6724,6 +6753,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoPaymentResponse'
           description: Not found
+        '409':
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/DtoPaymentResponse'
+          description: Edited payment above the outstanding balance (ErrorResponse, details.rule)
       summary: Edit a payment
       tags:
       - Payment
@@ -6855,6 +6890,8 @@ paths:
           description: Deleted
         '404':
           description: Not found
+        '409':
+          description: A budget of the person has payments (ErrorResponse, details.rule)
       summary: Delete person
       tags:
       - People
@@ -7469,6 +7506,8 @@ paths:
           description: Deleted
         '404':
           description: Not found
+        '409':
+          description: Agreed budget or total below paid (ErrorResponse, details.rule)
       summary: Delete procedure
       tags:
       - Procedures
@@ -7533,6 +7572,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProcedureResponse'
           description: Procedure or reference not found
+        '409':
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ProcedureResponse'
+          description: Agreed budget or total below paid (ErrorResponse, details.rule)
         '500':
           content:
             '*/*':
@@ -8656,6 +8701,8 @@ paths:
           description: Deleted
         '404':
           description: Not found
+        '409':
+          description: Agreed budget or total below paid (ErrorResponse, details.rule)
       summary: Delete submitted document
       tags:
       - SubmittedDocument
@@ -8706,6 +8753,8 @@ paths:
           description: Invalid request (date is not a yyyy-MM-dd day)
         '404':
           description: Document, document type or procedure not found
+        '409':
+          description: Agreed budget or total below paid (ErrorResponse, details.rule)
       summary: Update submitted document
       tags:
       - SubmittedDocument

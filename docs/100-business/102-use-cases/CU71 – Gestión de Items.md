@@ -44,3 +44,5 @@ de IDs de ítems del catálogo). Cada copia es un `Item` nuevo e
 independiente asociado al presupuesto; modificarla no altera el ítem del
 catálogo original. Ver también CU39 – Crear Plantilla Presupuesto para la
 carga masiva de ítems desde la plantilla del tipo de trámite.
+
+Un presupuesto `APROBADO` o `FACTURADO` no admite agregar, cambiar, mover ni quitar ítems, tampoco desde la plantilla ni desde el catálogo, hasta reabrirlo. El diálogo de ítems no ofrece esas acciones y dice por qué. Un cambio que dejaría el total por debajo de lo ya pagado se rechaza con 409 (ADR-039, #2616).

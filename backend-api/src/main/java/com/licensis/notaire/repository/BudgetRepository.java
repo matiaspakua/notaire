@@ -16,6 +16,14 @@ public interface BudgetRepository extends JpaRepository<Budget, Integer> {
 
     Optional<Budget> findByNumber(Integer number);
 
+    /**
+     * Locks the budget row. Native {@code FOR UPDATE} is used because Hibernate's
+     * PostgreSQL dialect emits {@code FOR NO KEY UPDATE}, which H2 rejects, while
+     * both databases accept {@code FOR UPDATE} (issue #2616).
+     */
+    @Query(value = "SELECT * FROM budgets WHERE id = :id FOR UPDATE", nativeQuery = true)
+    Optional<Budget> lockById(@Param("id") Integer id);
+
     List<Budget> findByFkIdPerson(Person person);
 
     List<Budget> findByFkIdPersonIdPerson(Integer idPerson);

@@ -12,10 +12,14 @@ import com.licensis.notaire.domain.payment.ChargeLine;
 import com.licensis.notaire.domain.payment.Money;
 import com.licensis.notaire.domain.item.TypeItem;
 import com.licensis.notaire.repository.BudgetRepository;
+import com.licensis.notaire.repository.ItemRepository;
 import com.licensis.notaire.repository.ProcedureRepository;
+import com.licensis.notaire.repository.SubmittedDocumentRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,23 +30,43 @@ import java.util.Optional;
  *
  * <p>It translates the JPA {@code Budget} aggregate into the framework-free
  * {@link BudgetCharges} domain value object, which is where the {@code TypeItem}
- * classification is collapsed into the domain's discount flag. Lazy collections are
- * walked here, inside the caller's transaction, so nothing lazily initialises later.
+ * classification is collapsed into the domain's discount flag. Items are read in
+ * creation order (ascending id) so a compounding percentage always yields the same
+ * total (issue #2616). Lazy collections are walked here, inside the caller's
+ * transaction, so nothing lazily initialises later.
  */
 @Component
 public class BudgetLookupAdapter implements BudgetLookupPort {
 
     private final BudgetRepository budgetRepository;
     private final ProcedureRepository procedureRepository;
+    private final ItemRepository itemRepository;
+    private final SubmittedDocumentRepository submittedDocumentRepository;
 
     public BudgetLookupAdapter(BudgetRepository budgetRepository, ProcedureRepository procedureRepository) {
+        this(budgetRepository, procedureRepository, null, null);
+    }
+
+    @Autowired
+    public BudgetLookupAdapter(BudgetRepository budgetRepository, ProcedureRepository procedureRepository,
+            ItemRepository itemRepository, SubmittedDocumentRepository submittedDocumentRepository) {
         this.budgetRepository = budgetRepository;
         this.procedureRepository = procedureRepository;
+        this.itemRepository = itemRepository;
+        this.submittedDocumentRepository = submittedDocumentRepository;
     }
 
     @Override
     public Optional<BudgetCharges> findCharges(Integer budgetId) {
-        return budgetRepository.findById(budgetId).map(BudgetLookupAdapter::toCharges);
+        return budgetRepository.findById(budgetId).map(this::toCharges);
+    }
+
+    @Override
+    public Optional<BudgetCharges> lockCharges(Integer budgetId) {
+        if (budgetId == null || budgetRepository.lockById(budgetId).isEmpty()) {
+            return Optional.empty();
+        }
+        return findCharges(budgetId);
     }
 
     @Override
@@ -62,11 +86,24 @@ public class BudgetLookupAdapter implements BudgetLookupPort {
                 management != null ? management.getHeading() : null);
     }
 
-    private static BudgetCharges toCharges(Budget budget) {
+    private BudgetCharges toCharges(Budget budget) {
         return new BudgetCharges(
-                toChargeLines(budget.getItemList()),
+                toChargeLines(itemsOf(budget)),
                 budget.getPropertyAmount(),
-                sumSubmittedDocumentCosts(budget));
+                documentCostsOf(budget));
+    }
+
+    private List<Item> itemsOf(Budget budget) {
+        if (itemRepository != null && budget.getIdBudget() != null) {
+            List<Item> ordered = itemRepository.findByFkIdBudgetIdBudgetOrderByIdItemAsc(budget.getIdBudget());
+            return ordered == null ? List.of() : ordered;
+        }
+        if (budget.getItemList() == null) {
+            return List.of();
+        }
+        return budget.getItemList().stream()
+                .sorted(Comparator.comparing(Item::getIdItem, Comparator.nullsLast(Comparator.naturalOrder())))
+                .toList();
     }
 
     private static List<ChargeLine> toChargeLines(List<Item> items) {
@@ -79,6 +116,13 @@ public class BudgetLookupAdapter implements BudgetLookupPort {
                         item.getPercentage(),
                         item.getType() == TypeItem.DESCUENTO))
                 .toList();
+    }
+
+    private BigDecimal documentCostsOf(Budget budget) {
+        if (submittedDocumentRepository != null && budget.getIdBudget() != null) {
+            return Money.nullToZero(submittedDocumentRepository.sumAmountToPayByBudgetId(budget.getIdBudget()));
+        }
+        return sumSubmittedDocumentCosts(budget);
     }
 
     private static BigDecimal sumSubmittedDocumentCosts(Budget budget) {

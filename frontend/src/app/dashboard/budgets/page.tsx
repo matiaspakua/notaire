@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { FormContainer, FormSection, FormField, FormActions, FormHeader } from "@/theme/form-patterns";
-import { presentMutationError } from "@/lib/mutation-error";
+import { budgetRuleOf, presentMutationError } from "@/lib/mutation-error";
 import { requiredFieldErrors } from "@/lib/required-field-errors";
 import {
   useBudgetsPage,
@@ -38,7 +38,7 @@ import { useClampPage, useUrlPagination } from "@/hooks/useUrlPagination";
 import { useItems, useItemsByBudget } from "@/hooks/useItems";
 import { useProcedureTypes } from "@/hooks/useProcedureTypes";
 import { fullName } from "@/lib/utils";
-import { BUDGET_STATUSES, DEFAULT_BUDGET_STATUS, budgetStatusLabelKey, normalizeBudgetStatus } from "@/lib/budget-status";
+import { BUDGET_STATUSES, DEFAULT_BUDGET_STATUS, budgetStatusLabelKey, isAgreedBudgetStatus, normalizeBudgetStatus } from "@/lib/budget-status";
 import type { Budget } from "@/types";
 import { useDeleteError } from "@/hooks/useDeleteError";
 import { toDateInputValue } from "@/lib/dates";
@@ -78,6 +78,8 @@ function BudgetsList() {
 
   const [newProcedureTypeId, setNewProcedureTypeId] = useState(NO_TEMPLATE);
   const [itemsBudgetId, setItemsBudgetId] = useState<number | null>(null);
+  const [itemsBudgetStatus, setItemsBudgetStatus] = useState<string | null>(null);
+  const itemsAgreed = isAgreedBudgetStatus(itemsBudgetStatus);
   const { data: budgetItems = [], isLoading: isItemsLoading } =
     useItemsByBudget(itemsBudgetId ?? undefined);
   const { data: procedureTypes = [] } = useProcedureTypes();
@@ -89,8 +91,16 @@ function BudgetsList() {
 
   function openItems(p: Budget) {
     setItemsBudgetId(p.idBudget!);
+    setItemsBudgetStatus(p.status ?? null);
     setSelectedProcedureTypeId("");
     setSelectedCatalogItemId("");
+  }
+
+  function budgetRuleText(rule: string): string | undefined {
+    if (rule === "AGREED_BUDGET_FIXED") return t("items.agreedLocked");
+    if (rule === "TOTAL_BELOW_PAID") return t("items.totalBelowPaid");
+    if (rule === "BUDGET_HAS_PAYMENTS") return t("hasPayments");
+    return undefined;
   }
 
   async function handleLoadTemplate() {
@@ -109,6 +119,7 @@ function BudgetsList() {
       presentMutationError(e, {
         fallback: noTemplate ? t("items.errorNoPlantilla") : t("items.errorCargar"),
         preferFallback: noTemplate,
+        translateRule: budgetRuleText,
       });
     }
   }
@@ -123,7 +134,7 @@ function BudgetsList() {
       toast.success(t("items.addedFromCatalogo"));
       setSelectedCatalogItemId("");
     } catch (err) {
-      presentMutationError(err, { fallback: t("items.errorAgregar") });
+      presentMutationError(err, { fallback: t("items.errorAgregar"), translateRule: budgetRuleText });
     }
   }
 
@@ -225,7 +236,7 @@ function BudgetsList() {
       }
       setModalOpen(false);
     } catch (err) {
-      presentMutationError(err, { fallback: t("errorSave") });
+      presentMutationError(err, { fallback: t("errorSave"), translateRule: budgetRuleText });
     }
   }
 
@@ -235,7 +246,11 @@ function BudgetsList() {
       await deleteMutation.mutateAsync(deleteId);
       toast.success(t("deleted"));
     } catch (err) {
-      showDeleteError(err, t("errorDelete"));
+      if (budgetRuleOf(err)) {
+        presentMutationError(err, { fallback: t("errorDelete"), translateRule: budgetRuleText });
+      } else {
+        showDeleteError(err, t("errorDelete"));
+      }
     } finally {
       setDeleteId(null);
     }
@@ -561,11 +576,30 @@ function BudgetsList() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={itemsBudgetId !== null} onOpenChange={(v) => !v && setItemsBudgetId(null)}>
-        <DialogContent className="max-w-2xl" data-testid="dialog-items-budget">
+      <Dialog open={itemsBudgetId !== null} onOpenChange={(v) => {
+        if (!v) {
+          setItemsBudgetId(null);
+          setItemsBudgetStatus(null);
+        }
+      }}>
+        <DialogContent
+          className="max-w-2xl"
+          data-testid="dialog-items-budget"
+          aria-describedby={itemsAgreed ? "agreed-budget-locked" : undefined}
+        >
           <FormContainer>
             <FormHeader dialogTitle title={t("items.title")} />
 
+            {itemsAgreed ? (
+              <p
+                id="agreed-budget-locked"
+                data-testid="agreed-budget-locked"
+                className="text-sm text-muted-foreground"
+              >
+                {t("items.agreedLocked")}
+              </p>
+            ) : (
+            <>
             <FormSection title={t("items.plantillaSection")}>
               <FormField
                 label={t("items.selectTipoTramite")}
@@ -623,6 +657,8 @@ function BudgetsList() {
                 </div>
               </FormField>
             </FormSection>
+            </>
+            )}
 
             <FormSection title={t("items.itemsSection")}>
               {isItemsLoading ? (

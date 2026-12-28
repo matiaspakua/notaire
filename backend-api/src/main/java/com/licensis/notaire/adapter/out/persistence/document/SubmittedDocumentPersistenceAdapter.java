@@ -7,6 +7,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
+import com.licensis.notaire.adapter.out.persistence.budget.BudgetMoneyGuard;
 import com.licensis.notaire.application.port.out.document.SubmittedDocumentCatalogPort;
 import com.licensis.notaire.application.port.out.document.SubmittedDocumentCatalogPort.PageResult;
 import com.licensis.notaire.business.Procedure;
@@ -14,6 +15,7 @@ import com.licensis.notaire.domain.document.SubmittedDocument;
 import com.licensis.notaire.exception.ResourceNotFoundException;
 import com.licensis.notaire.repository.ProcedureRepository;
 import com.licensis.notaire.repository.SubmittedDocumentRepository;
+import java.util.ArrayList;
 
 /**
  * Maps the legacy {@code business.SubmittedDocument} JPA entity (kept for external-entity, reports, and other
@@ -25,14 +27,17 @@ public class SubmittedDocumentPersistenceAdapter implements SubmittedDocumentCat
     private final SubmittedDocumentRepository documents;
     private final DocumentTypeRepository documentTypes;
     private final ProcedureRepository procedures;
+    private final BudgetMoneyGuard budgetMoneyGuard;
 
     public SubmittedDocumentPersistenceAdapter(
             SubmittedDocumentRepository documents,
             DocumentTypeRepository documentTypes,
-            ProcedureRepository procedures) {
+            ProcedureRepository procedures,
+            BudgetMoneyGuard budgetMoneyGuard) {
         this.documents = documents;
         this.documentTypes = documentTypes;
         this.procedures = procedures;
+        this.budgetMoneyGuard = budgetMoneyGuard;
     }
 
     @Override
@@ -76,8 +81,22 @@ public class SubmittedDocumentPersistenceAdapter implements SubmittedDocumentCat
                         .findById(document.id())
                         .orElseThrow(() -> new ResourceNotFoundException(
                                 "Submitted document not found: " + document.id()));
-        applyDomain(entity, document);
-        return toDomain(documents.save(entity));
+        Integer oldBudgetId = budgetIdOf(entity);
+        Integer newBudgetId = budgetIdForProcedure(document.procedureId(), oldBudgetId);
+        List<Integer> ids = budgetIds(oldBudgetId, newBudgetId);
+        if (ids.isEmpty()) {
+            applyDomain(entity, document);
+            return toDomain(documents.save(entity));
+        }
+        Integer documentId = document.id();
+        return budgetMoneyGuard.write(ids, () -> {
+            com.licensis.notaire.business.SubmittedDocument managed = documentId == null
+                    ? entity
+                    : documents.findById(documentId).orElseThrow(() -> new ResourceNotFoundException(
+                            "Submitted document not found: " + documentId));
+            applyDomain(managed, document);
+            return toDomain(documents.save(managed));
+        });
     }
 
     @Override
@@ -90,8 +109,52 @@ public class SubmittedDocumentPersistenceAdapter implements SubmittedDocumentCat
         if (!documents.existsById(id)) {
             return false;
         }
-        documents.deleteById(id);
-        return true;
+        Integer budgetId = documents.findById(id).map(this::budgetIdOf).orElse(null);
+        if (budgetId == null) {
+            documents.deleteById(id);
+            return true;
+        }
+        return budgetMoneyGuard.write(List.of(budgetId), () -> {
+            documents.findById(id).ifPresent(this::detachFromProcedure);
+            documents.deleteById(id);
+            documents.flush();
+            return true;
+        });
+    }
+
+    private Integer budgetIdForProcedure(Integer procedureId, Integer fallback) {
+        if (procedureId == null) {
+            return fallback;
+        }
+        return procedures.findById(procedureId)
+                .map(procedure -> procedure.getFkIdBudget() != null ? procedure.getFkIdBudget().getIdBudget() : null)
+                .orElse(fallback);
+    }
+
+    private void detachFromProcedure(com.licensis.notaire.business.SubmittedDocument document) {
+        Procedure procedure = document.getFkIdProcedure();
+        if (procedure != null && procedure.getSubmittedDocumentList() != null) {
+            procedure.getSubmittedDocumentList().remove(document);
+        }
+        document.setFkIdProcedure(null);
+    }
+
+    private Integer budgetIdOf(com.licensis.notaire.business.SubmittedDocument document) {
+        Procedure procedure = document.getFkIdProcedure();
+        if (procedure == null || procedure.getFkIdBudget() == null) {
+            return null;
+        }
+        return procedure.getFkIdBudget().getIdBudget();
+    }
+
+    private static List<Integer> budgetIds(Integer... ids) {
+        List<Integer> collected = new ArrayList<>();
+        for (Integer id : ids) {
+            if (id != null) {
+                collected.add(id);
+            }
+        }
+        return collected;
     }
 
     private void applyDomain(com.licensis.notaire.business.SubmittedDocument entity, SubmittedDocument document) {
@@ -119,6 +182,11 @@ public class SubmittedDocumentPersistenceAdapter implements SubmittedDocumentCat
                     .findById(document.procedureId())
                     .orElseThrow(() -> new ResourceNotFoundException(
                             "Procedure not found: " + document.procedureId()));
+            Procedure previous = entity.getFkIdProcedure();
+            if (previous != null && previous.getSubmittedDocumentList() != null
+                    && !previous.getIdProcedure().equals(procedure.getIdProcedure())) {
+                previous.getSubmittedDocumentList().remove(entity);
+            }
             entity.setFkIdProcedure(procedure);
         }
     }

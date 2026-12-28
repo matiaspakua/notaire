@@ -34,7 +34,6 @@ class BudgetSummaryServiceTest {
         budgets = new InMemoryBudgetLookup();
         budgetSummary = new BudgetSummaryService(
                 budgets,
-                new PaymentStatusService(payments, budgets),
                 new PaymentQueryService(payments));
 
         budgets.given(BUDGET_ID, new BudgetCharges(List.of(ChargeLine.charge(new java.math.BigDecimal("10000"), null)), null, new java.math.BigDecimal("0")));

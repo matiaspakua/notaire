@@ -69,10 +69,9 @@ public class BudgetController {
             Integer number,
             LocalDate date,
             String heading,
-            @NotBlank
             @Schema(allowableValues = {"BORRADOR", "PENDIENTE", "APROBADO", "RECHAZADO", "FACTURADO"},
                     description = "Budget status (#1346). Accepts any uppercase/lowercase and "
-                            + "stores the code; any other value returns 400.")
+                            + "stores the code; any other value returns 400. Omitted on update keeps the stored status.")
             String status,
             @JsonAlias("amount") java.math.BigDecimal propertyAmount,
             String notes,
@@ -217,6 +216,9 @@ public class BudgetController {
     @PostMapping
     @Operation(summary = "Create budget")
     public ResponseEntity<BudgetResponse> create(@Valid @RequestBody BudgetRequest request) {
+        if (request.status() == null || request.status().isBlank()) {
+            throw new com.licensis.notaire.exception.BusinessValidationException("status: must not be blank");
+        }
         return switch (manageBudgets.create(toCommand(request))) {
             case SaveResult.Created created -> ResponseEntity.status(HttpStatus.CREATED).body(toResponse(created.view()));
             case SaveResult.Updated ignored -> ResponseEntity.internalServerError().build();
@@ -227,7 +229,8 @@ public class BudgetController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "OK"),
             @ApiResponse(responseCode = "400", description = "Invalid request (for example, status outside the vocabulary)"),
-            @ApiResponse(responseCode = "404", description = "Not found")
+            @ApiResponse(responseCode = "404", description = "Not found"),
+            @ApiResponse(responseCode = "409", description = "Agreed budget or total below paid (ErrorResponse, details.rule)")
     })
     @PutMapping("/{id}")
     @Operation(summary = "Update budget")
@@ -242,7 +245,8 @@ public class BudgetController {
 
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Deleted"),
-            @ApiResponse(responseCode = "404", description = "Not found")
+            @ApiResponse(responseCode = "404", description = "Not found"),
+            @ApiResponse(responseCode = "409", description = "Budget has payments (ErrorResponse, details.rule)")
     })
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete budget")
@@ -256,7 +260,8 @@ public class BudgetController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "OK"),
             @ApiResponse(responseCode = "400", description = "The procedure type does not have template configured"),
-            @ApiResponse(responseCode = "404", description = "Budget not found")
+            @ApiResponse(responseCode = "404", description = "Budget not found"),
+            @ApiResponse(responseCode = "409", description = "Agreed budget or total below paid (ErrorResponse, details.rule)")
     })
     @PostMapping("/{id}/items-from-template")
     @Operation(summary = "CU39 - Load budget items from the template of the procedure type")
@@ -270,7 +275,8 @@ public class BudgetController {
 
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "404", description = "Budget or catalog item not found")
+            @ApiResponse(responseCode = "404", description = "Budget or catalog item not found"),
+            @ApiResponse(responseCode = "409", description = "Agreed budget or total below paid (ErrorResponse, details.rule)")
     })
     public record CatalogItemsRequest(@NotEmpty List<Integer> idItems) {
         /** Defensive, unmodifiable copy; {@code null} is kept so {@code @NotEmpty} reports it (#1971). */

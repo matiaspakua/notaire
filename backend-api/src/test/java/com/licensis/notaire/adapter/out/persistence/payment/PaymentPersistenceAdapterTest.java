@@ -76,7 +76,7 @@ class PaymentPersistenceAdapterTest {
 
         processPayment = new ProcessPaymentService(payments, budgets,
                 new com.licensis.notaire.application.calendar.OfficeCalendar(java.time.Instant::now));
-        editPayment = new EditPaymentService(payments);
+        editPayment = new EditPaymentService(payments, budgets);
         deletePayment = new DeletePaymentService(payments);
         paymentQueries = new PaymentQueryService(payments);
         paymentStatus = new PaymentStatusService(payments, budgets);
@@ -98,6 +98,7 @@ class PaymentPersistenceAdapterTest {
     @Test
     @DisplayName("Should process a valid payment")
     void shouldProcessValidPayment() {
+        when(budgetRepository.lockById(1)).thenReturn(Optional.of(testBudget));
         when(budgetRepository.findById(1)).thenReturn(Optional.of(testBudget));
         when(paymentRepository.sumAmountByBudgetId(1)).thenReturn(null);
         when(paymentRepository.save(any(Payment.class))).thenReturn(testPayment);
@@ -109,6 +110,7 @@ class PaymentPersistenceAdapterTest {
                 .extracting(PaymentDetails::amount, PaymentDetails::id)
                 .containsExactly(new java.math.BigDecimal("1000.00"), 1);
 
+        verify(budgetRepository, times(1)).lockById(1);
         verify(budgetRepository, times(2)).findById(1);
         verify(paymentRepository, times(1)).save(any(Payment.class));
     }
@@ -116,20 +118,21 @@ class PaymentPersistenceAdapterTest {
     @Test
     @DisplayName("Should throw exception when budget not found")
     void shouldThrowExceptionWhenBudgetNotFound() {
-        when(budgetRepository.findById(999)).thenReturn(Optional.empty());
+        when(budgetRepository.lockById(999)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> processPayment.process(
                 new ProcessPaymentCommand(999, new java.math.BigDecimal("1000"), testDate, "Test", null)))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Budget not found");
 
-        verify(budgetRepository, times(1)).findById(999);
+        verify(budgetRepository, times(1)).lockById(999);
         verify(paymentRepository, never()).save(any(Payment.class));
     }
 
     @Test
     @DisplayName("Should throw exception when amount is null")
     void shouldThrowExceptionWhenAmountIsNull() {
+        when(budgetRepository.lockById(1)).thenReturn(Optional.of(testBudget));
         when(budgetRepository.findById(1)).thenReturn(Optional.of(testBudget));
 
         assertThatThrownBy(() -> processPayment.process(
@@ -143,6 +146,7 @@ class PaymentPersistenceAdapterTest {
     @Test
     @DisplayName("Should throw exception when amount is zero")
     void shouldThrowExceptionWhenAmountIsZero() {
+        when(budgetRepository.lockById(1)).thenReturn(Optional.of(testBudget));
         when(budgetRepository.findById(1)).thenReturn(Optional.of(testBudget));
 
         assertThatThrownBy(() -> processPayment.process(
@@ -156,6 +160,7 @@ class PaymentPersistenceAdapterTest {
     @Test
     @DisplayName("Should throw exception when amount is negative")
     void shouldThrowExceptionWhenAmountIsNegative() {
+        when(budgetRepository.lockById(1)).thenReturn(Optional.of(testBudget));
         when(budgetRepository.findById(1)).thenReturn(Optional.of(testBudget));
 
         assertThatThrownBy(() -> processPayment.process(
@@ -339,8 +344,10 @@ class PaymentPersistenceAdapterTest {
         editedPayment.setAmount(new java.math.BigDecimal("2000"));
         editedPayment.setDate(testDate);
 
-        when(paymentRepository.existsById(1)).thenReturn(true);
         when(paymentRepository.findById(1)).thenReturn(Optional.of(testPayment));
+        when(budgetRepository.lockById(1)).thenReturn(Optional.of(testBudget));
+        when(budgetRepository.findById(1)).thenReturn(Optional.of(testBudget));
+        when(paymentRepository.sumAmountByBudgetId(1)).thenReturn(new java.math.BigDecimal("1000"));
         when(paymentRepository.save(any(Payment.class))).thenReturn(editedPayment);
 
         PaymentDetails result = editPayment.edit(new EditPaymentCommand(1, new java.math.BigDecimal("2000"), testDate, "Edited", null));
@@ -348,14 +355,14 @@ class PaymentPersistenceAdapterTest {
         assertThat(result).isNotNull();
         assertThat(result.amount()).isEqualByComparingTo(new java.math.BigDecimal("2000"));
 
-        verify(paymentRepository, times(1)).findById(1);
+        verify(paymentRepository, times(3)).findById(1);
         verify(paymentRepository, times(1)).save(any(Payment.class));
     }
 
     @Test
     @DisplayName("Should throw exception when editing a payment that does not exist")
     void shouldThrowExceptionWhenEditingNonExistentPayment() {
-        when(paymentRepository.existsById(999)).thenReturn(false);
+        when(paymentRepository.findById(999)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> editPayment.edit(new EditPaymentCommand(999, new java.math.BigDecimal("1000"), testDate, "Test", null)))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -367,7 +374,7 @@ class PaymentPersistenceAdapterTest {
     @Test
     @DisplayName("Should throw exception when editing a payment with an invalid amount")
     void shouldThrowExceptionWhenEditingWithInvalidAmount() {
-        when(paymentRepository.existsById(1)).thenReturn(true);
+        when(paymentRepository.findById(1)).thenReturn(Optional.of(testPayment));
 
         assertThatThrownBy(() -> editPayment.edit(new EditPaymentCommand(1, new java.math.BigDecimal("-100"), testDate, "Test", null)))
                 .isInstanceOf(IllegalArgumentException.class)

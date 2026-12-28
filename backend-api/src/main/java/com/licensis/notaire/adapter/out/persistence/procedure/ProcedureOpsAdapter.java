@@ -1,5 +1,7 @@
 package com.licensis.notaire.adapter.out.persistence.procedure;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
@@ -10,8 +12,10 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.licensis.notaire.adapter.out.persistence.budget.BudgetMoneyGuard;
 import com.licensis.notaire.application.port.out.procedure.ProcedureOpsPort;
 import com.licensis.notaire.business.Budget;
+import com.licensis.notaire.exception.BudgetRuleViolationException;
 import com.licensis.notaire.business.Deed;
 import com.licensis.notaire.business.DeedManagement;
 import com.licensis.notaire.business.Procedure;
@@ -37,6 +41,7 @@ public class ProcedureOpsAdapter implements ProcedureOpsPort {
     private final BudgetRepository budgetRepository;
     private final DeedRepository deedRepository;
     private final DeedManagementRepository deedManagementRepository;
+    private final BudgetMoneyGuard budgetMoneyGuard;
 
     public ProcedureOpsAdapter(
             ProcedureRepository repository,
@@ -44,13 +49,15 @@ public class ProcedureOpsAdapter implements ProcedureOpsPort {
             PropertyRepository propertyRepository,
             BudgetRepository budgetRepository,
             DeedRepository deedRepository,
-            DeedManagementRepository deedManagementRepository) {
+            DeedManagementRepository deedManagementRepository,
+            BudgetMoneyGuard budgetMoneyGuard) {
         this.repository = repository;
         this.procedureTypeRepository = procedureTypeRepository;
         this.propertyRepository = propertyRepository;
         this.budgetRepository = budgetRepository;
         this.deedRepository = deedRepository;
         this.deedManagementRepository = deedManagementRepository;
+        this.budgetMoneyGuard = budgetMoneyGuard;
     }
 
     @Override
@@ -103,9 +110,21 @@ public class ProcedureOpsAdapter implements ProcedureOpsPort {
             return new SaveResult.NotFound();
         }
         try {
-            Procedure entity = hydrate(existing, command);
-            entity = repository.save(entity);
-            return new SaveResult.Updated(toView(entity));
+            Integer oldBudgetId = existing.getFkIdBudget() != null ? existing.getFkIdBudget().getIdBudget() : null;
+            Integer newBudgetId = command.idBudget() != null ? command.idBudget() : oldBudgetId;
+            List<Integer> ids = budgetIds(oldBudgetId, newBudgetId);
+            if (ids.isEmpty()) {
+                Procedure entity = hydrate(existing, command);
+                entity = repository.save(entity);
+                return new SaveResult.Updated(toView(entity));
+            }
+            return budgetMoneyGuard.write(ids, () -> {
+                Procedure entity = hydrate(existing, command);
+                entity = repository.save(entity);
+                return new SaveResult.Updated(toView(entity));
+            });
+        } catch (BudgetRuleViolationException e) {
+            throw e;
         } catch (NoSuchElementException e) {
             return new SaveResult.NotFound();
         } catch (Exception e) {
@@ -120,12 +139,43 @@ public class ProcedureOpsAdapter implements ProcedureOpsPort {
             return new DeleteResult.NotFound();
         }
         try {
-            repository.deleteById(id);
-            return new DeleteResult.Deleted();
+            Procedure existing = repository.findById(id).orElse(null);
+            Integer budgetId = existing != null && existing.getFkIdBudget() != null
+                    ? existing.getFkIdBudget().getIdBudget() : null;
+            if (budgetId == null) {
+                repository.deleteById(id);
+                return new DeleteResult.Deleted();
+            }
+            return budgetMoneyGuard.write(List.of(budgetId), () -> {
+                repository.findById(id).ifPresent(this::detachFromBudget);
+                repository.deleteById(id);
+                repository.flush();
+                return new DeleteResult.Deleted();
+            });
+        } catch (BudgetRuleViolationException e) {
+            throw e;
         } catch (Exception e) {
             log.error("Failed to delete procedure id {}", id, e);
             return new DeleteResult.Conflict();
         }
+    }
+
+    private void detachFromBudget(Procedure procedure) {
+        Budget budget = procedure.getFkIdBudget();
+        if (budget != null && budget.getProcedureList() != null) {
+            budget.getProcedureList().remove(procedure);
+        }
+        procedure.setFkIdBudget(null);
+    }
+
+    private static List<Integer> budgetIds(Integer... ids) {
+        List<Integer> collected = new ArrayList<>();
+        for (Integer id : ids) {
+            if (id != null) {
+                collected.add(id);
+            }
+        }
+        return collected;
     }
 
     /**

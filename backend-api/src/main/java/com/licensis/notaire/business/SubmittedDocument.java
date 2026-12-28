@@ -229,6 +229,10 @@ public class SubmittedDocument implements Serializable, Persistable<Integer>
         return amountToPay;
     }
 
+    /**
+     * Document cost. Writes of this field go through {@code BudgetMoneyGuard}
+     * so the budget total cannot fall below what is paid (issue #2616).
+     */
     public void setAmountToPay(BigDecimal amountToPay)
     {
         this.amountToPay = amountToPay;

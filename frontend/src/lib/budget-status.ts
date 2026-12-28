@@ -19,3 +19,9 @@ export function normalizeBudgetStatus(value: string | null | undefined): BudgetS
 export function budgetStatusLabelKey(code: BudgetStatusCode): `status.${BudgetStatusCode}` {
   return `status.${code}`;
 }
+
+/** An agreed budget is APROBADO or FACTURADO; its items stay fixed until it is reopened (#2616). */
+export function isAgreedBudgetStatus(value: string | null | undefined): boolean {
+  const code = normalizeBudgetStatus(value);
+  return code === "APROBADO" || code === "FACTURADO";
+}

@@ -11,7 +11,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.licensis.notaire.adapter.out.persistence.budget.BudgetMoneyGuard;
 import com.licensis.notaire.application.calendar.OfficeCalendar;
+import java.util.ArrayList;
 import com.licensis.notaire.application.port.out.management.ManagementOpsPort;
 import com.licensis.notaire.adapter.out.persistence.history.HistoryMapper;
 import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureFolderService;
@@ -91,6 +93,7 @@ public class ManagementOpsAdapter implements ManagementOpsPort {
     private final ProcedureFolderService procedureFolderService;
     private final RequiredDocumentationOnConfirmService requiredDocumentationOnConfirmService;
     private final OfficeCalendar officeCalendar;
+    private final BudgetMoneyGuard budgetMoneyGuard;
 
     public ManagementOpsAdapter(
             DeedManagementRepository repository,
@@ -110,7 +113,8 @@ public class ManagementOpsAdapter implements ManagementOpsPort {
             ManagementStatusWriteGuard managementStatusWriteGuard,
             ProcedureFolderService procedureFolderService,
             RequiredDocumentationOnConfirmService requiredDocumentationOnConfirmService,
-            OfficeCalendar officeCalendar) {
+            OfficeCalendar officeCalendar,
+            BudgetMoneyGuard budgetMoneyGuard) {
         this.repository = repository;
         this.historyRepository = historyRepository;
         this.personRepository = personRepository;
@@ -129,6 +133,7 @@ public class ManagementOpsAdapter implements ManagementOpsPort {
         this.procedureFolderService = procedureFolderService;
         this.requiredDocumentationOnConfirmService = requiredDocumentationOnConfirmService;
         this.officeCalendar = officeCalendar;
+        this.budgetMoneyGuard = budgetMoneyGuard;
     }
 
     private record CaseDependencies(Budget budget, Person notary, ManagementStatus status,
@@ -308,15 +313,31 @@ public class ManagementOpsAdapter implements ManagementOpsPort {
         managementStatusWriteGuard.rejectStatusMutationOnUpdate(
                 previousStatusId, request.statusManagementId());
         CaseDependencies deps = dependencies.get();
-        applyManagementFields(management, request, deps);
-        management = repository.save(management);
         List<Procedure> procedures = procedureRepository.findByFkIdManagementIdManagement(id);
-        if (procedures.isEmpty()) {
-            saveProcedure(management, deps);
-        } else {
-            updateProcedure(procedures.get(0), deps);
+        List<Integer> budgetIds = new ArrayList<>();
+        if (request.budgetId() != null) {
+            budgetIds.add(request.budgetId());
         }
-        registerStatusChangeIfNeeded(management, previousStatusId);
+        for (Procedure procedure : procedures) {
+            if (procedure.getFkIdBudget() != null) {
+                budgetIds.add(procedure.getFkIdBudget().getIdBudget());
+            }
+        }
+        Runnable write = () -> {
+            applyManagementFields(management, request, deps);
+            repository.save(management);
+            if (procedures.isEmpty()) {
+                saveProcedure(management, deps);
+            } else {
+                updateProcedure(procedures.get(0), deps);
+            }
+            registerStatusChangeIfNeeded(management, previousStatusId);
+        };
+        if (budgetIds.isEmpty()) {
+            write.run();
+        } else {
+            budgetMoneyGuard.write(budgetIds, write);
+        }
         return new CompleteCaseResult.Updated(
                 toView(managementQueryService.findById(management.getIdManagement()).orElseThrow()));
     }

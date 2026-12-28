@@ -87,6 +87,8 @@ TS-0139 to TS-0141    = Catalog / icons / complete-case feature specs (#1361, #1
 | **TS-0013** | `TS-0013-deeds-signing-workflow.spec.ts` | CU05, CU06, CU52, CU63 | GherkinSteps + API | 1 (UI not present) | **HIGH** |
 | **TS-0161** | `TS-0161-deed-date-calendar-day.spec.ts` | CU05 (#2617) | Page fill + API read | 0 | **HIGH** |
 | **TS-0014** | `TS-0014-payments-workflow.spec.ts` | CU15, CU47 | GherkinSteps | 1 intentional gap cite #1146 | **HIGH** |
+| **TS-0162** | `TS-0162-payment-edit-above-balance.spec.ts` | CU15 (#2616) | Page fill + API read | 0 | **HIGH** |
+| **TS-0163** | `TS-0163-agreed-budget-reopen.spec.ts` | CU45, CU71 (#2616) | Page + API | 0 | **HIGH** |
 | **TS-0015** | `TS-0015-people-clients-workflow.spec.ts` | CU17, CU18, CU21, CU41, CU46, CU54, CU61; #945 Dedup-EDGE (empty DNI → validation feedback) | GherkinSteps + API | 1 (UI flow changed) | **HIGH** |
 
 **Consolidated From**:

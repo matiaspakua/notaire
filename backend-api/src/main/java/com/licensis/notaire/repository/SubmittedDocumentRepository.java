@@ -30,6 +30,9 @@ public interface SubmittedDocumentRepository extends JpaRepository<SubmittedDocu
     List<SubmittedDocument> findByFkIdProcedureFkIdManagementIdManagementAndDeliveredBy(Integer idManagement,
             String deliveredBy);
 
+    @Query("SELECT COALESCE(SUM(d.amountToPay), 0) FROM SubmittedDocument d WHERE d.fkIdProcedure.fkIdBudget.idBudget = :budgetId")
+    java.math.BigDecimal sumAmountToPayByBudgetId(@Param("budgetId") Integer budgetId);
+
     @Query("SELECT d FROM SubmittedDocument d LEFT JOIN FETCH d.fkIdProcedure p LEFT JOIN FETCH p.fkIdManagement "
             + "WHERE d.expires = true AND d.released = false AND d.dateDue BETWEEN :from AND :to "
             + "ORDER BY d.dateDue ASC, d.idSubmittedDocument ASC")

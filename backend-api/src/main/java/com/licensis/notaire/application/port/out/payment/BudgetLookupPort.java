@@ -22,6 +22,13 @@ public interface BudgetLookupPort {
     Optional<BudgetCharges> findCharges(Integer budgetId);
 
     /**
+     * Locks the budget row and then reads its charges (issue #2616).
+     *
+     * @return empty when the budget does not exist
+     */
+    Optional<BudgetCharges> lockCharges(Integer budgetId);
+
+    /**
      * Identity of the budget and of the management it belongs to (CU47).
      *
      * @return empty when the budget does not exist

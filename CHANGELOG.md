@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+* **payments:** a payment cannot be created or edited above the budget total, an agreed budget keeps its items until it is reopened, no change may take the total below what is paid, and a budget with payments cannot be deleted. Items are totalled in creation order. A refusal answers 409 with the rule code (ADR-039, Refs #2616)
+
 ### Security
 
 * **infra:** the backup check leaves no copy of the office's data behind, however it ends. The dump is piped into the restore, the test database is removed on every ending, and a leftover from a forced stop is removed when the next check starts (Refs #2632)

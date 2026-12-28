@@ -532,6 +532,7 @@
     "errorDelete": "Error deleting",
     "errorRecibo": "Error generating the receipt",
     "saldoExcedido": "The amount exceeds the outstanding balance of the budget",
+    "paymentAboveBalance": "The payment cannot exceed the outstanding balance of the budget",
     "noData": "No payments registered",
     "emitirRecibo": "Issue receipt",
     "fields": {
@@ -718,6 +719,8 @@
     "deleted": "Item deleted",
     "errorSave": "Error saving item",
     "errorDelete": "Error deleting item",
+    "agreedLocked": "This budget is already agreed: its items cannot change until it is reopened as Draft or Pending.",
+    "totalBelowPaid": "The budget total cannot fall below the amount already paid",
     "noData": "No items registered",
     "reasonRequired": "Reason is required for discount or surcharge items",
     "fields": {
@@ -772,6 +775,7 @@
     "approved": "Quote approved",
     "errorSave": "Error saving",
     "errorDelete": "Error deleting",
+    "hasPayments": "A budget with payments cannot be deleted",
     "noData": "No quotes registered",
     "emptyDescription": "Create the first quote to estimate fees for a case.",
     "loadError": "Could not load the quotes",
@@ -814,6 +818,8 @@
       "errorNoPlantilla": "The selected case type has no template configured",
       "errorCargar": "Error loading template items",
       "errorAgregar": "Error adding catalog item",
+      "agreedLocked": "This budget is already agreed: its items cannot change until it is reopened as Draft or Pending.",
+      "totalBelowPaid": "The budget total cannot fall below the amount already paid",
       "noData": "This quote has no items loaded yet",
       "subtotal": "Subtotal",
       "columns": {

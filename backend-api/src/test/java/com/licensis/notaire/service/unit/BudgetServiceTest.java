@@ -2,6 +2,7 @@ package com.licensis.notaire.service.unit;
 
 import com.licensis.notaire.exception.ResourceNotFoundException;
 import com.licensis.notaire.repository.BudgetRepository;
+import com.licensis.notaire.adapter.out.persistence.budget.BudgetMoneyGuard;
 import com.licensis.notaire.adapter.out.persistence.budget.BudgetService;
 import com.licensis.notaire.business.Budget;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,13 +31,25 @@ class BudgetServiceTest {
     @Mock
     private BudgetRepository budgetRepository;
 
+    @Mock
+    private BudgetMoneyGuard budgetMoneyGuard;
+
     private BudgetService budgetService;
 
     private Budget testBudget;
 
     @BeforeEach
     void setUp() {
-        budgetService = new BudgetService(budgetRepository);
+        budgetService = new BudgetService(budgetRepository, budgetMoneyGuard);
+        lenient().when(budgetMoneyGuard.write(any(), any(java.util.function.Supplier.class))).thenAnswer(invocation -> {
+            java.util.function.Supplier<?> action = invocation.getArgument(1);
+            return action.get();
+        });
+        lenient().doAnswer(invocation -> {
+            Runnable action = invocation.getArgument(1);
+            action.run();
+            return null;
+        }).when(budgetMoneyGuard).deleteBudget(any(), any());
         testBudget = new Budget();
         testBudget.setIdBudget(1);
         testBudget.setNumber(1000);

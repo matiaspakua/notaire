@@ -39,6 +39,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 @RequirementCoverage({"CU10"})
@@ -68,7 +69,8 @@ class ExternalEntityDocumentServiceTest {
     void setUp() {
         externalEntityDocumentService = new ExternalEntityDocumentService(
                 submittedDocumentRepository, managementRepository, procedureRepository,
-                managementAutoTransition);
+                managementAutoTransition,
+                mock(com.licensis.notaire.adapter.out.persistence.budget.BudgetMoneyGuard.class));
 
         Person notary = new Person();
         notary.setFirstName("Ana");

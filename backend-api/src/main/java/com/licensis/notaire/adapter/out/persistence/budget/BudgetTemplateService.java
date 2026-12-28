@@ -28,33 +28,38 @@ public class BudgetTemplateService implements LoadBudgetItemsFromTemplateUseCase
     private final BudgetRepository budgetRepository;
     private final BudgetTemplateRepository budgetTemplateRepository;
     private final ItemRepository itemRepository;
+    private final BudgetMoneyGuard budgetMoneyGuard;
 
     public BudgetTemplateService(
             BudgetRepository budgetRepository,
             BudgetTemplateRepository budgetTemplateRepository,
-            ItemRepository itemRepository) {
+            ItemRepository itemRepository,
+            BudgetMoneyGuard budgetMoneyGuard) {
         this.budgetRepository = budgetRepository;
         this.budgetTemplateRepository = budgetTemplateRepository;
         this.itemRepository = itemRepository;
+        this.budgetMoneyGuard = budgetMoneyGuard;
     }
 
     @Override
     public List<ItemView> loadItemsFromTemplate(Integer idBudget, Integer typeProcedureId) {
-        Budget budget = budgetRepository
-                .findById(idBudget)
-                .orElseThrow(() -> new ResourceNotFoundException("Budget not found with ID: " + idBudget));
+        return budgetMoneyGuard.write(List.of(idBudget), () -> {
+            Budget budget = budgetRepository
+                    .findById(idBudget)
+                    .orElseThrow(() -> new ResourceNotFoundException("Budget not found with ID: " + idBudget));
 
-        List<BudgetTemplate> templates =
-                budgetTemplateRepository.findByProcedureTypeIdProcedureType(typeProcedureId);
+            List<BudgetTemplate> templates =
+                    budgetTemplateRepository.findByProcedureTypeIdProcedureType(typeProcedureId);
 
-        if (templates.isEmpty()) {
-            throw new BusinessValidationException("The procedure type does not have template configured");
-        }
+            if (templates.isEmpty()) {
+                throw new BusinessValidationException("The procedure type does not have template configured");
+            }
 
-        List<Item> items =
-                templates.stream().map(template -> createItemFromConcept(budget, template.getConcept())).toList();
+            List<Item> items =
+                    templates.stream().map(template -> createItemFromConcept(budget, template.getConcept())).toList();
 
-        return itemRepository.saveAll(items).stream().map(BudgetTemplateService::toView).toList();
+            return itemRepository.saveAll(items).stream().map(BudgetTemplateService::toView).toList();
+        });
     }
 
     private Item createItemFromConcept(Budget budget, Concept concept) {

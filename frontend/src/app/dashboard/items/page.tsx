@@ -25,7 +25,7 @@ import {
   useDeleteItem,
   useDiscountsAndSurcharges,
 } from "@/hooks/useItems";
-import { presentMutationError } from "@/lib/mutation-error";
+import { budgetRuleOf, presentMutationError } from "@/lib/mutation-error";
 import type { Item, ItemType } from "@/types";
 import { useDeleteError } from "@/hooks/useDeleteError";
 import { useFormat } from "@/hooks/useFormat";
@@ -100,7 +100,14 @@ export default function ItemsPage() {
       }
       setModalOpen(false);
     } catch (err) {
-      presentMutationError(err, { fallback: t("errorSave") });
+      presentMutationError(err, {
+        fallback: t("errorSave"),
+        translateRule: (rule) => {
+          if (rule === "AGREED_BUDGET_FIXED") return t("agreedLocked");
+          if (rule === "TOTAL_BELOW_PAID") return t("totalBelowPaid");
+          return undefined;
+        },
+      });
     }
   }
 
@@ -110,7 +117,18 @@ export default function ItemsPage() {
       await deleteMutation.mutateAsync(deleteId);
       toast.success(t("deleted"));
     } catch (err) {
-      showDeleteError(err, t("errorDelete"));
+      if (budgetRuleOf(err)) {
+        presentMutationError(err, {
+          fallback: t("errorDelete"),
+          translateRule: (rule) => {
+            if (rule === "AGREED_BUDGET_FIXED") return t("agreedLocked");
+            if (rule === "TOTAL_BELOW_PAID") return t("totalBelowPaid");
+            return undefined;
+          },
+        });
+      } else {
+        showDeleteError(err, t("errorDelete"));
+      }
     } finally {
       setDeleteId(null);
     }

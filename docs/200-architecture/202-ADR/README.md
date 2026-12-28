@@ -44,6 +44,7 @@ Architecture Decision Records document the important architecture decisions for 
 | [036](ADR-036-factory-home.md) | Where factory docs, generic skills, role templates and local-ai live | Accepted | 2026-12-11 | AI SDLC |
 | [037](ADR-037-identification-type-persistence.md) | Move one persistence aggregate at a time, starting with identification type | Accepted | 2026-12-11 | Persistence |
 | [038](ADR-038-calendar-dates.md) | Calendar dates are LocalDate from the request to the column | Accepted | 2026-12-27 | Data and API |
+| [039](ADR-039-budget-money-rules.md) | Budget money rules: lock, four refusals, creation order | Accepted | 2026-12-28 | Payments and budgets |
 
 Dates for ADR-005, ADR-006, and ADR-007 match the date in each decision file.
 

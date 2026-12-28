@@ -10,7 +10,8 @@ import com.licensis.notaire.application.port.in.payment.ProcessPaymentUseCase;
 import com.licensis.notaire.application.port.in.payment.QueryPaymentsUseCase;
 import com.licensis.notaire.domain.payment.PaymentDetails;
 import com.licensis.notaire.domain.payment.PaymentStatus;
-import com.licensis.notaire.exception.PendingBalanceExceededException;
+import com.licensis.notaire.domain.payment.BudgetRule;
+import com.licensis.notaire.exception.BudgetRuleViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -346,7 +347,7 @@ class PaymentControllerTest {
     @DisplayName("POST /api/v1/payments should return 409 when the amount exceeds the pending balance")
     void shouldReturn409WhenAmountExceedsPendingBalance() throws Exception {
         when(processPaymentUseCase.process(any(ProcessPaymentCommand.class)))
-                .thenThrow(new PendingBalanceExceededException("cannot exceed the outstanding balance"));
+                .thenThrow(new BudgetRuleViolationException(10, BudgetRule.PAYMENT_ABOVE_BALANCE));
 
         String json = """
                 {
@@ -370,7 +371,7 @@ class PaymentControllerTest {
     @DisplayName("PUT /api/v1/payments/{id} returns 409 with the standard error body when the edit exceeds the balance")
     void shouldReturn409BodyWhenEditedAmountExceedsPendingBalance() throws Exception {
         when(editPaymentUseCase.edit(any(EditPaymentCommand.class)))
-                .thenThrow(new PendingBalanceExceededException("cannot exceed the outstanding balance"));
+                .thenThrow(new BudgetRuleViolationException(10, BudgetRule.PAYMENT_ABOVE_BALANCE));
 
         mockMvc.perform(put("/api/v1/payments/1")
                 .contentType("application/json")

@@ -20,13 +20,20 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class EditPaymentServiceTest {
 
     private InMemoryPaymentRepository payments;
+    private InMemoryBudgetLookup budgets;
     private EditPaymentService editPayment;
     private PaymentDetails existing;
 
     @BeforeEach
     void setUp() {
         payments = new InMemoryPaymentRepository();
-        editPayment = new EditPaymentService(payments);
+        budgets = new InMemoryBudgetLookup();
+        budgets.given(10, new com.licensis.notaire.domain.payment.BudgetCharges(
+                java.util.List.of(com.licensis.notaire.domain.payment.ChargeLine.charge(
+                        new java.math.BigDecimal("1000"), null)),
+                null,
+                java.math.BigDecimal.ZERO));
+        editPayment = new EditPaymentService(payments, budgets);
         existing = payments.given(new PaymentDetails(1, 10, new java.math.BigDecimal("500"), LocalDate.now(), "EFECTIVO", "Original"));
     }
 

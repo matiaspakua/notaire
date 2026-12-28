@@ -6,9 +6,24 @@ import { toast } from "sonner";
 import { ApiError } from "@/lib/api-client";
 import { extractApiError } from "@/lib/utils";
 
+/** Rule code of a budget money refusal, or null when the body has none (#2616). */
+export function budgetRuleOf(err: unknown): string | null {
+  if (!(err instanceof ApiError) || !err.body) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(err.body) as { details?: { rule?: unknown } };
+    return typeof parsed.details?.rule === "string" ? parsed.details.rule : null;
+  } catch {
+    return null;
+  }
+}
+
 export type PresentMutationErrorOptions = {
   /** Shown when the API body has no parseable business message. */
   fallback: string;
+  /** Translated sentence for a known `details.rule`. Unknown codes keep the server message. */
+  translateRule?: (rule: string) => string | undefined;
   /**
    * When true, toast `fallback` even if `extractApiError` finds a body message.
    * Use for curated UX copy that must win over a terse/English server string
@@ -67,9 +82,11 @@ export function presentMutationError(
     return { message: "", fieldErrors: {}, toasted: false };
   }
 
+  const rule = budgetRuleOf(err);
+  const translated = rule && options.translateRule ? options.translateRule(rule) : undefined;
   const message = options.preferFallback
     ? options.fallback
-    : (extractApiError(err) ?? options.fallback);
+    : (translated ?? extractApiError(err) ?? options.fallback);
   const fieldErrors = parseFieldErrors(message, options.fieldNames);
 
   if (options.setFieldErrors && Object.keys(fieldErrors).length > 0) {
@@ -120,7 +137,12 @@ export function presentDeleteError(
       return { kind: "ignored", message: "" };
     }
     if (err.status === 409) {
+      const rule = budgetRuleOf(err);
       const detail = extractApiError(err) ?? plainTextReason(err.body) ?? undefined;
+      if (rule && detail) {
+        toast.error(detail);
+        return { kind: "error", message: detail, detail };
+      }
       toast.warning(options.inUse, detail ? { description: detail } : undefined);
       return { kind: "in-use", message: options.inUse, detail };
     }
