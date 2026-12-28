@@ -255,6 +255,8 @@ Protocol sheets supplied for recording public deeds.
 | `fk_id_folio_type` | INTEGER | No | Yes | Yes | — | `folio_types(id)` | How the sheet is classified |
 | `fk_id_notary_person` | INTEGER | No | Yes | Yes | — | `people(id)` | Notary responsible for the register |
 | `fk_id_notebook` | INTEGER | No | Yes | No | NULL | `notebooks(id)` | Notebook this sheet belongs to |
+| `deed_number` | INTEGER | No | No | No | NULL | copy of `deeds(number)` | Filled by trigger; unique with the deed link (V56, ADR-041) |
+| `is_auxiliary` | BOOLEAN | No | No | Yes | — | copy of `folio_types(is_auxiliary)` | Filled by trigger; protocol of the sheet (V56, ADR-041) |
 
 ---
 

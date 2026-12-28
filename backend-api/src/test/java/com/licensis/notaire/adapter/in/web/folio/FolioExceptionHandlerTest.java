@@ -19,8 +19,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.licensis.notaire.application.port.in.folio.ManageFoliosUseCase;
 import com.licensis.notaire.application.port.in.folio.QueryFoliosUseCase;
 import com.licensis.notaire.config.GlobalExceptionHandler;
-import com.licensis.notaire.domain.folio.FolioInUseException;
 import com.licensis.notaire.domain.folio.FolioNotFoundException;
+import com.licensis.notaire.domain.folio.ProtocolNumberRule;
+import com.licensis.notaire.exception.ProtocolNumberConflictException;
 
 @DisplayName("FolioExceptionHandler maps domain exceptions (#577)")
 class FolioExceptionHandlerTest {
@@ -36,11 +37,12 @@ class FolioExceptionHandlerTest {
     @Test
     @DisplayName("update FolioInUse returns 409 error body")
     void updateInUseReturnsConflict() throws Exception {
-        when(manage.update(eq(1), any())).thenThrow(FolioInUseException.cannotModify());
+        when(manage.update(eq(1), any())).thenThrow(new ProtocolNumberConflictException(
+                ProtocolNumberRule.FOLIO_IN_USE, 1, 1, 2026, false));
 
         mvc.perform(put("/api/v1/folios/1").contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.error").value("This folio is in use (Utilizado) and cannot be modified."));
+                .andExpect(jsonPath("$.details.rule").value("FOLIO_IN_USE"));
     }
 
     @Test

@@ -15,6 +15,9 @@ public interface PersonRepository extends JpaRepository<Person, Integer> {
 
     Optional<Person> findByIdentificationNumber(String identificationNumber);
 
+    @Query(value = "SELECT * FROM people WHERE id = :id FOR UPDATE", nativeQuery = true)
+    Optional<Person> lockById(@Param("id") Integer id);
+
     List<Person> findByIsClient(boolean isClient);
 
     List<Person> findBySex(String sex);

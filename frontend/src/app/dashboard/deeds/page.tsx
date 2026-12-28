@@ -24,6 +24,7 @@ import {
   useSignDeed,
 } from "@/hooks/useDeeds";
 import { extractApiError } from "@/lib/utils";
+import { presentMutationError, protocolNumberRuleOf, ruleDetailsOf } from "@/lib/mutation-error";
 import { requiredFieldErrors } from "@/lib/required-field-errors";
 import { useClampPage, useUrlPagination } from "@/hooks/useUrlPagination";
 import type { Deed, Folio } from "@/types";
@@ -146,7 +147,31 @@ function DeedsList() {
         toast.success(t("created"));
       }
       setModalOpen(false);
-    } catch (err) { toast.error(extractApiError(err) ?? t("errorSave")); }
+    } catch (err) {
+      const rule = protocolNumberRuleOf(err);
+      if (rule) {
+        const details = ruleDetailsOf(err);
+        presentMutationError(err, {
+          fallback: t("errorSave"),
+          translateRule: (code) =>
+            code === "FOLIO_TAKEN" || code === "FOLIO_IN_USE"
+              ? t("folioTaken", { number: details?.number ?? "" })
+              : t("deedNumberTaken", { number: details?.number ?? "" }),
+          fieldNames: ["number", "idFolio"],
+          setFieldErrors,
+        });
+        setFieldErrors((prev) => ({
+          ...prev,
+          ...(rule === "DEED_NUMBER_TAKEN" ? { number: t("deedNumberTaken", { number: details?.number ?? "" }) } : {}),
+          ...(rule === "FOLIO_TAKEN" || rule === "FOLIO_IN_USE"
+            ? { idFolio: t("folioTaken", { number: details?.number ?? "" }) }
+            : {}),
+        }));
+        void folioUseCases.list();
+        return;
+      }
+      toast.error(extractApiError(err) ?? t("errorSave"));
+    }
   }
 
   async function handleDelete() {

@@ -3,6 +3,8 @@ package com.licensis.notaire.adapter.out.persistence.folio;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
 import com.licensis.notaire.application.port.out.folio.FolioCatalogPort;
@@ -27,16 +29,28 @@ public class FolioCatalogPersistenceAdapter implements FolioCatalogPort {
     private final FolioTypeRepository folioTypeRepository;
     private final PersonRepository personRepository;
     private final DeedRepository deedRepository;
+    private final ProtocolNumberGuard protocolNumberGuard;
 
     public FolioCatalogPersistenceAdapter(
             FolioRepository folioRepository,
             FolioTypeRepository folioTypeRepository,
             PersonRepository personRepository,
             DeedRepository deedRepository) {
+        this(folioRepository, folioTypeRepository, personRepository, deedRepository, null);
+    }
+
+    @Autowired
+    public FolioCatalogPersistenceAdapter(
+            FolioRepository folioRepository,
+            FolioTypeRepository folioTypeRepository,
+            PersonRepository personRepository,
+            DeedRepository deedRepository,
+            ProtocolNumberGuard protocolNumberGuard) {
         this.folioRepository = folioRepository;
         this.folioTypeRepository = folioTypeRepository;
         this.personRepository = personRepository;
         this.deedRepository = deedRepository;
+        this.protocolNumberGuard = protocolNumberGuard;
     }
 
     @Override
@@ -63,10 +77,26 @@ public class FolioCatalogPersistenceAdapter implements FolioCatalogPort {
 
     @Override
     public Folio save(Folio folio) {
+        if (protocolNumberGuard != null) {
+            protocolNumberGuard.prepareFolioWrite(
+                    folio.id(),
+                    folio.number(),
+                    folio.year(),
+                    folio.folioTypeId(),
+                    folio.notaryId(),
+                    folio.deedId());
+        }
         com.licensis.notaire.business.Folio entity = folio.id() == null
                 ? new com.licensis.notaire.business.Folio()
                 : folioRepository.findById(folio.id()).orElseThrow(() -> new FolioNotFoundException(folio.id()));
         applyDomain(entity, folio);
+        if (protocolNumberGuard != null) {
+            try {
+                return toDomain(protocolNumberGuard.saveFolio(entity));
+            } catch (DataIntegrityViolationException ex) {
+                throw protocolNumberGuard.translate(ex, entity);
+            }
+        }
         return toDomain(folioRepository.save(entity));
     }
 
@@ -77,7 +107,12 @@ public class FolioCatalogPersistenceAdapter implements FolioCatalogPort {
             return false;
         }
         com.licensis.notaire.business.Folio folio = opt.get();
-        folioRepository.delete(folio);
+        if (protocolNumberGuard != null) {
+            protocolNumberGuard.prepareFolioDelete(id);
+            protocolNumberGuard.deleteFolio(folio);
+        } else {
+            folioRepository.delete(folio);
+        }
         return true;
     }
 

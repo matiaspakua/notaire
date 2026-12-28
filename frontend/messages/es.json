@@ -382,7 +382,9 @@
       "observaciones": "Observaciones",
       "folio": "Folio"
     },
-    "folioOption": "Folio #{id} — {type}"
+    "folioOption": "Folio #{id} — {type}",
+    "deedNumberTaken": "El número de escritura {number} ya está usado en este protocolo",
+    "folioTaken": "El folio {number} ya tiene una escritura"
   },
   "testimonios": {
     "title": "Testimonios",
@@ -606,6 +608,8 @@
       "created": "Escritura iniciada correctamente",
       "errorCreate": "Error al iniciar la escritura",
       "cuerpoHelper": "Contenido de la escritura a iniciar en el folio seleccionado",
+      "folioTaken": "El folio {number} ya tiene una escritura",
+      "folioInUse": "El folio {number} está en uso",
       "fields": {
         "folio": "Folio",
         "cuerpo": "Cuerpo"
@@ -1040,7 +1044,9 @@
       "deleted": "Folio eliminado",
       "errorDelete": "Error al eliminar el folio",
       "editFolio": "Editar Folio",
-      "inUseCannotModify": "Este folio está en uso (Utilizado) y no puede modificarse",
+      "inUseCannotModify": "Este folio está en uso y no puede modificarse",
+      "folioNumberTaken": "El número de folio {number} ya está usado en este protocolo",
+      "folioTaken": "El folio {number} ya tiene una escritura",
       "linkedToEscritura": "Vinculado a la escritura Nº {numero}",
       "tiposDeFolio": {
         "title": "Tipos de Folio",

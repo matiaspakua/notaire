@@ -12,6 +12,8 @@
 | **Referencias Cruzadas** | RF #94 (Administrar folios), RF #96 (Control de numeración correlativa de folios), RF #121 (Control de numeración de escrituras); CU05, CU06, CU07, CU28, CU80 |
 | **GitHub ID** | #838 |
 
+Un folio que ya tiene escritura no se entrega a otra, no se desvincula con un formulario viejo y no se borra, cualquiera sea su estado. Un folio `Utilizado` sin escritura sigue protegido (ADR-041, #2614).
+
 ## Curso de Eventos
 
 | Paso | Actor | Sistema |

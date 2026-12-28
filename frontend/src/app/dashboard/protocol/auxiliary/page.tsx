@@ -7,11 +7,13 @@ import { AppHeader } from "@/components/layout/AppHeader";
 import { DataTable, type Column } from "@/components/shared/DataTable";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FormContainer, FormSection, FormField, FormActions } from "@/theme/form-patterns";
 import { useQuery } from "@tanstack/react-query";
 import { auxiliaryProtocolUseCases } from "@/composition/auxiliary-protocol";
 import type { AuxiliaryFolio } from "@/core/auxiliary-protocol/domain/auxiliary-protocol";
 import { extractApiError } from "@/lib/utils";
+import { presentMutationError, protocolNumberRuleOf, ruleDetailsOf } from "@/lib/mutation-error";
 import type { Folio } from "@/types";
 import { FilePlus } from "lucide-react";
 
@@ -55,6 +57,19 @@ export default function AuxiliaryProtocolPage() {
       setSelectedFolio(null);
       refetch();
     } catch (err) {
+      const rule = protocolNumberRuleOf(err);
+      if (rule) {
+        const details = ruleDetailsOf(err);
+        presentMutationError(err, {
+          fallback: t("errorCreate"),
+          translateRule: (code) =>
+            code === "FOLIO_IN_USE"
+              ? t("folioInUse", { number: details?.number ?? "" })
+              : t("folioTaken", { number: details?.number ?? "" }),
+        });
+        void refetch();
+        return;
+      }
       toast.error(extractApiError(err) ?? t("errorCreate"));
     } finally {
       setSaving(false);
@@ -101,9 +116,24 @@ export default function AuxiliaryProtocolPage() {
           <FormContainer>
             <FormSection dialogTitle title={t("iniciarEscritura")}>
               <FormField label={t("fields.folio")}>
-                <span className="text-sm font-medium">
-                  N° {selectedFolio?.number} — {selectedFolio?.fkIdFolioType?.name}
-                </span>
+                <Select
+                  value={selectedFolio?.idFolio?.toString() ?? ""}
+                  onValueChange={(value) => {
+                    const next = availableFolios.find((folio) => String(folio.idFolio) === value);
+                    if (next) setSelectedFolio(next);
+                  }}
+                >
+                  <SelectTrigger data-testid="select-folio-auxiliary">
+                    <SelectValue placeholder={t("fields.folio")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableFolios.map((folio) => (
+                      <SelectItem key={folio.idFolio} value={String(folio.idFolio)}>
+                        {folio.number} — {folio.fkIdFolioType?.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </FormField>
               <FormField label={t("fields.cuerpo")} required helperText={t("cuerpoHelper")}>
                 <textarea

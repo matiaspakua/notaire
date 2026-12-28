@@ -4819,6 +4819,15 @@ export interface operations {
                     "*/*": components["schemas"]["DeedResponse"];
                 };
             };
+            /** @description Folio or deed number taken (ErrorResponse, details.rule) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     getAll_21: {
@@ -5869,6 +5878,15 @@ export interface operations {
                     "*/*": components["schemas"]["DeedResponse"];
                 };
             };
+            /** @description Invalid request or unjustified numbering gap */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Not found */
             404: {
                 headers: {
@@ -5876,6 +5894,15 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["DeedResponse"];
+                };
+            };
+            /** @description Deed number or folio taken (ErrorResponse, details.rule) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -6484,13 +6511,13 @@ export interface operations {
                     "*/*": components["schemas"]["FolioResponse"];
                 };
             };
-            /** @description Conflict */
+            /** @description Folio or deed number taken (ErrorResponse, details.rule) */
             409: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["FolioResponse"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -6581,13 +6608,13 @@ export interface operations {
                     "*/*": components["schemas"]["FolioResponse"];
                 };
             };
-            /** @description Conflict */
+            /** @description Folio in use, or number taken (ErrorResponse, details.rule) */
             409: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["FolioResponse"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -6616,6 +6643,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Folio in use (ErrorResponse, details.rule) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
         };
     };

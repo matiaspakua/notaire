@@ -101,7 +101,7 @@ public record Folio(
     }
 
     public boolean isInUse() {
-        return STATUS_USED.equals(status);
+        return deedId != null || STATUS_USED.equals(status);
     }
 
     public boolean linksSameDeed(Integer requestDeedId) {

@@ -92,6 +92,11 @@ const FOLIOS = [
   },
   { idFolio: 2, number: 1002, status: "Utilizado" },
   { idFolio: 3, number: 1003, year: 2025, fkIdDeed: { idDeed: 21 } },
+  {
+    idFolio: 5, number: 1005, year: 2026, status: "Nuevo", notes: "free",
+    fkIdFolioType: { idFolioType: 7, name: "Protocolo" }, fkIdNotaryPerson: { personId: 5 },
+  },
+  { idFolio: 6, number: 1006, year: 2025 },
 ];
 const ERRORED = [{ idFolio: 4, number: 1004, status: "Errose" }];
 const FOLIO_TYPES = [
@@ -293,17 +298,17 @@ describe("folio form", () => {
 
   it("edits a folio with its loaded values and saves with PUT", async () => {
     await renderPage();
-    fireEvent.click(within(rowOf("1001")).getByTestId("btn-edit-folio"));
+    fireEvent.click(within(rowOf("1005")).getByTestId("btn-edit-folio"));
 
-    expect(await screen.findByTestId("input-folio-number")).toHaveValue(1001);
+    expect(await screen.findByTestId("input-folio-number")).toHaveValue(1005);
     expect(yearInput()).toHaveValue(2026);
-    expect(screen.getByLabelText("common.observations")).toHaveValue("n1");
+    expect(screen.getByLabelText("common.observations")).toHaveValue("free");
     fireEvent.change(screen.getByTestId("input-folio-number"), { target: { value: "1010" } });
     fireEvent.click(saveButton());
 
     await waitFor(() =>
-      expect(apiPut).toHaveBeenCalledWith("/folios/1", {
-        number: 1010, year: 2026, status: "Nuevo", notes: "n1", typeFolioId: 7, notaryId: 5, deedId: 20,
+      expect(apiPut).toHaveBeenCalledWith("/folios/5", {
+        number: 1010, year: 2026, status: "Nuevo", notes: "free", typeFolioId: 7, notaryId: 5, deedId: undefined,
       }),
     );
     expect(toast.success).toHaveBeenCalledWith("administracion.folios.updated");
@@ -312,7 +317,7 @@ describe("folio form", () => {
 
   it("edits a folio that lacks status, notes, type and notary and asks for the type", async () => {
     await renderPage();
-    fireEvent.click(within(rowOf("1003")).getByTestId("btn-edit-folio"));
+    fireEvent.click(within(rowOf("1006")).getByTestId("btn-edit-folio"));
     await screen.findByTestId("input-folio-number");
     expect(screen.getByLabelText("common.observations")).toHaveValue("");
 
@@ -332,10 +337,7 @@ describe("folio form", () => {
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /common\.cancel/ }));
     await waitFor(() => expect(screen.queryByTestId("pick-deed")).toBeNull());
 
-    fireEvent.click(within(rowOf("1001")).getByTestId("btn-edit-folio"));
-
-    await screen.findByTestId("pick-deed");
-    expect(screen.getByTestId("excludes-20")).toHaveTextContent("false");
+    expect(within(rowOf("1001")).getByTestId("btn-edit-folio")).toBeDisabled();
   });
 });
 
@@ -364,7 +366,7 @@ describe("folio list", () => {
 
   it("deletes nothing when the confirmation is dismissed", async () => {
     await renderPage();
-    fireEvent.click(within(rowOf("1001")).getByTestId("btn-delete-folio"));
+    fireEvent.click(within(rowOf("1005")).getByTestId("btn-delete-folio"));
     await screen.findByTestId("confirm-dialog-confirm");
 
     fireEvent.keyDown(screen.getByRole("alertdialog"), { key: "Escape" });
@@ -376,7 +378,7 @@ describe("folio list", () => {
   it("reports a folio that cannot be deleted", async () => {
     apiDelete.mockRejectedValue(new ApiError(409, "/folios/1", "in use"));
     await renderPage();
-    fireEvent.click(within(rowOf("1001")).getByTestId("btn-delete-folio"));
+    fireEvent.click(within(rowOf("1005")).getByTestId("btn-delete-folio"));
     fireEvent.click(await screen.findByTestId("confirm-dialog-confirm"));
 
     await waitFor(() => expect(toast.warning.mock.calls.length + toast.error.mock.calls.length).toBeGreaterThan(0));

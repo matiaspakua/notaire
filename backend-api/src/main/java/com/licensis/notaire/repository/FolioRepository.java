@@ -15,8 +15,6 @@ import java.util.Optional;
 @Repository
 public interface FolioRepository extends JpaRepository<Folio, Integer> {
 
-    Optional<Folio> findByNumber(int number);
-
     List<Folio> findByFkIdFolioType(FolioType typeFolio);
 
     List<Folio> findByFkIdFolioTypeIdFolioType(Integer idFolioType);
@@ -27,7 +25,7 @@ public interface FolioRepository extends JpaRepository<Folio, Integer> {
 
     boolean existsByFkIdDeedIdDeed(Integer idDeed);
 
-    Optional<Folio> findByFkIdDeedIdDeed(Integer idDeed);
+    List<Folio> findAllByFkIdDeedIdDeed(Integer idDeed);
 
     List<Folio> findByYear(int year);
 
@@ -40,9 +38,19 @@ public interface FolioRepository extends JpaRepository<Folio, Integer> {
     @Query("SELECT f FROM Folio f WHERE f.fkIdFolioType.isAuxiliary = true AND f.fkIdDeed IS NULL")
     List<Folio> findAvailableAuxiliaryFolios();
 
-    @Query("SELECT MAX(f.fkIdDeed.number) FROM Folio f "
-            + "WHERE f.fkIdFolioType.isAuxiliary = true AND f.fkIdDeed IS NOT NULL")
-    Optional<Integer> findMaxAuxiliaryDeedNumber();
+    @Query(value = "SELECT * FROM folios WHERE id = :id FOR UPDATE", nativeQuery = true)
+    Optional<Folio> lockById(@Param("id") Integer id);
+
+    @Query("SELECT COUNT(f) > 0 FROM Folio f "
+            + "WHERE f.number = :number AND f.fkIdNotaryPerson.idPerson = :notaryId "
+            + "AND f.year = :year AND f.fkIdFolioType.isAuxiliary = :auxiliary "
+            + "AND (:excludedFolioId IS NULL OR f.idFolio <> :excludedFolioId)")
+    boolean existsNumberByNotaryYearAndType(
+            @Param("number") int number,
+            @Param("notaryId") Integer notaryId,
+            @Param("year") int year,
+            @Param("auxiliary") boolean auxiliary,
+            @Param("excludedFolioId") Integer excludedFolioId);
 
     @Query("SELECT MAX(f.fkIdDeed.number) FROM Folio f "
             + "WHERE f.fkIdNotaryPerson.idPerson = :notaryId AND f.year = :year "

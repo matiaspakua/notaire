@@ -382,7 +382,9 @@
       "observaciones": "Observations",
       "folio": "Folio"
     },
-    "folioOption": "Folio #{id} — {type}"
+    "folioOption": "Folio #{id} — {type}",
+    "deedNumberTaken": "Deed number {number} is already used in this protocol",
+    "folioTaken": "Folio {number} already holds a deed"
   },
   "testimonios": {
     "title": "Testimonies",
@@ -606,6 +608,8 @@
       "created": "Deed started successfully",
       "errorCreate": "Error starting deed",
       "cuerpoHelper": "Content of the deed to start on the selected folio",
+      "folioTaken": "Folio {number} already holds a deed",
+      "folioInUse": "Folio {number} is in use",
       "fields": {
         "folio": "Folio",
         "cuerpo": "Body"
@@ -1040,7 +1044,9 @@
       "deleted": "Folio deleted",
       "errorDelete": "Error deleting folio",
       "editFolio": "Edit Folio",
-      "inUseCannotModify": "This folio is in use (Utilizado) and cannot be modified",
+      "inUseCannotModify": "This folio is in use and cannot be modified",
+      "folioNumberTaken": "Folio number {number} is already used in this protocol",
+      "folioTaken": "Folio {number} already holds a deed",
       "linkedToEscritura": "Linked to Deed No. {numero}",
       "tiposDeFolio": {
         "title": "Folio Types",

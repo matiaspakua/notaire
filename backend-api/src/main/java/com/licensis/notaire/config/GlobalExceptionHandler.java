@@ -3,6 +3,7 @@ package com.licensis.notaire.config;
 import com.licensis.notaire.adapter.in.web.support.ErrorResponses;
 import com.licensis.notaire.exception.BudgetRuleViolationException;
 import com.licensis.notaire.exception.BusinessValidationException;
+import com.licensis.notaire.exception.ProtocolNumberConflictException;
 import com.licensis.notaire.exception.ErrorResponse;
 import com.licensis.notaire.exception.NotaireException;
 import com.licensis.notaire.exception.ResourceNotFoundException;
@@ -59,6 +60,36 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             request.getRequestURI()
         );
         errorResponse.setDetails(Map.of("rule", ex.getRule().name()));
+        return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
+    }
+
+    /**
+     * A protocol-number rule refused the write (issue #2614). One log line carries
+     * the rule, number, notary id, year and protocol; the body is the standard error.
+     */
+    @ExceptionHandler({ProtocolNumberConflictException.class})
+    public ResponseEntity<ErrorResponse> handleProtocolNumberConflict(
+            ProtocolNumberConflictException ex,
+            HttpServletRequest request) {
+        LOG.warn(
+                "numbering refused rule={} number={} notaryId={} year={} kind={}",
+                ex.getRule().name(),
+                ex.getNumber(),
+                ex.getNotaryId(),
+                ex.getYear(),
+                ex.getProtocol());
+        ErrorResponse errorResponse = new ErrorResponse(
+            409,
+            HttpStatus.CONFLICT.getReasonPhrase(),
+            ex.getMessage(),
+            request.getRequestURI()
+        );
+        errorResponse.setDetails(Map.of(
+                "rule", ex.getRule().name(),
+                "number", ex.getNumber() == null ? 0 : ex.getNumber(),
+                "notaryId", ex.getNotaryId() == null ? 0 : ex.getNotaryId(),
+                "year", ex.getYear() == null ? 0 : ex.getYear(),
+                "protocol", ex.getProtocol()));
         return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
     }
 

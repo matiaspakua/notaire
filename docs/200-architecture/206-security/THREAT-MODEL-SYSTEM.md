@@ -46,6 +46,7 @@ already in the tree. No exploitation procedure is specified here.
 | AT-7 | Dependency or image compromise | Tampering | Dependabot, Trivy, image pins, cosign | Partial (SR-13) |
 | AT-8 | Secret in git | Disclosure | This change's scanner; GitHub secret scanning is an admin setting | Partial (SR-14) |
 | AT-9 | Role conflation | Elevation | `Escribano` receives `ROLE_NOTARY`, not `ROLE_ADMIN` | Mitigated (SR-16, #1638) |
+| AT-10 | Concurrent protocol write | Tampering | Database unique and exclusion rules plus `ProtocolNumberGuard` (#2614, ADR-041) | Mitigated — a repeated deed or folio number, or a taken folio, answers 409 |
 
 ## STRIDE
 

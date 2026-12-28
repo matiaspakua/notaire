@@ -19,6 +19,7 @@ import { folioUseCases } from "@/composition/folio";
 import type { FolioType as DomainFolioType } from "@/core/folio-type/domain/folio-type";
 import type { Folio as DomainFolio } from "@/core/folio/domain/folio";
 import { extractApiError } from "@/lib/utils";
+import { presentMutationError, protocolNumberRuleOf, ruleDetailsOf } from "@/lib/mutation-error";
 import { requiredFieldErrors } from "@/lib/required-field-errors";
 import { DeedPicker } from "@/components/shared/DeedPicker";
 import type { Deed, Folio } from "@/types";
@@ -266,6 +267,19 @@ export default function FoliosAdminPage() {
       refetch();
       queryClient.invalidateQueries({ queryKey: ["folios"] });
     } catch (err) {
+      const rule = protocolNumberRuleOf(err);
+      if (rule) {
+        const details = ruleDetailsOf(err);
+        presentMutationError(err, {
+          fallback: t("errorCreate"),
+          translateRule: (code) =>
+            code === "FOLIO_NUMBER_TAKEN"
+              ? t("folioNumberTaken", { number: details?.number ?? "" })
+              : t("folioTaken", { number: details?.number ?? "" }),
+        });
+        refetch();
+        return;
+      }
       toast.error(extractApiError(err) ?? t("errorCreate"));
     } finally {
       setSaving(false);
@@ -307,7 +321,7 @@ export default function FoliosAdminPage() {
       header: "",
       className: "w-24",
       render: (f) => {
-        const inUse = f.status === STATUS_IN_USE;
+        const inUse = f.status === STATUS_IN_USE || f.fkIdDeed != null;
         return (
           <div className="flex gap-2 justify-end">
             <Button

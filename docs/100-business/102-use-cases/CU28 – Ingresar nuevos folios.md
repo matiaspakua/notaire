@@ -12,6 +12,8 @@
 | **Referencias Cruzadas** | RF #55 (Administrar tablas base), RF #58 (Ingresar nuevos folios), RF #94 (Administrar folios), RF #95 (Cargar folios del Colegio Notarial), RF #96 (Control de numeración correlativa de folios); CU87 (vincular el folio a la escritura que ocupa) |
 | **GitHub ID** | #181 |
 
+Un número de folio no se repite en el mismo escribano, año y protocolo. Si ya está tomado, el alta responde 409 y nombra el número (ADR-041, #2614).
+
 ## Curso de Eventos
 
 | Paso | Actor | Sistema |

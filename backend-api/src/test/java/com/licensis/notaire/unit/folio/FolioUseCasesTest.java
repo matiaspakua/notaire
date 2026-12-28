@@ -22,8 +22,8 @@ import com.licensis.notaire.application.port.out.person.PersonLookupPort;
 import com.licensis.notaire.application.usecase.folio.FolioManagementService;
 import com.licensis.notaire.application.usecase.folio.FolioQueryService;
 import com.licensis.notaire.domain.folio.Folio;
-import com.licensis.notaire.domain.folio.FolioInUseException;
 import com.licensis.notaire.domain.folio.FolioInvalidException;
+import com.licensis.notaire.exception.ProtocolNumberConflictException;
 import com.licensis.notaire.domain.folio.FolioType;
 import com.licensis.notaire.testing.InMemoryFolioTypeCatalog;
 
@@ -67,7 +67,7 @@ class FolioUseCasesTest {
     @DisplayName("used folio cannot be deleted")
     void cannotDeleteUsed() {
         Folio created = manage.create(cmd(2, Folio.STATUS_USED, null));
-        assertThatThrownBy(() -> manage.delete(created.id())).isInstanceOf(FolioInUseException.class);
+        assertThatThrownBy(() -> manage.delete(created.id())).isInstanceOf(ProtocolNumberConflictException.class);
     }
 
     @Test
@@ -102,7 +102,7 @@ class FolioUseCasesTest {
         deeds.add(7);
         Folio created = manage.create(cmd(6, "New", 6));
         assertThatThrownBy(() -> manage.update(created.id(), cmd(6, "New", 7)))
-                .isInstanceOf(FolioInUseException.class);
+                .isInstanceOf(ProtocolNumberConflictException.class);
     }
 
     @Test
@@ -119,7 +119,7 @@ class FolioUseCasesTest {
             assertThat(query.isInUse(stored.id())).contains(true);
             assertThatThrownBy(() -> manage.delete(stored.id()))
                     .as("delete status %s with a deed", status)
-                    .isInstanceOf(FolioInUseException.class);
+                    .isInstanceOf(ProtocolNumberConflictException.class);
             assertThat(catalog.findById(stored.id())).isPresent();
         }
     }
@@ -135,7 +135,7 @@ class FolioUseCasesTest {
         }
         Folio used = manage.create(cmd(99, Folio.STATUS_USED, null));
         assertThat(used.isInUse()).isTrue();
-        assertThatThrownBy(() -> manage.delete(used.id())).isInstanceOf(FolioInUseException.class);
+        assertThatThrownBy(() -> manage.delete(used.id())).isInstanceOf(ProtocolNumberConflictException.class);
     }
 
     static final class InMemoryFolioCatalog implements FolioCatalogPort {

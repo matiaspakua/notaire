@@ -1,8 +1,10 @@
 package com.licensis.notaire.adapter.out.persistence.deed;
 
+import com.licensis.notaire.adapter.out.persistence.folio.ProtocolNumberGuard;
 import com.licensis.notaire.application.port.in.deed.ValidateDeedNumberingUseCase;
 import com.licensis.notaire.domain.deed.DeedNumberingValidationResult;
-import com.licensis.notaire.exception.DuplicateDeedNumberException;
+import com.licensis.notaire.domain.folio.ProtocolNumberRule;
+import com.licensis.notaire.exception.ProtocolNumberConflictException;
 import com.licensis.notaire.exception.UnjustifiedNumberingGapException;
 import com.licensis.notaire.business.Deed;
 import com.licensis.notaire.business.Folio;
@@ -12,6 +14,7 @@ import com.licensis.notaire.repository.FolioRepository;
 import com.licensis.notaire.repository.PersonRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,13 +33,16 @@ public class DeedService {
     private final PersonRepository personRepository;
     private final FolioRepository folioRepository;
     private final ValidateDeedNumberingUseCase validateDeedNumberingUseCase;
+    private final ProtocolNumberGuard protocolNumberGuard;
 
     public DeedService(DeedRepository deedRepository, PersonRepository personRepository,
-            FolioRepository folioRepository, ValidateDeedNumberingUseCase validateDeedNumberingUseCase) {
+            FolioRepository folioRepository, ValidateDeedNumberingUseCase validateDeedNumberingUseCase,
+            ProtocolNumberGuard protocolNumberGuard) {
         this.deedRepository = deedRepository;
         this.personRepository = personRepository;
         this.folioRepository = folioRepository;
         this.validateDeedNumberingUseCase = validateDeedNumberingUseCase;
+        this.protocolNumberGuard = protocolNumberGuard;
     }
 
     @Transactional(readOnly = true)
@@ -63,8 +69,20 @@ public class DeedService {
 
     public Deed save(Deed entity) {
         logger.info("Saving deed with number: {}", entity.getNumber());
+        if (entity.getIdDeed() != null) {
+            protocolNumberGuard.prepareDeedEdit(entity);
+        } else if (entity.getIdFolio() != null) {
+            protocolNumberGuard.prepareDeedCreate(entity.getNumber(), entity.getIdFolio());
+        }
         validateNumbering(entity);
-        return deedRepository.save(entity);
+        try {
+            Deed saved = deedRepository.save(entity);
+            deedRepository.flush();
+            return saved;
+        } catch (DataIntegrityViolationException ex) {
+            Folio folio = resolveFolioForNumbering(entity).orElse(null);
+            throw protocolNumberGuard.translate(ex, folio);
+        }
     }
 
     private void validateNumbering(Deed entity) {
@@ -79,9 +97,12 @@ public class DeedService {
                     entity.getNotes(), entity.getIdDeed());
 
             if (result == DeedNumberingValidationResult.DUPLICATE) {
-                throw new DuplicateDeedNumberException(
-                        "The number " + entity.getNumber() + " was already used in the "
-                                + (isAuxiliary ? "auxiliary" : "main") + " protocol for year " + folio.getYear());
+                throw new ProtocolNumberConflictException(
+                        ProtocolNumberRule.DEED_NUMBER_TAKEN,
+                        entity.getNumber(),
+                        notary.getPersonId(),
+                        folio.getYear(),
+                        isAuxiliary);
             }
             if (result == DeedNumberingValidationResult.SKIP_UNJUSTIFIED) {
                 throw new UnjustifiedNumberingGapException(
@@ -92,11 +113,16 @@ public class DeedService {
     }
 
     private Optional<Folio> resolveFolioForNumbering(Deed entity) {
+        if (entity.getIdDeed() != null) {
+            List<Folio> linked = folioRepository.findAllByFkIdDeedIdDeed(entity.getIdDeed());
+            if (linked.size() > 1) {
+                throw new com.licensis.notaire.exception.BusinessValidationException(
+                        "A deed with several folios cannot be edited");
+            }
+            return linked.stream().findFirst();
+        }
         if (entity.getIdFolio() != null) {
             return folioRepository.findById(entity.getIdFolio());
-        }
-        if (entity.getIdDeed() != null) {
-            return folioRepository.findByFkIdDeedIdDeed(entity.getIdDeed());
         }
         return Optional.empty();
     }
@@ -118,8 +144,6 @@ public class DeedService {
         if (number == null) {
             return deedRepository.findAll();
         }
-        return deedRepository.findByNumber(number)
-                .map(List::of)
-                .orElse(List.of());
+        return deedRepository.findByNumber(number);
     }
 }
