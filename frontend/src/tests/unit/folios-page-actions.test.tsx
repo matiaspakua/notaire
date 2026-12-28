@@ -253,20 +253,25 @@ describe("folio form", () => {
     expect(toast.error).not.toHaveBeenCalledWith("administracion.folios.errorCreate");
   });
 
-  it("showsTheNamedFolioNumberRefusalAndKeepsTheTypedNumber", async () => {
+  it.each([
+    ["FOLIO_NUMBER_TAKEN", "administracion.folios.folioNumberTaken"],
+    ["DEED_NUMBER_TAKEN", "administracion.folios.deedNumberTaken"],
+    ["FOLIO_TAKEN", "administracion.folios.folioTaken"],
+    ["FOLIO_IN_USE", "administracion.folios.folioTaken"],
+  ] as const)("showsTheNamedRefusalFor%sAndKeepsTheTypedNumber", async (rule, key) => {
     apiPost.mockRejectedValue(new ApiError(409, "/folios", JSON.stringify({
       message: "Folio number 2001 is taken",
-      details: { rule: "FOLIO_NUMBER_TAKEN", number: 2001, notaryId: 5, year: 2026, protocol: "principal" },
+      details: { rule, number: 2001, notaryId: 5, year: 2026, protocol: "principal" },
     })));
     await renderPage();
     fireEvent.click(screen.getByTestId("btn-new-folio"));
     await screen.findByTestId("input-folio-number");
     await fillRequired();
+    if (rule === "DEED_NUMBER_TAKEN") fireEvent.click(screen.getByTestId("pick-deed"));
 
     fireEvent.click(saveButton());
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalled());
-    expect(String(toast.error.mock.calls[0][0])).toMatch(/administracion\.folios\.(folioNumberTaken|folioTaken)/);
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(key));
     expect(String(toast.error.mock.calls[0][0])).not.toMatch(/Folio number 2001 is taken/);
     expect(screen.getByTestId("input-folio-number")).toHaveValue(2001);
   });
@@ -284,9 +289,27 @@ describe("folio form", () => {
 
     fireEvent.click(saveButton());
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalled());
-    expect(String(toast.error.mock.calls[0][0])).toMatch(/administracion\.folios\.(folioNumberTaken|folioTaken)/);
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("administracion.folios.folioNumberTaken"));
     expect(String(toast.error.mock.calls[0][0])).not.toMatch(/Folio number 2001 is taken/);
+    expect(screen.getByTestId("input-folio-number")).toHaveValue(2001);
+  });
+
+  it("showsTheNamedDeedNumberRefusalInEnglishAndKeepsTheTypedNumber", async () => {
+    localeState.locale = "en";
+    apiPost.mockRejectedValue(new ApiError(409, "/folios", JSON.stringify({
+      message: "Deed number 300 is taken",
+      details: { rule: "DEED_NUMBER_TAKEN", number: 300, notaryId: 5, year: 2026, protocol: "principal" },
+    })));
+    await renderPage();
+    fireEvent.click(screen.getByTestId("btn-new-folio"));
+    await screen.findByTestId("input-folio-number");
+    await fillRequired();
+    fireEvent.click(screen.getByTestId("pick-deed"));
+
+    fireEvent.click(saveButton());
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("administracion.folios.deedNumberTaken"));
+    expect(String(toast.error.mock.calls[0][0])).not.toMatch(/Deed number 300 is taken/);
     expect(screen.getByTestId("input-folio-number")).toHaveValue(2001);
   });
 

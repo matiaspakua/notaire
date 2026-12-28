@@ -272,10 +272,12 @@ export default function FoliosAdminPage() {
         const details = ruleDetailsOf(err);
         presentMutationError(err, {
           fallback: t("errorCreate"),
-          translateRule: (code) =>
-            code === "FOLIO_NUMBER_TAKEN"
-              ? t("folioNumberTaken", { number: details?.number ?? "" })
-              : t("folioTaken", { number: details?.number ?? "" }),
+          translateRule: (code) => {
+            const number = details?.number ?? "";
+            if (code === "FOLIO_NUMBER_TAKEN") return t("folioNumberTaken", { number });
+            if (code === "DEED_NUMBER_TAKEN") return t("deedNumberTaken", { number });
+            return t("folioTaken", { number });
+          },
         });
         refetch();
         return;

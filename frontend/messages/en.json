@@ -1046,6 +1046,7 @@
       "editFolio": "Edit Folio",
       "inUseCannotModify": "This folio is in use and cannot be modified",
       "folioNumberTaken": "Folio number {number} is already used in this protocol",
+      "deedNumberTaken": "Deed number {number} is already used in this protocol",
       "folioTaken": "Folio {number} already holds a deed",
       "linkedToEscritura": "Linked to Deed No. {numero}",
       "tiposDeFolio": {

@@ -298,17 +298,19 @@ public class FolioCatalogPersistenceAdapter implements FolioCatalogPort {
 
     public RuntimeException translate(DataIntegrityViolationException ex, Integer folioId) {
         String constraint = constraintName(ex);
+        boolean folioNumber = FOLIO_NUMBER_CONSTRAINT.equals(constraint);
+        boolean deedNumber = DEED_NUMBER_CONSTRAINT.equals(constraint);
+        if (!folioNumber && !deedNumber) {
+            return ex;
+        }
         com.licensis.notaire.business.Folio folio = folioId == null
                 ? null
                 : folioRepository.findById(folioId).orElse(null);
-        if (FOLIO_NUMBER_CONSTRAINT.equals(constraint)) {
+        if (folioNumber) {
             return conflict(ProtocolNumberRule.FOLIO_NUMBER_TAKEN, folio == null ? null : folio.getNumber(), folio);
         }
-        if (DEED_NUMBER_CONSTRAINT.equals(constraint)) {
-            Integer number = folio != null && folio.getFkIdDeed() != null ? folio.getFkIdDeed().getNumber() : null;
-            return conflict(ProtocolNumberRule.DEED_NUMBER_TAKEN, number, folio);
-        }
-        return ex;
+        Integer number = folio != null && folio.getFkIdDeed() != null ? folio.getFkIdDeed().getNumber() : null;
+        return conflict(ProtocolNumberRule.DEED_NUMBER_TAKEN, number, folio);
     }
 
     public void refuseIfDeedNumberTaken(int number, com.licensis.notaire.business.Folio folio, Integer excludedDeedId) {

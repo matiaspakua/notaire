@@ -1,6 +1,7 @@
 package com.licensis.notaire.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 import com.licensis.notaire.testing.ProtocolNumberHttp;
 import org.junit.jupiter.api.BeforeEach;
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
@@ -180,6 +182,27 @@ class DeedNumberTakenPgIntegrationTest extends BaseIntegrationTest {
         MvcResult search = ProtocolNumberHttp.searchDeeds(mockMvc, number);
         assertThat(search.getResponse().getStatus()).isEqualTo(200);
         assertThat(ProtocolNumberHttp.json(search).size()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("editingADeedWithAMissingDateAnswers400AndLeavesTheDeedUnchanged")
+    void editingADeedWithAMissingDateAnswers400AndLeavesTheDeedUnchanged() throws Exception {
+        Scope scope = newScope(false);
+        int folioId = folio(scope, 1);
+        int deed = ProtocolNumberHttp.createDeed(mockMvc, 1, folioId);
+        String beforeDate = jdbc.queryForObject("SELECT deed_date::text FROM deeds WHERE id = ?", String.class, deed);
+
+        MvcResult refused = mockMvc.perform(put("/api/v1/deeds/" + deed)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"number": 1, "body": "Protocol deed 1", "status": "Sin Firmar", "idFolio": %d}
+                                """.formatted(folioId)))
+                .andReturn();
+
+        assertThat(refused.getResponse().getStatus()).isEqualTo(400);
+        assertThat(jdbc.queryForObject("SELECT number FROM deeds WHERE id = ?", Integer.class, deed)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT deed_date::text FROM deeds WHERE id = ?", String.class, deed))
+                .isEqualTo(beforeDate);
     }
 
     @Test

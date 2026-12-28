@@ -1046,6 +1046,7 @@
       "editFolio": "Editar Folio",
       "inUseCannotModify": "Este folio está en uso y no puede modificarse",
       "folioNumberTaken": "El número de folio {number} ya está usado en este protocolo",
+      "deedNumberTaken": "El número de escritura {number} ya está usado en este protocolo",
       "folioTaken": "El folio {number} ya tiene una escritura",
       "linkedToEscritura": "Vinculado a la escritura Nº {numero}",
       "tiposDeFolio": {

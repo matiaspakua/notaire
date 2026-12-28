@@ -229,6 +229,37 @@ describe("save", () => {
     expect(screen.getByTestId("input-notes-deed")).toHaveValue("note");
   });
 
+  it("dropsTheTakenFolioAfterARefusal", async () => {
+    let offered = FOLIOS;
+    apiGet.mockImplementation((path: string) => {
+      if (path === "/folios") return Promise.resolve(offered);
+      return route(path);
+    });
+    apiPost.mockImplementation(async () => {
+      offered = [
+        { idFolio: 9, status: "Utilizado", fkIdDeed: { idDeed: 8 }, fkIdFolioType: { name: "Simple" } },
+        { idFolio: 10, status: "Usado", fkIdDeed: { idDeed: 2 } },
+        { idFolio: 11, status: "Nuevo" },
+      ];
+      throw new ApiError(409, "/deeds", JSON.stringify({
+        details: { rule: "FOLIO_TAKEN", number: 9, notaryId: 5, year: 2026, protocol: "principal" },
+      }));
+    });
+    await renderPage();
+    await openCreate();
+    fireEvent.change(numberInput(), { target: { value: "800" } });
+    fireEvent.change(dateInput(), { target: { value: "2026-05-01" } });
+    fireEvent.click(screen.getByTestId("select-folio-deed"));
+    fireEvent.click(await screen.findByRole("option", { name: /9/ }));
+
+    fireEvent.click(screen.getByRole("button", { name: "common.create" }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    fireEvent.click(screen.getByTestId("select-folio-deed"));
+    await waitFor(() => expect(screen.queryByRole("option", { name: /9/ })).toBeNull());
+    expect(screen.getByRole("option", { name: /11/ })).toBeInTheDocument();
+  });
+
   it("sendsTheCorrectedNumberAfterADeedNumberRefusal", async () => {
     apiPost
       .mockRejectedValueOnce(new ApiError(409, "/deeds", JSON.stringify({

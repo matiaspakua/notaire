@@ -12,7 +12,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FormContainer, FormSection, FormField, FormActions } from "@/theme/form-patterns";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { deedUseCases } from "@/composition/deed";
 import { folioUseCases } from "@/composition/folio";
 import type { Folio as DomainFolio } from "@/core/folio/domain/folio";
@@ -53,6 +53,7 @@ function DeedsList() {
   const showDeleteError = useDeleteError();
   const tc = useTranslations("common");
 
+  const queryClient = useQueryClient();
   const { data: folios = [] } = useQuery({
     queryKey: ["folios"],
     queryFn: async () => (await folioUseCases.list()).map(toWireFolio),
@@ -167,7 +168,7 @@ function DeedsList() {
             ? { idFolio: t("folioTaken", { number: details?.number ?? "" }) }
             : {}),
         }));
-        void folioUseCases.list();
+        void queryClient.invalidateQueries({ queryKey: ["folios"] });
         return;
       }
       toast.error(extractApiError(err) ?? t("errorSave"));
