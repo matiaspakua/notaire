@@ -104,6 +104,8 @@ export type PresentDeleteErrorOptions = {
   inUse: string;
   /** Translated "no longer exists" copy for 404 (`common.errors.notFound`). */
   notFound: string;
+  /** Translated sentence for a known `details.rule`. Unknown codes keep the server message. */
+  translateRule?: (rule: string) => string | undefined;
 };
 
 export type PresentDeleteErrorResult = {
@@ -139,9 +141,11 @@ export function presentDeleteError(
     if (err.status === 409) {
       const rule = budgetRuleOf(err);
       const detail = extractApiError(err) ?? plainTextReason(err.body) ?? undefined;
-      if (rule && detail) {
-        toast.error(detail);
-        return { kind: "error", message: detail, detail };
+      if (rule) {
+        const translated = options.translateRule ? options.translateRule(rule) : undefined;
+        const message = translated ?? detail ?? options.fallback;
+        toast.error(message);
+        return { kind: "error", message, detail };
       }
       toast.warning(options.inUse, detail ? { description: detail } : undefined);
       return { kind: "in-use", message: options.inUse, detail };

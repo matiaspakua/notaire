@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { FormContainer, FormSection, FormField, FormActions, FormHeader } from "@/theme/form-patterns";
-import { budgetRuleOf, presentMutationError } from "@/lib/mutation-error";
+import { presentMutationError } from "@/lib/mutation-error";
 import { requiredFieldErrors } from "@/lib/required-field-errors";
 import {
   useBudgetsPage,
@@ -246,11 +246,7 @@ function BudgetsList() {
       await deleteMutation.mutateAsync(deleteId);
       toast.success(t("deleted"));
     } catch (err) {
-      if (budgetRuleOf(err)) {
-        presentMutationError(err, { fallback: t("errorDelete"), translateRule: budgetRuleText });
-      } else {
-        showDeleteError(err, t("errorDelete"));
-      }
+      showDeleteError(err, t("errorDelete"), budgetRuleText);
     } finally {
       setDeleteId(null);
     }

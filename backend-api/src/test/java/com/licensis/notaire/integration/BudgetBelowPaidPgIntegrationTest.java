@@ -9,6 +9,7 @@ import com.licensis.notaire.adapter.out.persistence.management.ManagementStatusR
 import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureType;
 import com.licensis.notaire.adapter.out.persistence.procedure.ProcedureTypeRepository;
 import com.licensis.notaire.business.BusinessConstants;
+import com.licensis.notaire.repository.SubmittedDocumentRepository;
 import com.licensis.notaire.testing.BudgetMoneyHttp;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.BeforeEach;
@@ -45,6 +46,8 @@ class BudgetBelowPaidPgIntegrationTest extends BaseIntegrationTest {
     private DocumentTypeRepository documentTypeRepository;
     @Autowired
     private ManagementStatusRepository managementStatusRepository;
+    @Autowired
+    private SubmittedDocumentRepository submittedDocumentRepository;
 
     private MockMvc mockMvc;
 
@@ -137,6 +140,7 @@ class BudgetBelowPaidPgIntegrationTest extends BaseIntegrationTest {
                         .content("{\"amountToPay\": 400}"))
                 .andReturn();
         assertThat(cost.getResponse().getStatus()).isEqualTo(200);
+        assertThat(submittedDocumentRepository.findById(documentId).orElseThrow().getFlagged()).isFalse();
 
         BigDecimal total = BudgetMoneyHttp.summary(mockMvc, budgetId).get("total").decimalValue();
         BudgetMoneyHttp.createPayment(mockMvc, budgetId, total.toPlainString());
