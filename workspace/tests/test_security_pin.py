@@ -7,8 +7,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PIN = "cb037de15540dadc26373e4dce15d70787b2f136"
-TAG = "security-v1.0.5"
+PIN = "385a642dae5c840adf729ddbb9690776c2296486"
+TAG = "security-v1.0.6"
 
 
 class SecurityPinTest(unittest.TestCase):
@@ -16,7 +16,8 @@ class SecurityPinTest(unittest.TestCase):
         for relative in ("AGENTS.md", "README.md", "docs/300-development/MULTI-TEAM-CONTRACT.md"):
             text = (ROOT / relative).read_text(encoding="utf-8")
             self.assertIn(TAG, text, relative)
-            self.assertNotIn("security-v1.0.4", text, relative)
+            for old in ("security-v1.0.4", "security-v1.0.5"):
+                self.assertNotIn(old, text, relative)
         agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
         self.assertIn(PIN, agents)
         recorded = subprocess.check_output(["git", "ls-files", "-s", "security"], cwd=ROOT, text=True)
