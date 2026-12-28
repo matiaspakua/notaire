@@ -7,7 +7,16 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.licensis.notaire.testing.ProtocolNumberHttp;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -95,18 +104,72 @@ class ProtocolNumberRefusalPgIntegrationTest extends BaseIntegrationTest {
     @DisplayName("aRefusalForcedThroughTheConstraintAloneGivesTheSameBody")
     void aRefusalForcedThroughTheConstraintAloneGivesTheSameBody() throws Exception {
         Scope scope = newScope();
-        int folio = ProtocolNumberHttp.createFolio(mockMvc, 1, 2026, "Nuevo", scope.typeId, scope.notaryId);
-        ProtocolNumberHttp.createDeed(mockMvc, 1, folio);
-        jdbc.execute("ALTER TABLE folios DISABLE TRIGGER ALL");
-        try {
-            MvcResult refused = ProtocolNumberHttp.postFolio(
-                    mockMvc, 1, 2026, "Nuevo", scope.typeId, scope.notaryId, null);
-            JsonNode body = ProtocolNumberHttp.json(refused);
-            assertThat(refused.getResponse().getStatus()).isEqualTo(409);
-            assertThat(body.path("details").path("rule").asText()).isEqualTo("FOLIO_NUMBER_TAKEN");
-            assertThat(body.path("details").path("number").asInt()).isEqualTo(1);
-        } finally {
-            jdbc.execute("ALTER TABLE folios ENABLE TRIGGER ALL");
+        ProtocolNumberHttp.createFolio(mockMvc, 1, 2026, "Nuevo", scope.typeId, scope.notaryId);
+        int moving = ProtocolNumberHttp.createFolio(mockMvc, 9, 2026, "Nuevo", scope.typeId, scope.notaryId);
+
+        try (Connection holder = connection(); Connection watcher = connection()) {
+            holder.setAutoCommit(false);
+            try (Statement statement = holder.createStatement()) {
+                statement.executeUpdate("UPDATE folios SET number = 2 WHERE id = " + moving);
+            }
+
+            ExecutorService pool = Executors.newSingleThreadExecutor();
+            try {
+                Future<MvcResult> pending = pool.submit(() -> ProtocolNumberHttp.postFolio(
+                        mockMvc, 2, 2026, "Nuevo", scope.typeId, scope.notaryId, null));
+                waitUntilBlocked(watcher);
+                holder.commit();
+                MvcResult refused = pending.get(10, TimeUnit.SECONDS);
+                JsonNode body = ProtocolNumberHttp.json(refused);
+                assertThat(refused.getResponse().getStatus()).isEqualTo(409);
+                assertThat(body.path("details").path("rule").asText()).isEqualTo("FOLIO_NUMBER_TAKEN");
+                assertThat(body.path("details").path("number").asInt()).isEqualTo(2);
+                assertThat(body.path("details").path("notaryId").asInt()).isEqualTo(scope.notaryId);
+                assertThat(body.path("details").path("year").asInt()).isEqualTo(2026);
+                assertThat(body.path("details").path("number").asInt()).isNotEqualTo(0);
+            } finally {
+                pool.shutdownNow();
+                holder.rollback();
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("aDeedEditForcedThroughTheConstraintAloneNamesTheNumberNotaryAndYear")
+    void aDeedEditForcedThroughTheConstraintAloneNamesTheNumberNotaryAndYear() throws Exception {
+        Scope scope = newScope();
+        int firstFolio = ProtocolNumberHttp.createFolio(mockMvc, 1, 2026, "Nuevo", scope.typeId, scope.notaryId);
+        int secondFolio = ProtocolNumberHttp.createFolio(mockMvc, 2, 2026, "Nuevo", scope.typeId, scope.notaryId);
+        int thirdFolio = ProtocolNumberHttp.createFolio(mockMvc, 3, 2026, "Nuevo", scope.typeId, scope.notaryId);
+        int first = ProtocolNumberHttp.createDeed(mockMvc, 1, firstFolio);
+        int second = ProtocolNumberHttp.createDeed(mockMvc, 2, secondFolio);
+        ProtocolNumberHttp.createDeed(mockMvc, 3, thirdFolio);
+
+        try (Connection holder = connection(); Connection watcher = connection()) {
+            holder.setAutoCommit(false);
+            try (Statement statement = holder.createStatement()) {
+                statement.executeUpdate("UPDATE deeds SET number = 4 WHERE id = " + first);
+            }
+
+            ExecutorService pool = Executors.newSingleThreadExecutor();
+            try {
+                Future<MvcResult> pending = pool.submit(
+                        () -> ProtocolNumberHttp.putDeed(mockMvc, second, 4, secondFolio));
+                waitUntilBlocked(watcher);
+                holder.commit();
+                MvcResult refused = pending.get(10, TimeUnit.SECONDS);
+                JsonNode body = ProtocolNumberHttp.json(refused);
+                assertThat(refused.getResponse().getStatus()).isEqualTo(409);
+                assertThat(body.path("details").path("rule").asText()).isEqualTo("DEED_NUMBER_TAKEN");
+                assertThat(body.path("details").path("number").asInt()).isEqualTo(4);
+                assertThat(body.path("details").path("notaryId").asInt()).isEqualTo(scope.notaryId);
+                assertThat(body.path("details").path("year").asInt()).isEqualTo(2026);
+                assertThat(jdbc.queryForObject("SELECT number FROM deeds WHERE id = ?", Integer.class, second))
+                        .isEqualTo(2);
+            } finally {
+                pool.shutdownNow();
+                holder.rollback();
+            }
         }
     }
 
@@ -131,6 +194,28 @@ class ProtocolNumberRefusalPgIntegrationTest extends BaseIntegrationTest {
         assertThat(joined).doesNotContain(marker);
         assertThat(joined).doesNotContain("Protocol");
         assertThat(joined).doesNotContain("Notary");
+    }
+
+    private void waitUntilBlocked(Connection watcher) throws Exception {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (System.nanoTime() < deadline) {
+            try (Statement statement = watcher.createStatement();
+                    ResultSet rs = statement.executeQuery("SELECT COUNT(*) FROM pg_locks WHERE NOT granted")) {
+                rs.next();
+                if (rs.getInt(1) > 0) {
+                    return;
+                }
+            }
+            Thread.sleep(20);
+        }
+        throw new AssertionError("the request did not wait on a lock");
+    }
+
+    private Connection connection() throws SQLException {
+        return DriverManager.getConnection(
+                POSTGRESQL_CONTAINER.getJdbcUrl(),
+                POSTGRESQL_CONTAINER.getUsername(),
+                POSTGRESQL_CONTAINER.getPassword());
     }
 
     private Scope newScope() throws Exception {

@@ -134,6 +134,10 @@ public final class ProtocolNumberHttp {
                 .andReturn();
     }
 
+    public static MvcResult getFolioType(MockMvc mockMvc, int id) throws Exception {
+        return mockMvc.perform(get("/api/v1/folio-types/" + id)).andReturn();
+    }
+
     public static MvcResult putFolioType(MockMvc mockMvc, int id, String name, boolean auxiliary, int version)
             throws Exception {
         String body = """

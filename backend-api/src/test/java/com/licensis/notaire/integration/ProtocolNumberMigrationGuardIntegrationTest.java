@@ -11,8 +11,12 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.FlywayException;
 import org.junit.jupiter.api.BeforeEach;
@@ -81,10 +85,11 @@ class ProtocolNumberMigrationGuardIntegrationTest {
         String rowsBefore = rowSnapshot();
 
         flyway(null).migrate();
-        assertThat(rowSnapshot()).contains(rowsBefore);
+        assertThat(rowSnapshot()).isEqualTo(rowsBefore);
         assertThat(indexExists("uq_folios_protocol_number")).isTrue();
 
         runRollback();
+        assertThat(rowSnapshot()).isEqualTo(rowsBefore);
         assertThat(indexExists("uq_folios_protocol_number")).isFalse();
         try (Connection connection = connection(); Statement statement = connection.createStatement()) {
             statement.execute(
@@ -107,14 +112,17 @@ class ProtocolNumberMigrationGuardIntegrationTest {
         String sql = Files.readString(script);
         assertThat(sql).containsIgnoringCase("BEGIN READ ONLY");
 
-        List<String> listed = new ArrayList<>();
+        Set<String> listed = new LinkedHashSet<>();
         try (Connection connection = connection(); Statement statement = connection.createStatement()) {
             boolean hasResult = statement.execute(sql);
             while (true) {
                 if (hasResult) {
                     try (ResultSet rs = statement.getResultSet()) {
                         while (rs.next()) {
-                            listed.add(rs.getString(1));
+                            String line = rs.getString(1);
+                            if (line != null && !line.isBlank()) {
+                                listed.add(line);
+                            }
                         }
                     }
                 } else if (statement.getUpdateCount() == -1) {
@@ -129,12 +137,20 @@ class ProtocolNumberMigrationGuardIntegrationTest {
         assertThatThrownBy(latest::migrate)
                 .isInstanceOf(FlywayException.class)
                 .satisfies(error -> {
-                    for (String row : listed) {
-                        if (!row.isBlank()) {
-                            assertThat(error.getMessage()).contains(row);
-                        }
-                    }
+                    Set<String> fromMessage = listingOf(error.getMessage());
+                    assertThat(listed).containsExactlyInAnyOrderElementsOf(fromMessage);
+                    assertThat(fromMessage).containsExactlyInAnyOrderElementsOf(listed);
                 });
+    }
+
+    private static Set<String> listingOf(String message) {
+        Set<String> rows = new LinkedHashSet<>();
+        Matcher matcher = Pattern.compile("(folio|deed) \\d+ (?:number|folio) \\d+ notary \\d+ year \\d+ (?:principal|auxiliary)")
+                .matcher(message == null ? "" : message);
+        while (matcher.find()) {
+            rows.add(matcher.group());
+        }
+        return rows;
     }
 
     private void migrateTo(String version) {

@@ -117,6 +117,27 @@ class DeedNumberTakenPgIntegrationTest extends BaseIntegrationTest {
     }
 
     @Test
+    @DisplayName("changingAFolioTypeToTheOtherProtocolAnswers409AndChangesNothing")
+    void changingAFolioTypeToTheOtherProtocolAnswers409AndChangesNothing() throws Exception {
+        Scope scope = newScope(false);
+        int auxType = ProtocolNumberHttp.createFolioType(mockMvc, "AuxMove " + System.nanoTime(), true);
+        int principalFolio = folio(scope, 1);
+        ProtocolNumberHttp.createDeed(mockMvc, 1, principalFolio);
+        int auxFolio = ProtocolNumberHttp.createFolio(mockMvc, 9, 2026, "Nuevo", auxType, scope.notaryId);
+        ProtocolNumberHttp.startAuxiliary(mockMvc, auxFolio, "aux");
+
+        var type = ProtocolNumberHttp.json(ProtocolNumberHttp.getFolioType(mockMvc, scope.typeId));
+        MvcResult refused = ProtocolNumberHttp.putFolioType(
+                mockMvc, scope.typeId, type.path("name").asText(), true, type.path("version").asInt());
+
+        assertThat(refused.getResponse().getStatus()).isEqualTo(409);
+        assertThat(ProtocolNumberHttp.json(ProtocolNumberHttp.getFolioType(mockMvc, scope.typeId))
+                .path("isAuxiliary").asBoolean()).isFalse();
+        assertThat(jdbc.queryForObject(
+                "SELECT is_auxiliary FROM folio_types WHERE id = ?", Boolean.class, scope.typeId)).isFalse();
+    }
+
+    @Test
     @DisplayName("theSameNumberIsAcceptedForAnotherNotaryYearOrProtocolAndAnUnchangedSave")
     void theSameNumberIsAcceptedForAnotherNotaryYearOrProtocolAndAnUnchangedSave() throws Exception {
         Scope scope = newScope(false);
