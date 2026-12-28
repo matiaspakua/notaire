@@ -83,12 +83,11 @@ public class DeedService {
             previousFlush = entityManager.getFlushMode();
             entityManager.setFlushMode(FlushModeType.COMMIT);
         }
-        Integer folioId = null;
+        Folio folio = null;
         try {
             // Resolve the folio while the transaction can still query. After a failed
             // write PostgreSQL has aborted it, and a later lookup turns a 400 into 500.
-            Folio folio = resolveFolioForNumbering(entity).orElse(null);
-            folioId = folio == null ? null : folio.getIdFolio();
+            folio = resolveFolioForNumbering(entity).orElse(null);
             if (entity.getIdDeed() != null) {
                 protocolNumberGuard.prepareDeedEdit(entity.getIdDeed(), entity.getNumber());
             } else if (entity.getIdFolio() != null) {
@@ -99,7 +98,7 @@ public class DeedService {
             deedRepository.flush();
             return saved;
         } catch (DataIntegrityViolationException ex) {
-            throw protocolNumberGuard.translate(ex, folioId);
+            throw protocolNumberGuard.translate(ex, folio, entity.getNumber());
         } finally {
             if (entityManager != null) {
                 entityManager.setFlushMode(previousFlush);

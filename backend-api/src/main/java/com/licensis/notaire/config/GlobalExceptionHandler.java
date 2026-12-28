@@ -27,6 +27,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -84,12 +85,21 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             ex.getMessage(),
             request.getRequestURI()
         );
-        errorResponse.setDetails(Map.of(
-                "rule", ex.getRule().name(),
-                "number", ex.getNumber() == null ? 0 : ex.getNumber(),
-                "notaryId", ex.getNotaryId() == null ? 0 : ex.getNotaryId(),
-                "year", ex.getYear() == null ? 0 : ex.getYear(),
-                "protocol", ex.getProtocol()));
+        Map<String, Object> details = new LinkedHashMap<>();
+        details.put("rule", ex.getRule().name());
+        if (ex.getNumber() != null) {
+            details.put("number", ex.getNumber());
+        }
+        if (ex.getNotaryId() != null) {
+            details.put("notaryId", ex.getNotaryId());
+        }
+        if (ex.getYear() != null) {
+            details.put("year", ex.getYear());
+        }
+        if (ex.getProtocol() != null) {
+            details.put("protocol", ex.getProtocol());
+        }
+        errorResponse.setDetails(details);
         return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
     }
 

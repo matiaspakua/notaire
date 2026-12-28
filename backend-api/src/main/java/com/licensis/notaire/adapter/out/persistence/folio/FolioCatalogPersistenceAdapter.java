@@ -93,11 +93,7 @@ public class FolioCatalogPersistenceAdapter implements FolioCatalogPort {
                 ? new com.licensis.notaire.business.Folio()
                 : folioRepository.findById(folio.id()).orElseThrow(() -> new FolioNotFoundException(folio.id()));
         applyDomain(entity, folio);
-        try {
-            return toDomain(saveFolio(entity));
-        } catch (DataIntegrityViolationException ex) {
-            throw translate(ex, entity.getIdFolio());
-        }
+        return toDomain(saveFolio(entity));
     }
 
     @Override
@@ -283,7 +279,7 @@ public class FolioCatalogPersistenceAdapter implements FolioCatalogPort {
             folioRepository.flush();
             return saved;
         } catch (DataIntegrityViolationException ex) {
-            throw translate(ex, folio.getIdFolio());
+            throw translate(ex, folio);
         }
     }
 
@@ -292,24 +288,40 @@ public class FolioCatalogPersistenceAdapter implements FolioCatalogPort {
             folioRepository.delete(folio);
             folioRepository.flush();
         } catch (DataIntegrityViolationException ex) {
-            throw translate(ex, folio.getIdFolio());
+            throw translate(ex, folio);
         }
     }
 
-    public RuntimeException translate(DataIntegrityViolationException ex, Integer folioId) {
+    public RuntimeException translate(
+            DataIntegrityViolationException ex, com.licensis.notaire.business.Folio folio) {
+        return translate(ex, folio, null);
+    }
+
+    /**
+     * Names a protocol-number refusal from the folio being written. Nothing is
+     * read after the failure: a new folio has no stored row, and PostgreSQL has
+     * already aborted the transaction (issue #2614, scenario 18).
+     */
+    public RuntimeException translate(
+            DataIntegrityViolationException ex,
+            com.licensis.notaire.business.Folio folio,
+            Integer deedNumberBeingWritten) {
         String constraint = constraintName(ex);
         boolean folioNumber = FOLIO_NUMBER_CONSTRAINT.equals(constraint);
         boolean deedNumber = DEED_NUMBER_CONSTRAINT.equals(constraint);
         if (!folioNumber && !deedNumber) {
             return ex;
         }
-        com.licensis.notaire.business.Folio folio = folioId == null
-                ? null
-                : folioRepository.findById(folioId).orElse(null);
         if (folioNumber) {
-            return conflict(ProtocolNumberRule.FOLIO_NUMBER_TAKEN, folio == null ? null : folio.getNumber(), folio);
+            return conflict(
+                    ProtocolNumberRule.FOLIO_NUMBER_TAKEN,
+                    folio == null ? null : folio.getNumber(),
+                    folio);
         }
-        Integer number = folio != null && folio.getFkIdDeed() != null ? folio.getFkIdDeed().getNumber() : null;
+        Integer number = deedNumberBeingWritten;
+        if (number == null && folio != null && folio.getFkIdDeed() != null) {
+            number = folio.getFkIdDeed().getNumber();
+        }
         return conflict(ProtocolNumberRule.DEED_NUMBER_TAKEN, number, folio);
     }
 
@@ -336,15 +348,20 @@ public class FolioCatalogPersistenceAdapter implements FolioCatalogPort {
 
     private ProtocolNumberConflictException conflict(
             ProtocolNumberRule rule, Integer number, com.licensis.notaire.business.Folio folio) {
-        boolean auxiliary = folio != null
-                && folio.getFkIdFolioType() != null
-                && folio.getFkIdFolioType().isIsAuxiliary();
+        if (folio == null || folio.getFkIdFolioType() == null) {
+            return new ProtocolNumberConflictException(
+                    rule,
+                    number,
+                    folio == null ? null : notaryId(folio),
+                    folio == null ? null : folio.getYear(),
+                    (String) null);
+        }
         return new ProtocolNumberConflictException(
                 rule,
                 number,
-                folio == null ? null : notaryId(folio),
-                folio == null ? null : folio.getYear(),
-                auxiliary);
+                notaryId(folio),
+                folio.getYear(),
+                folio.getFkIdFolioType().isIsAuxiliary());
     }
 
     private static boolean isUsedStatus(String status) {

@@ -97,7 +97,7 @@ public class AuxiliaryProtocolService {
                 folioRepository.save(folio);
                 folioRepository.flush();
             } catch (DataIntegrityViolationException ex) {
-                throw protocolNumberGuard.translate(ex, idFolio);
+                throw protocolNumberGuard.translate(ex, folio, next);
             }
         } else {
             folioRepository.save(folio);

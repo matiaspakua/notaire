@@ -61,8 +61,16 @@ public class ProtocolNumberGuard implements ProtocolNumberGuardPort {
         return folios.nextAuxiliaryNumber(folioId);
     }
 
-    public RuntimeException translate(DataIntegrityViolationException ex, Integer folioId) {
-        return folios.translate(ex, folioId);
+    public RuntimeException translate(
+            DataIntegrityViolationException ex, com.licensis.notaire.business.Folio folio) {
+        return folios.translate(ex, folio);
+    }
+
+    public RuntimeException translate(
+            DataIntegrityViolationException ex,
+            com.licensis.notaire.business.Folio folio,
+            Integer deedNumberBeingWritten) {
+        return folios.translate(ex, folio, deedNumberBeingWritten);
     }
 
     static String constraintName(Throwable error) {

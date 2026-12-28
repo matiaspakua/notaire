@@ -17,12 +17,21 @@ public class ProtocolNumberConflictException extends NotaireException {
 
     public ProtocolNumberConflictException(
             ProtocolNumberRule rule, Integer number, Integer notaryId, Integer year, boolean auxiliary) {
+        this(rule, number, notaryId, year, auxiliary ? "auxiliary" : "principal");
+    }
+
+    /**
+     * A refusal whose protocol is unknown leaves that field out, as it does for
+     * any other numbering field it does not know (issue #2614, scenario 18).
+     */
+    public ProtocolNumberConflictException(
+            ProtocolNumberRule rule, Integer number, Integer notaryId, Integer year, String protocol) {
         super(409, rule.message() + (number == null ? "" : " (" + number + ")"));
         this.rule = rule;
         this.number = number;
         this.notaryId = notaryId;
         this.year = year;
-        this.protocol = auxiliary ? "auxiliary" : "principal";
+        this.protocol = protocol;
     }
 
     public ProtocolNumberRule getRule() {
