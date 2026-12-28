@@ -251,6 +251,15 @@ def _inspect(state: dict, names: list[str], argv: list[str]) -> int:
     objects = []
     for name in names:
         clean = name.lstrip("/")
+        if clean in (state.get("vanish_on_inspect") or []):
+            state.get("containers", {}).pop(clean, None)
+            state.get("volumes", {}).pop(clean, None)
+            save(state)
+            print(f"Error: No such object: {name}", file=sys.stderr)
+            return 1
+        if clean in (state.get("inspect_fails_listed") or []):
+            print(f"Error: inspect failed: {name}", file=sys.stderr)
+            return 1
         if clean in state.get("containers", {}):
             container = state["containers"][clean]
             objects.append(

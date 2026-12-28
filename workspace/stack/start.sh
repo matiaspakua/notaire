@@ -144,6 +144,16 @@ identify_or_refuse() {
     fi
 }
 
+# Exit 2 from the volume list is a Docker error, never "the volume is missing".
+require_volume_exists() {
+    local rc=0
+    installation_volume_exists "$1" || rc=$?
+    if [ "$rc" -eq 2 ]; then
+        fail "Docker did not answer the installation check"
+    fi
+    return "$rc"
+}
+
 # Identify before any file is written: ensure-*.sh rewrite .env.
 identify_or_refuse start
 
@@ -237,18 +247,18 @@ if [ "$RESET" = true ]; then
     STEP=$((STEP + 1))
     $DC_CMD down
     echo "$DATA_VOLUME"
-    if installation_volume_exists "$DATA_VOLUME"; then
+    if require_volume_exists "$DATA_VOLUME"; then
         docker volume rm "$DATA_VOLUME"
     fi
     echo "$ADMIN_VOLUME"
-    if installation_volume_exists "$ADMIN_VOLUME"; then
+    if require_volume_exists "$ADMIN_VOLUME"; then
         docker volume rm "$ADMIN_VOLUME"
     fi
     DATA_ACTION="erased"
     echo -e "${GREEN}✓ Development volumes erased${NC}\n"
 fi
 
-if ! installation_volume_exists "$DATA_VOLUME"; then
+if ! require_volume_exists "$DATA_VOLUME"; then
     installation_create_volume "$COMPOSE_PROJECT_NAME"
     if [ "$DATA_ACTION" != "erased" ]; then
         DATA_ACTION="created"

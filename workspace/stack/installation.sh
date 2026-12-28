@@ -62,9 +62,41 @@ installation_volume_exists() {
     printf '%s\n' "$listed" | grep -qx "$name"
 }
 
+# Inspect one listed object. 0 ok (INSTALLATION_INSPECT), 1 vanished, 2 Docker error.
+# A failed inspect is absent only when a fresh list answers and the name is gone.
+installation_inspect_listed() {
+    local kind="$1" name="$2"
+    shift 2
+    local out listed
+    INSTALLATION_INSPECT=""
+    if [ "$kind" = "volume" ]; then
+        if out="$(docker volume inspect "$name" "$@")"; then
+            INSTALLATION_INSPECT="$out"
+            return 0
+        fi
+        listed="$(installation_volume_names)" || return 2
+        if printf '%s\n' "$listed" | grep -qx "$name"; then
+            return 2
+        fi
+        return 1
+    fi
+    if out="$(docker inspect "$name" "$@")"; then
+        INSTALLATION_INSPECT="$out"
+        return 0
+    fi
+    listed="$(installation_container_names)" || return 2
+    if printf '%s\n' "$listed" | grep -qx "$name"; then
+        return 2
+    fi
+    return 1
+}
+
 installation_volume_label() {
-    local name="$1" key="$2" json
-    json="$(docker volume inspect "$name" --format '{{json .Labels}}')" || return 2
+    local name="$1" key="$2" json rc
+    installation_inspect_listed volume "$name" --format '{{json .Labels}}'
+    rc=$?
+    [ "$rc" -eq 0 ] || return "$rc"
+    json="$INSTALLATION_INSPECT"
     python3 -c 'import json,sys
 raw=sys.argv[1]
 key=sys.argv[2]
@@ -81,14 +113,35 @@ installation_container_names() {
 }
 
 installation_container_label() {
-    local name="$1" key="$2"
-    docker inspect "$name" --format "{{index .Config.Labels \"$key\"}}"
+    local name="$1" key="$2" rc
+    installation_inspect_listed container "$name" --format "{{index .Config.Labels \"$key\"}}"
+    rc=$?
+    [ "$rc" -eq 0 ] || return "$rc"
+    printf '%s\n' "$INSTALLATION_INSPECT"
+}
+
+installation_container_mounts() {
+    local name="$1" rc
+    installation_inspect_listed container "$name" --format '{{range .Mounts}}{{.Name}} {{end}}'
+    rc=$?
+    [ "$rc" -eq 0 ] || return "$rc"
+    printf '%s\n' "$INSTALLATION_INSPECT"
 }
 
 installation_says_production() {
-    local name="$1" env_label files
-    env_label="$(installation_container_label "$name" "environment")" || return 2
-    files="$(installation_container_label "$name" "com.docker.compose.project.config_files")" || return 2
+    local name="$1" env_label files rc
+    env_label="$(installation_container_label "$name" "environment")"
+    rc=$?
+    if [ "$rc" -eq 1 ]; then
+        return 3
+    fi
+    [ "$rc" -eq 0 ] || return 2
+    files="$(installation_container_label "$name" "com.docker.compose.project.config_files")"
+    rc=$?
+    if [ "$rc" -eq 1 ]; then
+        return 3
+    fi
+    [ "$rc" -eq 0 ] || return 2
     [ "$env_label" = "production" ] && return 0
     case "$files" in
         *docker-compose.prod.yml*) return 0 ;;
@@ -97,9 +150,19 @@ installation_says_production() {
 }
 
 installation_is_development_container() {
-    local name="$1" project="$2" cproj files
-    cproj="$(installation_container_label "$name" "com.docker.compose.project")" || return 2
-    files="$(installation_container_label "$name" "com.docker.compose.project.config_files")" || return 2
+    local name="$1" project="$2" cproj files rc
+    cproj="$(installation_container_label "$name" "com.docker.compose.project")"
+    rc=$?
+    if [ "$rc" -eq 1 ]; then
+        return 3
+    fi
+    [ "$rc" -eq 0 ] || return 2
+    files="$(installation_container_label "$name" "com.docker.compose.project.config_files")"
+    rc=$?
+    if [ "$rc" -eq 1 ]; then
+        return 3
+    fi
+    [ "$rc" -eq 0 ] || return 2
     [ "$cproj" = "$project" ] || return 1
     case ",$files," in
         *docker-compose.yml*) return 0 ;;
@@ -185,25 +248,34 @@ installation_identify() {
     configured="$(installation_configured_names)"
     while IFS= read -r name; do
         [ -n "$name" ] || continue
-        docker inspect "$name" >/dev/null || {
-            installation_refuse a "Docker did not answer the installation check"
-            return 1
-        }
         installation_says_production "$name"
         prod_rc=$?
+        if [ "$prod_rc" -eq 3 ]; then
+            continue
+        fi
         if [ "$prod_rc" -eq 2 ]; then
             installation_refuse a "Docker did not answer the installation check"
             return 1
         fi
         if [ "$prod_rc" -eq 0 ]; then
-            cproj="$(installation_container_label "$name" "com.docker.compose.project")" || {
+            cproj="$(installation_container_label "$name" "com.docker.compose.project")"
+            label_rc=$?
+            if [ "$label_rc" -eq 1 ]; then
+                continue
+            fi
+            if [ "$label_rc" -ne 0 ]; then
                 installation_refuse a "Docker did not answer the installation check"
                 return 1
-            }
-            mounts="$(docker inspect "$name" --format '{{range .Mounts}}{{.Name}} {{end}}')" || {
+            fi
+            mounts="$(installation_container_mounts "$name")"
+            mount_rc=$?
+            if [ "$mount_rc" -eq 1 ]; then
+                continue
+            fi
+            if [ "$mount_rc" -ne 0 ]; then
                 installation_refuse a "Docker did not answer the installation check"
                 return 1
-            }
+            fi
             if [ "$cproj" = "$project" ] \
                 || printf '%s' "$mounts" | grep -qw "${project}_postgres_data" \
                 || printf '%s\n' "$configured" | grep -qx "$name"; then
@@ -225,19 +297,32 @@ installation_identify() {
             [ -n "$name" ] || continue
             installation_says_production "$name"
             prod_rc=$?
+            if [ "$prod_rc" -eq 3 ]; then
+                continue
+            fi
             if [ "$prod_rc" -eq 2 ]; then
                 installation_refuse a "Docker did not answer the installation check"
                 return 1
             fi
             if [ "$prod_rc" -eq 0 ]; then
-                cproj="$(installation_container_label "$name" "com.docker.compose.project")" || {
+                cproj="$(installation_container_label "$name" "com.docker.compose.project")"
+                label_rc=$?
+                if [ "$label_rc" -eq 1 ]; then
+                    continue
+                fi
+                if [ "$label_rc" -ne 0 ]; then
                     installation_refuse a "Docker did not answer the installation check"
                     return 1
-                }
-                mounts="$(docker inspect "$name" --format '{{range .Mounts}}{{.Name}} {{end}}')" || {
+                fi
+                mounts="$(installation_container_mounts "$name")"
+                mount_rc=$?
+                if [ "$mount_rc" -eq 1 ]; then
+                    continue
+                fi
+                if [ "$mount_rc" -ne 0 ]; then
                     installation_refuse a "Docker did not answer the installation check"
                     return 1
-                }
+                fi
                 if [ "$cproj" = "$q" ] || printf '%s' "$mounts" | grep -qw "${q}_postgres_data"; then
                     INSTALLATION_FOUND_VOLUME="${q}_postgres_data"
                     installation_refuse b2 "This checkout has a production installation in volume ${q}_postgres_data. Nothing was changed. Start it with: $INSTALLATION_PROD_CMD"
@@ -246,10 +331,15 @@ installation_identify() {
             fi
         done <<< "$containers"
         if [ "$parallel" -eq 0 ] && printf '%s\n' "$volumes" | grep -qx "${q}_postgres_data"; then
-            label="$(installation_volume_label "${q}_postgres_data" "notaire.installation")" || {
+            label="$(installation_volume_label "${q}_postgres_data" "notaire.installation")"
+            label_rc=$?
+            if [ "$label_rc" -eq 1 ]; then
+                continue
+            fi
+            if [ "$label_rc" -ne 0 ]; then
                 installation_refuse a "Docker did not answer the installation check"
                 return 1
-            }
+            fi
             if [ "$label" != "development" ]; then
                 INSTALLATION_FOUND_VOLUME="${q}_postgres_data"
                 installation_refuse b2 "This checkout has a production installation in volume ${q}_postgres_data. Nothing was changed. Start it with: $INSTALLATION_PROD_CMD"
@@ -265,10 +355,17 @@ installation_identify() {
         return 0
     fi
 
-    label="$(installation_volume_label "$data" "notaire.installation")" || {
+    label="$(installation_volume_label "$data" "notaire.installation")"
+    label_rc=$?
+    if [ "$label_rc" -eq 1 ]; then
+        INSTALLATION_ROW=c
+        INSTALLATION_REASON="no data volume yet"
+        return 0
+    fi
+    if [ "$label_rc" -ne 0 ]; then
         installation_refuse a "Docker did not answer the installation check"
         return 1
-    }
+    fi
     if [ "$label" = "development" ]; then
         INSTALLATION_ROW=d
         INSTALLATION_REASON="development"
@@ -285,13 +382,21 @@ installation_identify() {
     local saw_dev=0
     while IFS= read -r name; do
         [ -n "$name" ] || continue
-        mounts="$(docker inspect "$name" --format '{{range .Mounts}}{{.Name}} {{end}}')" || {
+        mounts="$(installation_container_mounts "$name")"
+        mount_rc=$?
+        if [ "$mount_rc" -eq 1 ]; then
+            continue
+        fi
+        if [ "$mount_rc" -ne 0 ]; then
             installation_refuse a "Docker did not answer the installation check"
             return 1
-        }
+        fi
         if printf '%s' "$mounts" | grep -qw "$data"; then
             installation_is_development_container "$name" "$project"
             dev_rc=$?
+            if [ "$dev_rc" -eq 3 ]; then
+                continue
+            fi
             if [ "$dev_rc" -eq 2 ]; then
                 installation_refuse a "Docker did not answer the installation check"
                 return 1
@@ -331,9 +436,13 @@ installation_create_volume() {
 }
 
 installation_create_dev_marker() {
-    local project="$1"
-    if installation_volume_exists "${project}_development_marker"; then
+    local project="$1" rc=0
+    installation_volume_exists "${project}_development_marker" || rc=$?
+    if [ "$rc" -eq 0 ]; then
         return 0
+    fi
+    if [ "$rc" -eq 2 ]; then
+        return 2
     fi
     docker volume create "${project}_development_marker" >/dev/null
 }

@@ -43,6 +43,7 @@ class GatesResetStackTest(unittest.TestCase):
             "workspace/sdlc/preflight_affected.py",
             "workspace/sdlc/empty_stack.sh",
             "workspace/stack/start.sh",
+            "workspace/stack/installation.sh",
             "framework/ai-sdlc/gates/stack_lock.sh",
         ):
             self._copy(relative)

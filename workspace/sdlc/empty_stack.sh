@@ -38,16 +38,12 @@ fi
 
 # The kit smoke test leaves the folder project's volume unlabelled. Create it
 # labelled when it is missing; never touch one that already exists.
-folder_project="$(basename "$REPO_ROOT" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9_-')"
-folder_project="${folder_project#"${folder_project%%[!_-]*}"}"
-folder_project="${folder_project:-notaire}"
+# shellcheck disable=SC1091
+. "$REPO_ROOT/workspace/stack/installation.sh"
+folder_project="$(installation_project_name "$REPO_ROOT")"
 if docker info >/dev/null 2>&1; then
     if ! docker volume inspect "${folder_project}_postgres_data" >/dev/null 2>&1; then
-        docker volume create \
-            --label "notaire.installation=development" \
-            --label "com.docker.compose.project=${folder_project}" \
-            --label "com.docker.compose.volume=postgres_data" \
-            "${folder_project}_postgres_data" >/dev/null
+        installation_create_volume "$folder_project"
     fi
 fi
 

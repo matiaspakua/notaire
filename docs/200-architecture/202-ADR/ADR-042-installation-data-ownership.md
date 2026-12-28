@@ -7,7 +7,7 @@
 
 ## Context
 
-Deeds, folios, payments and the audit trail live in one database. `workspace/stack/start.sh` ran `down --volumes` on every start. Development and production share container names and, in a folder named `notaire`, the same project and volume. An operator who followed the recovery steps could erase an office's data. There is no automated backup yet (#256).
+Deeds, folios, payments and the audit trail live in one database. `workspace/stack/start.sh` removed the data volumes on every start. Development and production share container names and, in a folder named `notaire`, the same project and volume. An operator who followed the recovery steps could erase an office's data. There is no automated backup yet (#256).
 
 ## Decision
 

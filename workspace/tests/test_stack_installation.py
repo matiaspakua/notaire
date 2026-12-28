@@ -476,8 +476,16 @@ class StackInstallationTest(unittest.TestCase):
                 reset_output = reset.stdout + reset.stderr
                 self.assertEqual(0, reset.returncode, reset_output)
                 self.assertIn(f"{project}_postgres_data", reset_output, reset_output)
-                self.assertNotIn(f"{project}_postgres_data", self.h.state().get("volumes", {}), reset_output)
-                self.assertIn("notaire-0120_postgres_data", self.h.state().get("volumes", {}), reset_output)
+                volumes = self.h.state().get("volumes", {})
+                self.assertTrue(volume_removed(self.h.state(), f"{project}_postgres_data"), reset_output)
+                self.assertIn(f"{project}_postgres_data", volumes, reset_output)
+                self.assertEqual(
+                    "development",
+                    volumes[f"{project}_postgres_data"].get("labels", {}).get("notaire.installation"),
+                    reset_output,
+                )
+                self.assertFalse(volume_removed(self.h.state(), "notaire-0120_postgres_data"), reset_output)
+                self.assertIn("notaire-0120_postgres_data", volumes, reset_output)
 
     def test_parallel_stack_refuses_when_production_marker_is_there(self):
         state = self.h.state()
@@ -514,6 +522,32 @@ class StackInstallationTest(unittest.TestCase):
     def test_native_says_whether_data_was_kept_or_created(self):
         text = (STACK / "native.sh").read_text(encoding="utf-8")
         self.assertTrue("kept" in text.lower() or "created" in text.lower(), text)
+
+    def test_foreign_container_that_vanishes_between_list_and_inspect_does_not_stop_the_start(self):
+        """Bug: a container of another project that ends between list and inspect refused the start (#2612)."""
+        state = self.h.state()
+        development_volume(state)
+        seed_container(state, "other-project-backend", project="other", status="running")
+        state["vanish_on_inspect"] = ["other-project-backend"]
+        self.h.write_state(state)
+        result = self.h.run("start.sh", ["--skip-build", "--no-admin"])
+        self.assert_kept(result)
+
+    def test_container_still_listed_whose_inspect_fails_refuses_and_changes_nothing(self):
+        """Bug: a listed container whose inspect fails must refuse, not look absent (#2612)."""
+        state = self.h.state()
+        development_volume(state)
+        seed_container(state, "other-project-backend", project="other", status="running")
+        state["inspect_fails_listed"] = ["other-project-backend"]
+        self.h.write_state(state)
+        before = self.h.env_bytes()
+        result = self.h.run("start.sh", ["--skip-build", "--no-admin"])
+        output = result.stdout + result.stderr
+        self.assertNotEqual(0, result.returncode, output)
+        self.assertIn("Docker did not answer", output)
+        self.assertEqual([], changing_calls(self.h.state()), output)
+        self.assertEqual(before, self.h.env_bytes())
+        self.assertFalse(volume_removed(self.h.state()), output)
 
     def test_reset_identifies_again_between_the_build_and_the_erasing(self):
         """The second identification runs after the build, and a refusal keeps the volume."""
