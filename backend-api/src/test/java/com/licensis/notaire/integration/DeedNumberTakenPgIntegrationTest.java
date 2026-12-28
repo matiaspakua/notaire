@@ -78,37 +78,35 @@ class DeedNumberTakenPgIntegrationTest extends BaseIntegrationTest {
         int otherNotary = ProtocolNumberHttp.createNotary(
                 mockMvc, "2614n" + (System.nanoTime() % 100000), (int) (System.nanoTime() % 100000));
         int auxType = ProtocolNumberHttp.createFolioType(mockMvc, "Aux " + System.nanoTime(), true);
-        ProtocolNumberHttp.createDeed(mockMvc, 1, folio(scope, 1));
-        int moving = ProtocolNumberHttp.createFolio(mockMvc, 8, 2025, "Nuevo", scope.typeId, otherNotary);
+        int firstFolio = folio(scope, 1);
+        ProtocolNumberHttp.createDeed(mockMvc, 1, firstFolio);
+        int moving = ProtocolNumberHttp.createFolio(mockMvc, 8, 2026, "Nuevo", scope.typeId, otherNotary);
         ProtocolNumberHttp.createDeed(mockMvc, 1, moving);
 
         MvcResult notary = ProtocolNumberHttp.putFolio(
-                mockMvc, moving, 8, 2025, "Utilizado", scope.typeId, scope.notaryId, ProtocolNumberHttp.folioDeedId(jdbc, moving));
+                mockMvc, moving, 8, 2026, "Utilizado", scope.typeId, scope.notaryId, ProtocolNumberHttp.folioDeedId(jdbc, moving));
         assertThat(notary.getResponse().getStatus()).isEqualTo(409);
         assertThat(jdbc.queryForObject("SELECT fk_id_notary_person FROM folios WHERE id = ?", Integer.class, moving))
                 .isEqualTo(otherNotary);
 
         MvcResult year = ProtocolNumberHttp.putFolio(
-                mockMvc, moving, 8, 2026, "Utilizado", scope.typeId, otherNotary, ProtocolNumberHttp.folioDeedId(jdbc, moving));
-        // year 2026 of the other notary is free; move year of the first deed's folio instead
-        int firstFolio = jdbc.queryForObject(
-                "SELECT id FROM folios WHERE fk_id_notary_person = ? AND number = 1", Integer.class, scope.notaryId);
-        ProtocolNumberHttp.createDeed(mockMvc, 3, ProtocolNumberHttp.createFolio(
+                mockMvc, moving, 8, 2027, "Utilizado", scope.typeId, otherNotary, ProtocolNumberHttp.folioDeedId(jdbc, moving));
+        assertThat(year.getResponse().getStatus()).isEqualTo(200);
+        assertThat(jdbc.queryForObject("SELECT year_number FROM folios WHERE id = ?", Integer.class, moving))
+                .isEqualTo(2027);
+
+        ProtocolNumberHttp.createDeed(mockMvc, 1, ProtocolNumberHttp.createFolio(
                 mockMvc, 3, 2027, "Nuevo", scope.typeId, scope.notaryId));
         MvcResult yearClash = ProtocolNumberHttp.putFolio(
                 mockMvc, firstFolio, 1, 2027, "Utilizado", scope.typeId, scope.notaryId,
                 ProtocolNumberHttp.folioDeedId(jdbc, firstFolio));
-        assertThat(year.getResponse().getStatus()).isIn(200, 409);
         assertThat(yearClash.getResponse().getStatus()).isEqualTo(409);
         assertThat(jdbc.queryForObject("SELECT year_number FROM folios WHERE id = ?", Integer.class, firstFolio))
                 .isEqualTo(2026);
 
-        MvcResult type = ProtocolNumberHttp.putFolio(
-                mockMvc, firstFolio, 1, 2026, "Utilizado", auxType, scope.notaryId,
-                ProtocolNumberHttp.folioDeedId(jdbc, firstFolio));
         int auxFolio = ProtocolNumberHttp.createFolio(mockMvc, 9, 2026, "Nuevo", auxType, scope.notaryId);
         ProtocolNumberHttp.startAuxiliary(mockMvc, auxFolio, "aux");
-        type = ProtocolNumberHttp.putFolio(
+        MvcResult type = ProtocolNumberHttp.putFolio(
                 mockMvc, firstFolio, 1, 2026, "Utilizado", auxType, scope.notaryId,
                 ProtocolNumberHttp.folioDeedId(jdbc, firstFolio));
         assertThat(type.getResponse().getStatus()).isEqualTo(409);
@@ -126,19 +124,25 @@ class DeedNumberTakenPgIntegrationTest extends BaseIntegrationTest {
         int firstFolio = folio(scope, 1);
         int deed = ProtocolNumberHttp.createDeed(mockMvc, 1, firstFolio);
 
-        assertThat(ProtocolNumberHttp.postDeed(mockMvc, 1, ProtocolNumberHttp.createFolio(
-                mockMvc, 1, 2026, "Nuevo", scope.typeId, otherNotary), null).getResponse().getStatus()).isEqualTo(201);
-        assertThat(ProtocolNumberHttp.postDeed(mockMvc, 1, ProtocolNumberHttp.createFolio(
-                mockMvc, 1, 2025, "Nuevo", scope.typeId, scope.notaryId), null).getResponse().getStatus()).isEqualTo(201);
-        assertThat(ProtocolNumberHttp.startAuxiliary(mockMvc, ProtocolNumberHttp.createFolio(
-                mockMvc, 1, 2026, "Nuevo", auxType, scope.notaryId), "aux").getResponse().getStatus()).isEqualTo(201);
+        MvcResult otherFolio = ProtocolNumberHttp.postFolio(
+                mockMvc, 1, 2026, "Nuevo", scope.typeId, otherNotary, null);
+        assertThat(otherFolio.getResponse().getStatus()).isEqualTo(201);
+        MvcResult yearFolio = ProtocolNumberHttp.postFolio(
+                mockMvc, 1, 2025, "Nuevo", scope.typeId, scope.notaryId, null);
+        assertThat(yearFolio.getResponse().getStatus()).isEqualTo(201);
+        MvcResult auxFolio = ProtocolNumberHttp.postFolio(
+                mockMvc, 1, 2026, "Nuevo", auxType, scope.notaryId, null);
+        assertThat(auxFolio.getResponse().getStatus()).isEqualTo(201);
 
-        assertThat(ProtocolNumberHttp.postFolio(
-                mockMvc, 1, 2026, "Nuevo", scope.typeId, otherNotary, null).getResponse().getStatus()).isEqualTo(201);
-        assertThat(ProtocolNumberHttp.postFolio(
-                mockMvc, 1, 2025, "Nuevo", scope.typeId, scope.notaryId, null).getResponse().getStatus()).isEqualTo(201);
-        assertThat(ProtocolNumberHttp.postFolio(
-                mockMvc, 1, 2026, "Nuevo", auxType, scope.notaryId, null).getResponse().getStatus()).isEqualTo(201);
+        assertThat(ProtocolNumberHttp.postDeed(
+                mockMvc, 1, ProtocolNumberHttp.json(otherFolio).get("idFolio").asInt(), null)
+                .getResponse().getStatus()).isEqualTo(201);
+        assertThat(ProtocolNumberHttp.postDeed(
+                mockMvc, 1, ProtocolNumberHttp.json(yearFolio).get("idFolio").asInt(), null)
+                .getResponse().getStatus()).isEqualTo(201);
+        assertThat(ProtocolNumberHttp.startAuxiliary(
+                mockMvc, ProtocolNumberHttp.json(auxFolio).get("idFolio").asInt(), "aux")
+                .getResponse().getStatus()).isEqualTo(201);
 
         assertThat(ProtocolNumberHttp.putDeed(mockMvc, deed, 1, firstFolio).getResponse().getStatus()).isEqualTo(200);
         assertThat(ProtocolNumberHttp.putFolio(
@@ -166,11 +170,14 @@ class DeedNumberTakenPgIntegrationTest extends BaseIntegrationTest {
         Scope scope = newScope(false);
         int otherNotary = ProtocolNumberHttp.createNotary(
                 mockMvc, "2614s" + (System.nanoTime() % 100000), (int) (System.nanoTime() % 100000));
-        ProtocolNumberHttp.createDeed(mockMvc, 15, folio(scope, 1));
-        ProtocolNumberHttp.createDeed(mockMvc, 15, ProtocolNumberHttp.createFolio(
-                mockMvc, 1, 2026, "Nuevo", scope.typeId, otherNotary));
+        int number = 15_000 + (int) (System.nanoTime() % 10_000);
+        assertThat(ProtocolNumberHttp.postDeed(mockMvc, number, folio(scope, 1), "search")
+                .getResponse().getStatus()).isEqualTo(201);
+        assertThat(ProtocolNumberHttp.postDeed(mockMvc, number, ProtocolNumberHttp.createFolio(
+                mockMvc, 1, 2026, "Nuevo", scope.typeId, otherNotary), "search")
+                .getResponse().getStatus()).isEqualTo(201);
 
-        MvcResult search = ProtocolNumberHttp.searchDeeds(mockMvc, 15);
+        MvcResult search = ProtocolNumberHttp.searchDeeds(mockMvc, number);
         assertThat(search.getResponse().getStatus()).isEqualTo(200);
         assertThat(ProtocolNumberHttp.json(search).size()).isEqualTo(2);
     }

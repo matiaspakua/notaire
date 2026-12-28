@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.FlywayException;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -42,6 +43,14 @@ class ProtocolNumberMigrationGuardIntegrationTest {
     private static final Map<String, String> FLYWAY_PLACEHOLDERS = Map.of(
             "exporterUsername", "test_exporter",
             "exporterPassword", "test_exporter_password");
+
+    @BeforeEach
+    void emptyDatabase() throws SQLException {
+        try (Connection connection = connection(); Statement statement = connection.createStatement()) {
+            statement.execute("DROP SCHEMA public CASCADE");
+            statement.execute("CREATE SCHEMA public");
+        }
+    }
 
     @Test
     @DisplayName("v56StopsOnExistingDuplicatesAndLeavesSchemaAndRowsAsBefore")
@@ -147,7 +156,7 @@ class ProtocolNumberMigrationGuardIntegrationTest {
     private List<String> seedDuplicates() throws SQLException {
         List<String> rows = new ArrayList<>();
         try (Connection connection = connection(); Statement statement = connection.createStatement()) {
-            int notary = insertNotary(statement, "dup-notary");
+            int notary = insertNotary(statement, "dup-notary-" + System.nanoTime());
             int type = insertType(statement, "Dup principal", false);
             int folioA = insertFolio(statement, 1, 2026, type, notary, null);
             int folioB = insertFolio(statement, 1, 2026, type, notary, null);
@@ -177,11 +186,12 @@ class ProtocolNumberMigrationGuardIntegrationTest {
 
     private void seedClean() throws SQLException {
         try (Connection connection = connection(); Statement statement = connection.createStatement()) {
-            int notary = insertNotary(statement, "clean-notary");
+            int notary = insertNotary(statement, "clean-notary-" + System.nanoTime());
             int type = insertType(statement, "Clean principal", false);
             int deed = insertDeed(statement, 1);
             insertFolio(statement, 1, 2026, type, notary, deed);
-            insertFolio(statement, 2, 2026, type, notary, null);
+            insertFolio(statement, 2, 2026, type, notary, deed);
+            insertFolio(statement, 3, 2026, type, notary, null);
         }
     }
 
