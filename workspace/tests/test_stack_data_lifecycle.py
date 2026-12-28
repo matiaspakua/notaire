@@ -8,6 +8,7 @@ backend and the frontend.
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import socket
@@ -50,11 +51,6 @@ def free_port() -> int:
     port = sock.getsockname()[1]
     sock.close()
     return port
-
-
-def compose_project_from_folder(name: str) -> str:
-    cleaned = "".join(ch for ch in name.lower() if ch.isalnum() or ch in "_-")
-    return cleaned.lstrip("_-") or "notaire"
 
 
 class StackDataLifecycleTest(unittest.TestCase):
@@ -278,6 +274,7 @@ volumes:
         self.assertNotEqual(0, read.returncode)
 
     def test_library_project_name_matches_compose(self):
+        """The library's project name is the name real Compose reports."""
         self.assertTrue(LIB.is_file(), "workspace/stack/installation.sh is missing")
         for folder in ("notaire", "notaire-0.12.0", "Office_1", "-odd"):
             with self.subTest(folder=folder):
@@ -286,19 +283,37 @@ volumes:
                     path.mkdir()
                     (path / "docker-compose.yml").write_text("services: {}\n", encoding="utf-8")
                     rendered = subprocess.run(
-                        ["docker", "compose", "-f", str(path / "docker-compose.yml"), "config"],
+                        [
+                            "docker",
+                            "compose",
+                            "-f",
+                            str(path / "docker-compose.yml"),
+                            "config",
+                            "--format",
+                            "json",
+                        ],
                         cwd=path,
                         capture_output=True,
                         text=True,
+                        timeout=30,
                     )
                     self.assertEqual(0, rendered.returncode, rendered.stderr)
+                    given = json.loads(rendered.stdout)["name"]
                     lib = subprocess.run(
-                        ["bash", "-c", f'source "{LIB}"; installation_project_name "{path}"'],
+                        [
+                            "bash",
+                            "-c",
+                            'source "$1"; installation_project_name "$2"',
+                            "bash",
+                            str(LIB),
+                            str(path),
+                        ],
                         capture_output=True,
                         text=True,
+                        timeout=30,
                     )
                     self.assertEqual(0, lib.returncode, lib.stderr)
-                    self.assertEqual(compose_project_from_folder(folder), lib.stdout.strip())
+                    self.assertEqual(given, lib.stdout.strip(), rendered.stdout)
 
 
 if __name__ == "__main__":
