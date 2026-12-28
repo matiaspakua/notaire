@@ -21,6 +21,10 @@ send people to that script or to `down -v`. (#2612)
 - The two gates that need an empty database ask for `--reset` themselves.
 - The deployment guide, the deployment plan, the setup guide, the Docker startup guide and the process guide no longer
   erase data as a step to stop, recover or roll back. The installation manual sends an office to the production section.
+- **Kubernetes.** The section "Staging deployment" of `docs/200-architecture/209-deployment/README.md` opens with a warning, before its link to the
+  steps: a restart of the database's pod loses the database (#2489), so this installation must not hold an office's data. In
+  `docs/300-development/DEPLOYMENT-PLAN.md`, line 21, a link to that section replaces the full deploy command, which also applied the placeholder
+  Secret. The infrastructure record puts the same warning in `deploy/kustomize/README.md`, `docs/OPERATION.md` and `docs/ENVIRONMENTS.md`.
 - `docker-compose.prod.yml` gains one empty marker volume. Project, container and data volume names do not change.
 
 Unchanged: the application, API, screens, schema and migrations; the health wait of #2550; production's documented command.
@@ -193,7 +197,7 @@ backend and the frontend. Without Docker they are skipped by name on a developer
 | Scenario 7 | `workspace/tests/test_stack_installation.py`: the full evidence table, production rows, a development label with a production marker included; production **in another folder** (list below); a foreign container that mounts the volume |
 | Scenario 8 | `workspace/tests/test_stack_installation.py`: rows a, e and f; each Docker query fails in turn, also between the build and the erasing; a foreign container on an unlabelled volume is row f |
 | Scenario 9 | `docs/tests/test_operating_documents.py` here; `tests/test_incident_runbook.py` in infrastructure |
-| Scenario 10 | `docs/tests/test_operating_documents.py` for the deployment guide; `tests/test_incident_runbook.py` in infrastructure for its two pages |
+| Scenario 10 | `docs/tests/test_operating_documents.py`: every current page of this repository that shows `kubectl apply` or `kustomize build` of an overlay, found by the command, warns before the first of either; `DEPLOYMENT-PLAN.md` links to the section of `209-deployment/README.md` that warns. `tests/test_incident_runbook.py` in infrastructure: the same rule, which finds `deploy/kustomize/README.md`, `docs/OPERATION.md` and `docs/ENVIRONMENTS.md` today |
 | Scenario 11 | `tests/test_production_recovery.py` in infrastructure: runs the runbook's own commands on a throwaway production project |
 | Scenario 12 | `tests/test_production_recovery.py` and `tests/test_incident_runbook.py` in infrastructure |
 | Scenario 13 | `tests/test_incident_runbook.py` in infrastructure |
@@ -220,7 +224,15 @@ a linked git worktree still start, and reset only their own volumes; with a prod
 
 The document test reads every tracked Markdown file except the archives, change records, plan fragments and the changelog. One
 heading of one file may delete a volume: "Erase a development installation" in the setup guide. The test fails if that heading
-appears anywhere else. `test_start_sh_health_wait.py` (#2550) and `infra/tests/test_dev_stack_isolation.py` must still pass unchanged.
+appears anywhere else.
+
+For scenario 10 the same pages are searched for `kubectl apply`, or for `kustomize build` with a path under `overlays/` as its
+argument. There is no list of pages, so a new page with such a command is checked from its first day. Once the deployment plan links instead, no page here
+matches. So that the test still proves something, it first runs its search and its rule on small sample pages: with the
+warning before, after and missing, for each of the two commands. `.claude/` is left out: `skills/devops/SKILL.md` has a generic
+`kubectl apply -f k8s/` for agents, it is not a page for operators, and no agent may change it.
+
+`test_start_sh_health_wait.py` (#2550) and `infra/tests/test_dev_stack_isolation.py` must still pass unchanged.
 
 ## Traceability
 
@@ -325,4 +337,6 @@ Second, a production that is down and lives in another checkout than the script'
 - [not blocking] The tests with a real Docker need it in the build's environment. Where it is missing, CI is the first place that proves them.
 - [not blocking] The next production `up` after the update recreates the Postgres container once, because its definition gains the
   marker. The data volume is the same. The changelog says so.
+- [not blocking] `.claude/skills/devops/SKILL.md`, line 188, shows a generic `kubectl apply -f k8s/` without a warning. No agent may change that
+  folder, so the test of scenario 10 leaves it out by name. A person may want to add the warning there.
 - [not blocking] ADR-042 and SR-21 are the next free numbers at this base. If another change takes one first, use the next.
