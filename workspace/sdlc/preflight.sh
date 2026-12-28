@@ -33,6 +33,15 @@ case " ${MAVEN_ARGS:-} " in
   *" -o "*|*" --offline "*) ;;
   *) export MAVEN_ARGS="${MAVEN_ARGS:+$MAVEN_ARGS }-o" ;;
 esac
+full=0
+for arg in "$@"; do
+  case "$arg" in
+    --full|--all) full=1 ;;
+  esac
+done
+if [ "$full" -eq 1 ]; then
+  bash "$REPO_ROOT/workspace/sdlc/empty_stack.sh" --if-needed --no-admin || exit 1
+fi
 rm -f "${TMPDIR:-/tmp}/notaire-github-not-checked"
 github_unavailable=0
 if ! command -v gh >/dev/null 2>&1 || ! gh auth status >/dev/null 2>&1; then

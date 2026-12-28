@@ -26,6 +26,23 @@ if [ ! -f .env ]; then
   sed -i 's|^JWT_SECRET=.*|JWT_SECRET=cloud-agent-dev-jwt-secret-at-least-32-bytes-ok|' .env
 fi
 
+# Identify with this folder's project name so an existing cloud volume stays in use.
+# Production is refused; the development start never replaces it (#2612).
+# shellcheck disable=SC1091
+. /workspace/workspace/stack/installation.sh
+CLOUD_PROJECT="$(installation_project_name /workspace)"
+if ! installation_identify "$CLOUD_PROJECT" start /workspace; then
+  echo "$INSTALLATION_REASON" >&2
+  echo "Nothing was changed." >&2
+  echo "docker compose -f docker-compose.prod.yml --env-file .env up -d --build" >&2
+  exit 1
+fi
+if installation_volume_exists "${CLOUD_PROJECT}_postgres_data"; then
+  echo "Data kept in volume ${CLOUD_PROJECT}_postgres_data"
+else
+  echo "Data created in volume ${CLOUD_PROJECT}_postgres_data"
+fi
+
 # Mint the actuator scrape password before Compose reads .env. start-infra.sh
 # replaces a change-me placeholder later; if the API is already running with
 # the placeholder, Prometheus gets HTTP 401 on /actuator/prometheus.

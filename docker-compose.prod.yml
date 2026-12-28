@@ -24,6 +24,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - production_marker:/var/lib/postgresql/marker:ro
     healthcheck:
       test:
         [
@@ -147,7 +148,7 @@ services:
       test:
         [
           "CMD-SHELL",
-          "wget --no-verbose --tries=1 --spider http://localhost:80/ || exit 1",
+          "wget --no-verbose --tries=1 --spider http://127.0.0.1:80/ || exit 1",
         ]
       interval: 15s
       timeout: 5s
@@ -162,6 +163,8 @@ services:
 
 volumes:
   postgres_data:
+    driver: local
+  production_marker:
     driver: local
 
 networks:

@@ -205,10 +205,18 @@ cmd_status() {
 
 cmd_up() {
     mkdir -p "$STATE"
+    local data data_state
+    data="$(pg_data)"
+    if [ -d "$data" ]; then
+        data_state=kept
+    else
+        data_state=created
+    fi
     pg_up
     backend_up
     frontend_up
     playwright_shims
+    say "native stack is up; data ${data_state} in ${data}"
     say "native stack is up; variables for the suites:"
     print_env
 }

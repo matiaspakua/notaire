@@ -363,6 +363,8 @@ curl -fsS http://localhost/actuator/health   # backend via reverse proxy
 
 ## Staging deployment (Kustomize — issue #901)
 
+A pod restart loses the database (#2489). This installation must not hold an office's data.
+
 Step-by-step apply (image pinning, Secret creation, render and validate) lives in
 [infra OPERATION](../../../infra/docs/OPERATION.md#staging-deployment-kustomize). The staging
 topology mirrors `docker-compose.prod.yml`; CD stays publish-only, so applying the manifests
@@ -390,22 +392,23 @@ For production deployment, ensure:
 
 ## Rollback Procedure
 
+A rollback keeps the office's data. Stop the stack, restore a backup if the schema moved, and start the previous images. Do not erase a volume as a rollback step.
+
 ```bash
-# Stop production stack
-docker compose -f docker-compose.prod.yml down
+# Stop production stack; volumes stay
+docker compose -f docker-compose.prod.yml --env-file .env down
 
 # Or stop the development stack
-docker-compose down
-
-# Remove specific volumes if needed
-docker compose -f docker-compose.prod.yml down -v
+bash workspace/stack/stop.sh
 
 # Restore database from backup (container must be running / on the compose network)
 docker exec -i notary-postgres psql -U "$POSTGRES_USER" "$POSTGRES_DB" < backup.sql
 
 # Restart previous version
-docker compose -f docker-compose.prod.yml --env-file .env up -d
+docker compose -f docker-compose.prod.yml --env-file .env up -d --build
 ```
+
+Production has no scripted erase. A development erase is described only in the setup guide.
 
 ## Protocol numbers (V56)
 

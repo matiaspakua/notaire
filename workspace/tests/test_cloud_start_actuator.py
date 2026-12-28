@@ -36,6 +36,16 @@ class CloudStartActuatorTest(unittest.TestCase):
         self.assertNotIn("../testing/e2e", readme)
         self.assertIn("notaire-testing", readme)
 
+    def test_cloud_start_keeps_existing_data_and_says_so(self):
+        self.assertNotIn("down --volumes", self.text)
+        self.assertNotIn("down -v", self.text)
+        self.assertIn("installation.sh", self.text)
+        self.assertTrue("kept" in self.text.lower() or "created" in self.text.lower())
+
+    def test_cloud_start_refuses_production_and_names_the_production_command(self):
+        self.assertIn("docker-compose.prod.yml", self.text)
+        self.assertIn("docker compose -f docker-compose.prod.yml --env-file .env up -d --build", self.text)
+
 
 if __name__ == "__main__":
     unittest.main()

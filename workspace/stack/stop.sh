@@ -1,10 +1,14 @@
 #!/bin/bash
 
 # Notaire Application Stop Script
-# This script stops the complete Notaire application stack
+# This script stops the complete Notaire application stack.
+# A stop keeps the data. Production is refused (#2612).
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$PROJECT_DIR"
+
+export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-notaire}"
 
 # Colors for output
 GREEN='\033[0;32m'
@@ -12,6 +16,25 @@ BLUE='\033[0;34m'
 YELLOW='\033[1;33m'
 RED='\033[0;31m'
 NC='\033[0m' # No Color
+
+if [ "$#" -gt 0 ]; then
+    echo -e "${RED}✗ stop.sh takes no arguments${NC}" >&2
+    exit 1
+fi
+
+# shellcheck disable=SC1091
+. "$SCRIPT_DIR/installation.sh"
+
+if ! installation_identify "$COMPOSE_PROJECT_NAME" stop "$PROJECT_DIR"; then
+    echo -e "${RED}✗ ${INSTALLATION_REASON}${NC}" >&2
+    echo "Nothing was changed." >&2
+    echo "$INSTALLATION_PROD_CMD" >&2
+    exit 1
+fi
+
+if [ "$INSTALLATION_ROW" = "e" ]; then
+    installation_create_dev_marker "$COMPOSE_PROJECT_NAME"
+fi
 
 echo -e "${BLUE}========================================${NC}"
 echo -e "${BLUE}   Notaire Application Shutdown${NC}"
@@ -48,6 +71,6 @@ fi
 
 echo -e "\n${GREEN}✓ Notaire Application shutdown complete${NC}"
 echo -e "${BLUE}Data preserved in Docker volumes:${NC}"
-echo -e "  - PostgreSQL data: ${YELLOW}postgres_data${NC}"
-echo -e "  - pgAdmin config:  ${YELLOW}pgadmin_data${NC}"
+echo -e "  - PostgreSQL data: ${YELLOW}${COMPOSE_PROJECT_NAME}_postgres_data${NC}"
+echo -e "  - pgAdmin config:  ${YELLOW}${COMPOSE_PROJECT_NAME}_pgadmin_data${NC}"
 echo ""

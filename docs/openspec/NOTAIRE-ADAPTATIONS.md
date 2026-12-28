@@ -1283,9 +1283,10 @@ Steps 5–7 are **always sequential**: one PR at a time, re-checking against
   depends on JPA lazy/eager fetch.** Several serialization bugs appeared only
   when Bruno ran against Postgres with real data, never in the unit tests
   with mocks.
-- **Docker with a clean volume (`docker compose down -v`) between Bruno
-  runs.** Otherwise DNI/ID collisions from previous runs produce false
-  negatives (409) that cannot be distinguished from a real bug.
+- **A fresh development database between Bruno runs**, asked for with
+  `bash workspace/stack/start.sh --reset`. Otherwise DNI/ID collisions from
+  previous runs produce false negatives (409) that cannot be distinguished
+  from a real bug.
 
 ---
 

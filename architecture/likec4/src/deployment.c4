@@ -54,7 +54,7 @@ deployment {
   }
 
   environment prod "Producción (docker-compose.prod.yml)" {
-    description "Un host. El proxy es el único puerto publicado. Las imágenes salen de GHCR. Sin pgAdmin."
+    description "Un host. El proxy es el único puerto publicado. Las imágenes salen de GHCR. Sin pgAdmin. postgres monta postgres_data y el marcador vacío production_marker (ADR-042)."
 
     network edge "Borde público" {
       host proxyHost "notary-reverse-proxy :80" {

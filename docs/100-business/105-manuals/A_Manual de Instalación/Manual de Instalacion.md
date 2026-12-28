@@ -11,7 +11,6 @@
 La guía de instalación y puesta en marcha del entorno vigente se mantiene en un único lugar para evitar
 duplicación:
 
-**→ [`docs/300-development/301-setup/README.md`](../../../300-development/301-setup/README.md)**
+**→ [`docs/200-architecture/209-deployment/README.md`](../../../200-architecture/209-deployment/README.md#production-deployment-docker-composeprodyml)**
 
-Esa guía cubre: requisitos previos, clonado del repositorio, configuración de `.env`, arranque de la pila
-Docker (`workspace/stack/start.sh`), compilación Maven, estructura de módulos, comandos de test y troubleshooting.
+Esa guía cubre: requisitos previos, secretos, el arranque de producción y la comprobación a través del proxy.

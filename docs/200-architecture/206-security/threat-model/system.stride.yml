@@ -71,6 +71,11 @@ requirements:
     asset: deed
     status: Mitigated
     verification: ProtocolNumberConcurrencyPgIntegrationTest; DeedNumberTakenPgIntegrationTest; ProtocolNumberSchemaPgIntegrationTest (#2614, ADR-041)
+  - id: SR-21
+    stride: Denial of service
+    asset: database
+    status: Mitigated
+    verification: workspace/tests/test_stack_installation.py (#2612, ADR-042)
 linddun:
   - id: LD-1
     threat: Identifiability of Person fields

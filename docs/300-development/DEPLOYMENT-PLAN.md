@@ -18,7 +18,7 @@ Kustomize (#901) or compose (#1044).
 |-------------|---------------|------------|
 | Local development | Developer machine, Docker | `bash workspace/stack/start.sh` (app) + `bash infra/scripts/start-infra.sh` (observability/quality) |
 | Production compose | Self-hosted Docker | `docker compose -f docker-compose.prod.yml --env-file .env up -d` (see `209-deployment`) |
-| Staging Kustomize | Operator Kubernetes cluster | `kustomize build infra/deploy/kustomize/overlays/staging \| kubectl apply -f -` (#901); validate with `python3 infra/tests/test_staging_kustomize.py` |
+| Staging Kustomize | Operator Kubernetes cluster | See [Staging deployment](../200-architecture/209-deployment/README.md#staging-deployment-kustomize--issue-901) (kustomize, #901); validate with `python3 infra/tests/test_staging_kustomize.py` |
 | CI | GitHub Actions runners | `.github/workflows/ci.yml`, ephemeral per run |
 | Published image | GHCR (`ghcr.io/<repo>/backend`, `…/frontend`) | CD pipeline, see §2 — consumed by compose/Kustomize when an operator pulls the SHA tag |
 
@@ -95,28 +95,9 @@ Runbook for a bad deployment, expanding on
 [`209-deployment/README.md`](../200-architecture/209-deployment/README.md)'s
 basic procedure:
 
-```bash
-# 1. Stop the running stack
-docker-compose down
-
-# 2. Pull the previous known-good image tag from GHCR
-docker pull ghcr.io/<repo>/backend:<previous-version>
-
-# 3. Point docker-compose at that tag (edit docker-compose.yml or set an
-#    image-tag environment variable, per the compose file's image reference)
-
-# 4. If the bad release included a Flyway migration, do NOT roll the schema
-#    back automatically — Flyway migrations are forward-only (see
-#    .claude/rules/database-migrations.md). Restore from a pre-migration
-#    database backup instead:
-docker exec -i notary-postgres psql -U admin notaire < backup.sql
-
-# 5. Restart on the previous version
-docker-compose up -d
-
-# 6. Verify health
-curl http://localhost:8080/actuator/health
-```
+Follow the rollback procedure in
+[`209-deployment/README.md`](../200-architecture/209-deployment/README.md#rollback-procedure).
+That procedure keeps the volumes.
 
 Because there is no automated staging environment yet, rollback today is a
 manual operator action, not a pipeline capability — this is a gap to close

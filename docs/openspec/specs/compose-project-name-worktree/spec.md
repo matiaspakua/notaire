@@ -22,3 +22,12 @@ TBD - created by archiving change fix-1678-compose-project-name-worktree. Update
 - **WHEN** `python3 infra/tests/test_dev_stack_isolation.py` runs
 - **THEN** it asserts start.sh contains the notaire default export
 
+### Requirement: Stop uses the same Compose project name as start
+
+`workspace/stack/stop.sh` MUST export `COMPOSE_PROJECT_NAME` as `notaire` when unset, so a linked worktree stops the same project that start created.
+
+#### Scenario: unset project name on stop
+
+- **WHEN** an operator runs `bash workspace/stack/stop.sh` without `COMPOSE_PROJECT_NAME` set
+- **THEN** the script exports `COMPOSE_PROJECT_NAME=notaire`
+
