@@ -20,7 +20,9 @@ send people to that script or to `down -v`. (#2612)
 - A password that cannot open the kept data gives a clear failure that says so.
 - The two gates that need an empty database ask for `--reset` themselves.
 - The deployment guide, the deployment plan, the setup guide, the Docker startup guide and the process guide no longer
-  erase data as a step to stop, recover or roll back. The installation manual sends an office to the production section.
+  erase data as a step to stop, recover or roll back. The installation manual sends an office to the production section: its
+  link is `../../../200-architecture/209-deployment/README.md#production-deployment-docker-composeprodyml`, with the anchor, because the first start
+  command of the whole page is the development one. The manual's list no longer names `workspace/stack/start.sh`.
 - **Kubernetes.** The section "Staging deployment" of `docs/200-architecture/209-deployment/README.md` opens with a warning, before its link to the
   steps: a restart of the database's pod loses the database (#2489), so this installation must not hold an office's data. In
   `docs/300-development/DEPLOYMENT-PLAN.md`, line 21, a link to that section replaces the full deploy command, which also applied the placeholder
@@ -126,7 +128,9 @@ test, the helper first creates that volume with the development label, if it doe
 1. **Gate 1.** Seed the change with `workspace/sdlc/seed-openspec-change.sh` (issue 2612, CU77) and fill it from both records. Its
    delta adds the capability `installation-data-safety` and changes `compose-project-name-worktree` (`stop.sh`). Validate with
    `openspec validate fix-2612-start-keeps-office-data --strict` in `docs/` and `workspace/sdlc/validate-sdlc-plan.sh`.
-2. **Red.** The tests of the test plan. Each one fails for the reason its scenario names.
+2. **Red.** The tests of the test plan. Each one fails for the reason its scenario names. They are on the branch; Red makes the corrections named
+   after the test plan. Before Red runs, a person adds `python3 tests/test_incident_runbook.py` to `verify.sh` in infrastructure, after line 31;
+   it is still missing, no agent may write that file, and without it Red's gate fails again. The infrastructure record has the exact place.
 3. **Green, scripts first:** `installation.sh`, `start.sh`, `stop.sh`, the other scripts, `docker-compose.prod.yml`, the gate helper.
 4. **Green, documents:** the guides, the manual, ADR-042 with its index, SR-21 in the three threat model files, both
    deployment models (`npm run generate` in `docs/200-architecture/210-architecture-model`), CU76, CU77, the changelog.
@@ -198,10 +202,10 @@ backend and the frontend. Without Docker they are skipped by name on a developer
 | Scenario 8 | `workspace/tests/test_stack_installation.py`: rows a, e and f; each Docker query fails in turn, also between the build and the erasing; a foreign container on an unlabelled volume is row f |
 | Scenario 9 | `docs/tests/test_operating_documents.py` here; `tests/test_incident_runbook.py` in infrastructure |
 | Scenario 10 | `docs/tests/test_operating_documents.py`: every current page of this repository that shows `kubectl apply` or `kustomize build` of an overlay, found by the command, warns before the first of either; `DEPLOYMENT-PLAN.md` links to the section of `209-deployment/README.md` that warns. `tests/test_incident_runbook.py` in infrastructure: the same rule, which finds `deploy/kustomize/README.md`, `docs/OPERATION.md` and `docs/ENVIRONMENTS.md` today |
-| Scenario 11 | `tests/test_production_recovery.py` in infrastructure: runs the runbook's own commands on a throwaway production project |
-| Scenario 12 | `tests/test_production_recovery.py` and `tests/test_incident_runbook.py` in infrastructure |
+| Scenario 11 | `tests/test_production_recovery.py` in infrastructure: runs the runbook's own commands on a throwaway production project; every command must exit 0, and the waits are the runbook's own (`up -d --wait` with a limit, then a health check that repeats with a limit) |
+| Scenario 12 | `tests/test_production_recovery.py` in infrastructure: with the backend stopped, the runbook's first step, the health curl, **must fail** with exit 22; **every later step must exit 0**; the waits are the runbook's own. `tests/test_incident_runbook.py` there: no unpublished port, no start script |
 | Scenario 13 | `tests/test_incident_runbook.py` in infrastructure |
-| Scenario 14 | `docs/tests/test_operating_documents.py`: follows the manual's link to its section; the first start command there is the production one |
+| Scenario 14 | `docs/tests/test_operating_documents.py`: the manual's link to the deployment guide **has an anchor**; the test finds the heading of that anchor and reads **only that section**, up to the next heading of the same or a higher level; the first start command there is the production one |
 | Scenario 15 | `workspace/tests/test_gates_reset_stack.py`: both shims with a stub kit; reset once and before the kit, not with `--fast`, `--fix` or a stack that answers; a refusal stops the shim |
 | Scenario 16 | `workspace/tests/test_volume_removal_is_scoped.py`: scans every tracked script; the allow-list holds `start.sh` and throwaway tests that name their own project |
 
@@ -225,6 +229,20 @@ a linked git worktree still start, and reset only their own volumes; with a prod
 The document test reads every tracked Markdown file except the archives, change records, plan fragments and the changelog. One
 heading of one file may delete a volume: "Erase a development installation" in the setup guide. The test fails if that heading
 appears anywhere else.
+
+### Corrections for Red
+
+The tests are on the branch. Red corrects these points in them and keeps the rest:
+
+1. **Scenario 14**, `test_installation_manual_reaches_the_production_start_command` in `docs/tests/test_operating_documents.py`: its pattern rejects a link with
+   an anchor, and it takes the first start command of the whole page, which in the deployment guide is `bash workspace/stack/start.sh`. It
+   must take the manual's first link to a `README.md`, require an anchor, turn the guide's headings into anchors as GitHub does (lower case,
+   punctuation removed, spaces to hyphens), and read only the section that matches. No anchor, or no such heading, is a failure; it
+   never falls back to the whole page. It also checks that the manual itself does not name `workspace/stack/start.sh`.
+2. **Scenario 12**, `tests/test_production_recovery.py` in infrastructure: the first health check is expected to fail; every later step must succeed.
+3. **Scenarios 11 and 12**, the same file: the wait is in the runbook's steps, with a limit, and the test follows it.
+
+The infrastructure record has the steps and the detail of points 2 and 3.
 
 For scenario 10 the same pages are searched for `kubectl apply`, or for `kustomize build` with a path under `overlays/` as its
 argument. There is no list of pages, so a new page with such a command is checked from its first day. Once the deployment plan links instead, no page here
