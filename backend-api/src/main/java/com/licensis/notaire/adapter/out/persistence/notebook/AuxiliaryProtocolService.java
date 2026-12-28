@@ -97,7 +97,15 @@ public class AuxiliaryProtocolService {
                 folioRepository.save(folio);
                 folioRepository.flush();
             } catch (DataIntegrityViolationException ex) {
-                throw protocolNumberGuard.translate(ex, folio, next);
+                throw protocolNumberGuard.translate(
+                        ex,
+                        folio.getNumber(),
+                        folio.notaryPersonId(),
+                        folio.getYear(),
+                        folio.getFkIdFolioType() == null
+                                ? null
+                                : folio.getFkIdFolioType().isIsAuxiliary(),
+                        next);
             }
         } else {
             folioRepository.save(folio);

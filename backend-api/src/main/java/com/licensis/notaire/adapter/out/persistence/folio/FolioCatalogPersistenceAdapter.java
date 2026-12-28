@@ -306,23 +306,44 @@ public class FolioCatalogPersistenceAdapter implements FolioCatalogPort {
             DataIntegrityViolationException ex,
             com.licensis.notaire.business.Folio folio,
             Integer deedNumberBeingWritten) {
-        String constraint = constraintName(ex);
-        boolean folioNumber = FOLIO_NUMBER_CONSTRAINT.equals(constraint);
-        boolean deedNumber = DEED_NUMBER_CONSTRAINT.equals(constraint);
-        if (!folioNumber && !deedNumber) {
-            return ex;
-        }
-        if (folioNumber) {
-            return conflict(
-                    ProtocolNumberRule.FOLIO_NUMBER_TAKEN,
-                    folio == null ? null : folio.getNumber(),
-                    folio);
-        }
         Integer number = deedNumberBeingWritten;
         if (number == null && folio != null && folio.getFkIdDeed() != null) {
             number = folio.getFkIdDeed().getNumber();
         }
-        return conflict(ProtocolNumberRule.DEED_NUMBER_TAKEN, number, folio);
+        Boolean auxiliary = folio == null || folio.getFkIdFolioType() == null
+                ? null
+                : folio.getFkIdFolioType().isIsAuxiliary();
+        return translate(
+                ex,
+                folio == null ? null : folio.getNumber(),
+                folio == null ? null : notaryId(folio),
+                folio == null ? null : folio.getYear(),
+                auxiliary,
+                number);
+    }
+
+    /**
+     * Same refusal, from the numbering fields already read. The guard stays off
+     * the legacy folio type (R8, issue #2614).
+     */
+    public RuntimeException translate(
+            DataIntegrityViolationException ex,
+            Integer folioNumber,
+            Integer notaryId,
+            Integer year,
+            Boolean auxiliary,
+            Integer deedNumberBeingWritten) {
+        String constraint = constraintName(ex);
+        boolean folioNumberTaken = FOLIO_NUMBER_CONSTRAINT.equals(constraint);
+        boolean deedNumberTaken = DEED_NUMBER_CONSTRAINT.equals(constraint);
+        if (!folioNumberTaken && !deedNumberTaken) {
+            return ex;
+        }
+        if (folioNumberTaken) {
+            return conflict(ProtocolNumberRule.FOLIO_NUMBER_TAKEN, folioNumber, notaryId, year, auxiliary);
+        }
+        return conflict(
+                ProtocolNumberRule.DEED_NUMBER_TAKEN, deedNumberBeingWritten, notaryId, year, auxiliary);
     }
 
     public void refuseIfDeedNumberTaken(int number, com.licensis.notaire.business.Folio folio, Integer excludedDeedId) {
@@ -348,20 +369,27 @@ public class FolioCatalogPersistenceAdapter implements FolioCatalogPort {
 
     private ProtocolNumberConflictException conflict(
             ProtocolNumberRule rule, Integer number, com.licensis.notaire.business.Folio folio) {
-        if (folio == null || folio.getFkIdFolioType() == null) {
-            return new ProtocolNumberConflictException(
-                    rule,
-                    number,
-                    folio == null ? null : notaryId(folio),
-                    folio == null ? null : folio.getYear(),
-                    (String) null);
-        }
-        return new ProtocolNumberConflictException(
+        Boolean auxiliary = folio == null || folio.getFkIdFolioType() == null
+                ? null
+                : folio.getFkIdFolioType().isIsAuxiliary();
+        return conflict(
                 rule,
                 number,
-                notaryId(folio),
-                folio.getYear(),
-                folio.getFkIdFolioType().isIsAuxiliary());
+                folio == null ? null : notaryId(folio),
+                folio == null ? null : folio.getYear(),
+                auxiliary);
+    }
+
+    private ProtocolNumberConflictException conflict(
+            ProtocolNumberRule rule,
+            Integer number,
+            Integer notaryId,
+            Integer year,
+            Boolean auxiliary) {
+        if (auxiliary == null) {
+            return new ProtocolNumberConflictException(rule, number, notaryId, year, (String) null);
+        }
+        return new ProtocolNumberConflictException(rule, number, notaryId, year, auxiliary);
     }
 
     private static boolean isUsedStatus(String status) {

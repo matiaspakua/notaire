@@ -62,15 +62,13 @@ public class ProtocolNumberGuard implements ProtocolNumberGuardPort {
     }
 
     public RuntimeException translate(
-            DataIntegrityViolationException ex, com.licensis.notaire.business.Folio folio) {
-        return folios.translate(ex, folio);
-    }
-
-    public RuntimeException translate(
             DataIntegrityViolationException ex,
-            com.licensis.notaire.business.Folio folio,
+            Integer folioNumber,
+            Integer notaryId,
+            Integer year,
+            Boolean auxiliary,
             Integer deedNumberBeingWritten) {
-        return folios.translate(ex, folio, deedNumberBeingWritten);
+        return folios.translate(ex, folioNumber, notaryId, year, auxiliary, deedNumberBeingWritten);
     }
 
     static String constraintName(Throwable error) {

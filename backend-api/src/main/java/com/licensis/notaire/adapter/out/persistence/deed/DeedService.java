@@ -98,7 +98,15 @@ public class DeedService {
             deedRepository.flush();
             return saved;
         } catch (DataIntegrityViolationException ex) {
-            throw protocolNumberGuard.translate(ex, folio, entity.getNumber());
+            throw protocolNumberGuard.translate(
+                    ex,
+                    folio == null ? null : folio.getNumber(),
+                    folio == null ? null : folio.notaryPersonId(),
+                    folio == null ? null : folio.getYear(),
+                    folio == null || folio.getFkIdFolioType() == null
+                            ? null
+                            : folio.getFkIdFolioType().isIsAuxiliary(),
+                    entity.getNumber());
         } finally {
             if (entityManager != null) {
                 entityManager.setFlushMode(previousFlush);
