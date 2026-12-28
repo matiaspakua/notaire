@@ -86,7 +86,9 @@ class AgreedBudgetItemsPgIntegrationTest extends BaseIntegrationTest {
         int typeId = seedTemplate();
         assertRefused(mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/budgets/" + budgetId + "/items-from-template")
                 .param("procedureTypeId", String.valueOf(typeId))).andReturn());
-        Item catalog = itemRepository.save(new Item(null, "Catalog", new BigDecimal("25")));
+        Item catalog = new Item(null, "Catalog", new BigDecimal("25"));
+        catalog.setPercentage(0);
+        catalog = itemRepository.save(catalog);
         assertRefused(mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/budgets/" + budgetId + "/items-from-catalog")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"idItems\":[%d]}".formatted(catalog.getIdItem()))).andReturn());

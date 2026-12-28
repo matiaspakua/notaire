@@ -35,4 +35,10 @@ public interface BudgetRepository extends JpaRepository<Budget, Integer> {
 
     @Query("SELECT p FROM Budget p WHERE p.date BETWEEN :startDate AND :endDate")
     List<Budget> findByDateBetween(@Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate);
+
+    @Query("SELECT COALESCE(SUM(p.amount), 0) FROM Payment p WHERE p.fkIdBudget.idBudget = :idBudget")
+    java.math.BigDecimal sumPaymentsByBudgetId(@Param("idBudget") Integer idBudget);
+
+    @Query("SELECT COUNT(p) FROM Payment p WHERE p.fkIdBudget.idBudget = :idBudget")
+    long countPaymentsByBudgetId(@Param("idBudget") Integer idBudget);
 }

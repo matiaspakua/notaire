@@ -71,7 +71,7 @@ public class DocumentReentryService implements DocumentReentryUseCase {
         DocumentType documentType = validateRequiredDocumentation(procedure, request.idDocumentType());
 
         SubmittedDocument document = createSubmittedDocument(procedure, documentType);
-        Integer budgetId = procedure.getFkIdBudget() != null ? procedure.getFkIdBudget().getIdBudget() : null;
+        Integer budgetId = procedure.budgetId();
         SubmittedDocument saved = budgetId == null
                 ? submittedDocumentRepository.save(document)
                 : budgetMoneyGuard.write(List.of(budgetId), () -> submittedDocumentRepository.save(document));

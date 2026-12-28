@@ -13,13 +13,11 @@ import org.springframework.transaction.annotation.Transactional;
 import com.licensis.notaire.adapter.out.persistence.budget.BudgetMoneyGuard;
 import com.licensis.notaire.application.port.out.person.PersonOpsPort;
 import com.licensis.notaire.adapter.out.persistence.identification.IdentificationType;
-import com.licensis.notaire.business.Budget;
 import com.licensis.notaire.business.Person;
 import com.licensis.notaire.exception.BudgetRuleViolationException;
 import com.licensis.notaire.exception.BusinessValidationException;
 import com.licensis.notaire.exception.DuplicatePersonException;
 import com.licensis.notaire.adapter.out.persistence.identification.IdentificationTypeRepository;
-import com.licensis.notaire.repository.BudgetRepository;
 
 /**
  * Persistence/ops adapter for people. Holds entity/IdentificationTypeRepository access previously on
@@ -32,19 +30,17 @@ public class PersonOpsAdapter implements PersonOpsPort {
 
     private final PersonService personService;
     private final IdentificationTypeRepository identificationTypeRepository;
-    private final BudgetRepository budgetRepository;
     private final BudgetMoneyGuard budgetMoneyGuard;
 
     public PersonOpsAdapter(PersonService personService, IdentificationTypeRepository identificationTypeRepository) {
-        this(personService, identificationTypeRepository, null, null);
+        this(personService, identificationTypeRepository, null);
     }
 
     @Autowired
     public PersonOpsAdapter(PersonService personService, IdentificationTypeRepository identificationTypeRepository,
-            BudgetRepository budgetRepository, BudgetMoneyGuard budgetMoneyGuard) {
+            BudgetMoneyGuard budgetMoneyGuard) {
         this.personService = personService;
         this.identificationTypeRepository = identificationTypeRepository;
-        this.budgetRepository = budgetRepository;
         this.budgetMoneyGuard = budgetMoneyGuard;
     }
 
@@ -113,9 +109,7 @@ public class PersonOpsAdapter implements PersonOpsPort {
             return new DeleteResult.NotFound();
         }
         try {
-            List<Integer> budgetIds = budgetRepository == null
-                    ? List.of()
-                    : budgetRepository.findByFkIdPersonIdPerson(id).stream().map(Budget::getIdBudget).toList();
+            List<Integer> budgetIds = personService.budgetIdsOf(id);
             if (budgetMoneyGuard != null) {
                 budgetMoneyGuard.deletePerson(budgetIds, () -> personService.deleteById(id));
             } else {

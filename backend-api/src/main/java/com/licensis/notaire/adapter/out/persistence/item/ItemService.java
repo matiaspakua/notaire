@@ -5,7 +5,6 @@ import com.licensis.notaire.domain.item.TypeItem;
 import com.licensis.notaire.exception.BusinessValidationException;
 import com.licensis.notaire.exception.ResourceNotFoundException;
 import com.licensis.notaire.application.port.out.budget.BudgetOpsPort;
-import com.licensis.notaire.business.Budget;
 import com.licensis.notaire.business.Item;
 import com.licensis.notaire.repository.ItemRepository;
 import org.slf4j.Logger;
@@ -89,7 +88,7 @@ public class ItemService {
         Item existing = itemRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Item not found with ID: " + id));
         guarded(budgetIdOf(existing), () -> {
-            detachFromBudget(existing);
+            existing.detachFromBudget();
             itemRepository.delete(existing);
             itemRepository.flush();
             log.info("Item deleted successfully: ID={}", id);
@@ -97,20 +96,8 @@ public class ItemService {
         });
     }
 
-    /**
-     * Budget.items cascades ALL, so a deleted item still held by that collection is
-     * written back and the delete never reaches the database (issue #2616).
-     */
-    private static void detachFromBudget(Item item) {
-        Budget budget = item.getFkIdBudget();
-        if (budget != null && budget.getItemList() != null) {
-            budget.getItemList().remove(item);
-        }
-        item.setFkIdBudget(null);
-    }
-
     private Integer budgetIdOf(Item item) {
-        return item.getFkIdBudget() != null ? item.getFkIdBudget().getIdBudget() : null;
+        return item.budgetId();
     }
 
     private <T> T guarded(Integer budgetId, java.util.function.Supplier<T> action) {

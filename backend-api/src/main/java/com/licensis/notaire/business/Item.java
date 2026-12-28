@@ -161,6 +161,23 @@ public class Item implements Serializable, Persistable<Integer>
         return fkIdBudget;
     }
 
+    public Integer budgetId()
+    {
+        return fkIdBudget == null ? null : fkIdBudget.getIdBudget();
+    }
+
+    /**
+     * Budget.items cascades ALL, so a deleted item still held by that collection is
+     * written back unless it is detached first (issue #2616).
+     */
+    public void detachFromBudget()
+    {
+        if (fkIdBudget != null && fkIdBudget.getItemList() != null) {
+            fkIdBudget.getItemList().remove(this);
+        }
+        fkIdBudget = null;
+    }
+
     public void setFkIdBudget(Budget fkIdBudget)
     {
         this.fkIdBudget = fkIdBudget;

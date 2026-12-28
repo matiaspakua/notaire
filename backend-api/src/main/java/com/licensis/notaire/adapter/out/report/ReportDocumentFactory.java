@@ -26,7 +26,6 @@ import com.licensis.notaire.business.SubmittedDocument;
 import com.licensis.notaire.domain.item.TypeItem;
 import com.licensis.notaire.exception.ResourceNotFoundException;
 import com.licensis.notaire.repository.BudgetRepository;
-import com.licensis.notaire.repository.ItemRepository;
 import com.licensis.notaire.repository.DeedManagementRepository;
 import com.licensis.notaire.repository.HistoryRepository;
 import com.licensis.notaire.repository.ProcedureRepository;
@@ -71,7 +70,6 @@ public class ReportDocumentFactory {
     private final DeedManagementRepository deedManagementRepository;
     private final HistoryRepository historyRepository;
     private final SubmittedDocumentRepository submittedDocumentRepository;
-    private final ItemRepository itemRepository;
     private final GetBudgetSummaryUseCase budgetSummary;
     private final OfficeCalendar officeCalendar;
 
@@ -79,7 +77,7 @@ public class ReportDocumentFactory {
             ProcedureTypeRepository procedureTypeRepository,
             ProcedureTemplateRepository procedureTemplateRepository,
             DeedManagementRepository deedManagementRepository, HistoryRepository historyRepository,
-            SubmittedDocumentRepository submittedDocumentRepository, ItemRepository itemRepository,
+            SubmittedDocumentRepository submittedDocumentRepository,
             GetBudgetSummaryUseCase budgetSummary,
             OfficeCalendar officeCalendar) {
         this.budgetRepository = budgetRepository;
@@ -89,7 +87,6 @@ public class ReportDocumentFactory {
         this.deedManagementRepository = deedManagementRepository;
         this.historyRepository = historyRepository;
         this.submittedDocumentRepository = submittedDocumentRepository;
-        this.itemRepository = itemRepository;
         this.budgetSummary = budgetSummary;
         this.officeCalendar = officeCalendar;
     }
@@ -119,7 +116,9 @@ public class ReportDocumentFactory {
         }
 
         // Same item source and creation order as the CU47 total (BudgetLookupAdapter).
-        List<Item> items = itemRepository.findByFkIdBudgetIdBudgetOrderByIdItemAsc(idBudget);
+        List<Item> items = budget.getItemList() == null ? List.of() : budget.getItemList().stream()
+                .sorted(Comparator.comparing(Item::getIdItem, Comparator.nullsLast(Comparator.naturalOrder())))
+                .toList();
         List<List<String>> itemRows = items.stream()
                 .map(item -> List.of(
                         orNotRecorded(item.getName()),

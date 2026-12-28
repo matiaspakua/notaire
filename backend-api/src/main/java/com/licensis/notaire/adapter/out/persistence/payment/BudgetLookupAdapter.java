@@ -1,5 +1,6 @@
 package com.licensis.notaire.adapter.out.persistence.payment;
 
+import com.licensis.notaire.application.port.out.budget.BudgetMoneyPort;
 import com.licensis.notaire.application.port.out.payment.BudgetDescriptor;
 import com.licensis.notaire.application.port.out.payment.BudgetLookupPort;
 import com.licensis.notaire.business.Budget;
@@ -8,17 +9,19 @@ import com.licensis.notaire.business.Item;
 import com.licensis.notaire.business.Procedure;
 import com.licensis.notaire.business.SubmittedDocument;
 import com.licensis.notaire.domain.payment.BudgetCharges;
+import com.licensis.notaire.domain.payment.BudgetMoneyState;
 import com.licensis.notaire.domain.payment.ChargeLine;
 import com.licensis.notaire.domain.payment.Money;
 import com.licensis.notaire.domain.item.TypeItem;
+import com.licensis.notaire.exception.ResourceNotFoundException;
 import com.licensis.notaire.repository.BudgetRepository;
-import com.licensis.notaire.repository.ItemRepository;
 import com.licensis.notaire.repository.ProcedureRepository;
-import com.licensis.notaire.repository.SubmittedDocumentRepository;
+import jakarta.persistence.EntityManager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -36,24 +39,22 @@ import java.util.Optional;
  * transaction, so nothing lazily initialises later.
  */
 @Component
-public class BudgetLookupAdapter implements BudgetLookupPort {
+public class BudgetLookupAdapter implements BudgetLookupPort, BudgetMoneyPort {
 
     private final BudgetRepository budgetRepository;
     private final ProcedureRepository procedureRepository;
-    private final ItemRepository itemRepository;
-    private final SubmittedDocumentRepository submittedDocumentRepository;
+    private final EntityManager entityManager;
 
     public BudgetLookupAdapter(BudgetRepository budgetRepository, ProcedureRepository procedureRepository) {
-        this(budgetRepository, procedureRepository, null, null);
+        this(budgetRepository, procedureRepository, null);
     }
 
     @Autowired
     public BudgetLookupAdapter(BudgetRepository budgetRepository, ProcedureRepository procedureRepository,
-            ItemRepository itemRepository, SubmittedDocumentRepository submittedDocumentRepository) {
+            EntityManager entityManager) {
         this.budgetRepository = budgetRepository;
         this.procedureRepository = procedureRepository;
-        this.itemRepository = itemRepository;
-        this.submittedDocumentRepository = submittedDocumentRepository;
+        this.entityManager = entityManager;
     }
 
     @Override
@@ -74,6 +75,43 @@ public class BudgetLookupAdapter implements BudgetLookupPort {
         return budgetRepository.findById(budgetId).map(budget -> toDescriptor(budget, budgetId));
     }
 
+    @Override
+    public void lock(Integer budgetId) {
+        budgetRepository.lockById(budgetId)
+                .orElseThrow(() -> new ResourceNotFoundException("Budget not found with ID: " + budgetId));
+    }
+
+    @Override
+    public BudgetMoneyState read(Integer budgetId) {
+        Budget budget = budgetRepository.findById(budgetId)
+                .orElseThrow(() -> new ResourceNotFoundException("Budget not found with ID: " + budgetId));
+        if (entityManager != null) {
+            entityManager.refresh(budget);
+        }
+        List<Item> items = itemsOf(budget);
+        List<BudgetMoneyState.ItemMoney> snaps = new ArrayList<>();
+        for (Item item : items) {
+            snaps.add(new BudgetMoneyState.ItemMoney(
+                    item.getIdItem(),
+                    item.getValue(),
+                    item.getPercentage(),
+                    item.getType() == TypeItem.DESCUENTO));
+        }
+        BudgetCharges charges = toCharges(budget);
+        return new BudgetMoneyState(
+                budget.getIdBudget(),
+                budget.getStatus(),
+                budget.getPropertyAmount(),
+                charges.total(),
+                Money.nullToZero(budgetRepository.sumPaymentsByBudgetId(budgetId)),
+                snaps);
+    }
+
+    @Override
+    public long paymentCount(Integer budgetId) {
+        return budgetRepository.countPaymentsByBudgetId(budgetId);
+    }
+
     private BudgetDescriptor toDescriptor(Budget budget, Integer budgetId) {
         List<Procedure> procedures = procedureRepository.findByFkIdBudgetIdBudget(budgetId);
         DeedManagement management = procedures.isEmpty() ? null : procedures.get(0).getFkIdManagement();
@@ -90,14 +128,10 @@ public class BudgetLookupAdapter implements BudgetLookupPort {
         return new BudgetCharges(
                 toChargeLines(itemsOf(budget)),
                 budget.getPropertyAmount(),
-                documentCostsOf(budget));
+                sumSubmittedDocumentCosts(budget));
     }
 
     private List<Item> itemsOf(Budget budget) {
-        if (itemRepository != null && budget.getIdBudget() != null) {
-            List<Item> ordered = itemRepository.findByFkIdBudgetIdBudgetOrderByIdItemAsc(budget.getIdBudget());
-            return ordered == null ? List.of() : ordered;
-        }
         if (budget.getItemList() == null) {
             return List.of();
         }
@@ -116,13 +150,6 @@ public class BudgetLookupAdapter implements BudgetLookupPort {
                         item.getPercentage(),
                         item.getType() == TypeItem.DESCUENTO))
                 .toList();
-    }
-
-    private BigDecimal documentCostsOf(Budget budget) {
-        if (submittedDocumentRepository != null && budget.getIdBudget() != null) {
-            return Money.nullToZero(submittedDocumentRepository.sumAmountToPayByBudgetId(budget.getIdBudget()));
-        }
-        return sumSubmittedDocumentCosts(budget);
     }
 
     private static BigDecimal sumSubmittedDocumentCosts(Budget budget) {

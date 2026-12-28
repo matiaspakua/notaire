@@ -87,10 +87,7 @@ public class ExternalEntityDocumentService implements ExternalEntityDocumentUseC
 
     private static Integer budgetIdOf(SubmittedDocument document) {
         Procedure procedure = document.getFkIdProcedure();
-        if (procedure == null || procedure.getFkIdBudget() == null) {
-            return null;
-        }
-        return procedure.getFkIdBudget().getIdBudget();
+        return procedure == null ? null : procedure.budgetId();
     }
 
     /**

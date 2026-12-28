@@ -50,7 +50,7 @@ public class RequiredDocumentationOnConfirmService {
                 .findByFkIdProcedureIdProcedure(procedure.getIdProcedure())) {
             existingTypeIds.add(existing.getFkIdDocumentTypeNullable());
         }
-        Integer budgetId = procedure.getFkIdBudget() != null ? procedure.getFkIdBudget().getIdBudget() : null;
+        Integer budgetId = procedure.budgetId();
         java.util.concurrent.atomic.AtomicInteger created = new java.util.concurrent.atomic.AtomicInteger();
         Runnable seed = () -> {
             for (ProcedureTemplate template : templates) {

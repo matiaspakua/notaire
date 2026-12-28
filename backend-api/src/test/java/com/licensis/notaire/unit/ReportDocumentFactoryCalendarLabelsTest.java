@@ -71,7 +71,6 @@ class ReportDocumentFactoryCalendarLabelsTest {
                 deedManagementRepository,
                 historyRepository,
                 submittedDocumentRepository,
-                org.mockito.Mockito.mock(com.licensis.notaire.repository.ItemRepository.class),
                 budgetSummary,
                 officeCalendar);
     }

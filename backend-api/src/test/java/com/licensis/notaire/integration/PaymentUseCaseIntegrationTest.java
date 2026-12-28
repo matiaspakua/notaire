@@ -8,6 +8,7 @@ import com.licensis.notaire.application.port.in.payment.GetPaymentStatusUseCase;
 import com.licensis.notaire.application.port.in.payment.ProcessPaymentCommand;
 import com.licensis.notaire.application.port.in.payment.ProcessPaymentUseCase;
 import com.licensis.notaire.application.port.in.payment.QueryPaymentsUseCase;
+import com.licensis.notaire.application.calendar.OfficeCalendar;
 import com.licensis.notaire.domain.payment.PaymentDetails;
 import com.licensis.notaire.exception.BudgetRuleViolationException;
 import com.licensis.notaire.business.Person;
@@ -59,6 +60,9 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
 
     @Autowired
     private IdentificationTypeRepository identificationTypeRepository;
+
+    @Autowired
+    private OfficeCalendar officeCalendar;
 
     private Budget testBudget;
     private Person testPerson;
@@ -317,7 +321,7 @@ class PaymentUseCaseIntegrationTest extends ServiceIntegrationTest {
 
         assertThat(result).isNotNull();
         assertThat(result.date()).isNotNull();
-        assertThat(result.date()).isEqualTo(LocalDate.now());
+        assertThat(result.date()).isEqualTo(officeCalendar.today());
     }
 
     @Test

@@ -127,7 +127,7 @@ public class SubmittedDocumentPersistenceAdapter implements SubmittedDocumentCat
             return fallback;
         }
         return procedures.findById(procedureId)
-                .map(procedure -> procedure.getFkIdBudget() != null ? procedure.getFkIdBudget().getIdBudget() : null)
+                .map(Procedure::budgetId)
                 .orElse(fallback);
     }
 
@@ -141,10 +141,7 @@ public class SubmittedDocumentPersistenceAdapter implements SubmittedDocumentCat
 
     private Integer budgetIdOf(com.licensis.notaire.business.SubmittedDocument document) {
         Procedure procedure = document.getFkIdProcedure();
-        if (procedure == null || procedure.getFkIdBudget() == null) {
-            return null;
-        }
-        return procedure.getFkIdBudget().getIdBudget();
+        return procedure == null ? null : procedure.budgetId();
     }
 
     private static List<Integer> budgetIds(Integer... ids) {
