@@ -532,7 +532,7 @@
     "errorDelete": "Error al eliminar",
     "errorRecibo": "Error al generar el recibo",
     "saldoExcedido": "El monto excede el saldo pendiente del presupuesto",
-    "paymentAboveBalance": "El pago no puede superar el saldo pendiente del presupuesto",
+    "paymentAboveBalance": "El pago excede el saldo pendiente del presupuesto",
     "noData": "No hay pagos registrados",
     "emitirRecibo": "Emitir recibo",
     "fields": {
