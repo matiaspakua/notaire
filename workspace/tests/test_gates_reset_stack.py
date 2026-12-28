@@ -61,16 +61,39 @@ class GatesResetStackTest(unittest.TestCase):
             "exit 0\n",
         )
         (self.root / ".env").write_text("POSTGRES_PASSWORD=admin\n", encoding="utf-8")
+        self._standins(stack_answers=False)
 
-    def run_shim(self, script: str, args: list[str], extra: dict | None = None):
+    def _standins(self, stack_answers: bool) -> None:
+        bin_dir = self.root / "bin"
+        bin_dir.mkdir(exist_ok=True)
+        docker = bin_dir / "docker"
+        docker.write_text(
+            "#!/bin/sh\n"
+            "echo docker \"$@\" >> \"${GATE_LOG:-/dev/null}\"\n"
+            "if [ \"$1\" = info ]; then exit 0; fi\n"
+            "if [ \"$1\" = compose ] && [ \"$2\" = version ]; then echo 'Docker Compose version v2'; exit 0; fi\n"
+            "exit 0\n",
+            encoding="utf-8",
+        )
+        docker.chmod(0o755)
+        curl = bin_dir / "curl"
+        curl.write_text(
+            "#!/bin/sh\nexit 0\n" if stack_answers else "#!/bin/sh\nexit 1\n",
+            encoding="utf-8",
+        )
+        curl.chmod(0o755)
+
+    def run_shim(self, script: str, args: list[str], extra: dict | None = None, cwd: Path | None = None):
+        root = cwd or self.root
         env = os.environ.copy()
-        env["GATE_LOG"] = str(self.log)
-        env["AISDLC_REPO_ROOT"] = str(self.root)
+        env["GATE_LOG"] = str((cwd / "calls.log") if cwd else self.log)
+        env["AISDLC_REPO_ROOT"] = str(root)
+        env["PATH"] = str(root / "bin") + os.pathsep + env.get("PATH", "")
         if extra:
             env.update(extra)
         return subprocess.run(
-            ["bash", str(self.root / script), *args],
-            cwd=self.root,
+            ["bash", str(root / script), *args],
+            cwd=root,
             env=env,
             capture_output=True,
             text=True,
@@ -104,15 +127,10 @@ class GatesResetStackTest(unittest.TestCase):
         self.assertLess(text.index("start --reset"), text.index("kit-preflight"))
 
     def test_preflight_does_not_reset_when_the_stack_answers(self):
-        bin_dir = self.root / "bin"
-        bin_dir.mkdir()
-        curl = bin_dir / "curl"
-        curl.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
-        curl.chmod(0o755)
+        self._standins(stack_answers=True)
         result = self.run_shim(
             "workspace/sdlc/preflight.sh",
             ["--full"],
-            extra={"PATH": str(bin_dir) + os.pathsep + os.environ.get("PATH", "")},
         )
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertNotIn("start --reset", self.calls())
@@ -129,13 +147,10 @@ class GatesResetStackTest(unittest.TestCase):
         for _ in range(2):
             if env_log.is_file():
                 env_log.unlink()
-            result = subprocess.run(
-                ["bash", str(clone / "workspace/sdlc/preflight.sh"), "--full"],
+            result = self.run_shim(
+                "workspace/sdlc/preflight.sh",
+                ["--full"],
                 cwd=clone,
-                env={**os.environ, "GATE_LOG": str(env_log), "AISDLC_REPO_ROOT": str(clone)},
-                capture_output=True,
-                text=True,
-                timeout=30,
             )
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertIn("start --reset", env_log.read_text(encoding="utf-8"))

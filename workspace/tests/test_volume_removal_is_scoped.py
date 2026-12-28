@@ -21,13 +21,16 @@ ALLOW_THROWAWAY = {
 
 def tracked_files() -> list[str]:
     result = subprocess.run(
-        ["git", "ls-files"],
+        ["git", "ls-files", "-z"],
         cwd=REPO,
         capture_output=True,
-        text=True,
         check=True,
     )
-    return [line for line in result.stdout.splitlines() if line]
+    files = []
+    for raw in result.stdout.split(b"\0"):
+        if raw:
+            files.append(raw.decode("utf-8"))
+    return files
 
 
 class VolumeRemovalIsScopedTest(unittest.TestCase):

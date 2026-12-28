@@ -32,14 +32,16 @@ SKIP_FILES = {"CHANGELOG.md"}
 
 def tracked_markdown() -> list[str]:
     result = subprocess.run(
-        ["git", "ls-files", "*.md"],
+        ["git", "ls-files", "-z", "*.md"],
         cwd=ROOT,
         capture_output=True,
-        text=True,
         check=True,
     )
     pages = []
-    for line in result.stdout.splitlines():
+    for raw in result.stdout.split(b"\0"):
+        if not raw:
+            continue
+        line = raw.decode("utf-8")
         if line in SKIP_FILES:
             continue
         if any(line.startswith(prefix) for prefix in SKIP_PREFIXES):

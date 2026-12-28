@@ -60,6 +60,7 @@ class Harness:
         self.repo = self.root / folder_name
         self.bin = self.root / "bin"
         self.state_path = self.root / "docker.json"
+        self.build_marker = self.root / "built"
         self._copy_repo()
         install(self.bin, FAKE)
         self.write_state({"volumes": {}, "containers": {}, "calls": [], "fail": [], "password": "admin"})
@@ -117,6 +118,7 @@ class Harness:
         env = os.environ.copy()
         env["PATH"] = str(self.bin) + os.pathsep + env.get("PATH", "")
         env["FAKE_DOCKER_STATE"] = str(self.state_path)
+        env["FAKE_DOCKER_BUILD_MARKER"] = str(self.build_marker)
         env["COMPOSE_PROJECT_NAME"] = env.get("COMPOSE_PROJECT_NAME", "")
         if extra:
             env.update(extra)
@@ -457,6 +459,25 @@ class StackInstallationTest(unittest.TestCase):
                 output = result.stdout + result.stderr
                 self.assertFalse(volume_removed(self.h.state()), output)
                 self.assertIn("kept", output.lower(), output)
+                reset = subprocess.run(
+                    [
+                        "bash",
+                        str(run_root / "workspace" / "stack" / "start.sh"),
+                        "--reset",
+                        "--skip-build",
+                        "--no-admin",
+                    ],
+                    cwd=run_root,
+                    env=self.h.env(extra),
+                    capture_output=True,
+                    text=True,
+                    timeout=40,
+                )
+                reset_output = reset.stdout + reset.stderr
+                self.assertEqual(0, reset.returncode, reset_output)
+                self.assertIn(f"{project}_postgres_data", reset_output, reset_output)
+                self.assertNotIn(f"{project}_postgres_data", self.h.state().get("volumes", {}), reset_output)
+                self.assertIn("notaire-0120_postgres_data", self.h.state().get("volumes", {}), reset_output)
 
     def test_parallel_stack_refuses_when_production_marker_is_there(self):
         state = self.h.state()
@@ -470,6 +491,12 @@ class StackInstallationTest(unittest.TestCase):
             extra={"COMPOSE_PROJECT_NAME": "notaire_alt"},
         )
         self.assert_refused_production(result, before)
+        reset = self.h.run(
+            "start.sh",
+            ["--reset", "--skip-build", "--no-admin"],
+            extra={"COMPOSE_PROJECT_NAME": "notaire_alt"},
+        )
+        self.assert_refused_production(reset, before)
 
     def test_stop_defaults_to_project_notaire_refuses_arguments_and_production(self):
         text = (STACK / "stop.sh").read_text(encoding="utf-8")
@@ -489,22 +516,30 @@ class StackInstallationTest(unittest.TestCase):
         self.assertTrue("kept" in text.lower() or "created" in text.lower(), text)
 
     def test_reset_identifies_again_between_the_build_and_the_erasing(self):
-        state = self.h.state()
-        development_volume(state)
-        self.h.write_state(state)
-        # After Green the second identification happens after the build. A query
-        # that starts failing once a build marker exists is simulated by failing
-        # inspect from the first call: today reset is an unknown option, so this
-        # still has to refuse without removing a volume.
-        state = self.h.state()
-        state["fail"] = ["inspect"]
-        self.h.write_state(state)
-        result = self.h.run("start.sh", ["--reset", "--skip-build", "--no-admin"])
-        output = result.stdout + result.stderr
-        self.assertNotEqual(0, result.returncode, output)
-        self.assertNotIn("Unknown option", output)
-        self.assertFalse(volume_removed(self.h.state()))
-        self.assertIn("notaire_postgres_data", self.h.state().get("volumes", {}))
+        """The second identification runs after the build, and a refusal keeps the volume."""
+        for kind in ("query-fails", "production-appears"):
+            with self.subTest(kind=kind):
+                self.h.close()
+                self.h = Harness()
+                state = self.h.state()
+                development_volume(state)
+                if kind == "query-fails":
+                    state["fail_after_build"] = ["inspect"]
+                self.h.write_state(state)
+                extra = {}
+                if kind == "production-appears":
+                    extra["FAKE_DOCKER_AFTER_BUILD"] = "production"
+                before = self.h.env_bytes()
+                result = self.h.run("start.sh", ["--reset", "--no-admin"], extra=extra, timeout=60)
+                output = result.stdout + result.stderr
+                self.assertNotIn("Unknown option", output)
+                self.assertTrue(self.h.build_marker.is_file(), "the build must run before the second identification")
+                self.assertNotEqual(0, result.returncode, output)
+                self.assertFalse(volume_removed(self.h.state()), output)
+                self.assertIn("notaire_postgres_data", self.h.state().get("volumes", {}), output)
+                self.assertEqual(before, self.h.env_bytes())
+                if kind == "production-appears":
+                    self.assertIn(PROD_CMD, output, output)
 
 
 if __name__ == "__main__":

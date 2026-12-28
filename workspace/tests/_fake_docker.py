@@ -61,11 +61,21 @@ def record(state: dict, argv: list[str]) -> None:
     )
 
 
+def build_marker() -> Path | None:
+    raw = os.environ.get("FAKE_DOCKER_BUILD_MARKER")
+    return Path(raw) if raw else None
+
+
 def failed(state: dict, argv: list[str]) -> bool:
     joined = " ".join(argv)
     for token in state.get("fail") or []:
         if token in joined or token in argv:
             return True
+    marker = build_marker()
+    if marker is not None and marker.is_file():
+        for token in state.get("fail_after_build") or []:
+            if token in joined or token in argv:
+                return True
     return False
 
 
@@ -128,6 +138,29 @@ exit 0
     sleep = bin_dir / "sleep"
     sleep.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
     sleep.chmod(0o755)
+    mvn = bin_dir / "mvn"
+    mvn.write_text(
+        """#!/bin/sh
+marker="${FAKE_DOCKER_BUILD_MARKER:-}"
+if [ -n "$marker" ]; then
+  mkdir -p "$(dirname "$marker")"
+  : > "$marker"
+fi
+if [ "${FAKE_DOCKER_AFTER_BUILD:-}" = "production" ] && [ -n "${FAKE_DOCKER_STATE:-}" ]; then
+  python3 - "$FAKE_DOCKER_STATE" <<'PY'
+import json, sys
+from pathlib import Path
+path = Path(sys.argv[1])
+state = json.loads(path.read_text(encoding="utf-8"))
+state.setdefault("volumes", {})["notaire_production_marker"] = {"labels": {}}
+path.write_text(json.dumps(state), encoding="utf-8")
+PY
+fi
+exit 0
+""",
+        encoding="utf-8",
+    )
+    mvn.chmod(0o755)
 
 
 def seed_volume(state: dict, name: str, labels: dict | None = None) -> None:
@@ -163,8 +196,11 @@ def _print_ps(state: dict, argv: list[str]) -> None:
     if "--format" in argv:
         fmt = argv[argv.index("--format") + 1]
     quiet = "-q" in argv or "--quiet" in argv
+    show_all = "-a" in argv or "--all" in argv
     names_only = "{{.Names}}" in fmt or "{{.Name}}" in fmt
     for container in state.get("containers", {}).values():
+        if not show_all and container.get("state") != "running":
+            continue
         if quiet or not fmt:
             print(container["name"])
             continue
