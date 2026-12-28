@@ -33,6 +33,42 @@ case " ${MAVEN_ARGS:-} " in
   *" -o "*|*" --offline "*) ;;
   *) export MAVEN_ARGS="${MAVEN_ARGS:+$MAVEN_ARGS }-o" ;;
 esac
+need_empty=0
+full=0
+for arg in "$@"; do
+  case "$arg" in
+    --full|--all) full=1 ;;
+  esac
+done
+if [ "$full" -eq 1 ]; then
+  affected="$(python3 "$REPO_ROOT/workspace/sdlc/preflight_affected.py" --base origin/main 2>/dev/null || true)"
+  if [ -z "$affected" ]; then
+    affected=all
+  fi
+  case " $affected " in
+    *" stack "*|*" all "*|stack|all)
+      folder_project="$(basename "$REPO_ROOT" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9_-')"
+      folder_project="${folder_project#"${folder_project%%[!_-]*}"}"
+      folder_project="${folder_project:-notaire}"
+      if docker info >/dev/null 2>&1; then
+        if ! docker volume inspect "${folder_project}_postgres_data" >/dev/null 2>&1; then
+          docker volume create \
+            --label "notaire.installation=development" \
+            --label "com.docker.compose.project=${folder_project}" \
+            --label "com.docker.compose.volume=postgres_data" \
+            "${folder_project}_postgres_data" >/dev/null
+        fi
+      fi
+      if ! curl -sf http://localhost:8080/actuator/health >/dev/null 2>&1 \
+         || ! curl -sf -o /dev/null http://localhost:3000 >/dev/null 2>&1; then
+        need_empty=1
+      fi
+      ;;
+  esac
+fi
+if [ "$need_empty" -eq 1 ]; then
+  bash "$REPO_ROOT/workspace/sdlc/empty_stack.sh" --no-admin || exit 1
+fi
 rm -f "${TMPDIR:-/tmp}/notaire-github-not-checked"
 github_unavailable=0
 if ! command -v gh >/dev/null 2>&1 || ! gh auth status >/dev/null 2>&1; then

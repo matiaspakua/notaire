@@ -53,7 +53,7 @@ deployment {
   }
 
   environment prod "Production (docker-compose.prod.yml)" {
-    description "Single host. TLS terminates in front of the proxy (HTTPS-TLS-RUNBOOK); images from GHCR."
+    description "Single host. TLS terminates in front of the proxy (HTTPS-TLS-RUNBOOK); images from GHCR. postgres mounts postgres_data and the empty production_marker (ADR-042)."
 
     network edge "Public edge" {
       host proxyHost "notary-reverse-proxy :80" {

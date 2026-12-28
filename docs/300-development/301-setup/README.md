@@ -187,11 +187,21 @@ taskkill /PID <PID> /F
 ```bash
 docker ps
 docker compose logs
-docker compose down -v
-docker compose up -d
+bash workspace/stack/stop.sh
+bash workspace/stack/start.sh
 ```
 
 Use `docker-compose` in those commands when the machine does not have `docker compose`.
+
+A start keeps existing data. Stopping the stack keeps it too.
+
+## Erase a development installation
+
+This is the only documented way to erase a development database. Production refuses it.
+
+```bash
+bash workspace/stack/start.sh --reset
+```
 
 ### Maven build fails
 

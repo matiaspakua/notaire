@@ -245,6 +245,16 @@
                   "modelType": "STRIDE",
                   "description": "Tampering affecting deed. The register row is the engineering record.",
                   "mitigation": "ProtocolNumberConcurrencyPgIntegrationTest; DeedNumberTakenPgIntegrationTest; ProtocolNumberSchemaPgIntegrationTest (#2614, ADR-041)"
+                },
+                {
+                  "id": "SR-21",
+                  "title": "SR-21",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Denial of service",
+                  "modelType": "STRIDE",
+                  "description": "Denial of service affecting database. The register row is the engineering record.",
+                  "mitigation": "workspace/tests/test_stack_installation.py (#2612, ADR-042)"
                 }
               ]
             }

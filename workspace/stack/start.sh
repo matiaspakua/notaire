@@ -11,6 +11,8 @@
 # All service credentials come from the single root .env file (git-ignored).
 # Flyway is the single source of truth for the database schema; PostgreSQL
 # starts empty and the backend applies migrations on startup.
+# A start keeps existing data. Only --reset erases a labelled development
+# installation (#2612).
 
 set -e
 
@@ -56,6 +58,7 @@ NC='\033[0m' # No Color
 START_FRONTEND=false
 SKIP_BUILD=false
 WITH_ADMIN=true
+RESET=false
 
 # Parse command line arguments
 while [[ $# -gt 0 ]]; do
@@ -80,6 +83,10 @@ while [[ $# -gt 0 ]]; do
             WITH_ADMIN=false
             shift
             ;;
+        --reset)
+            RESET=true
+            shift
+            ;;
         --help|-h)
             echo "Usage: $0 [OPTIONS]"
             echo ""
@@ -89,6 +96,7 @@ while [[ $# -gt 0 ]]; do
             echo "  -a, --admin       Start pgAdmin for database management (default: true)"
             echo "  --no-frontend     Don't start the Swing frontend GUI (default mode)"
             echo "  --no-admin        Don't start pgAdmin"
+            echo "  --reset           Erase this development installation, then start empty"
             echo "  -h, --help        Show this help message"
             echo ""
             exit 0
@@ -115,6 +123,29 @@ env_value() {
     value="$(grep -E "^${key}=" .env 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '\r')"
     echo "${value:-$default}"
 }
+
+# shellcheck disable=SC1091
+. "$SCRIPT_DIR/installation.sh"
+
+refuse_installation() {
+    echo -e "${RED}✗ ${INSTALLATION_REASON}${NC}" >&2
+    echo "Nothing was changed." >&2
+    echo "$INSTALLATION_PROD_CMD" >&2
+    exit 1
+}
+
+identify_or_refuse() {
+    local action="$1"
+    if [ "$RESET" = true ]; then
+        action="reset"
+    fi
+    if ! installation_identify "$COMPOSE_PROJECT_NAME" "$action" "$REPO_DIR"; then
+        refuse_installation
+    fi
+}
+
+# Identify before any file is written: ensure-*.sh rewrite .env.
+identify_or_refuse start
 
 # The .env file is required: docker-compose.yml and the backend have no
 # defaults for JWT_SECRET / ACTUATOR_USER / ACTUATOR_PASSWORD, so without it
@@ -194,13 +225,41 @@ if ! $DC_CMD config --quiet > /dev/null 2>&1; then
 fi
 echo -e "${GREEN}✓ Docker Compose configuration valid${NC}\n"
 
-# Stop and remove existing containers and volumes so schema changes in
-# Flyway migrations are applied from scratch. NOTE: this wipes the
-# PostgreSQL and pgAdmin data volumes.
-echo -e "${YELLOW}Step $STEP: Cleaning up existing containers and volumes (data will be reset)...${NC}"
-STEP=$((STEP + 1))
-$DC_CMD down --volumes 2>/dev/null || true
-echo -e "${GREEN}✓ Containers cleaned up${NC}\n"
+DATA_VOLUME="${COMPOSE_PROJECT_NAME}_postgres_data"
+ADMIN_VOLUME="${COMPOSE_PROJECT_NAME}_pgadmin_data"
+DATA_ACTION="kept"
+
+if [ "$RESET" = true ]; then
+    echo -e "${YELLOW}Step $STEP: Identifying the installation again before the reset...${NC}"
+    STEP=$((STEP + 1))
+    identify_or_refuse reset
+    echo -e "${YELLOW}Step $STEP: Stopping containers, then removing this installation's volumes...${NC}"
+    STEP=$((STEP + 1))
+    $DC_CMD down
+    echo "$DATA_VOLUME"
+    if installation_volume_exists "$DATA_VOLUME"; then
+        docker volume rm "$DATA_VOLUME"
+    fi
+    echo "$ADMIN_VOLUME"
+    if installation_volume_exists "$ADMIN_VOLUME"; then
+        docker volume rm "$ADMIN_VOLUME"
+    fi
+    DATA_ACTION="erased"
+    echo -e "${GREEN}✓ Development volumes erased${NC}\n"
+fi
+
+if ! installation_volume_exists "$DATA_VOLUME"; then
+    installation_create_volume "$COMPOSE_PROJECT_NAME"
+    if [ "$DATA_ACTION" != "erased" ]; then
+        DATA_ACTION="created"
+    fi
+fi
+
+if [ "$INSTALLATION_ROW" = "e" ]; then
+    installation_create_dev_marker "$COMPOSE_PROJECT_NAME"
+fi
+
+echo -e "${GREEN}✓ Data ${DATA_ACTION} in volume ${DATA_VOLUME}${NC}\n"
 
 # Start Docker Compose services
 echo -e "${YELLOW}Step $STEP: Starting Docker Compose services...${NC}"
@@ -225,18 +284,23 @@ sleep 5
 echo -e "${YELLOW}Step $STEP: Verifying PostgreSQL...${NC}"
 STEP=$((STEP + 1))
 for i in {1..30}; do
-    if $DC_CMD exec -T postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT 1" &> /dev/null; then
+    if $DC_CMD exec -T postgres pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB" &> /dev/null; then
         echo -e "${GREEN}✓ PostgreSQL is ready${NC}"
         break
     fi
     if [ $i -eq 30 ]; then
-        echo -e "${RED}✗ PostgreSQL failed to start${NC}"
+        echo -e "${RED}✗ PostgreSQL failed to start. The data was kept.${NC}"
         $DC_CMD logs postgres
         exit 1
     fi
     echo "  Waiting for PostgreSQL... ($i/30)"
     sleep 1
 done
+
+if ! $DC_CMD exec -T postgres sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" psql -h "$(hostname -i)" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT 1"' &> /dev/null; then
+    echo -e "${RED}✗ The configured credentials cannot open the data in volume ${DATA_VOLUME}. The data was kept. Put back the credentials it was created with.${NC}"
+    exit 1
+fi
 
 # The database schema and seed data are applied by Flyway when the backend
 # boots (PostgreSQL starts empty; Flyway applies V1→V13+). No manual
@@ -255,7 +319,7 @@ for i in {1..90}; do
         break
     fi
     if [ $i -eq 90 ]; then
-        echo -e "${RED}✗ Backend API failed to start${NC}"
+        echo -e "${RED}✗ Backend API failed to start. The data was kept.${NC}"
         $DC_CMD logs backend
         exit 1
     fi

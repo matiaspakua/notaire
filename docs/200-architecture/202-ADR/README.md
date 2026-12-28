@@ -47,6 +47,7 @@ Architecture Decision Records document the important architecture decisions for 
 | [039](ADR-039-budget-money-rules.md) | Budget money rules: lock, four refusals, creation order | Accepted | 2026-12-28 | Payments and budgets |
 | [040](ADR-040-services-without-root.md) | Kubernetes services run without root | Accepted | 2026-12-28 | Deployment and security |
 | [041](ADR-041-protocol-number-rules.md) | Protocol number rules | Accepted | 2026-12-28 | Deeds, folios and the auxiliary protocol |
+| [042](ADR-042-installation-data-ownership.md) | Installation data ownership | Accepted | 2026-12-28 | Development and production Compose installations |
 
 Dates for ADR-005, ADR-006, and ADR-007 match the date in each decision file.
 

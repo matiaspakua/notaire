@@ -8,6 +8,8 @@
 #
 # All credentials come from the single root .env file (git-ignored).
 # Any arguments are forwarded to workspace/stack/start.sh (e.g. --skip-build).
+# A start keeps existing data. Only --reset erases a labelled development
+# installation (#2612).
 
 set -e
 

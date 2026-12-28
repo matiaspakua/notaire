@@ -116,7 +116,7 @@ bash workspace/sdlc/preflight.sh --all      # every suite: the release gate
 bash workspace/sdlc/preflight.sh --list     # local check -> release-workflow mapping
 ```
 
-`--full` needs the stack running (`bash workspace/stack/start.sh`): backend on `:8080`,
+`--full` needs the stack running. When it is down, the gate asks for `bash workspace/stack/start.sh --reset` and then starts it again, which keeps the fresh database. Backend on `:8080`,
 frontend on `:3000`. It also runs a local Docker Compose build + smoke test
 (skipped with a warning if the Docker daemon isn't running) and the real
 Bruno API collection (`backend-api/api-test/`) — not just the legacy
@@ -236,7 +236,7 @@ above; the script itself has been removed.
 `preflight.sh` mirrors CI gates but assumes the Docker stack is already up and
 only prints to the terminal — there's no single artifact proving a branch is
 ready. `workspace/sdlc/run_pipeline.sh` is that command: it brings the stack up
-itself (`workspace/stack/start.sh`), runs `workspace/sdlc/validate-sdlc-plan.sh`, runs
+itself (`workspace/stack/start.sh --reset`, then the kit starts it again and keeps the data), runs `workspace/sdlc/validate-sdlc-plan.sh`, runs
 `preflight.sh --full`, adds a markdown-lint pass (ratcheted against
 `origin/main`, same policy as the Spotless gate — see the git-worktree caveat
 above) that has no CI job yet, and writes one HTML dashboard plus a log per

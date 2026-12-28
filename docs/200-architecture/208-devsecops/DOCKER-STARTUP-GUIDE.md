@@ -70,11 +70,10 @@ POSTGRES_PASSWORD=yourpassword
 
 ```bash
 # Stop all services (keep data)
-docker-compose down
-
-# Stop and remove all data volumes
-docker-compose down -v
+bash workspace/stack/stop.sh
 ```
+
+Rollback of a production installation is in the [deployment guide](../209-deployment/README.md#rollback-procedure). That procedure keeps the volumes.
 
 ## Building After Code Changes
 

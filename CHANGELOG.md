@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+* **stack:** starting or recovering Notaire keeps the office's data. Only `--reset` erases a labelled development installation, and production refuses it. On an office's installation, never run `start.sh` of an older version. The next production `up` recreates the Postgres container once because it gains a marker volume; the data volume is the same (ADR-042, Refs #2612)
 * **protocol:** a deed number, a folio number and a folio's deed stay unique when people write at once. The database refuses a repeat, a taken folio is not given away, and a refusal answers 409 naming the number (ADR-041, Refs #2614)
 * **docs:** every relative link in every tracked Markdown document opens a file that exists, archives included, and the pull-request check keeps it so (Refs #2628)
 
