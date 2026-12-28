@@ -7,8 +7,8 @@ Second record, for the runbooks: `.aisdlc/changes/recovery-keeps-office-data.md`
 ## Why
 
 `workspace/stack/start.sh:202` runs `down --volumes` on every start and hides its errors. Development and production compose
-use the same project (`notaire`), volume (`notaire_postgres_data`) and container names. So the development start script,
-run on an office's machine, erases the office's database. The runbooks, the deployment guide and the installation manual
+use the same container names and, when production lives in a folder named `notaire`, the same project and volume
+(`notaire_postgres_data`). So the development start script, run on an office's machine, erases the office's database. The runbooks, the deployment guide and the installation manual
 send people to that script or to `down -v`. (#2612)
 
 ## What changes
@@ -28,27 +28,41 @@ Out of scope: backup (#256), Kubernetes storage (#2489), renaming production, a 
 
 ### Who owns the data: the rule
 
-One new library, `workspace/stack/installation.sh`, answers this for project `P`. The first row that matches wins.
+One new library, `workspace/stack/installation.sh`, answers this for project `P`, the one the script works on
+(`notaire` unless the shell says otherwise). `Q` is any other project that Compose would take in this checkout, where production may
+live: see below. The first row that matches wins.
 
 | # | Evidence | Start | Reset | Stop |
 |---|---|---|---|---|
 | a | A Docker query fails | refuse | refuse | refuse |
 | b | **Production.** The volume `P_production_marker` exists; or `COMPOSE_FILE` names the production file; or a container, running or stopped, says production and is of project `P`, mounts `P_postgres_data`, or holds one of the configured container names | refuse | refuse | refuse |
+| b2 | **Production of this checkout under another project name.** For a project `Q`: the volume `Q_production_marker` exists; or a container that says production is of project `Q` or mounts `Q_postgres_data`; or `Q_postgres_data` exists without the development label | refuse | refuse | allow |
 | c | `P_postgres_data` does not exist | create | nothing to erase, create | allow |
 | d | **Development.** `P_postgres_data` carries the label `notaire.installation=development` | keep | erase | allow |
-| e | **Probably development.** No label, but a development container mounts the volume, or `P_development_marker` exists | keep | refuse | allow |
-| f | **Unknown.** No label and nothing else | refuse | refuse | allow |
+| e | **Probably development.** No label, but a development container, as defined below, mounts the volume, or `P_development_marker` exists | keep | refuse | allow |
+| f | **Unknown.** No label and none of the evidence of row e. Any other container that mounts the volume, a backup container for example, is not evidence | refuse | refuse | allow |
 
 "Says production" means the label `environment=production`, or a Compose config-file label that names
-`docker-compose.prod.yml`. Every query is `docker ps -a`, `docker inspect` or `docker volume`; an error is row a, never "none".
+`docker-compose.prod.yml`. "A development container" needs both: the Compose project label is `P`, **and** the Compose config-file label
+lists a file named `docker-compose.yml`. A container without one of the two says nothing about the volume. Every query is `docker ps -a`, `docker inspect` or `docker volume`; an error is row a, never "none".
 
+- **The projects `Q`.** `docker-compose.prod.yml` has no `name:`, so Compose takes production's project from `COMPOSE_PROJECT_NAME` in
+  `.env`, or else from the folder: `notaire-0.12.0` gives `notaire-0120`. `start.sh` works on `notaire`, so without row b2 it would
+  see nothing there and build a development stack beside the office's. The library checks both names, when they differ from
+  `P`. It reads `.env` as text and never runs it. It makes the folder name as Compose does (lower case, only `a-z0-9_-`, no
+  leading `_` or `-`), from the path as typed and with links resolved. The refusal names the volume it found.
+- **Intentional parallel stacks keep working.** A stack is one when the shell sets `COMPOSE_PROJECT_NAME` to something other than `notaire`
+  (`notaire_alt`), or when the checkout is a linked git worktree. For these, and only these, the **last** condition of row b2 does not
+  count: an unlabelled `Q_postgres_data` there is normally an older development volume. The marker and the production
+  containers still refuse. A parallel stack has its own volumes, so neither start nor reset can reach those of `Q`.
 - **Who writes the label.** In row c, `start.sh` creates the volume itself, with the development label and Compose's own
   `project` and `volume` labels, before `compose up`. A label cannot be added later, so it says who created the data.
 - **Older development installations** have no label: they are row e while their containers exist. In row e `start.sh` and
   `stop.sh` create `P_development_marker`, so the next start still works after `stop.sh`. The marker never allows a reset.
 - **Production** gets `P_production_marker` from its compose file, mounted read-only and empty in the `postgres` service. It
   survives `down`, and wins over the label when an office began with the development script and then moved to production.
-- **Production of today, reduced to its data volume**, has no label and no marker: row f. Nothing touches it.
+- **Production of today, reduced to its data volume**, has no label and no marker: row f, or row b2 in a folder with another name.
+  Nothing touches it.
 - **Never add `labels:` to `postgres_data` in a compose file.** Read in the source of Compose v5.8.1: when the volume's
   definition no longer matches its stored hash, Compose asks "Recreate (data will be lost)?", and `-y` accepts. A volume
   without a stored hash, as `start.sh` creates it, is left alone. `pgadmin_data` alone is not evidence: an office
@@ -86,6 +100,10 @@ not part of this intent. Both shims call one new helper, `workspace/sdlc/empty_s
   releases the lock. If the reset is refused, the shim stops non-zero before the kit runs.
 
 The kit then starts the stack again, which now keeps the fresh database.
+
+The kit's smoke test runs a bare `docker compose up -d`, so it leaves the data volume of the project `Q` behind, without a label. In a
+clone whose folder is not named `notaire`, row b2 would then refuse the next gate. So on every run of `preflight.sh` that selects this
+test, the helper first creates that volume with the development label, if it does not exist. It never touches one that exists.
 
 ### Everything that removes volumes or relies on an empty database
 
@@ -168,12 +186,12 @@ backend and the frontend. Without Docker they are skipped by name on a developer
 |---|---|
 | Scenario 1 | `workspace/tests/test_stack_installation.py`: every option, and `start-all.sh`; no removal, output says kept and names the volume. Real Docker: `workspace/tests/test_stack_data_lifecycle.py` |
 | Scenario 2 | `workspace/tests/test_stack_data_lifecycle.py`: write a row, `stop.sh`, `start.sh`, read the row |
-| Scenario 3 | `workspace/tests/test_stack_installation.py`: production running, stopped, volume only; no changing call, `.env` byte for byte the same |
+| Scenario 3 | `workspace/tests/test_stack_installation.py`: production running, stopped, volume only, in the folder `notaire` **and in another folder** (list below); a foreign container that mounts the volume; no changing call, `.env` byte for byte the same |
 | Scenario 4 | `workspace/tests/test_stack_data_lifecycle.py`: start again with another password; message, data still there, the word reset absent |
 | Scenario 5 | `workspace/tests/test_stack_data_lifecycle.py`: the row is gone, a neighbour project's volume is not, both names printed |
 | Scenario 6 | `workspace/tests/test_stack_installation.py`: `--rest`, `--reset-all`, `--reset` with an unknown option; no Docker call |
-| Scenario 7 | `workspace/tests/test_stack_installation.py`: the full evidence table, production rows, a development label with a production marker included |
-| Scenario 8 | `workspace/tests/test_stack_installation.py`: rows a, e and f; each Docker query fails in turn, also between the build and the erasing |
+| Scenario 7 | `workspace/tests/test_stack_installation.py`: the full evidence table, production rows, a development label with a production marker included; production **in another folder** (list below); a foreign container that mounts the volume |
+| Scenario 8 | `workspace/tests/test_stack_installation.py`: rows a, e and f; each Docker query fails in turn, also between the build and the erasing; a foreign container on an unlabelled volume is row f |
 | Scenario 9 | `docs/tests/test_operating_documents.py` here; `tests/test_incident_runbook.py` in infrastructure |
 | Scenario 10 | `docs/tests/test_operating_documents.py` for the deployment guide; `tests/test_incident_runbook.py` in infrastructure for its two pages |
 | Scenario 11 | `tests/test_production_recovery.py` in infrastructure: runs the runbook's own commands on a throwaway production project |
@@ -182,6 +200,23 @@ backend and the frontend. Without Docker they are skipped by name on a developer
 | Scenario 14 | `docs/tests/test_operating_documents.py`: follows the manual's link to its section; the first start command there is the production one |
 | Scenario 15 | `workspace/tests/test_gates_reset_stack.py`: both shims with a stub kit; reset once and before the kit, not with `--fast`, `--fix` or a stack that answers; a refusal stops the shim |
 | Scenario 16 | `workspace/tests/test_volume_removal_is_scoped.py`: scans every tracked script; the allow-list holds `start.sh` and throwaway tests that name their own project |
+
+Scenarios 3 and 7 both run these cases, each with start and with reset. Each must refuse, exit non-zero, name the production
+command, and make no changing call:
+
+| Case | Installation | Row |
+|---|---|---|
+| Another folder, running | checkout `notaire-0.12.0`, production containers up in `notaire-0120`, with and without the marker | b |
+| Another folder, stopped | the same containers, exited, with and without the marker | b |
+| Another folder, volumes only, with the marker | `notaire-0120_postgres_data` and `notaire-0120_production_marker`, no container | b2 |
+| Another folder, volumes only, without the marker | `notaire-0120_postgres_data` alone, no label | b2 |
+| Project named in `.env` | `COMPOSE_PROJECT_NAME=office` in `.env`; the four cases above for `office` | b, b2 |
+| Foreign container | `notaire_postgres_data` without label, mounted by a backup container: with no Compose labels; with project `notaire` but another config file; with `docker-compose.yml` but another project | f |
+
+The same test proves the other side, for scenarios 1 and 5: with an unlabelled volume of the folder's project, `COMPOSE_PROJECT_NAME=notaire_alt` and
+a linked git worktree still start, and reset only their own volumes; with a production marker there, both refuse.
+`test_stack_data_lifecycle.py` asks the real Compose for the project name of several folder names and compares it with the library's.
+`test_gates_reset_stack.py` runs the full preflight twice in a clone with another folder name; the second run is not refused.
 
 The document test reads every tracked Markdown file except the archives, change records, plan fragments and the changelog. One
 heading of one file may delete a volume: "Erase a development installation" in the setup guide. The test fails if that heading
@@ -201,6 +236,7 @@ volume from the production compose file, and the containers. Whatever is not cle
 
 | Not chosen | Why |
 |---|---|
+| `name: notaire` in `docker-compose.prod.yml` | renames the production of every office in another folder, which would then start empty |
 | A confirmation prompt | gates cannot answer it, and people answer yes |
 | Another project or volume name for development or production | the scope forbids renaming production, and a renamed development would lose sight of its data |
 | `labels:` on the volume in the compose files | makes Compose offer to recreate volumes that hold data |
@@ -221,6 +257,9 @@ volume from the production compose file, and the containers. Whatever is not cle
 
 What remains: whoever controls Docker on the machine can always delete a volume by hand. If the office began with the new
 development script, moved to production, and someone then deleted the marker volume and the containers by hand, the data looks like development.
+Two cases of row b2 also remain. In both, a second, empty stack may start, but the office's volume is not touched. First, a production of today,
+down and without its marker, beside a deliberate `COMPOSE_PROJECT_NAME` or in a linked worktree; the marker closes this at production's next `up`.
+Second, a production that is down and lives in another checkout than the script's: nothing here gives its name.
 
 ## Write set
 
@@ -277,7 +316,8 @@ development script, moved to production, and someone then deleted the marker vol
 ## Open questions
 
 - [not blocking] A development volume created before this change cannot be told from an office's, so the reset refuses it. This plan
-  assumes that a person erases it once on each developer and gate machine, rather than letting the script guess.
+  assumes that a person erases it once on each developer and gate machine, rather than letting the script guess. The
+  same holds for an ordinary clone in a folder with another name where someone once ran a bare `docker compose up`: row b2 refuses there.
 - [not blocking] The full preflight of `framework/ai-sdlc` removes the four containers by name, production ones included. The gate helper stops
   first when the stack is down. The correction belongs to that repository and needs an issue there.
 - [not blocking] The Plan stage could not reach Docker. The behaviour of Compose was read in its source, and the trust of the Postgres
