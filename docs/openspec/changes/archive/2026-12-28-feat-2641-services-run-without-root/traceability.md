@@ -19,22 +19,22 @@ Issue → Specification → Tasks → Commits → PR → Merge → Release
 | Specification | `docs/openspec/changes/feat-2641-services-run-without-root/` | passed |
 | Branch | `factory/NOTA-22` | created |
 | Tasks | `tasks.md` | in progress |
-| Commits | pending | pending |
-| Pull Request | pending | pending |
-| CI run | pending | pending |
-| Merge commit | pending | pending |
-| Release / tag | pending | pending |
-| Smoke test | pending | pending |
+| Commits | branch `factory/NOTA-22` in infrastructure and in this repository | done |
+| Pull Request | matiaspakua/infrastructure#15, #2643 | open |
+| CI run | https://github.com/matiaspakua/infrastructure/actions/runs/52240416926 (verify, manifest-scan, cluster) | passed |
+| Merge commit | infrastructure `f270e51e8afefa82c59ce7842f3aa4db631e5236` | merged |
+| Release / tag | `infra-v1.2.0` | tagged |
+| Smoke test | `infra/docs/reports/2026-12-28-cluster-check.md` | passed by hand on kind |
 
 ## Requirement coverage
 
 | Scenario (Acceptance Criterion) | Test | Status |
 |---------------------------------|------|--------|
 | Every container declares the five restrictions | `infra/tests/_restrictions.py` | passing |
-| Trivy reports no HIGH or CRITICAL | infrastructure CI manifest scan | pending |
-| A running service is not root | `infra/scripts/cluster_check.py` | pending |
-| Empty cluster becomes ready | `infra/scripts/cluster_check.py` | pending |
-| A user goes through the proxy | `infra/scripts/cluster_check.py` | pending |
+| Trivy reports no HIGH or CRITICAL | infrastructure CI manifest scan | passing |
+| A running service is not root | `infra/scripts/cluster_check.py` | passing (real runs, see the report) |
+| Empty cluster becomes ready | `infra/scripts/cluster_check.py` | passing (real runs, see the report) |
+| A user goes through the proxy | `infra/scripts/cluster_check.py` | passing (real runs, see the report) |
 | Production compose still answers on port 80 | `infra/tests/test_ingress_actuator.py` | passing |
 | A volume written before the change keeps every row | `test_database_folder_is_chosen_by_what_the_volume_holds` | passing |
 | Undo keeps every record | page undo tests | passing |
