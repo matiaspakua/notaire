@@ -43,7 +43,8 @@ class RequiredDocumentationOnConfirmServiceTest {
     @BeforeEach
     void setUp() {
         service = new RequiredDocumentationOnConfirmService(procedureTemplateRepository,
-                submittedDocumentRepository);
+                submittedDocumentRepository,
+                org.mockito.Mockito.mock(com.licensis.notaire.adapter.out.persistence.budget.BudgetMoneyGuard.class));
         ProcedureType type = new ProcedureType();
         type.setIdProcedureType(5);
         procedure = new Procedure();

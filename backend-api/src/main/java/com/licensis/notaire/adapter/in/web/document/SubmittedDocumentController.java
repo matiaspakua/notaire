@@ -194,7 +194,8 @@ public class SubmittedDocumentController {
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "OK"),
         @ApiResponse(responseCode = "400", description = "Invalid request (date is not a yyyy-MM-dd day)"),
-        @ApiResponse(responseCode = "404", description = "Document, document type or procedure not found")
+        @ApiResponse(responseCode = "404", description = "Document, document type or procedure not found"),
+        @ApiResponse(responseCode = "409", description = "Agreed budget or total below paid (ErrorResponse, details.rule)")
     })
     @PutMapping("/{id}")
     @Operation(summary = "Update submitted document")
@@ -209,7 +210,8 @@ public class SubmittedDocumentController {
 
     @ApiResponses({
         @ApiResponse(responseCode = "204", description = "Deleted"),
-        @ApiResponse(responseCode = "404", description = "Not found")
+        @ApiResponse(responseCode = "404", description = "Not found"),
+        @ApiResponse(responseCode = "409", description = "Agreed budget or total below paid (ErrorResponse, details.rule)")
     })
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete submitted document")

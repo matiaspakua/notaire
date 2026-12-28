@@ -7,8 +7,9 @@ import com.licensis.notaire.business.Procedure;
 import com.licensis.notaire.repository.ProcedureRepository;
 import com.licensis.notaire.adapter.out.persistence.management.ManagementArchiveDebtService;
 import com.licensis.notaire.adapter.out.persistence.management.ManagementFinancialSummaryService;
-import com.licensis.notaire.application.port.in.payment.GetPaymentStatusUseCase;
 import com.licensis.notaire.application.port.in.payment.QueryPaymentsUseCase;
+import com.licensis.notaire.application.port.out.payment.BudgetLookupPort;
+import com.licensis.notaire.domain.payment.BudgetCharges;
 import com.licensis.notaire.domain.payment.PaymentDetails;
 import com.licensis.notaire.testing.RequirementCoverage;
 import org.junit.jupiter.api.DisplayName;
@@ -35,7 +36,7 @@ class ManagementFinancialSummaryServiceTest {
     private ProcedureRepository procedureRepository;
 
     @Mock
-    private GetPaymentStatusUseCase paymentStatus;
+    private BudgetLookupPort budgets;
 
     @Mock
     private QueryPaymentsUseCase paymentQueries;
@@ -67,7 +68,8 @@ class ManagementFinancialSummaryServiceTest {
         void shouldSummarizeSingleProcedureManagement() {
             when(managementArchiveDebtService.calculatePendingBalance(1)).thenReturn(new java.math.BigDecimal("3000.00"));
             when(procedureRepository.findByFkIdManagementIdManagement(1)).thenReturn(List.of(procedureFor(10)));
-            when(paymentStatus.pendingBalance(10)).thenReturn(new java.math.BigDecimal("3000.00"));
+            when(budgets.findCharges(10)).thenReturn(java.util.Optional.of(
+                    new BudgetCharges(List.of(), new java.math.BigDecimal("5000.00"), java.math.BigDecimal.ZERO)));
             when(paymentQueries.findByBudget(10)).thenReturn(List.of(paymentOf(new java.math.BigDecimal("2000.00"))));
 
             DtoManagementFinancialSummary summary = financialSummaryService.getSummary(1);
@@ -84,9 +86,11 @@ class ManagementFinancialSummaryServiceTest {
             when(managementArchiveDebtService.calculatePendingBalance(1)).thenReturn(new java.math.BigDecimal("4500.00"));
             when(procedureRepository.findByFkIdManagementIdManagement(1))
                     .thenReturn(List.of(procedureFor(10), procedureFor(20)));
-            when(paymentStatus.pendingBalance(10)).thenReturn(new java.math.BigDecimal("3000.00"));
+            when(budgets.findCharges(10)).thenReturn(java.util.Optional.of(
+                    new BudgetCharges(List.of(), new java.math.BigDecimal("5000.00"), java.math.BigDecimal.ZERO)));
             when(paymentQueries.findByBudget(10)).thenReturn(List.of(paymentOf(new java.math.BigDecimal("2000.00"))));
-            when(paymentStatus.pendingBalance(20)).thenReturn(new java.math.BigDecimal("1500.00"));
+            when(budgets.findCharges(20)).thenReturn(java.util.Optional.of(
+                    new BudgetCharges(List.of(), new java.math.BigDecimal("2500.00"), java.math.BigDecimal.ZERO)));
             when(paymentQueries.findByBudget(20)).thenReturn(List.of(paymentOf(new java.math.BigDecimal("1000.00"))));
 
             DtoManagementFinancialSummary summary = financialSummaryService.getSummary(1);
@@ -101,7 +105,8 @@ class ManagementFinancialSummaryServiceTest {
         void shouldReturnZeroCollectedWhenNoPayments() {
             when(managementArchiveDebtService.calculatePendingBalance(1)).thenReturn(new java.math.BigDecimal("5000.00"));
             when(procedureRepository.findByFkIdManagementIdManagement(1)).thenReturn(List.of(procedureFor(10)));
-            when(paymentStatus.pendingBalance(10)).thenReturn(new java.math.BigDecimal("5000.00"));
+            when(budgets.findCharges(10)).thenReturn(java.util.Optional.of(
+                    new BudgetCharges(List.of(), new java.math.BigDecimal("5000.00"), java.math.BigDecimal.ZERO)));
             when(paymentQueries.findByBudget(10)).thenReturn(List.of());
 
             DtoManagementFinancialSummary summary = financialSummaryService.getSummary(1);

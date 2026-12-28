@@ -2795,10 +2795,10 @@ export interface components {
             personId?: number;
             propertyAmount?: number;
             /**
-             * @description Budget status (#1346). Accepts any uppercase/lowercase and stores the code; any other value returns 400.
+             * @description Budget status (#1346). Accepts any uppercase/lowercase and stores the code; any other value returns 400. Omitted on update keeps the stored status.
              * @enum {string}
              */
-            status: "BORRADOR" | "PENDIENTE" | "APROBADO" | "RECHAZADO" | "FACTURADO";
+            status?: "BORRADOR" | "PENDIENTE" | "APROBADO" | "RECHAZADO" | "FACTURADO";
         };
         BudgetResponse: {
             /** Format: date */
@@ -5160,6 +5160,15 @@ export interface operations {
                     "*/*": components["schemas"]["BudgetResponse"];
                 };
             };
+            /** @description Agreed budget or total below paid (ErrorResponse, details.rule) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BudgetResponse"];
+                };
+            };
         };
     };
     delete_22: {
@@ -5182,6 +5191,13 @@ export interface operations {
             };
             /** @description Not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Budget has payments (ErrorResponse, details.rule) */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5249,6 +5265,15 @@ export interface operations {
             };
             /** @description Budget not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ItemResponse"][];
+                };
+            };
+            /** @description Agreed budget or total below paid (ErrorResponse, details.rule) */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7035,7 +7060,7 @@ export interface operations {
                     "*/*": components["schemas"]["ItemResponse"];
                 };
             };
-            /** @description Conflict */
+            /** @description Agreed budget or total below paid (ErrorResponse, details.rule) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -7166,6 +7191,13 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Agreed budget or total below paid (ErrorResponse, details.rule) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     delete_14: {
@@ -7188,6 +7220,13 @@ export interface operations {
             };
             /** @description Not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Agreed budget or total below paid (ErrorResponse, details.rule) */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7774,6 +7813,15 @@ export interface operations {
                     "*/*": components["schemas"]["DtoManagementSummary"];
                 };
             };
+            /** @description Agreed budget or total below paid (ErrorResponse, details.rule) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DtoManagementSummary"];
+                };
+            };
         };
     };
     getCurrentStatus: {
@@ -7940,6 +7988,15 @@ export interface operations {
             };
             /** @description Management or document not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DtoExternalEntityDocument"];
+                };
+            };
+            /** @description Total below paid (ErrorResponse, details.rule) */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8492,7 +8549,7 @@ export interface operations {
                     "*/*": components["schemas"]["DtoPaymentResponse"];
                 };
             };
-            /** @description Conflict */
+            /** @description Payment above the outstanding balance (ErrorResponse, details.rule) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -8678,6 +8735,15 @@ export interface operations {
             };
             /** @description Not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DtoPaymentResponse"];
+                };
+            };
+            /** @description Edited payment above the outstanding balance (ErrorResponse, details.rule) */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8913,6 +8979,13 @@ export interface operations {
             };
             /** @description Not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A budget of the person has payments (ErrorResponse, details.rule) */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9613,6 +9686,15 @@ export interface operations {
                     "*/*": components["schemas"]["ProcedureResponse"];
                 };
             };
+            /** @description Agreed budget or total below paid (ErrorResponse, details.rule) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProcedureResponse"];
+                };
+            };
             /** @description Unexpected server error */
             500: {
                 headers: {
@@ -9644,6 +9726,13 @@ export interface operations {
             };
             /** @description Not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Agreed budget or total below paid (ErrorResponse, details.rule) */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10950,6 +11039,13 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Agreed budget or total below paid (ErrorResponse, details.rule) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     delete_6: {
@@ -10972,6 +11068,13 @@ export interface operations {
             };
             /** @description Not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Agreed budget or total below paid (ErrorResponse, details.rule) */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

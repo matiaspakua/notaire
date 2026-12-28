@@ -225,6 +225,16 @@
                   "modelType": "STRIDE",
                   "description": "Information disclosure affecting api. The register row is the engineering record.",
                   "mitigation": "infra/tests/test_ingress_actuator.py; the ingress forwards only /actuator/health (#2487)"
+                },
+                {
+                  "id": "SR-19",
+                  "title": "SR-19",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Elevation of privilege",
+                  "modelType": "STRIDE",
+                  "description": "Elevation of privilege affecting api. The register row is the engineering record.",
+                  "mitigation": "infra/tests/_restrictions.py; cluster check inspect (#2641, ADR-040)"
                 }
               ]
             }

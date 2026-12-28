@@ -181,6 +181,10 @@ public class Procedure implements Serializable, Persistable<Integer> {
         return fkIdBudget;
     }
 
+    public Integer budgetId() {
+        return fkIdBudget == null ? null : fkIdBudget.getIdBudget();
+    }
+
     public void setFkIdBudget(Budget fkIdBudget) {
         this.fkIdBudget = fkIdBudget;
     }

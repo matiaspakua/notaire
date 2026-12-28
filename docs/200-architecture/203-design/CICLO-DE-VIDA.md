@@ -288,10 +288,15 @@ edge: any of the five can be written.
 
 That order is the business reading. It is not a guarded graph.
 
+A budget is agreed while its status is `APROBADO` or `FACTURADO`. Its items cannot then be added, repriced, moved or removed, and a budget without items keeps its property amount (ADR-039, #2616). Setting the status back to `BORRADOR` or `PENDIENTE` reopens it. A `PUT` without a status keeps the stored status. `RECHAZADO` is not agreed, so its items can change.
+
 ### 3.8 Payment
 
 A payment is a fact: amount, date, method, notes, budget. It has no status
-of its own. The budget's payment status is computed
+of its own. A new payment, and an edit that raises a payment, cannot take
+the paid sum above the budget total (ADR-039, #2616). An overpaid budget
+may still lower a payment. A budget with a payment cannot be deleted.
+The budget's payment status is computed
 (`GET /api/v1/payments/budget/{idBudget}/status`):
 
 ```mermaid
@@ -310,7 +315,8 @@ stateDiagram-v2
 | `PAID` | There are payments and the balance is zero or negative |
 
 The amount cannot exceed the balance (`BigDecimal` scale 2). A rejection
-does not persist the payment and answers an empty 409. The name
+does not persist the payment and answers 409 with the standard error body
+and `details.rule = PAYMENT_ABOVE_BALANCE` (ADR-039, #2616). The name
 `NoPayments` is a REST contract: it is not renamed without versioning the
 API.
 
@@ -407,7 +413,7 @@ sequenceDiagram
     Pay->>DB: Payment
     Pay-->>FE: 201 and status NoPayments, PARTIAL, or PAID
   else Exceeds the balance
-    Pay-->>FE: empty 409, nothing persisted
+    Pay-->>FE: 409 ErrorResponse with details.rule, nothing persisted
   end
 
   Reception->>FE: Archives the management

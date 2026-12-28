@@ -2,6 +2,7 @@ package com.licensis.notaire.unit;
 
 import com.licensis.notaire.exception.ResourceNotFoundException;
 import com.licensis.notaire.business.Budget;
+import com.licensis.notaire.adapter.out.persistence.budget.BudgetMoneyGuard;
 import com.licensis.notaire.adapter.out.persistence.budget.BudgetService;
 import com.licensis.notaire.repository.BudgetRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,6 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import com.licensis.notaire.testing.RequirementCoverage;
@@ -33,6 +35,9 @@ class BudgetServiceTest {
     @Mock
     private BudgetRepository budgetRepository;
 
+    @Mock
+    private BudgetMoneyGuard budgetMoneyGuard;
+
     @InjectMocks
     private BudgetService budgetService;
 
@@ -40,6 +45,15 @@ class BudgetServiceTest {
 
     @BeforeEach
     void setUp() {
+        lenient().when(budgetMoneyGuard.write(any(), any(java.util.function.Supplier.class))).thenAnswer(invocation -> {
+            java.util.function.Supplier<?> action = invocation.getArgument(1);
+            return action.get();
+        });
+        lenient().doAnswer(invocation -> {
+            Runnable action = invocation.getArgument(1);
+            action.run();
+            return null;
+        }).when(budgetMoneyGuard).deleteBudget(any(), any());
         testBudget = new Budget();
         testBudget.setIdBudget(1);
         testBudget.setNumber(1001);

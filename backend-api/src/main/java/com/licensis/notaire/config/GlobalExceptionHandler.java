@@ -1,6 +1,7 @@
 package com.licensis.notaire.config;
 
 import com.licensis.notaire.adapter.in.web.support.ErrorResponses;
+import com.licensis.notaire.exception.BudgetRuleViolationException;
 import com.licensis.notaire.exception.BusinessValidationException;
 import com.licensis.notaire.exception.ErrorResponse;
 import com.licensis.notaire.exception.NotaireException;
@@ -41,6 +42,25 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger LOG = LoggerFactory.getLogger(GlobalExceptionHandler.class);
     private static final StructuredLogger STRUCTURED_LOG = StructuredLogger.getInstance();
+
+    /**
+     * A budget money rule refused the write (issue #2616). One log line carries
+     * the budget id and the rule; the body is the standard error with the code.
+     */
+    @ExceptionHandler({BudgetRuleViolationException.class})
+    public ResponseEntity<ErrorResponse> handleBudgetRuleViolation(
+            BudgetRuleViolationException ex,
+            HttpServletRequest request) {
+        LOG.warn("Budget money rule refused: budgetId={} rule={}", ex.getBudgetId(), ex.getRule().name());
+        ErrorResponse errorResponse = new ErrorResponse(
+            409,
+            HttpStatus.CONFLICT.getReasonPhrase(),
+            ex.getMessage(),
+            request.getRequestURI()
+        );
+        errorResponse.setDetails(Map.of("rule", ex.getRule().name()));
+        return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
+    }
 
     /**
      * Handle NotaireException and its subclasses.

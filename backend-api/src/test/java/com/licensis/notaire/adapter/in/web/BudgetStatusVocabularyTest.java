@@ -50,7 +50,13 @@ class BudgetStatusVocabularyTest {
     private final MockMvc mvc = build();
 
     private MockMvc build() {
-        BudgetOpsAdapter ops = new BudgetOpsAdapter(service, mock(PersonRepository.class));
+        com.licensis.notaire.adapter.out.persistence.budget.BudgetMoneyGuard guard =
+                mock(com.licensis.notaire.adapter.out.persistence.budget.BudgetMoneyGuard.class);
+        when(guard.write(any(), any(java.util.function.Supplier.class))).thenAnswer(invocation -> {
+            java.util.function.Supplier<?> action = invocation.getArgument(1);
+            return action.get();
+        });
+        BudgetOpsAdapter ops = new BudgetOpsAdapter(service, mock(PersonRepository.class), guard);
         BudgetController controller = new BudgetController(
                 new BudgetQueryUseCaseService(ops),
                 new BudgetWriteUseCaseService(ops),

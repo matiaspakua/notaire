@@ -13,7 +13,6 @@ import com.licensis.notaire.adapter.in.web.support.IllegalArgumentResponses;
 import com.licensis.notaire.domain.payment.PaymentDetails;
 import com.licensis.notaire.domain.payment.PaymentStatus;
 import com.licensis.notaire.dto.DtoPaymentResponse;
-import com.licensis.notaire.exception.PendingBalanceExceededException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -30,7 +29,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -159,7 +157,7 @@ public class PaymentController {
     @ApiResponses({
         @ApiResponse(responseCode = "201", description = "Created"),
         @ApiResponse(responseCode = "400", description = "Invalid request"),
-        @ApiResponse(responseCode = "409", description = "Conflict")
+        @ApiResponse(responseCode = "409", description = "Payment above the outstanding balance (ErrorResponse, details.rule)")
     })
     @PostMapping
     @Operation(summary = "CU15 - Process a payment (JSON body)")
@@ -173,9 +171,6 @@ public class PaymentController {
         try {
             PaymentDetails payment = processPaymentUseCase.process(command);
             return CreatedResponses.of(PaymentWebMapper.toDto(payment), "/api/v1/payments", payment.id());
-        } catch (PendingBalanceExceededException e) {
-            log.warn("Payment rejected because it exceeds the outstanding balance: {}", e.getMessage());
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
         } catch (IllegalArgumentException e) {
             log.warn("Payment rejected: {}", e.getMessage());
             return IllegalArgumentResponses.toEmptyBody(e);
@@ -185,7 +180,8 @@ public class PaymentController {
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "OK"),
         @ApiResponse(responseCode = "400", description = "Invalid request"),
-        @ApiResponse(responseCode = "404", description = "Not found")
+        @ApiResponse(responseCode = "404", description = "Not found"),
+        @ApiResponse(responseCode = "409", description = "Edited payment above the outstanding balance (ErrorResponse, details.rule)")
     })
     @PutMapping("/{id}")
     @Operation(summary = "Edit a payment")

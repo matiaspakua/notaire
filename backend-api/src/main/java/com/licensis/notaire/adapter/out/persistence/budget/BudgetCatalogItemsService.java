@@ -23,21 +23,26 @@ public class BudgetCatalogItemsService implements AddBudgetItemsFromCatalogUseCa
 
     private final BudgetRepository budgetRepository;
     private final ItemRepository itemRepository;
+    private final BudgetMoneyGuard budgetMoneyGuard;
 
-    public BudgetCatalogItemsService(BudgetRepository budgetRepository, ItemRepository itemRepository) {
+    public BudgetCatalogItemsService(BudgetRepository budgetRepository, ItemRepository itemRepository,
+            BudgetMoneyGuard budgetMoneyGuard) {
         this.budgetRepository = budgetRepository;
         this.itemRepository = itemRepository;
+        this.budgetMoneyGuard = budgetMoneyGuard;
     }
 
     @Override
     public List<ItemView> addItemsFromCatalog(Integer idBudget, List<Integer> idItems) {
-        Budget budget = budgetRepository
-                .findById(idBudget)
-                .orElseThrow(() -> new ResourceNotFoundException("Budget not found with ID: " + idBudget));
+        return budgetMoneyGuard.write(List.of(idBudget), () -> {
+            Budget budget = budgetRepository
+                    .findById(idBudget)
+                    .orElseThrow(() -> new ResourceNotFoundException("Budget not found with ID: " + idBudget));
 
-        List<Item> copies = idItems.stream().map(idItem -> copyItemFromCatalog(budget, idItem)).toList();
+            List<Item> copies = idItems.stream().map(idItem -> copyItemFromCatalog(budget, idItem)).toList();
 
-        return itemRepository.saveAll(copies).stream().map(BudgetCatalogItemsService::toView).toList();
+            return itemRepository.saveAll(copies).stream().map(BudgetCatalogItemsService::toView).toList();
+        });
     }
 
     private Item copyItemFromCatalog(Budget budget, Integer idItem) {

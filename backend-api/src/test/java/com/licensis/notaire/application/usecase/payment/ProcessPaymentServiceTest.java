@@ -5,7 +5,7 @@ import com.licensis.notaire.domain.payment.BudgetCharges;
 import com.licensis.notaire.domain.payment.ChargeLine;
 import com.licensis.notaire.domain.payment.Money;
 import com.licensis.notaire.domain.payment.PaymentDetails;
-import com.licensis.notaire.exception.PendingBalanceExceededException;
+import com.licensis.notaire.exception.BudgetRuleViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -84,7 +84,7 @@ class ProcessPaymentServiceTest {
     @DisplayName("Should reject a payment that exceeds the pending balance")
     void shouldRejectOverpayment() {
         assertThatThrownBy(() -> processPayment.process(command(Money.of("10001.00"))))
-                .isInstanceOf(PendingBalanceExceededException.class)
+                .isInstanceOf(BudgetRuleViolationException.class)
                 .hasMessageContaining("cannot exceed the outstanding balance");
 
         assertThat(payments.all()).isEmpty();
@@ -98,7 +98,7 @@ class ProcessPaymentServiceTest {
         processPayment.process(command(Money.of("0.20")));
 
         assertThatThrownBy(() -> processPayment.process(command(Money.of("0.01"))))
-                .isInstanceOf(PendingBalanceExceededException.class);
+                .isInstanceOf(BudgetRuleViolationException.class);
 
         assertThat(payments.all()).hasSize(2);
     }
@@ -109,7 +109,7 @@ class ProcessPaymentServiceTest {
         processPayment.process(command(Money.of("6000.00")));
 
         assertThatThrownBy(() -> processPayment.process(command(Money.of("4001.00"))))
-                .isInstanceOf(PendingBalanceExceededException.class);
+                .isInstanceOf(BudgetRuleViolationException.class);
 
         assertThat(processPayment.process(command(Money.of("4000.00"))).amount())
                 .isEqualByComparingTo(Money.of("4000.00"));

@@ -30,6 +30,11 @@ class InMemoryBudgetLookup implements BudgetLookupPort {
     }
 
     @Override
+    public Optional<BudgetCharges> lockCharges(Integer budgetId) {
+        return findCharges(budgetId);
+    }
+
+    @Override
     public Optional<BudgetDescriptor> findDescriptor(Integer budgetId) {
         return Optional.ofNullable(descriptors.get(budgetId));
     }

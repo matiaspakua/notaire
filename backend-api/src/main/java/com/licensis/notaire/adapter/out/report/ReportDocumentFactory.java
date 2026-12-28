@@ -77,7 +77,8 @@ public class ReportDocumentFactory {
             ProcedureTypeRepository procedureTypeRepository,
             ProcedureTemplateRepository procedureTemplateRepository,
             DeedManagementRepository deedManagementRepository, HistoryRepository historyRepository,
-            SubmittedDocumentRepository submittedDocumentRepository, GetBudgetSummaryUseCase budgetSummary,
+            SubmittedDocumentRepository submittedDocumentRepository,
+            GetBudgetSummaryUseCase budgetSummary,
             OfficeCalendar officeCalendar) {
         this.budgetRepository = budgetRepository;
         this.procedureRepository = procedureRepository;
@@ -114,10 +115,11 @@ public class ReportDocumentFactory {
             fields.add(new Field("Property amount", money(budget.getPropertyAmount())));
         }
 
-        // Same item source as the CU47 total (BudgetLookupAdapter), so the lines add up to it.
-        List<Item> items = budget.getItemList() == null ? List.of() : budget.getItemList();
-        List<List<String>> itemRows = items.stream()
+        // Same item source and creation order as the CU47 total (BudgetLookupAdapter).
+        List<Item> items = budget.getItemList() == null ? List.of() : budget.getItemList().stream()
                 .sorted(Comparator.comparing(Item::getIdItem, Comparator.nullsLast(Comparator.naturalOrder())))
+                .toList();
+        List<List<String>> itemRows = items.stream()
                 .map(item -> List.of(
                         orNotRecorded(item.getName()),
                         item.getType() == TypeItem.DESCUENTO ? "Discount" : "Charge",

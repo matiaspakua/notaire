@@ -24,9 +24,11 @@ public class BudgetService {
     private static final Logger log = LoggerFactory.getLogger(BudgetService.class);
 
     private final BudgetRepository budgetRepository;
+    private final BudgetMoneyGuard budgetMoneyGuard;
 
-    public BudgetService(BudgetRepository budgetRepository) {
+    public BudgetService(BudgetRepository budgetRepository, BudgetMoneyGuard budgetMoneyGuard) {
         this.budgetRepository = budgetRepository;
+        this.budgetMoneyGuard = budgetMoneyGuard;
     }
 
     @Transactional(readOnly = true)
@@ -79,7 +81,7 @@ public class BudgetService {
         }
         budget.setIdBudget(id);
         log.info("Updating budget id: {}", id);
-        return budgetRepository.save(budget);
+        return budgetMoneyGuard.write(List.of(id), () -> budgetRepository.save(budget));
     }
 
     public void deleteById(Integer id) {
@@ -87,6 +89,6 @@ public class BudgetService {
             throw new ResourceNotFoundException("Budget not found with ID: " + id);
         }
         log.info("Deleting budget id: {}", id);
-        budgetRepository.deleteById(id);
+        budgetMoneyGuard.deleteBudget(id, () -> budgetRepository.deleteById(id));
     }
 }

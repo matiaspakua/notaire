@@ -15,7 +15,7 @@ import com.licensis.notaire.business.Item;
 import com.licensis.notaire.business.Payment;
 import com.licensis.notaire.domain.payment.PaymentDetails;
 import com.licensis.notaire.domain.item.TypeItem;
-import com.licensis.notaire.exception.PendingBalanceExceededException;
+import com.licensis.notaire.exception.BudgetRuleViolationException;
 import com.licensis.notaire.repository.BudgetRepository;
 import com.licensis.notaire.repository.PaymentRepository;
 import com.licensis.notaire.repository.ProcedureRepository;
@@ -75,7 +75,7 @@ class PaymentUseCaseTest {
 
         processPayment = new ProcessPaymentService(payments, budgets,
                 new com.licensis.notaire.application.calendar.OfficeCalendar(java.time.Instant::now));
-        editPayment = new EditPaymentService(payments);
+        editPayment = new EditPaymentService(payments, budgets);
         deletePayment = new DeletePaymentService(payments);
         paymentQueries = new PaymentQueryService(payments);
         paymentStatus = new PaymentStatusService(payments, budgets);
@@ -97,6 +97,7 @@ class PaymentUseCaseTest {
         @DisplayName("Should process payment successfully with valid data")
         void shouldProcessPaymentSuccessfully() {
             // Arrange
+            when(budgetRepository.lockById(1)).thenReturn(Optional.of(testBudget));
             when(budgetRepository.findById(1)).thenReturn(Optional.of(testBudget));
             when(paymentRepository.sumAmountByBudgetId(1)).thenReturn(new java.math.BigDecimal("3000.00"));
 
@@ -121,7 +122,7 @@ class PaymentUseCaseTest {
         @DisplayName("Should throw exception when budget not found")
         void shouldThrowExceptionWhenBudgetNotFound() {
             // Arrange
-            when(budgetRepository.findById(999)).thenReturn(Optional.empty());
+            when(budgetRepository.lockById(999)).thenReturn(Optional.empty());
 
             // Act & Assert
             assertThatThrownBy(() -> processPayment.process(command(999, new java.math.BigDecimal("1000.00"), LocalDate.now(), "Test")))
@@ -133,6 +134,7 @@ class PaymentUseCaseTest {
         @DisplayName("Should throw exception when amount is zero")
         void shouldThrowExceptionWhenAmountIsZero() {
             // Arrange
+            when(budgetRepository.lockById(1)).thenReturn(Optional.of(testBudget));
             when(budgetRepository.findById(1)).thenReturn(Optional.of(testBudget));
 
             // Act & Assert
@@ -145,6 +147,7 @@ class PaymentUseCaseTest {
         @DisplayName("Should throw exception when amount is negative")
         void shouldThrowExceptionWhenAmountIsNegative() {
             // Arrange
+            when(budgetRepository.lockById(1)).thenReturn(Optional.of(testBudget));
             when(budgetRepository.findById(1)).thenReturn(Optional.of(testBudget));
 
             // Act & Assert
@@ -157,6 +160,7 @@ class PaymentUseCaseTest {
         @DisplayName("Should throw exception when amount is null")
         void shouldThrowExceptionWhenAmountIsNull() {
             // Arrange
+            when(budgetRepository.lockById(1)).thenReturn(Optional.of(testBudget));
             when(budgetRepository.findById(1)).thenReturn(Optional.of(testBudget));
 
             // Act & Assert
@@ -169,6 +173,7 @@ class PaymentUseCaseTest {
         @DisplayName("Should use current date when date is null")
         void shouldUseCurrentDateWhenDateIsNull() {
             // Arrange
+            when(budgetRepository.lockById(1)).thenReturn(Optional.of(testBudget));
             when(budgetRepository.findById(1)).thenReturn(Optional.of(testBudget));
             when(paymentRepository.sumAmountByBudgetId(1)).thenReturn(new java.math.BigDecimal("0"));
             when(paymentRepository.save(any(Payment.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -328,6 +333,7 @@ class PaymentUseCaseTest {
         @Test
         @DisplayName("Should persist paymentMethod when processing a payment")
         void shouldPersistPaymentMethodWhenProcessingPayment() {
+            when(budgetRepository.lockById(1)).thenReturn(Optional.of(testBudget));
             when(budgetRepository.findById(1)).thenReturn(Optional.of(testBudget));
             when(paymentRepository.sumAmountByBudgetId(1)).thenReturn(new java.math.BigDecimal("0"));
             when(paymentRepository.save(any(Payment.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -341,6 +347,7 @@ class PaymentUseCaseTest {
         @Test
         @DisplayName("Should allow null paymentMethod when processing a payment")
         void shouldAllowNullPaymentMethodOnProcessingPayment() {
+            when(budgetRepository.lockById(1)).thenReturn(Optional.of(testBudget));
             when(budgetRepository.findById(1)).thenReturn(Optional.of(testBudget));
             when(paymentRepository.sumAmountByBudgetId(1)).thenReturn(new java.math.BigDecimal("0"));
             when(paymentRepository.save(any(Payment.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -358,8 +365,11 @@ class PaymentUseCaseTest {
             existing.setAmount(new java.math.BigDecimal("1000"));
             existing.setDate(LocalDate.now());
             existing.setPaymentMethod("Efectivo");
-            when(paymentRepository.existsById(1)).thenReturn(true);
+            existing.setBudget(testBudget);
             when(paymentRepository.findById(1)).thenReturn(Optional.of(existing));
+            when(budgetRepository.lockById(1)).thenReturn(Optional.of(testBudget));
+            when(budgetRepository.findById(1)).thenReturn(Optional.of(testBudget));
+            when(paymentRepository.sumAmountByBudgetId(1)).thenReturn(new java.math.BigDecimal("1000"));
             when(paymentRepository.save(any(Payment.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
             PaymentDetails result = editPayment.edit(
@@ -371,7 +381,7 @@ class PaymentUseCaseTest {
         @Test
         @DisplayName("Should throw when editing paymentMethod of a payment that does not exist")
         void shouldThrowWhenEditingPaymentMethodOfMissingPayment() {
-            when(paymentRepository.existsById(999)).thenReturn(false);
+            when(paymentRepository.findById(999)).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> editPayment.edit(
                     new EditPaymentCommand(999, new java.math.BigDecimal("1000"), LocalDate.now(), "Test", "Efectivo")))
@@ -393,12 +403,13 @@ class PaymentUseCaseTest {
             budget.setIdBudget(1);
             budget.setPropertyAmount(new java.math.BigDecimal("50000"));
 
+            when(budgetRepository.lockById(1)).thenReturn(Optional.of(budget));
             when(budgetRepository.findById(1)).thenReturn(Optional.of(budget));
             when(paymentRepository.sumAmountByBudgetId(1)).thenReturn(new java.math.BigDecimal("30000")); // Already paid 30k
 
             // Balance = 50k - 30k = 20k, trying to pay 25k should fail
             assertThatThrownBy(() -> processPayment.process(command(1, new java.math.BigDecimal("25000"), LocalDate.now(), "Overpay attempt")))
-                    .isInstanceOf(PendingBalanceExceededException.class)
+                    .isInstanceOf(BudgetRuleViolationException.class)
                     .hasMessageContaining("cannot exceed the outstanding balance");
 
             verify(paymentRepository, never()).save(any(Payment.class));
@@ -411,6 +422,7 @@ class PaymentUseCaseTest {
             budget.setIdBudget(1);
             budget.setPropertyAmount(new java.math.BigDecimal("50000"));
 
+            when(budgetRepository.lockById(1)).thenReturn(Optional.of(budget));
             when(budgetRepository.findById(1)).thenReturn(Optional.of(budget));
             when(paymentRepository.sumAmountByBudgetId(1)).thenReturn(new java.math.BigDecimal("30000")); // Already paid 30k
             when(paymentRepository.save(any(Payment.class))).thenAnswer(inv -> {
@@ -434,6 +446,7 @@ class PaymentUseCaseTest {
             budget.setIdBudget(1);
             budget.setPropertyAmount(new java.math.BigDecimal("50000"));
 
+            when(budgetRepository.lockById(1)).thenReturn(Optional.of(budget));
             when(budgetRepository.findById(1)).thenReturn(Optional.of(budget));
             when(paymentRepository.sumAmountByBudgetId(1)).thenReturn(new java.math.BigDecimal("30000")); // Already paid 30k
             when(paymentRepository.save(any(Payment.class))).thenAnswer(inv -> {

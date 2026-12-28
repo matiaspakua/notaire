@@ -7,6 +7,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import es from "../../../messages/es.json";
+import en from "../../../messages/en.json";
 
 const apiGet = vi.fn();
 const apiPost = vi.fn();
@@ -357,6 +359,43 @@ describe("payment form", () => {
     fireEvent.click(screen.getByTestId("select-budget-payment-clear"));
 
     await waitFor(() => expect(screen.queryByTestId("pending-balance-amount")).toBeNull());
+  });
+
+  it.each(["es", "en"] as const)("names the payment limit in %s", (locale) => {
+    const messages = locale === "es" ? es : en;
+    const text = "paymentAboveBalance" in messages.pagos ? messages.pagos.paymentAboveBalance : undefined;
+    expect(text).toEqual(expect.any(String));
+    expect(String(text).length).toBeGreaterThan(0);
+  });
+
+  it("shows the translated reason when a new payment is refused with PAYMENT_ABOVE_BALANCE", async () => {
+    apiPost.mockRejectedValue(new ApiError(409, "/payments", JSON.stringify({
+      status: 409,
+      message: "Payment exceeds the outstanding balance",
+      details: { rule: "PAYMENT_ABOVE_BALANCE" },
+    })));
+    await renderPage();
+    await openCreate();
+    fireEvent.click(screen.getByTestId("select-budget-payment-pick-7"));
+    fireEvent.change(dateField(), { target: { value: "2026-05-02" } });
+    fireEvent.change(amountInput(), { target: { value: "999" } });
+    fireEvent.click(saveButton());
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("pagos.paymentAboveBalance"));
+  });
+
+  it("shows the translated reason when an edited payment is refused with PAYMENT_ABOVE_BALANCE", async () => {
+    apiPut.mockRejectedValue(new ApiError(409, "/payments/1", JSON.stringify({
+      status: 409,
+      message: "Payment exceeds the outstanding balance",
+      details: { rule: "PAYMENT_ABOVE_BALANCE" },
+    })));
+    await renderPage();
+    await screen.findByText("Efectivo");
+    fireEvent.click(within(rowOf("Efectivo")).getByRole("button", { name: "common.edit" }));
+    await screen.findByTestId("input-amount-payment");
+    fireEvent.change(amountInput(), { target: { value: "999" } });
+    fireEvent.click(saveButton());
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("pagos.paymentAboveBalance"));
   });
 
   it("explains a payment that exceeds the balance when the server gives no reason", async () => {

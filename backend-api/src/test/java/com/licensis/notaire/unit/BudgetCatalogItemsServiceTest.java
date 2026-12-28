@@ -2,12 +2,15 @@ package com.licensis.notaire.unit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Optional;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,6 +22,7 @@ import com.licensis.notaire.repository.BudgetRepository;
 import com.licensis.notaire.repository.ItemRepository;
 import com.licensis.notaire.application.port.out.item.ItemOpsPort.ItemView;
 import com.licensis.notaire.adapter.out.persistence.budget.BudgetCatalogItemsService;
+import com.licensis.notaire.adapter.out.persistence.budget.BudgetMoneyGuard;
 import com.licensis.notaire.business.Budget;
 import com.licensis.notaire.business.Item;
 import com.licensis.notaire.exception.ResourceNotFoundException;
@@ -33,8 +37,19 @@ class BudgetCatalogItemsServiceTest {
     @Mock
     private ItemRepository itemRepository;
 
+    @Mock
+    private BudgetMoneyGuard budgetMoneyGuard;
+
     @InjectMocks
     private BudgetCatalogItemsService budgetCatalogItemsService;
+
+    @BeforeEach
+    void passWritesThroughTheGuard() {
+        lenient().when(budgetMoneyGuard.write(any(), any(java.util.function.Supplier.class))).thenAnswer(invocation -> {
+            java.util.function.Supplier<?> action = invocation.getArgument(1);
+            return action.get();
+        });
+    }
 
     private Item buildCatalogItem(Integer id, String name, java.math.BigDecimal value) {
         Item item = new Item(id, name, value);

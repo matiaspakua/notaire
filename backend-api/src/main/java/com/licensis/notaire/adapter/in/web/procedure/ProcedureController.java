@@ -133,6 +133,7 @@ public class ProcedureController {
             @ApiResponse(responseCode = "200", description = "OK"),
             @ApiResponse(responseCode = "400", description = "Empty or incomplete body: idProcedureType is required"),
             @ApiResponse(responseCode = "404", description = "Procedure or reference not found"),
+            @ApiResponse(responseCode = "409", description = "Agreed budget or total below paid (ErrorResponse, details.rule)"),
             @ApiResponse(responseCode = "500", description = "Unexpected server error")
     })
     @PutMapping("/{id}")
@@ -150,7 +151,8 @@ public class ProcedureController {
 
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Deleted"),
-            @ApiResponse(responseCode = "404", description = "Not found")
+            @ApiResponse(responseCode = "404", description = "Not found"),
+            @ApiResponse(responseCode = "409", description = "Agreed budget or total below paid (ErrorResponse, details.rule)")
     })
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete procedure")
