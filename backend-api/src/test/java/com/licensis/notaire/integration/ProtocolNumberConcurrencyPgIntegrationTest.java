@@ -64,12 +64,18 @@ class ProtocolNumberConcurrencyPgIntegrationTest extends BaseIntegrationTest {
         }
 
         List<Integer> statuses = runTogether(20, index -> ProtocolNumberHttp.postDeed(
-                mockMvc, 7, folios.get(index), null).getResponse().getStatus());
+                mockMvc, 1, folios.get(index), null).getResponse().getStatus());
 
         assertThat(statuses.stream().filter(status -> status == 201).count()).isEqualTo(1);
         assertThat(statuses.stream().filter(status -> status == 409).count()).isEqualTo(19);
         assertThat(statuses).doesNotContain(500);
-        assertThat(ProtocolNumberHttp.deedsWithNumber(jdbc, 7)).isEqualTo(1);
+        assertThat(jdbc.queryForObject(
+                """
+                SELECT COUNT(*) FROM deeds d
+                JOIN folios f ON f.fk_id_deed = d.id
+                WHERE d.number = 1 AND f.fk_id_notary_person = ?
+                """,
+                Integer.class, scope.notaryId)).isEqualTo(1);
     }
 
     @Test
@@ -91,8 +97,8 @@ class ProtocolNumberConcurrencyPgIntegrationTest extends BaseIntegrationTest {
     @Test
     @DisplayName("twoDeedsAskingForOneFreeFolioAtOnceLeaveExactlyOneDeed")
     void twoDeedsAskingForOneFreeFolioAtOnceLeaveExactlyOneDeed() throws Exception {
-        Scope scope = newScope(false);
         for (int round = 0; round < 5; round++) {
+            Scope scope = newScope(false);
             int folio = ProtocolNumberHttp.createFolio(
                     mockMvc, 200 + round, 2026, "Nuevo", scope.typeId, scope.notaryId);
             int before = ProtocolNumberHttp.deedCount(jdbc);

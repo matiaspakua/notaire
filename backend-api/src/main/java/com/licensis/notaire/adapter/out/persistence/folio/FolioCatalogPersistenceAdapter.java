@@ -127,10 +127,14 @@ public class FolioCatalogPersistenceAdapter implements FolioCatalogPort {
     }
 
     public com.licensis.notaire.business.Folio lockFolio(int folioId) {
+        return lockFolio(folioId, null);
+    }
+
+    private com.licensis.notaire.business.Folio lockFolio(int folioId, Integer otherNotaryId) {
         com.licensis.notaire.business.Folio preview = folioRepository.findById(folioId)
                 .orElseThrow(() -> new ResourceNotFoundException("Folio not found with ID: " + folioId));
         Integer seenNotary = notaryId(preview);
-        lockNotaries(seenNotary);
+        lockNotaries(seenNotary, otherNotaryId);
         com.licensis.notaire.business.Folio locked = folioRepository.lockById(folioId)
                 .orElseThrow(() -> new ResourceNotFoundException("Folio not found with ID: " + folioId));
         entityManager.refresh(locked);
@@ -191,17 +195,16 @@ public class FolioCatalogPersistenceAdapter implements FolioCatalogPort {
 
     public void prepareFolioWrite(
             Integer folioId, int number, int year, Integer typeId, Integer notaryId, Integer deedId) {
-        Integer previousNotary = null;
         com.licensis.notaire.business.Folio existing = null;
         if (folioId != null) {
-            existing = lockFolio(folioId);
-            previousNotary = notaryId(existing);
+            existing = lockFolio(folioId, notaryId);
             if (existing.getFkIdDeed() != null
                     && (deedId == null || !existing.getFkIdDeed().getIdDeed().equals(deedId))) {
                 refuse(ProtocolNumberRule.FOLIO_IN_USE, existing.getNumber(), existing);
             }
+        } else {
+            lockNotaries(notaryId);
         }
-        lockNotaries(previousNotary, notaryId);
         FolioType type = typeId == null ? null : folioTypeRepository.findById(typeId).orElse(null);
         boolean auxiliary = type != null && type.isIsAuxiliary();
         if (notaryId != null && folioNumberTaken(number, year, notaryId, auxiliary, folioId)) {

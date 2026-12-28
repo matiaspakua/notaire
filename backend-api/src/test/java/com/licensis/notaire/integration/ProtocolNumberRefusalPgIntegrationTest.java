@@ -65,7 +65,13 @@ class ProtocolNumberRefusalPgIntegrationTest extends BaseIntegrationTest {
         Scope scope = newScope();
         String marker = "SecretBody" + System.nanoTime();
         int first = ProtocolNumberHttp.createFolio(mockMvc, 1, 2026, "Nuevo", scope.typeId, scope.notaryId);
-        ProtocolNumberHttp.createDeed(mockMvc, 4, first);
+        ProtocolNumberHttp.createDeed(mockMvc, 1, first);
+        ProtocolNumberHttp.createDeed(mockMvc, 2, ProtocolNumberHttp.createFolio(
+                mockMvc, 4, 2026, "Nuevo", scope.typeId, scope.notaryId));
+        ProtocolNumberHttp.createDeed(mockMvc, 3, ProtocolNumberHttp.createFolio(
+                mockMvc, 5, 2026, "Nuevo", scope.typeId, scope.notaryId));
+        ProtocolNumberHttp.createDeed(mockMvc, 4, ProtocolNumberHttp.createFolio(
+                mockMvc, 6, 2026, "Nuevo", scope.typeId, scope.notaryId));
         int second = ProtocolNumberHttp.createFolio(mockMvc, 2, 2026, "Nuevo", scope.typeId, scope.notaryId);
 
         appender.list.clear();

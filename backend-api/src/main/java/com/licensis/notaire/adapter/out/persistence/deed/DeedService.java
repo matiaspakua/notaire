@@ -18,6 +18,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.FlushModeType;
+import jakarta.persistence.PersistenceContext;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
@@ -34,6 +37,9 @@ public class DeedService {
     private final FolioRepository folioRepository;
     private final ValidateDeedNumberingUseCase validateDeedNumberingUseCase;
     private final ProtocolNumberGuard protocolNumberGuard;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     public DeedService(DeedRepository deedRepository, PersonRepository personRepository,
             FolioRepository folioRepository, ValidateDeedNumberingUseCase validateDeedNumberingUseCase,
@@ -69,19 +75,31 @@ public class DeedService {
 
     public Deed save(Deed entity) {
         logger.info("Saving deed with number: {}", entity.getNumber());
-        if (entity.getIdDeed() != null) {
-            protocolNumberGuard.prepareDeedEdit(entity.getIdDeed(), entity.getNumber());
-        } else if (entity.getIdFolio() != null) {
-            protocolNumberGuard.prepareDeedCreate(entity.getNumber(), entity.getIdFolio());
+        // An edit changes the deed number before these checks. A query would otherwise
+        // flush that number, the exclusion rule would fire, and the answer would be 400
+        // instead of the named 409 (issue #2614).
+        FlushModeType previousFlush = FlushModeType.AUTO;
+        if (entityManager != null) {
+            previousFlush = entityManager.getFlushMode();
+            entityManager.setFlushMode(FlushModeType.COMMIT);
         }
-        validateNumbering(entity);
         try {
+            if (entity.getIdDeed() != null) {
+                protocolNumberGuard.prepareDeedEdit(entity.getIdDeed(), entity.getNumber());
+            } else if (entity.getIdFolio() != null) {
+                protocolNumberGuard.prepareDeedCreate(entity.getNumber(), entity.getIdFolio());
+            }
+            validateNumbering(entity);
             Deed saved = deedRepository.save(entity);
             deedRepository.flush();
             return saved;
         } catch (DataIntegrityViolationException ex) {
             Folio folio = resolveFolioForNumbering(entity).orElse(null);
             throw protocolNumberGuard.translate(ex, folio == null ? null : folio.getIdFolio());
+        } finally {
+            if (entityManager != null) {
+                entityManager.setFlushMode(previousFlush);
+            }
         }
     }
 

@@ -104,7 +104,8 @@ class FolioLinkPgIntegrationTest extends BaseIntegrationTest {
         int folio = ProtocolNumberHttp.createFolio(mockMvc, 1, 2026, "Nuevo", scope.typeId, scope.notaryId);
         jdbc.update("UPDATE folios SET fk_id_deed = NULL WHERE id = ?", folio);
         int before = ProtocolNumberHttp.deedCount(jdbc);
-        jdbc.execute("ALTER TABLE folios ADD CONSTRAINT folio_link_must_fail CHECK (fk_id_deed IS NULL)");
+        jdbc.execute("ALTER TABLE folios ADD CONSTRAINT folio_link_must_fail CHECK (id <> "
+                + folio + " OR fk_id_deed IS NULL)");
         try {
             MvcResult refused = ProtocolNumberHttp.postDeed(mockMvc, 1, folio, null);
             assertThat(refused.getResponse().getStatus()).isIn(400, 409, 500);
