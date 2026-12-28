@@ -1,6 +1,5 @@
 package com.licensis.notaire.application.usecase.folio;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,15 +29,6 @@ public class FolioManagementService implements ManageFoliosUseCase {
     private final DeedLookupPort deeds;
     private final ProtocolNumberGuardPort protocolNumberGuard;
 
-    public FolioManagementService(
-            FolioCatalogPort catalog,
-            FolioTypeCatalogPort folioTypes,
-            PersonLookupPort people,
-            DeedLookupPort deeds) {
-        this(catalog, folioTypes, people, deeds, null);
-    }
-
-    @Autowired
     public FolioManagementService(
             FolioCatalogPort catalog,
             FolioTypeCatalogPort folioTypes,

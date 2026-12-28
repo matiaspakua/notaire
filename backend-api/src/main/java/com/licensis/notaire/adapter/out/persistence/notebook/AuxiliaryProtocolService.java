@@ -9,6 +9,7 @@ import com.licensis.notaire.exception.ResourceNotFoundException;
 import com.licensis.notaire.repository.DeedRepository;
 import com.licensis.notaire.repository.FolioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -61,10 +62,11 @@ public class AuxiliaryProtocolService {
             throw new BusinessValidationException("The auxiliary folio where the deed starts is required");
         }
 
-        Folio folio = protocolNumberGuard != null
-                ? protocolNumberGuard.lockFolio(idFolio)
-                : folioRepository.findById(idFolio)
-                        .orElseThrow(() -> new ResourceNotFoundException("Folio not found with ID: " + idFolio));
+        if (protocolNumberGuard != null) {
+            protocolNumberGuard.lockFolio(idFolio);
+        }
+        Folio folio = folioRepository.findById(idFolio)
+                .orElseThrow(() -> new ResourceNotFoundException("Folio not found with ID: " + idFolio));
 
         if (!folio.getFkIdFolioType().isIsAuxiliary()) {
             throw new BusinessValidationException("The indicated folio does not belong to Protocolo Auxiliar");
@@ -78,9 +80,9 @@ public class AuxiliaryProtocolService {
 
         Deed deed = new Deed();
         int next = protocolNumberGuard != null
-                ? protocolNumberGuard.nextAuxiliaryNumber(folio)
+                ? protocolNumberGuard.nextAuxiliaryNumber(idFolio)
                 : folioRepository.findMaxNumberDeedByNotaryYearAndType(
-                        folio.getFkIdNotaryPerson() == null ? null : folio.getFkIdNotaryPerson().getPersonId(),
+                        folio.notaryPersonId(),
                         folio.getYear(),
                         true,
                         null).orElse(0) + 1;
@@ -91,7 +93,12 @@ public class AuxiliaryProtocolService {
 
         folio.setFkIdDeed(saved);
         if (protocolNumberGuard != null) {
-            protocolNumberGuard.saveFolio(folio);
+            try {
+                folioRepository.save(folio);
+                folioRepository.flush();
+            } catch (DataIntegrityViolationException ex) {
+                throw protocolNumberGuard.translate(ex, idFolio);
+            }
         } else {
             folioRepository.save(folio);
         }

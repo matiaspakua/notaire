@@ -70,7 +70,7 @@ public class DeedService {
     public Deed save(Deed entity) {
         logger.info("Saving deed with number: {}", entity.getNumber());
         if (entity.getIdDeed() != null) {
-            protocolNumberGuard.prepareDeedEdit(entity);
+            protocolNumberGuard.prepareDeedEdit(entity.getIdDeed(), entity.getNumber());
         } else if (entity.getIdFolio() != null) {
             protocolNumberGuard.prepareDeedCreate(entity.getNumber(), entity.getIdFolio());
         }
@@ -81,7 +81,7 @@ public class DeedService {
             return saved;
         } catch (DataIntegrityViolationException ex) {
             Folio folio = resolveFolioForNumbering(entity).orElse(null);
-            throw protocolNumberGuard.translate(ex, folio);
+            throw protocolNumberGuard.translate(ex, folio == null ? null : folio.getIdFolio());
         }
     }
 

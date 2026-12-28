@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import com.licensis.notaire.application.port.in.folio.ManageFoliosUseCase.SaveFolioCommand;
 import com.licensis.notaire.application.port.out.deed.DeedLookupPort;
 import com.licensis.notaire.application.port.out.folio.FolioCatalogPort;
+import com.licensis.notaire.application.port.out.folio.ProtocolNumberGuardPort;
 import com.licensis.notaire.application.port.out.person.PersonLookupPort;
 import com.licensis.notaire.application.usecase.folio.FolioManagementService;
 import com.licensis.notaire.application.usecase.folio.FolioQueryService;
@@ -45,10 +46,21 @@ class FolioUseCasesTest {
         deeds = new HashSet<>();
         PersonLookupPort personLookup = people::contains;
         DeedLookupPort deedLookup = deeds::contains;
-        manage = new FolioManagementService(catalog, types, personLookup, deedLookup);
+        manage = new FolioManagementService(catalog, types, personLookup, deedLookup, NO_GUARD);
         query = new FolioQueryService(catalog);
         types.save(FolioType.create("Protocol", "", true, false));
     }
+
+    private static final ProtocolNumberGuardPort NO_GUARD = new ProtocolNumberGuardPort() {
+        @Override
+        public void prepareFolioWrite(
+                Integer folioId, int number, int year, Integer typeId, Integer notaryId, Integer deedId) {
+        }
+
+        @Override
+        public void prepareFolioDelete(int folioId) {
+        }
+    };
 
     private SaveFolioCommand cmd(int number, String status, Integer deedId) {
         return new SaveFolioCommand(number, 2026, status, null, 1, 1, deedId);

@@ -91,7 +91,7 @@ public class DeedOpsAdapter implements DeedOpsPort {
         Deed saved = deedService.save(entity);
         if (command.idFolio() != null) {
             if (protocolNumberGuard != null) {
-                protocolNumberGuard.linkDeedToFolio(saved, command.idFolio());
+                protocolNumberGuard.linkDeedToFolio(saved.getIdDeed(), command.idFolio());
             } else {
                 folioRepository.findById(command.idFolio()).ifPresent(folio -> {
                     folio.setFkIdDeed(saved);

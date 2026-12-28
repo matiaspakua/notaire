@@ -12,8 +12,8 @@
     },
     "database": {
       "engine": "flyway",
-      "schemaVersion": "55",
-      "migrationCount": 55
+      "schemaVersion": "56",
+      "migrationCount": 56
     }
   }
 }

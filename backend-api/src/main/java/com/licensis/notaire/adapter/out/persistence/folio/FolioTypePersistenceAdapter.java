@@ -68,7 +68,7 @@ public class FolioTypePersistenceAdapter implements FolioTypeCatalogPort, FolioT
             return toDomain(saved);
         } catch (DataIntegrityViolationException ex) {
             if (protocolNumberGuard != null) {
-                throw protocolNumberGuard.translate(ex, null);
+                throw protocolNumberGuard.translate(ex, (Integer) null);
             }
             throw ex;
         }

@@ -210,6 +210,11 @@ public class Folio implements Serializable, Persistable<Integer>
         return fkIdNotaryPerson;
     }
 
+    public Integer notaryPersonId()
+    {
+        return fkIdNotaryPerson == null ? null : fkIdNotaryPerson.getPersonId();
+    }
+
     public void setFkIdNotaryPerson(Person fkIdNotaryPerson)
     {
         this.fkIdNotaryPerson = fkIdNotaryPerson;
