@@ -1,6 +1,6 @@
 # Archive shipped OpenSpec Gate 1 trees after #1457 / #1458
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md).
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md).
 
 | Field | Value |
 |-------|-------|

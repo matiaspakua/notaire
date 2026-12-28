@@ -1,4 +1,4 @@
-> Governed by [CONSTITUTION.md](../../../CONSTITUTION.md) — §5 Official SDLC
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md) — §5 Official SDLC
 > Workflow, §6 Quality Gates. This is a documentation-only change
 > (`skip_specs: true`); code-only groups are marked n/a with the reason.
 

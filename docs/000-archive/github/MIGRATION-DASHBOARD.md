@@ -225,9 +225,9 @@ graph TD
 
 ## 🔗 Related Resources
 
-- **[CONSTITUTION.md](CONSTITUTION.md)** - Engineering process
-- **[SAD Document](docs/200-architecture/201-SAD/sad.md)** - Architecture documentation  
-- **[CHANGELOG.md](CHANGELOG.md)** - Version history
+- **[CONSTITUTION.md](../../../CONSTITUTION.md)** - Engineering process
+- **[SAD Document](../../200-architecture/201-SAD/sad.md)** - Architecture documentation  
+- **[CHANGELOG.md](../../../CHANGELOG.md)** - Version history
 - **[GitHub Issues](https://github.com/matiaspakua/notaire/issues)** - Full backlog
 - **[GitHub Actions](https://github.com/matiaspakua/notaire/actions)** - CI/CD Pipeline
 
@@ -249,7 +249,7 @@ graph TD
 
 ### For Contributors
 1. Start with issues marked "good first issue"
-2. Follow [CONSTITUTION.md](CONSTITUTION.md) development process
+2. Follow [CONSTITUTION.md](../../../CONSTITUTION.md) development process
 3. Ensure all changes include tests and documentation
 4. Update this dashboard when significant progress is made
 

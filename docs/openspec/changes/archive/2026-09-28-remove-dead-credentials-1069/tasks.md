@@ -1,6 +1,6 @@
 # Tasks: Remove Dead Default Credentials
 
-> Governed by [CONSTITUTION.md](../../../CONSTITUTION.md) — §5 Official SDLC
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md) — §5 Official SDLC
 > Workflow, §6 Quality Gates. Groups 1-12 are **mandatory**: a plan that omits one
 > is incomplete and `scripts/validate-sdlc-plan.sh` will reject it. Add
 > change-specific implementation work inside group 4; do not renumber the

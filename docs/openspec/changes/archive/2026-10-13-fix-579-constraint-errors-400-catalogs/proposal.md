@@ -1,6 +1,6 @@
 # Catalog creates and updates answer 400 for constraint errors (#579 slice 2, catalogs)
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md). This proposal documents
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only this change**; permanent documentation remains the single source of truth.
 
 | Field | Value |

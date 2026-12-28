@@ -1,4 +1,4 @@
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md) — §5 step 24, §6 Gate 5.
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md) — §5 step 24, §6 Gate 5.
 
 ## Context
 

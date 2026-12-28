@@ -1,6 +1,6 @@
 # Surface a management's deeds, testimonies, copies and payments in one case summary (slice of #774)
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md). This proposal documents
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only this change**; permanent documentation remains the single source of truth.
 
 | Field | Value |

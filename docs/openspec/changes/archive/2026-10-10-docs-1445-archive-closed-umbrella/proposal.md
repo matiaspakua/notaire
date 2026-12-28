@@ -1,6 +1,6 @@
 # Archive OpenSpec trees tied to closed umbrella #1197
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md).
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md).
 
 | Field | Value |
 |-------|-------|

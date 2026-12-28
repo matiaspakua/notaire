@@ -12,6 +12,7 @@ does not resolve to a file fails the command before that commit.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import os
 import re
 import shutil
@@ -20,9 +21,8 @@ import sys
 from pathlib import Path
 
 CHANGE_NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)")
-SKIP = {".git", "node_modules"}
 LINTER_REL = Path("frontend") / "node_modules" / ".bin" / "markdownlint-cli2"
+LINKS_MODULE = Path(__file__).resolve().with_name("markdown_links.py")
 
 
 def default_run(cmd: list[str], cwd: Path) -> int:
@@ -53,34 +53,55 @@ def locate(root: Path, change: str) -> tuple[str, Path | None]:
     return "missing", None
 
 
-def _markdown(root: Path):
-    for name in ("README.md", "CONSTITUTION.md", "CONSTITUTION-AGENT-CARD.md", "AGENTS.md", "CLAUDE.md"):
-        path = root / name
-        if path.is_file():
-            yield path
-    for folder in (root / "docs", root / ".claude"):
-        if not folder.is_dir():
+def load_links():
+    if not LINKS_MODULE.is_file():
+        raise RuntimeError(f"{LINKS_MODULE.name} is missing; links cannot be checked")
+    spec = importlib.util.spec_from_file_location("markdown_links", LINKS_MODULE)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
+
+
+def working_tree_files(root: Path) -> set[str]:
+    names: set[str] = set()
+    result = _git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
+    if result.returncode != 0:
+        return names
+    for item in result.stdout.split(b"\0"):
+        if not item:
             continue
-        for path in folder.rglob("*.md"):
-            if not any(part in SKIP for part in path.parts):
-                yield path
+        name = item.decode("utf-8")
+        path = root / name
+        if path.exists() or path.is_symlink():
+            names.add(name)
+    return names
 
 
 def dangling_links(root: Path, change: str) -> list[str]:
+    links = load_links()
+    extra = working_tree_files(root)
+    index = links.Index(root, extra_existing=extra)
+    index.drop_missing()
     problems = []
-    for path in _markdown(root):
-        if not path.is_file():
+    tracked, extra_md = links.markdown_documents(root)
+    for document in tracked + extra_md:
+        path = root / document
+        if path.is_symlink() or not path.is_file():
             continue
         try:
-            text = path.read_text(encoding="utf-8", errors="replace")
-        except OSError:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
             continue
-        for match in LINK.finditer(text):
-            target = match.group(1).split("#", 1)[0]
+        for link in links.find_links(text):
+            target = links.split_target(link.raw)[0]
             if change not in target or "://" in target:
                 continue
-            if not (path.parent / target).resolve().exists():
-                problems.append(f"{path.relative_to(root)} -> {target}")
+            resolved = links.resolve_from(document, link.raw)
+            if resolved is None:
+                continue
+            if index.exists(resolved) != "open":
+                problems.append(f"{document} -> {target}")
     return problems
 
 
@@ -233,7 +254,19 @@ def finish(root: Path, change: str, issue: int, test: str | None = None, run=def
         for link in links:
             print(_rel(root, link), file=sys.stderr)
         return 1
+    try:
+        links = load_links()
+    except RuntimeError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
     if state == "active":
+        extra = working_tree_files(root)
+        broken = links.broken_in_folder(root, folder, extra_existing=extra)
+        if broken:
+            print("broken link in the active change:", file=sys.stderr)
+            for problem in broken:
+                print(problem, file=sys.stderr)
+            return 1
         for spec in specs:
             rel = _rel(root, spec)
             if pending_under(root, [rel]):
@@ -245,14 +278,25 @@ def finish(root: Path, change: str, issue: int, test: str | None = None, run=def
         docs = root / "docs"
         if run(["openspec", "validate", change, "--strict"], docs) != 0:
             return 1
+        old_folder = f"docs/openspec/changes/{change}"
         if run(["openspec", "archive", change, "--yes"], docs) != 0:
             return 1
         state, folder = locate(root, change)
         if state != "archived" or folder is None:
             print(f"archive of {change} did not produce docs/openspec/changes/archive/<date>-{change}", file=sys.stderr)
             return 1
+        extra = working_tree_files(root)
+        links.rewrite_moved_links(
+            root,
+            old_folder,
+            _rel(root, folder),
+            extra_existing=extra,
+        )
         capabilities = change_specs(folder)
         specs = spec_paths(root, capabilities)
+    elif state == "archived" and folder is not None:
+        extra = working_tree_files(root)
+        links.repair(root, paths=[_rel(root, folder)], extra_existing=extra)
     prefixes = [
         f"docs/openspec/changes/{change}",
         _rel(root, folder),

@@ -40,7 +40,7 @@ Validate all 68 business use cases (CU) of the Notaire system end-to-end, from t
 |-----------|-------|-------|
 | Business Use Cases (CU) | 68 | Mapped in CU-API-MATRIX.csv |
 | REST API Endpoints | 155 | 26 controllers |
-| Bruno API Tests | 72 requests, 124/124 tests passing | `.yml` files in `backend-api/api-test/` (yml collection format — see [`COVERAGE.md`](../../../backend-api/api-test/COVERAGE.md) for current, authoritative status) |
+| Bruno API Tests | 72 requests, 124/124 tests passing | `.yml` files in `backend-api/api-test/` (yml collection format — see [`COVERAGE.md`](../../../../backend-api/api-test/COVERAGE.md) for current, authoritative status) |
 | Playwright E2E Tests | ~200 scenarios | 19 existing + ~180 new Gherkin scenarios |
 | Frontend Modules | 16 | Dashboard sub-routes |
 | Cross-browser | 1 | Chromium (Headless) |
@@ -410,7 +410,7 @@ Iterates all 68 CU entries and verifies:
 
 > **Coverage status:** this plan's per-module Bruno mappings describe the target design.
 > For which resources actually have a Bruno lifecycle authored today (vs. still TODO),
-> see [`backend-api/api-test/COVERAGE.md`](../../../backend-api/api-test/COVERAGE.md) —
+> see [`backend-api/api-test/COVERAGE.md`](../../../../backend-api/api-test/COVERAGE.md) —
 > the authoritative, current source of truth.
 
 ### Bijection Mapping

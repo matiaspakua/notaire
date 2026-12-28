@@ -3,7 +3,7 @@
 > Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only this change**; permanent documentation remains the single source of truth.
 > The full plan (scenarios, tests, write set, decision, threats) is the change record
-> [`../paid-never-above-agreed-total.md`](../paid-never-above-agreed-total.md) (factory intent NOTA-6).
+> [`../paid-never-above-agreed-total.md`](../../paid-never-above-agreed-total.md) (factory intent NOTA-6).
 
 | Field | Value |
 |-------|-------|

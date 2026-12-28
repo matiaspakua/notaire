@@ -3,7 +3,7 @@
 > Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only this change**; permanent documentation remains the single source of truth.
 > The full plan is the change record
-> [`../backup-check-leaves-no-copy.md`](../backup-check-leaves-no-copy.md)
+> [`../backup-check-leaves-no-copy.md`](../../backup-check-leaves-no-copy.md)
 > (factory intent NOTA-20).
 
 | Field | Value |

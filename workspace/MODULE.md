@@ -10,6 +10,7 @@
 - `workspace/stack/`: run the whole system (`start.sh`, `stop.sh`, `logs.sh`, `start-all.sh`, `setup-pgadmin.sh`); each anchors itself to the repository root
 - `workspace/sdlc/`: the SDLC gates (`preflight.sh`, `run_pipeline.sh`, `validate-sdlc-plan.sh`, the `check-*` gates, `seed-openspec-change.sh`, `install-git-hooks.sh`, `validate-cu-api-matrix.py`); `workspace/ci/`: the CI report generators
 - `workspace/sdlc/check-broken-paths.py`: indexes tracked paths and reports broken repository-local references
+- `workspace/sdlc/markdown_links.py`: reads, resolves and repairs relative Markdown links against git's tracked paths; `finish_openspec_change.py` and `seed-openspec-change.sh` use it
 - `workspace/tests/`: the guards that read more than one module (CI workflows, hygiene, release, pipeline invariants)
 - Its operational tooling: `.github/` (workflows), declared as `extra_paths` in the manifest
 

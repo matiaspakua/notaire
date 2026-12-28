@@ -1,6 +1,6 @@
 # Raise JaCoCo Coverage Floor Thresholds
 
-> Governed by [CONSTITUTION.md](../../../CONSTITUTION.md). This design documents
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This design documents
 > the testing and deployment strategy for raising JaCoCo coverage floor thresholds.
 
 ## Context

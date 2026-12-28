@@ -1,4 +1,4 @@
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md) — §5, §6.
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md) — §5, §6.
 
 ## 1. Gate 1 — Prerequisites
 

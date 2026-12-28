@@ -1,7 +1,7 @@
 # SpecKit vs OpenSpec: Evaluation
 
 > Governed by [`speckit/NOTAIRE-ADAPTATIONS.md`](NOTAIRE-ADAPTATIONS.md) and
-> [`openspec/NOTAIRE-ADAPTATIONS.md`](../openspec/NOTAIRE-ADAPTATIONS.md).
+> [`openspec/NOTAIRE-ADAPTATIONS.md`](../../openspec/NOTAIRE-ADAPTATIONS.md).
 > Written after all 3 evidence features (CU03/#860, CU10/#863, CU43/#865)
 > went through the SpecKit-adapted flow end to end — grounded in what was
 > actually built, not a feature-list comparison of the two tools in the
@@ -49,7 +49,7 @@ the plan required — this is not a recommendation to drop either.
 | No traceability ledger | new `traceability` artifact in the schema | new `traceability-template.md` (SpecKit has no native equivalent at all) |
 | No SDLC gates in the task list | `tasks` template's 12 mandatory groups | Notaire SDLC Gates block wrapped around SpecKit's native per-story phases |
 
-Full detail for each side: [`openspec/NOTAIRE-ADAPTATIONS.md`](../openspec/NOTAIRE-ADAPTATIONS.md#the-fix-four-project-owned-pieces-no-vendor-file-assumed-stable),
+Full detail for each side: [`openspec/NOTAIRE-ADAPTATIONS.md`](../../openspec/NOTAIRE-ADAPTATIONS.md#the-fix-four-project-owned-pieces-no-vendor-file-assumed-stable),
 [`speckit/NOTAIRE-ADAPTATIONS.md`](NOTAIRE-ADAPTATIONS.md#the-fix-three-project-owned-pieces-no-vendor-file-assumed-stable).
 
 ## Friction found only after running the flow for real

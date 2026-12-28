@@ -1,6 +1,6 @@
 # Phase D — factory runtime UI design
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md) — §6 Quality Gates,
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md) — §6 Quality Gates,
 > §7 Testing Rules, §11 Release Rules.
 
 ## Context

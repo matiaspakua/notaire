@@ -1,6 +1,6 @@
 # Identification type `characters` is required and a whole number from 1 to 50; 400 instead of 500 (#1526)
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md). This proposal documents
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only this change**; permanent documentation remains the single source of truth.
 
 | Field | Value |

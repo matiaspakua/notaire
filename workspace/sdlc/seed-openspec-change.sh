@@ -19,4 +19,32 @@ elif [ -f "$IMPL" ]; then
     export PATH="$KIT_ROOT/workspace/sdlc/bin:$PATH"
   fi
 fi
-exec bash "$IMPL" "$@"
+set +e
+bash "$IMPL" "$@"
+status=$?
+set -e
+if [ "$status" -ne 0 ]; then
+  exit "$status"
+fi
+MODULE="$SHIM_DIR/markdown_links.py"
+if [ ! -f "$MODULE" ]; then
+  echo "workspace/sdlc/markdown_links.py is missing; seeded links cannot be corrected" >&2
+  exit 1
+fi
+CHANGE=""
+prev=""
+for arg in "$@"; do
+  if [ "$prev" = "--issue" ] || [ "$prev" = "--use-case" ] || [ "$prev" = "--branch" ]; then
+    prev=""
+    continue
+  fi
+  case "$arg" in
+    --issue|--use-case|--branch) prev="$arg" ;;
+    -h|--help|--create) ;;
+    --*) ;;
+    *) CHANGE="$arg"; break ;;
+  esac
+done
+if [ -n "$CHANGE" ]; then
+  python3 "$MODULE" correct-seeded "$CHANGE" --repo "$REPO_ROOT"
+fi

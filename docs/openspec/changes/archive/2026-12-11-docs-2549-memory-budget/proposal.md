@@ -1,6 +1,6 @@
 # Name which process the CU74 300 MB line applies to
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md). This proposal documents only this change.
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents only this change.
 
 | Field | Value |
 |-------|-------|

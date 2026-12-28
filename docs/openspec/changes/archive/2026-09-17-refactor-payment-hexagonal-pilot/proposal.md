@@ -1,12 +1,12 @@
 # Las reglas de negocio del circuito financiero no se pueden testear sin JPA ni Spring
 
-> Governed by [CONSTITUTION.md](../../../CONSTITUTION.md). This proposal documents
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only this change**; permanent documentation remains the single source of truth.
 
 | Field | Value |
 |-------|-------|
 | GitHub Issue | #984 |
-| Use Case | CU15 – Procesar Pago; CU47 – Consultar Estado de Pago. Decisión arquitectónica registrada en [ADR-021](../../../docs/200-architecture/202-ADR/ADR-021-hexagonal-architecture-pilot.md) |
+| Use Case | CU15 – Procesar Pago; CU47 – Consultar Estado de Pago. Decisión arquitectónica registrada en [ADR-021](../../../../200-architecture/202-ADR/ADR-021-hexagonal-architecture-pilot.md) |
 | Branch | `refactor/984_hexagonal-architecture-payment-pilot` |
 | Gate 1 status | passed |
 
@@ -105,9 +105,9 @@ interna y está documentada en ADR-021, no en un delta de spec (`skip_specs: tru
 ### Architecture review
 
 Requiere ADR — es un patrón arquitectónico distinto al de
-[ADR-002](../../../docs/200-architecture/202-ADR/ADR-002-module-structure.md),
+[ADR-002](../../../../200-architecture/202-ADR/ADR-002-module-structure.md),
 aplicado deliberadamente a un solo slice.
-[ADR-021](../../../docs/200-architecture/202-ADR/ADR-021-hexagonal-architecture-pilot.md)
+[ADR-021](../../../../200-architecture/202-ADR/ADR-021-hexagonal-architecture-pilot.md)
 registra la decisión, el layout de paquetes, el trade-off y qué queda pendiente.
 
 ## Documentation Impact

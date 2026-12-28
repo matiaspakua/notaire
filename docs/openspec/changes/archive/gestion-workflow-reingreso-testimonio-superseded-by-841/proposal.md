@@ -1,6 +1,6 @@
 # El motor de workflow no puede representar el bucle de reingreso post-firma
 
-> Governed by [CONSTITUTION.md](../../../CONSTITUTION.md). This proposal documents
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only this change**; permanent documentation remains the single source of truth.
 
 | Field | Value |
@@ -107,7 +107,7 @@ no cambia de forma, solo se le agregan filas/nodos nuevos._
 
 Sigue el layering existente (`service` para el trace, componente de
 frontend existente extendido) sobre el motor de workflow ya implementado
-bajo [ADR-014](../../200-architecture/202-ADR/ADR-014-workflow-engine.md).
+bajo [ADR-014](../../../../200-architecture/202-ADR/ADR-014-workflow-engine.md).
 No requiere un ADR nuevo — es una extensión de datos y de presentación
 sobre el mismo motor, no un patrón arquitectónico distinto.
 

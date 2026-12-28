@@ -1208,6 +1208,6 @@ Use semantic Unicode symbols consistently:
 - [Node.js/Express → Mermaid](../node-webapp/README.md) - JavaScript patterns
 
 **Guides:**
-- [Activity Diagrams](../../guides/diagrams/activity-diagrams.md)
-- [Deployment Diagrams](../../guides/diagrams/deployment-diagrams.md)
-- [Unicode Symbols](../../guides/unicode-symbols/guide.md)
+- [Activity Diagrams](../../references/guides/diagrams/activity-diagrams.md)
+- [Deployment Diagrams](../../references/guides/diagrams/deployment-diagrams.md)
+- [Unicode Symbols](../../references/guides/unicode-symbols/guide.md)

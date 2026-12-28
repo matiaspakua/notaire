@@ -1,6 +1,6 @@
 # Tasks — Piloto de arquitectura hexagonal (slice de pagos)
 
-> Governed by [CONSTITUTION.md](../../../CONSTITUTION.md) §5 Official SDLC Workflow.
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md) §5 Official SDLC Workflow.
 
 ## 1. Gate 1 — Prerequisites
 

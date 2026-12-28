@@ -258,6 +258,43 @@ class ArchiveInPullRequestTest(unittest.TestCase):
         finally:
             shutil.rmtree(repo, ignore_errors=True)
 
+    def test_a_repair_of_many_archived_changes_reopens_none(self):
+        repo, _ = new_repo()
+        try:
+            archive = os.path.join(repo, "docs", "openspec", "changes", "archive")
+            os.makedirs(archive)
+            for index in range(2700):
+                folder = os.path.join(archive, f"2026-01-01-change-{index:04d}")
+                os.makedirs(folder)
+                with open(os.path.join(folder, "proposal.md"), "w", encoding="utf-8") as fh:
+                    fh.write(
+                        "> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md).\n"
+                    )
+            base = commit_all(repo, "chore: archived changes")
+            for index in range(2700):
+                path = os.path.join(
+                    archive, f"2026-01-01-change-{index:04d}", "proposal.md"
+                )
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write(
+                        "> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md).\n"
+                    )
+            commit_all(repo, "docs: repair archived links")
+            result = run_checker(repo, base, extra=["--skip-inventory"])
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertNotIn("still active", result.stdout)
+            exception = subprocess.run(
+                ["bash", os.path.join(REPO_ROOT, "workspace", "sdlc", "check-sdlc-exception.sh"), base],
+                cwd=repo,
+                capture_output=True,
+                text=True,
+                env={**os.environ, "PR_LABELS": "", "PR_AUTHOR": "someone"},
+            )
+            self.assertEqual(0, exception.returncode, exception.stdout + exception.stderr)
+            self.assertNotIn("sdlc-exception", exception.stdout)
+        finally:
+            shutil.rmtree(repo, ignore_errors=True)
+
 
 class InventoryBlastRadiusTest(unittest.TestCase):
     """#1623/#1622: another change's leftover warns on a PR and fails only in inventory mode."""

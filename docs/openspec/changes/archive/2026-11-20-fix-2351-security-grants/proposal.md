@@ -1,6 +1,6 @@
 # Security grants read domain users
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md). This proposal documents
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only this change**.
 
 | Field | Value |

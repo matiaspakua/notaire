@@ -1,6 +1,6 @@
 # RepoLens: count agents' shell calls, rank code first for code questions, explain the savings in the explorer
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md). This proposal documents
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only this change**; permanent documentation remains the single source of truth.
 
 | Field | Value |

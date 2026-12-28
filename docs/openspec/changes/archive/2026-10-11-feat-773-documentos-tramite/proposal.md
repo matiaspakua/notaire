@@ -1,6 +1,6 @@
 # Make the Documentos screen work against the API and link documents to a trámite and its gestión (slice of #773)
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md). This proposal documents
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only this change**; permanent documentation remains the single source of truth.
 
 | Field | Value |

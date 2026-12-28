@@ -510,7 +510,7 @@ Tests run automatically in GitHub Actions on:
    - Integration tests (H2 + PostgreSQL/TestContainers)
    - Code style checks (Checkstyle, bound to `mvn verify`)
    - Formatting lint (Spotless, `pr-validation.yml`'s "Code Lint" job — **not**
-     bound to the Maven lifecycle; see [CI Preflight](../CI-PREFLIGHT.md))
+     bound to the Maven lifecycle; see [CI Preflight](../../../300-development/CI-PREFLIGHT.md))
    - Bug detection (SpotBugs, report-only)
 
 2. **Merge to Main**

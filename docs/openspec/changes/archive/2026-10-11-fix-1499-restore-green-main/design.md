@@ -1,4 +1,4 @@
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md) — §6, §7, §12.
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md) — §6, §7, §12.
 
 ## Context
 

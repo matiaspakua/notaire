@@ -6,7 +6,7 @@
 | Scope | The AI SDLC of four sibling repositories: process documents, agent configuration, hooks, gates, roles, evidence, tools |
 | Baselines | `notaire` `3d890ef4` · `agentic-os` `d400825` (0.3.0) · `gentle-ai` `5b2168b5e` (v4) · `factory-control` `50d2a137` (v0.9.0) |
 | Branch | `chore/ai-sdlc-cross-repo-improvements` (worktree, not pushed) — needs an Issue before Gate 1 (see §6) |
-| Related | [`ai_sdlc_framework.md`](ai_sdlc_framework.md) (the framework report), [`local-ai/AUDIT.md`](../../../local-ai/AUDIT.md) (#1079) |
+| Related | [`ai_sdlc_framework.md`](../../../300-development/306-ai-sdlc-framework/ai_sdlc_framework.md) (the framework report), [`local-ai/AUDIT.md`](../../../../local-ai/AUDIT.md) (#1079) |
 
 ## 1. Verdict
 

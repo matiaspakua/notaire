@@ -1,6 +1,6 @@
 # Move OpenSpec checks into the kit plugin
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md). This proposal documents only this change.
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents only this change.
 
 | Field | Value |
 |-------|-------|

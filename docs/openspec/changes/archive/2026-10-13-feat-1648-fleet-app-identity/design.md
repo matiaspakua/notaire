@@ -1,4 +1,4 @@
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md) — CU78 least privilege.
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md) — CU78 least privilege.
 
 ## Context
 

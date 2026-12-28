@@ -1,4 +1,4 @@
-> Governed by [CONSTITUTION.md](../../../CONSTITUTION.md) — §5 Official SDLC
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md) — §5 Official SDLC
 > Workflow, §6 Quality Gates. Groups 1-12 are **mandatory**. This change ships as
 > multiple independent slices (one PR per table cluster, per `design.md` —
 > Migration Plan). Groups 2-11 below are written for **Slice 1 (leaf tables)**

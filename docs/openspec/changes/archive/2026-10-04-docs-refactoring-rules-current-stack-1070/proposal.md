@@ -1,6 +1,6 @@
 # Rewrite refactoring.md for the current stack
 
-> Governed by [CONSTITUTION.md](../../../CONSTITUTION.md). This proposal documents
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only this change**; permanent documentation remains the single source of truth.
 
 | Field | Value |
@@ -15,7 +15,7 @@
 `.claude/rules/refactoring.md` is always-loaded into every agent session but still
 describes the 2025 migration target (standalone Swing client, Spring Boot 3.x /
 Java 17, PostgreSQL 15, `com.notaria.*`, `EntityRequestDTO`). Agents that follow
-it contradict [CONSTITUTION.md](../../../CONSTITUTION.md) and `CLAUDE.md`
+it contradict [CONSTITUTION.md](../../../../../CONSTITUTION.md) and `CLAUDE.md`
 (Next.js 16 + Spring Boot 4.1 / Java 21 / PostgreSQL 16, `com.licensis.notaire`,
 `Dto*` naming). This change rewrites the rule to the current architecture and
 adds a mechanical guard so the obsolete target cannot reappear unnoticed.

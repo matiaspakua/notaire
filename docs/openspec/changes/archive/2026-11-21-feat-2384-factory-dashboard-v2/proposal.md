@@ -1,6 +1,6 @@
 # AI SDLC factory dashboard v2: contract client, multi-user/project/repo/provider, coach, RepoLens detached
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md). This proposal documents
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only this change**; permanent documentation remains the single source of truth.
 
 | Field | Value |

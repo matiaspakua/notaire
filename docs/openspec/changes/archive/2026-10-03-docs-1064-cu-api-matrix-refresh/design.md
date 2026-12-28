@@ -1,6 +1,6 @@
 # Design — CU-API-MATRIX refresh + CI validator
 
-> Governed by [CONSTITUTION.md](../../../CONSTITUTION.md) — §6 Quality Gates,
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md) — §6 Quality Gates,
 > §7 Testing Rules.
 
 ## Context

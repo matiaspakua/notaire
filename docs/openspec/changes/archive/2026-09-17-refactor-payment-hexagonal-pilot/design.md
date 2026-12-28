@@ -1,8 +1,8 @@
 # Design — Piloto de arquitectura hexagonal (slice de pagos)
 
-> Governed by [CONSTITUTION.md](../../../CONSTITUTION.md) §2, §7 y
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md) §2, §7 y
 > `.claude/rules/refactoring.md`. La decisión permanente vive en
-> [ADR-021](../../../docs/200-architecture/202-ADR/ADR-021-hexagonal-architecture-pilot.md);
+> [ADR-021](../../../../200-architecture/202-ADR/ADR-021-hexagonal-architecture-pilot.md);
 > este documento cubre el *cómo* de esta ejecución en particular.
 
 ## Context

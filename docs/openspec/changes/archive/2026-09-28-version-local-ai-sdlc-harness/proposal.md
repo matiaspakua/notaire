@@ -1,6 +1,6 @@
 # Version the local-AI SDLC harness
 
-> Governed by [CONSTITUTION.md](../../../CONSTITUTION.md). This proposal documents
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only the change**; permanent documentation remains the single source of truth.
 
 | Field | Value |

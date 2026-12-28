@@ -1,6 +1,6 @@
 # Undo the #1495 rename regressions that keep main red: Spanish es.json values, Spanish Playwright locators, the management create wire name (#1502)
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md). This proposal documents
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents
 > **only this change**; permanent documentation remains the single source of truth.
 
 | Field | Value |

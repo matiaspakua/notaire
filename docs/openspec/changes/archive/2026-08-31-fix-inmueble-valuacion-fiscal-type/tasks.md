@@ -1,4 +1,4 @@
-Governed by [CONSTITUTION.md](../../../CONSTITUTION.md) — §5 Official SDLC
+Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md) — §5 Official SDLC
 Workflow, §6 Quality Gates. Groups 1-12 mirror `scripts/validate-sdlc-plan.sh`;
 only group 4 is change-specific — do not renumber the mandatory groups.
 

@@ -1,6 +1,6 @@
 # fix: smaller RepoLens answers and a non-blocking refresh
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md).
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md).
 
 | Field | Value |
 |-------|-------|

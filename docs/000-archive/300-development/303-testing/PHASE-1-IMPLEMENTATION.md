@@ -348,7 +348,7 @@ Before committing tests:
 ## References
 
 - [CONSTITUTION.md](../../../../CONSTITUTION.md) — Mandatory test requirements
-- [TEST-COVERAGE-STRATEGY.md](TEST-COVERAGE-STRATEGY.md) — Overall coverage strategy
+- [TEST-COVERAGE-STRATEGY.md](../../../300-development/303-testing/test-coverage/TEST-COVERAGE-STRATEGY.md) — Overall coverage strategy
 - JUnit 5 docs: https://junit.org/junit5/
 - Mockito docs: https://javadoc.io/doc/org.mockito/mockito-core
 - AssertJ docs: https://assertj.org/

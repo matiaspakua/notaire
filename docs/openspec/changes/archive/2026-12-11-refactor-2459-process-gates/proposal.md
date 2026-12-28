@@ -1,6 +1,6 @@
 # Move the generic process gates into the kit
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md). This proposal documents only this change.
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md). This proposal documents only this change.
 
 | Field | Value |
 |-------|-------|

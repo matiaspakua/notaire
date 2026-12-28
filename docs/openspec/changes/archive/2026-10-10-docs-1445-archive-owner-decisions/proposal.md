@@ -1,6 +1,6 @@
 # Archive shipped Owner-decisions Pages OpenSpec (#1454)
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md).
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md).
 
 | Field | Value |
 |-------|-------|

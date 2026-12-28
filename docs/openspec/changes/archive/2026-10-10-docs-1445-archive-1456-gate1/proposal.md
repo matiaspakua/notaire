@@ -1,6 +1,6 @@
 # Archive shipped OpenSpec docs-1445-archive-1368-motion
 
-> Governed by [CONSTITUTION.md](../../../../CONSTITUTION.md).
+> Governed by [CONSTITUTION.md](../../../../../CONSTITUTION.md).
 
 | Field | Value |
 |-------|-------|
