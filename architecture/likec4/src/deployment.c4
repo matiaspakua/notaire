@@ -80,7 +80,7 @@ deployment {
   }
 
   environment staging "Staging (Kustomize)" {
-    description "infra/deploy/kustomize/overlays/staging, namespace notaire. El base espeja el compose de producción."
+    description "infra/deploy/kustomize/overlays/staging, namespace notaire. El base espeja el compose de producción. Cada pod corre como un usuario que no es root, en un sistema de archivos de solo lectura (ADR-040)."
 
     network cluster "namespace notaire" {
       pod proxyPod "reverse-proxy, Service LoadBalancer :80" {
