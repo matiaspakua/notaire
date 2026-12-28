@@ -13,6 +13,7 @@ const apiPost = vi.fn();
 const apiPut = vi.fn();
 const apiDelete = vi.fn();
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() }));
+const localeState = vi.hoisted(() => ({ locale: "es" as "es" | "en" }));
 
 vi.mock("@/lib/api-client", async (orig) => ({
   ...(await orig<typeof import("@/lib/api-client")>()),
@@ -29,7 +30,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next-intl", () => ({
   useTranslations: (ns: string) => (key: string) => `${ns}.${key}`,
-  useLocale: () => "es",
+  useLocale: () => localeState.locale,
 }));
 vi.mock("@/components/shared/DeedPicker", () => ({
   DeedPicker: ({ onChange, exclude }: {
@@ -126,6 +127,7 @@ async function renderPage() {
 }
 
 beforeEach(() => {
+  localeState.locale = "es";
   failFolios = false;
   typeInUse = false;
   typeInUseFails = false;
@@ -244,6 +246,49 @@ describe("folio form", () => {
 
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
     expect(toast.error).not.toHaveBeenCalledWith("administracion.folios.errorCreate");
+  });
+
+  it("showsTheNamedFolioNumberRefusalAndKeepsTheTypedNumber", async () => {
+    apiPost.mockRejectedValue(new ApiError(409, "/folios", JSON.stringify({
+      message: "Folio number 2001 is taken",
+      details: { rule: "FOLIO_NUMBER_TAKEN", number: 2001, notaryId: 5, year: 2026, protocol: "principal" },
+    })));
+    await renderPage();
+    fireEvent.click(screen.getByTestId("btn-new-folio"));
+    await screen.findByTestId("input-folio-number");
+    await fillRequired();
+
+    fireEvent.click(saveButton());
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(String(toast.error.mock.calls[0][0])).toMatch(/administracion\.folios\.(folioNumberTaken|folioTaken)/);
+    expect(String(toast.error.mock.calls[0][0])).not.toMatch(/Folio number 2001 is taken/);
+    expect(screen.getByTestId("input-folio-number")).toHaveValue(2001);
+  });
+
+  it("showsTheNamedFolioNumberRefusalInEnglishAndKeepsTheTypedNumber", async () => {
+    localeState.locale = "en";
+    apiPost.mockRejectedValue(new ApiError(409, "/folios", JSON.stringify({
+      message: "Folio number 2001 is taken",
+      details: { rule: "FOLIO_NUMBER_TAKEN", number: 2001, notaryId: 5, year: 2026, protocol: "principal" },
+    })));
+    await renderPage();
+    fireEvent.click(screen.getByTestId("btn-new-folio"));
+    await screen.findByTestId("input-folio-number");
+    await fillRequired();
+
+    fireEvent.click(saveButton());
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(String(toast.error.mock.calls[0][0])).toMatch(/administracion\.folios\.(folioNumberTaken|folioTaken)/);
+    expect(String(toast.error.mock.calls[0][0])).not.toMatch(/Folio number 2001 is taken/);
+    expect(screen.getByTestId("input-folio-number")).toHaveValue(2001);
+  });
+
+  it("aLinkedFolioWithStatusNuevoOffersNoDelete", async () => {
+    await renderPage();
+    expect(within(rowOf("1001")).getByTestId("btn-delete-folio")).toBeDisabled();
+    expect(within(rowOf("1001")).getByTestId("btn-edit-folio")).toBeDisabled();
   });
 
   it("edits a folio with its loaded values and saves with PUT", async () => {

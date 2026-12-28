@@ -105,6 +105,39 @@ class FolioUseCasesTest {
                 .isInstanceOf(FolioInUseException.class);
     }
 
+    @Test
+    @DisplayName("linkedFolioReportsInUseAndCannotBeDeletedWhateverItsStatus")
+    void linkedFolioReportsInUseAndCannotBeDeletedWhateverItsStatus() {
+        for (String status : List.of("Nuevo", "New", Folio.STATUS_USED, "Errose", "Asignado")) {
+            Folio linked = catalog.save(Folio.restore(
+                    null, 80, 2026, status, null, 1, "Protocol", null, true, false,
+                    1, null, null, null, null, 10, 1, "Sin Firmar", 0));
+            Folio stored = catalog.findById(linked.id()).orElseThrow();
+            assertThat(stored.isInUse())
+                    .as("status %s with a deed", status)
+                    .isTrue();
+            assertThat(query.isInUse(stored.id())).contains(true);
+            assertThatThrownBy(() -> manage.delete(stored.id()))
+                    .as("delete status %s with a deed", status)
+                    .isInstanceOf(FolioInUseException.class);
+            assertThat(catalog.findById(stored.id())).isPresent();
+        }
+    }
+
+    @Test
+    @DisplayName("folioWithoutADeedKeepsTheProtectionOfUtilizadoOnly")
+    void folioWithoutADeedKeepsTheProtectionOfUtilizadoOnly() {
+        for (String status : List.of("Nuevo", "New", "Errose")) {
+            Folio free = manage.create(cmd(90 + status.length(), status, null));
+            assertThat(free.isInUse()).as("status %s without a deed", status).isFalse();
+            manage.delete(free.id());
+            assertThat(catalog.findById(free.id())).isEmpty();
+        }
+        Folio used = manage.create(cmd(99, Folio.STATUS_USED, null));
+        assertThat(used.isInUse()).isTrue();
+        assertThatThrownBy(() -> manage.delete(used.id())).isInstanceOf(FolioInUseException.class);
+    }
+
     static final class InMemoryFolioCatalog implements FolioCatalogPort {
         private final AtomicInteger seq = new AtomicInteger(1);
         private final Map<Integer, Folio> rows = new HashMap<>();

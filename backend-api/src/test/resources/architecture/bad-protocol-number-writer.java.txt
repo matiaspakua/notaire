@@ -1,0 +1,9 @@
+package sample;
+
+class BadProtocolNumberWriter {
+    void write() {
+        folioRepository.save(folio);
+        deed.setNumber(2);
+        deedRepository.save(deed);
+    }
+}
