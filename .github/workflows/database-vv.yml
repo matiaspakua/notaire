@@ -18,7 +18,7 @@ concurrency:
 jobs:
   database-vv:
     name: Database V&V
-    uses: matiaspakua/notaire-testing/.github/workflows/database-vv.yml@769896822a658bd5d87a8b0b91054977ca617a6c
+    uses: matiaspakua/notaire-testing/.github/workflows/database-vv.yml@a0fbb004c5701c2c0fa730cb508b4c4e565dc66f
     with:
       app-ref: ${{ github.sha }}
       testing-ref: 769896822a658bd5d87a8b0b91054977ca617a6c
