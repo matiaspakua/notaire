@@ -32,7 +32,7 @@ concurrency:
 jobs:
   suite-playwright-e2e:
     name: Playwright E2E
-    uses: matiaspakua/notaire-testing/.github/workflows/e2e.yml@769896822a658bd5d87a8b0b91054977ca617a6c
+    uses: matiaspakua/notaire-testing/.github/workflows/e2e.yml@a0fbb004c5701c2c0fa730cb508b4c4e565dc66f
     with:
       app-ref: ${{ github.sha }}
       testing-ref: 769896822a658bd5d87a8b0b91054977ca617a6c
