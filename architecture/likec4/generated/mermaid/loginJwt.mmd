@@ -1,0 +1,40 @@
+---
+title: "Login, JWT and revocation"
+---
+flowchart LR
+  notary(["Notary"])
+  notaire_frontend_ui_loginPage["Login<br/><i>src/app/login/page.tsx</i>"]
+  notaire_frontend_core_auth["auth"]
+  notaire_frontend_adapters_authGateway["Auth gateway<br/><i>auth-http-gateway.ts</i>"]
+  notaire_frontend_edge_bff["BFF /api/v1<br/><i>backend-proxy.ts</i>"]
+  notaire_backend_inbound_userController["UserController<br/><i>POST /api/v1/users/login, /login/mfa and /logout</i>"]
+  notaire_backend_security_lockout["Login lockout<br/><i>LoginAttemptService</i>"]
+  notaire_backend_application_slices_user["User<br/><i>AuthenticateUserService</i>"]
+  notaire_backend_security_mfaGate["MFA gate<br/><i>TokenLoginMfaGate, TOTP</i>"]
+  notaire_backend_security_authCookie["Session cookie<br/><i>AuthCookieService</i>"]
+  notaire_backend_security_jwtFilter["JWT filter<br/><i>JwtAuthenticationFilter, JwtTokenService</i>"]
+  notaire_backend_security_tokenRevocation["Revocation<br/><i>TokenRevocationService</i>"]
+  notaire_database[("Notarial database<br/><i>PostgreSQL 16</i><br/>Flyway V56")]
+  notary -- "1. User name and password" --> notaire_frontend_ui_loginPage
+  notaire_frontend_ui_loginPage -- "2. Login use case" --> notaire_frontend_core_auth
+  notaire_frontend_core_auth -- "3. login()" --> notaire_frontend_adapters_authGateway
+  notaire_frontend_adapters_authGateway -- "4. POST /api/v1/users/login" --> notaire_frontend_edge_bff
+  notaire_frontend_edge_bff -- "5. Forwards the body" --> notaire_backend_inbound_userController
+  notaire_backend_inbound_userController -- "6. Is the account locked?" --> notaire_backend_security_lockout
+  notaire_backend_inbound_userController -- "7. Checks the password" --> notaire_backend_application_slices_user
+  notaire_backend_inbound_userController -- "8. Is a second factor due?" --> notaire_backend_security_mfaGate
+  notaire_backend_inbound_userController -- "9. Set-Cookie: httpOnly JWT" --> notaire_backend_security_authCookie
+  notaire_backend_security_jwtFilter -- "10. Every later call looks up revoked_tokens" --> notaire_backend_security_tokenRevocation
+  notary -- "11. POST /api/v1/users/logout" --> notaire_frontend_edge_bff
+  notaire_frontend_edge_bff -- "12. Logout" --> notaire_backend_inbound_userController
+  notaire_backend_inbound_userController -- "13. Revokes the JWT" --> notaire_backend_security_tokenRevocation
+  notaire_backend_security_tokenRevocation -- "14. INSERT revoked_tokens" --> notaire_database
+  notaire_backend_inbound_userController -- "15. Clears the cookie" --> notaire_backend_security_authCookie
+  classDef c_sky fill:#e0f2fe,stroke:#0369a1,color:#0f172a
+  classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
+  classDef c_green fill:#dcfce7,stroke:#15803d,color:#0f172a
+  classDef c_red fill:#fee2e2,stroke:#b91c1c,color:#0f172a
+  class notary c_green
+  class notaire_frontend_ui_loginPage,notaire_frontend_core_auth,notaire_frontend_adapters_authGateway,notaire_frontend_edge_bff,notaire_backend_inbound_userController,notaire_backend_application_slices_user c_sky
+  class notaire_backend_security_lockout,notaire_backend_security_mfaGate,notaire_backend_security_authCookie,notaire_backend_security_jwtFilter,notaire_backend_security_tokenRevocation c_red
+  class notaire_database c_indigo

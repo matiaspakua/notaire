@@ -1,0 +1,40 @@
+---
+title: "PDF report"
+---
+flowchart LR
+  notary(["Notary"])
+  notaire_frontend_ui_reportsPage["Reports<br/><i>src/app/dashboard/reports/page.tsx</i>"]
+  notaire_frontend_core_protocolReport["protocol-report"]
+  notaire_frontend_adapters_reportGateway["Report gateway<br/><i>protocol-report-http-gateway.ts</i>"]
+  notaire_frontend_edge_bff["BFF /api/v1<br/><i>backend-proxy.ts</i>"]
+  notaire_backend_security_jwtFilter["JWT filter<br/><i>JwtAuthenticationFilter, JwtTokenService</i>"]
+  notaire_backend_security_rateLimit["API quota<br/><i>ApiRateLimitFilter</i>"]
+  notaire_backend_security_moduleAuthz["Module permission<br/><i>RoleModuleAuthorizationFilter</i>"]
+  notaire_backend_inbound_reportController["ReportController<br/><i>GET /api/v1/reports</i>"]
+  notaire_backend_application_portsIn["Inbound ports"]
+  notaire_backend_outbound_reportService["ReportService<br/><i>adapter.out.report</i>"]
+  notaire_database[("Notarial database<br/><i>PostgreSQL 16</i><br/>Flyway V56")]
+  notaire_backend_outbound_pdfBox["PDF renderer<br/><i>Apache PDFBox</i>"]
+  notary -- "1. Asks for the index book" --> notaire_frontend_ui_reportsPage
+  notaire_frontend_ui_reportsPage -- "2. Use case" --> notaire_frontend_core_protocolReport
+  notaire_frontend_core_protocolReport -- "3. GET /api/v1/reports/index-book" --> notaire_frontend_adapters_reportGateway
+  notaire_frontend_adapters_reportGateway -- "4. Asks for the bytes" --> notaire_frontend_edge_bff
+  notaire_frontend_edge_bff -- "5. Forwards with the cookie" --> notaire_backend_security_jwtFilter
+  notaire_backend_security_jwtFilter -- "6. Token valid" --> notaire_backend_security_rateLimit
+  notaire_backend_security_rateLimit -- "7. Within quota" --> notaire_backend_security_moduleAuthz
+  notaire_backend_security_moduleAuthz -- "8. Module permission held" --> notaire_backend_inbound_reportController
+  notaire_backend_inbound_reportController -- "9. GenerateReportsUseCase" --> notaire_backend_application_portsIn
+  notaire_backend_application_portsIn -- "10. Is implemented by" --> notaire_backend_outbound_reportService
+  notaire_backend_outbound_reportService -- "11. Reads folios and deeds" --> notaire_database
+  notaire_backend_outbound_reportService -- "12. Renders" --> notaire_backend_outbound_pdfBox
+  notaire_backend_inbound_reportController -- "13. application/pdf" --> notaire_frontend_edge_bff
+  classDef c_sky fill:#e0f2fe,stroke:#0369a1,color:#0f172a
+  classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
+  classDef c_green fill:#dcfce7,stroke:#15803d,color:#0f172a
+  classDef c_red fill:#fee2e2,stroke:#b91c1c,color:#0f172a
+  classDef debt fill:#fef3c7,stroke:#b45309,stroke-width:2px,stroke-dasharray:6 3,color:#0f172a
+  class notary c_green
+  class notaire_frontend_ui_reportsPage,notaire_frontend_core_protocolReport,notaire_frontend_adapters_reportGateway,notaire_frontend_edge_bff,notaire_backend_inbound_reportController,notaire_backend_application_portsIn,notaire_backend_outbound_pdfBox c_sky
+  class notaire_backend_security_jwtFilter,notaire_backend_security_rateLimit,notaire_backend_security_moduleAuthz c_red
+  class notaire_backend_outbound_reportService debt
+  class notaire_database c_indigo

@@ -1,0 +1,22 @@
+---
+title: "Components: protocol"
+---
+flowchart TB
+  notary(["Notary"])
+  notaire_frontend_core_deed["deed"]
+  notaire_frontend_core_folio["folio"]
+  notaire_frontend_core_notebook["notebook"]
+  notaire_frontend_core_property["property"]
+  notaire_frontend_core_registrationDraft["registration-draft"]
+  notaire_backend_application_slices_deed["Deed"]
+  notaire_backend_application_slices_folio["Folio"]
+  notaire_backend_application_slices_notebook["Notebook"]
+  notaire_backend_application_slices_property["Property"]
+  notaire_backend_application_slices_registrationdraft["Registration draft"]
+  notaire_database[("Notarial database<br/><i>PostgreSQL 16</i><br/>Flyway V56")]
+  classDef c_sky fill:#e0f2fe,stroke:#0369a1,color:#0f172a
+  classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
+  classDef c_green fill:#dcfce7,stroke:#15803d,color:#0f172a
+  class notary c_green
+  class notaire_frontend_core_deed,notaire_frontend_core_folio,notaire_frontend_core_notebook,notaire_frontend_core_property,notaire_frontend_core_registrationDraft,notaire_backend_application_slices_deed,notaire_backend_application_slices_folio,notaire_backend_application_slices_notebook,notaire_backend_application_slices_property,notaire_backend_application_slices_registrationdraft c_sky
+  class notaire_database c_indigo

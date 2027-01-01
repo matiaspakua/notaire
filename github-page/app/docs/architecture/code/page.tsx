@@ -11,7 +11,7 @@ export default function ArchitectureCodePage() {
       <PageHeader
         eyebrow="Architecture"
         title="Architecture as code"
-        lead="One LikeC4 model draws the whole system: the split repositories, the containers, the modules, and the flows."
+        lead="How to change the one LikeC4 model that draws the whole system."
       />
       <p>
         <Link
@@ -24,10 +24,10 @@ export default function ArchitectureCodePage() {
       </p>
       <SectionTitle id="edit">How to change a diagram</SectionTitle>
       <p>
-        Edit the files in architecture/likec4. Run the preview, then validate and check drift before you push.
+        Edit the files in architecture/likec4. Run the preview, generate the copies, then run the check before you push.
       </p>
       <p>
-        The folder README, in Spanish, has the commands. A gap that the code did not confirm is tagged todo.
+        The folder README has the commands. A gap that the code did not confirm is tagged todo.
       </p>
     </>
   );

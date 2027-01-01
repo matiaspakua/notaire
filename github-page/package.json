@@ -14,7 +14,6 @@
     "test:smoke": "playwright test",
     "check:links": "node scripts/check-links.mjs out",
     "build:demo": "node demo/build-demo.mjs",
-    "build:model": "node scripts/build-architecture-model.mjs",
     "build:architecture": "node scripts/build-architecture-site.mjs"
   },
   "dependencies": {

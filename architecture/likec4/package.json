@@ -2,14 +2,16 @@
   "name": "notaire-architecture",
   "version": "1.0.0",
   "private": true,
-  "description": "Modelo LikeC4 de toda la arquitectura de Notaire (issue #2531, CU76).",
+  "description": "LikeC4 model of the whole Notaire architecture (CU76).",
   "scripts": {
     "validate": "likec4 validate .",
     "dev": "likec4 start .",
     "build": "likec4 build --use-hash-history -o dist/site .",
     "export:png": "node scripts/export-images.mjs png",
     "drift": "node scripts/drift-check.mjs",
-    "test": "node --test scripts/drift-check.test.mjs",
+    "generate": "node scripts/generate.mjs",
+    "generate:check": "node scripts/generate.mjs --check",
+    "test": "node --test scripts/drift-check.test.mjs scripts/mermaid.test.mjs",
     "check": "npm run validate && npm run test && npm run drift"
   },
   "devDependencies": {

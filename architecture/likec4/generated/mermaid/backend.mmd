@@ -1,0 +1,122 @@
+---
+title: "Backend hexagon"
+---
+flowchart TB
+  notaire_ingress["Reverse proxy<br/><i>nginx 1.27</i>"]
+  subgraph notaire_backend["Backend API<br/><i>Spring Boot 4.1, Java 26</i>"]
+    subgraph notaire_backend_security["Security chain"]
+      notaire_backend_security_csrf["CSRF double submit<br/><i>Spring Security CSRF</i>"]
+      notaire_backend_security_jwtFilter["JWT filter<br/><i>JwtAuthenticationFilter, JwtTokenService</i>"]
+      notaire_backend_security_authCookie["Session cookie<br/><i>AuthCookieService</i>"]
+      notaire_backend_security_mfaGate["MFA gate<br/><i>TokenLoginMfaGate, TOTP</i>"]
+      notaire_backend_security_lockout["Login lockout<br/><i>LoginAttemptService</i>"]
+      notaire_backend_security_rateLimit["API quota<br/><i>ApiRateLimitFilter</i>"]
+      notaire_backend_security_moduleAuthz["Module permission<br/><i>RoleModuleAuthorizationFilter</i>"]
+    end
+    subgraph notaire_backend_outbound["Outbound adapters"]
+      notaire_backend_outbound_reportService["ReportService<br/><i>adapter.out.report</i>"]
+      notaire_backend_outbound_clockAndRandom["Clock and random<br/><i>SystemClockAdapter, SecureRandomAdapter</i>"]
+      notaire_backend_outbound_pdfBox["PDF renderer<br/><i>Apache PDFBox</i>"]
+      notaire_backend_outbound_managementOps["ManagementOpsAdapter"]
+      notaire_backend_outbound_totpCipher["TOTP cipher<br/><i>AES-256-GCM</i>"]
+      notaire_backend_outbound_persistence["Persistence adapters<br/><i>Spring Data JPA, Hibernate</i><br/>25 persistence contexts"]
+      notaire_backend_outbound_archiveDebt["Archive and debt<br/><i>ManagementArchiveDebtService</i>"]
+      notaire_backend_outbound_folderService["Procedure folders<br/><i>ProcedureFolderService</i>"]
+      notaire_backend_outbound_legacyJpa["Legacy JPA model<br/><i>packages business and repository</i><br/>40 @Entity classes<br/>26 of them in business<br/>26 repository files"]
+    end
+    subgraph notaire_backend_crosscutting["Cross-cutting"]
+      notaire_backend_crosscutting_config["Composition root<br/><i>package config</i>"]
+      notaire_backend_crosscutting_audit["Audit aspect<br/><i>AuditAspect</i>"]
+      notaire_backend_crosscutting_flyway["Flyway migrations<br/><i>Flyway</i>"]
+      notaire_backend_crosscutting_observe["Observability<br/><i>Micrometer, OTLP, JSON logs</i>"]
+    end
+    subgraph notaire_backend_inbound["Inbound adapters"]
+      notaire_backend_inbound_openapi["OpenAPI contract<br/><i>springdoc</i>"]
+      notaire_backend_inbound_userController["UserController<br/><i>POST /api/v1/users/login, /login/mfa and /logout</i>"]
+      notaire_backend_inbound_managementController["ManagementController<br/><i>POST /api/v1/managements and /managements/complete-case</i>"]
+      notaire_backend_inbound_folderController["ProcedureFolderController<br/><i>PUT /api/v1/procedure-folders/{id}/wait</i>"]
+      notaire_backend_inbound_reportController["ReportController<br/><i>GET /api/v1/reports</i>"]
+      notaire_backend_inbound_web["Other REST controllers<br/><i>Spring MVC</i><br/>24 contexts"]
+      notaire_backend_inbound_errors["Global exception handler<br/><i>GlobalExceptionHandler</i>"]
+    end
+    subgraph notaire_backend_application["Application"]
+      notaire_backend_application_slices["Use cases<br/>24 contexts"]
+      notaire_backend_application_portsIn["Inbound ports"]
+      notaire_backend_application_legacyDtoPorts["Ports that speak web DTOs<br/>4 files import web DTOs"]
+      notaire_backend_application_portsOut["Outbound ports"]
+    end
+    subgraph notaire_backend_domain["Domain"]
+      notaire_backend_domain_model["Domain model<br/><i>Java records and classes</i><br/>21 contexts"]
+      notaire_backend_domain_missingDomain["Contexts without a domain model"]
+    end
+  end
+  infrastructure["Infrastructure"]
+  notaire_frontend["Web frontend<br/><i>Next.js 16, React 19, TypeScript</i>"]
+  notaire_database[("Notarial database<br/><i>PostgreSQL 16</i><br/>Flyway V56")]
+  notaire_ingress -- "Login, with the MFA key, the MFA policy and COOKIE_SECURE set in production" --> notaire_backend_inbound_userController
+  notaire_backend_inbound_web -- "Exceptions are mapped by" --> notaire_backend_inbound_errors
+  notaire_backend_inbound_openapi -- "Describes" --> notaire_backend_inbound_web
+  notaire_frontend -- "Forwards the call and its cookie" --> notaire_backend_security_jwtFilter
+  notaire_backend_inbound_userController -- "Sets or clears the session cookie" --> notaire_backend_security_authCookie
+  notaire_backend_inbound_userController -- "Asks whether a second factor is due" --> notaire_backend_security_mfaGate
+  notaire_backend_inbound_userController -- "Checks and records failed logins" --> notaire_backend_security_lockout
+  notaire_backend_security_rateLimit -- "Counts the window" --> notaire_database
+  notaire_backend_security_moduleAuthz -- "Reads the modules granted to the role" --> notaire_database
+  notaire_backend_security_moduleAuthz -- "Module permission held" --> notaire_backend_inbound_userController
+  notaire_backend_security_moduleAuthz -- "Module permission held" --> notaire_backend_inbound_managementController
+  notaire_backend_security_moduleAuthz -- "Module permission held" --> notaire_backend_inbound_folderController
+  notaire_backend_security_moduleAuthz -- "Module permission held" --> notaire_backend_inbound_reportController
+  notaire_backend_security_moduleAuthz -- "Module permission held" --> notaire_backend_inbound_web
+  notaire_backend_security_jwtFilter -- "Token is valid, or the path is public" --> notaire_backend_security_rateLimit
+  notaire_backend_security_rateLimit -- "Within quota" --> notaire_backend_security_moduleAuthz
+  notaire_backend_inbound_userController -- "Checks the password" --> notaire_backend_application_slices
+  notaire_backend_inbound_managementController -- "Validated command" --> notaire_backend_application_slices
+  notaire_backend_inbound_folderController -- "Puts the folder on hold" --> notaire_backend_application_slices
+  notaire_backend_inbound_reportController -- "Asks for the PDF" --> notaire_backend_application_portsIn
+  notaire_backend_inbound_web -- "Calls" --> notaire_backend_application_portsIn
+  notaire_backend_security_mfaGate -- "Assesses and verifies the second factor" --> notaire_backend_application_slices
+  notaire_backend_application_portsIn -- "Include" --> notaire_backend_application_legacyDtoPorts
+  notaire_backend_application_slices -- "Implement" --> notaire_backend_application_portsIn
+  notaire_backend_application_slices -- "Use" --> notaire_backend_application_portsOut
+  notaire_backend_application_slices -- "Apply the rules of" --> notaire_backend_domain_model
+  notaire_backend_application_slices -- "Saves and archives" --> notaire_backend_outbound_managementOps
+  notaire_backend_application_slices -- "Creates the folder, puts it on hold" --> notaire_backend_outbound_folderService
+  notaire_backend_application_slices -- "Encrypts and decrypts the TOTP secret" --> notaire_backend_outbound_totpCipher
+  notaire_backend_outbound_managementOps -- "Stores the management" --> notaire_database
+  notaire_backend_outbound_reportService -- "ReportService implements GenerateReportsUseCase" --> notaire_backend_application_portsIn
+  notaire_backend_outbound_pdfBox -- "Implements" --> notaire_backend_application_portsOut
+  notaire_backend_outbound_persistence -- "Reads and writes" --> notaire_database
+  notaire_backend_outbound_persistence -- "Implement" --> notaire_backend_application_portsOut
+  notaire_backend_outbound_persistence -- "Map to and from" --> notaire_backend_domain_model
+  notaire_backend_outbound_persistence -- "Hold the rules of" --> notaire_backend_domain_missingDomain
+  notaire_backend_outbound_legacyJpa -- "Is mapped to" --> notaire_database
+  notaire_backend_outbound_totpCipher -- "Implements" --> notaire_backend_application_portsOut
+  notaire_backend_outbound_clockAndRandom -- "Implement" --> notaire_backend_application_portsOut
+  notaire_backend_outbound_managementOps -- "Archives and adds up the debt" --> notaire_backend_outbound_archiveDebt
+  notaire_backend_outbound_managementOps -- "Creates the folder of a complete case" --> notaire_backend_outbound_folderService
+  notaire_backend_outbound_reportService -- "Renders" --> notaire_backend_outbound_pdfBox
+  notaire_backend_outbound_persistence -- "Still use the entities of" --> notaire_backend_outbound_legacyJpa
+  infrastructure -. "Scrapes /actuator/prometheus" .-> notaire_backend_crosscutting_observe
+  notaire_backend_crosscutting_audit -- "Appends to audit_records" --> notaire_database
+  notaire_backend_crosscutting_observe -. "Sends metrics and traces" .-> infrastructure
+  notaire_backend_crosscutting_flyway -- "Migrates at start" --> notaire_database
+  infrastructure -- "Probes the page" --> notaire_frontend
+  notaire_ingress -- "Routes /" --> notaire_frontend
+  notaire_frontend -. "Browser traces via /api/otlp (+1)" .-> infrastructure
+  infrastructure -- "Reads pg_stat with a read-only role (+1)" --> notaire_database
+  notaire_backend_crosscutting_config -- "Builds" --> notaire_backend_security
+  classDef c_primary fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
+  classDef c_secondary fill:#ede9fe,stroke:#6d28d9,color:#0f172a
+  classDef c_sky fill:#e0f2fe,stroke:#0369a1,color:#0f172a
+  classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
+  classDef c_red fill:#fee2e2,stroke:#b91c1c,color:#0f172a
+  classDef finding fill:#fee2e2,stroke:#b91c1c,stroke-width:2px,stroke-dasharray:6 3,color:#0f172a
+  classDef debt fill:#fef3c7,stroke:#b45309,stroke-width:2px,stroke-dasharray:6 3,color:#0f172a
+  class notaire_ingress,infrastructure,notaire_frontend c_primary
+  class notaire_backend_security_csrf,notaire_backend_security_jwtFilter,notaire_backend_security_authCookie,notaire_backend_security_mfaGate,notaire_backend_security_lockout,notaire_backend_security_rateLimit,notaire_backend_security_moduleAuthz,notaire_backend_outbound_totpCipher c_red
+  class notaire_backend_outbound_reportService debt
+  class notaire_backend_outbound_clockAndRandom,notaire_backend_crosscutting_config,notaire_backend_outbound_pdfBox,notaire_backend_inbound_openapi,notaire_backend_crosscutting_audit,notaire_backend_crosscutting_flyway,notaire_backend_inbound_userController,notaire_backend_crosscutting_observe,notaire_backend_inbound_managementController,notaire_backend_inbound_folderController,notaire_backend_inbound_reportController,notaire_backend_inbound_web,notaire_backend_inbound_errors,notaire_backend_application_portsIn,notaire_backend_outbound_managementOps,notaire_backend_outbound_persistence,notaire_backend_outbound_archiveDebt,notaire_backend_outbound_folderService,notaire_backend_application_portsOut,notaire_backend_domain_model c_sky
+  class notaire_backend_application_slices c_secondary
+  class notaire_backend_application_legacyDtoPorts,notaire_backend_outbound_legacyJpa,notaire_backend_domain_missingDomain finding
+  class notaire_database c_indigo
+  linkStyle 30 stroke:#b91c1c,stroke-width:2px,color:#b91c1c

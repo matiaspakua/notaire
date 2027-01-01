@@ -1,6 +1,6 @@
 # ADR-033: LikeC4 as the architecture model
 
-**Status:** Accepted — 2026-11-24
+**Status:** Accepted — 2026-11-24, amended 2027-01-01 (#2626)
 **Date:** 2026-11-24
 **Deciders:** Owner direction via issue #2483 (CU76)
 **Related:** ADR-027 (amended), ADR-030 (hexagon), ADR-026 (modules), ADR-022 (no large binaries),
@@ -19,14 +19,14 @@ model, builds an interactive static site and exposes the computed views through 
 
 ## Decision
 
-1. **The LikeC4 model in [`210-architecture-model/`](../210-architecture-model/README.md) is the source of the
+1. **The LikeC4 model in [`architecture/likec4/`](../../../architecture/likec4/README.md) is the source of the
    architecture views**: context, containers, the backend and frontend hexagons, security controls, testing and
    delivery, and the deployment of every environment.
 2. The model is written from the code. A gap found while modelling is tagged `#finding` and links its Issue.
 3. **Markdown keeps Mermaid**, generated from the model by `npm run generate` between
    `<!-- likec4-view: <id> -->` markers, so GitHub renders the docs without a build. Generated blocks are never
    edited by hand; `docs/tests/test_architecture_model.py` and `npm run check` fail on drift.
-4. GitHub Pages publishes the interactive LikeC4 site under `/architecture-model/` and renders the same views on
+4. GitHub Pages publishes the interactive LikeC4 site under `/architecture/` and renders the same views on
    `/docs/architecture/model/`.
 5. `likec4` is pinned to an exact version at least two weeks old, in its own npm project (it needs React 19.3;
    Pages pins 19.2).
@@ -48,3 +48,21 @@ model, builds an interactive static site and exposes the computed views through 
 - The SAD (v4.0) has no PlantUML left; the superseded architecture `.puml` files are archived.
 - The Pages artifact grows by about 7 MB (the LikeC4 site).
 - A LikeC4 upgrade can change computed views; the generated diff is reviewed in the upgrade PR.
+
+## Amendment (#2626, 2027-01-01)
+
+From #2531 to #2626 the repository had two models: the one of this ADR, in a folder of its own under
+`docs/200-architecture`, and a second one in `architecture/likec4`. Both were wrong in places the other had right.
+
+- **One source.** `architecture/likec4` is the only model. It is in English and keeps every view of both. The other
+  folder is gone.
+- **One address.** The model is published at `/architecture/`. `/architecture-model/` is now a page that sends each old
+  view link to the same view there, and anything it does not know to the start view.
+- **Facts are read, not typed.** `workspace/sdlc/model_facts.py` counts the code, reads the module pins and lists the
+  services and images of each environment. `npm run generate` writes them to `src/facts.c4`.
+- **What fails.** `scripts/drift-check.mjs` runs on every branch in the local gate. It fails when the model is not
+  valid, a generated copy or a fact is out of date, a trace points to nothing, a module or package is not in the model,
+  an environment view differs from its compose files or overlay, or the Issue of a `#finding` is closed.
+- **What it could not check is said.** A private module that is not in the checkout, or GitHub out of reach, is listed
+  as not checked. It is never counted as passed.
+- **Open security items** show only their Issue number and state.

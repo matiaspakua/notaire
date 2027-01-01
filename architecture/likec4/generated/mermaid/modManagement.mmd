@@ -1,0 +1,51 @@
+---
+title: "Components: managements"
+---
+flowchart TB
+  clerk(["Clerk"])
+  subgraph notaire_frontend_ui["UI"]
+    notaire_frontend_ui_managementPage["Managements<br/><i>src/app/dashboard/managements/page.tsx</i>"]
+  end
+  subgraph notaire_backend["Backend API<br/><i>Spring Boot 4.1, Java 26</i>"]
+    subgraph notaire_backend_inbound["Inbound adapters"]
+      notaire_backend_inbound_managementController["ManagementController<br/><i>POST /api/v1/managements and /managements/complete-case</i>"]
+      notaire_backend_inbound_folderController["ProcedureFolderController<br/><i>PUT /api/v1/procedure-folders/{id}/wait</i>"]
+    end
+    subgraph notaire_backend_application["Application"]
+      notaire_backend_application_slices_management["Management<br/><i>ManagementWriteService</i>"]
+      notaire_backend_application_slices_procedure["Procedure and folder<br/><i>ProcedureFolderWriteService</i>"]
+      notaire_backend_application_slices_workflow["Workflow"]
+      notaire_backend_application_slices_history["History"]
+    end
+    subgraph notaire_backend_outbound["Outbound adapters"]
+      notaire_backend_outbound_managementOps["ManagementOpsAdapter"]
+      notaire_backend_outbound_archiveDebt["Archive and debt<br/><i>ManagementArchiveDebtService</i>"]
+      notaire_backend_outbound_folderService["Procedure folders<br/><i>ProcedureFolderService</i>"]
+    end
+  end
+  subgraph notaire_frontend_core["Core<br/>34 contexts"]
+    notaire_frontend_core_management["management"]
+  end
+  subgraph notaire_frontend_adapters["HTTP adapters"]
+    notaire_frontend_adapters_managementGateway["Management gateway<br/><i>management-http-gateway.ts</i>"]
+  end
+  subgraph notaire_frontend_edge["Server edge"]
+    notaire_frontend_edge_bff["BFF /api/v1<br/><i>backend-proxy.ts</i>"]
+  end
+  notaire_database[("Notarial database<br/><i>PostgreSQL 16</i><br/>Flyway V56")]
+  notaire_frontend_ui_managementPage -- "Create, archive and put on hold" --> notaire_frontend_core_management
+  notaire_frontend_core_management -- "Through its port" --> notaire_frontend_adapters_managementGateway
+  notaire_frontend_adapters_managementGateway -- "POST and PUT /api/v1" --> notaire_frontend_edge_bff
+  notaire_backend_inbound_managementController -- "Validated command" --> notaire_backend_application_slices_management
+  notaire_backend_inbound_folderController -- "Puts the folder on hold" --> notaire_backend_application_slices_procedure
+  notaire_backend_application_slices_management -- "Saves and archives" --> notaire_backend_outbound_managementOps
+  notaire_backend_outbound_managementOps -- "Archives and adds up the debt" --> notaire_backend_outbound_archiveDebt
+  notaire_backend_application_slices_procedure -- "Creates the folder, puts it on hold" --> notaire_backend_outbound_folderService
+  notaire_backend_outbound_managementOps -- "Creates the folder of a complete case" --> notaire_backend_outbound_folderService
+  notaire_backend_outbound_managementOps -- "Stores the management" --> notaire_database
+  classDef c_sky fill:#e0f2fe,stroke:#0369a1,color:#0f172a
+  classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
+  classDef c_green fill:#dcfce7,stroke:#15803d,color:#0f172a
+  class clerk c_green
+  class notaire_frontend_ui_managementPage,notaire_backend_inbound_managementController,notaire_backend_inbound_folderController,notaire_frontend_core_management,notaire_backend_application_slices_management,notaire_backend_application_slices_procedure,notaire_backend_application_slices_workflow,notaire_backend_application_slices_history,notaire_frontend_adapters_managementGateway,notaire_backend_outbound_managementOps,notaire_backend_outbound_archiveDebt,notaire_backend_outbound_folderService,notaire_frontend_edge_bff c_sky
+  class notaire_database c_indigo

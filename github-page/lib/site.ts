@@ -99,7 +99,7 @@ export const DOCS_GROUPS: PageGroup[] = [
       { href: "/docs/modules/", title: "Modules", summary: "Module ownership and boundaries.", keywords: "frontend backend modules ownership" },
       { href: "/docs/architecture/", title: "Architecture", summary: "System context, every ADR and the SAD.", keywords: "adr decisions sad c4 diagrams" },
       { href: "/docs/architecture/model/", title: "Architecture model", summary: "LikeC4 model of the system, every view and the findings.", keywords: "likec4 c4 model views deployment security testing findings interactive" },
-      { href: "/docs/architecture/code/", title: "Architecture as code", summary: "LikeC4 model of the whole system after the repository split, with the flows.", keywords: "likec4 architecture split repolens deployment security testing flows" },
+      { href: "/docs/architecture/code/", title: "Architecture as code", summary: "How to change the LikeC4 model of the system.", keywords: "likec4 architecture model edit generate drift check" },
     ],
   },
   {

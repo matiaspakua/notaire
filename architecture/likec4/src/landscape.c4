@@ -1,306 +1,343 @@
-// Paisaje posterior al split. Fuentes: .gitmodules, workspace/modules.yaml,
-// testing/README.md, security/README.md, .aisdlc/aisdlc.toml y AGENTS.md.
-// Los comentarios `// trace:` los lee scripts/drift-check.mjs.
+// People, systems and containers of Notaire and of the repositories around it.
+// Sources: .gitmodules, workspace/modules.yaml, docker-compose*.yml, infra/observability,
+// infra/deploy/kustomize, testing/README.md, security/README.md, .aisdlc/aisdlc.toml.
+// scripts/drift-check.mjs reads the `// trace:` comments. Counts, pins and image versions are not
+// written here: scripts/generate.mjs writes them in facts.c4.
 
 model {
-  notary = person "Escribano" {
-    description "Firma escrituras, es dueño del protocolo y de los presupuestos."
+  notary = person "Notary" {
+    description "Signs deeds, owns the protocol and the budgets."
     link https://github.com/matiaspakua/notaire/blob/main/docs/100-business/103-actors/Lista%20de%20actores.md
   }
 
-  clerk = person "Gestor" {
-    description "Lleva gestiones, personas, documentos, pagos y testimonios."
+  clerk = person "Clerk" {
+    description "Runs managements, people, documents, payments and testimonies."
     link https://github.com/matiaspakua/notaire/blob/main/docs/100-business/103-actors/Lista%20de%20actores.md
   }
 
-  admin = person "Administrador" {
-    description "Administra usuarios, roles, catálogos y lee la auditoría."
+  admin = person "Administrator" {
+    description "Manages users, roles, catalogs and workflows, and reads the audit log."
     link https://github.com/matiaspakua/notaire/blob/main/docs/100-business/103-actors/Lista%20de%20actores.md
   }
 
-  operator = person "Operador" {
-    description "Mira tableros, alertas, respaldos y cortes de release."
+  operator = person "Operator" {
+    description "Watches dashboards, alerts and backups, and cuts releases."
     link https://github.com/matiaspakua/notaire/blob/main/docs/100-business/103-actors/Lista%20de%20actores.md
   }
 
-  agent = person "Agente de la fábrica" {
-    description "Foreman o worker del AI SDLC. No es un usuario de la escribanía."
+  agent = person "Factory agent" {
+    description "Foreman or worker of the AI SDLC. Not a user of the notary office."
     link https://github.com/matiaspakua/notaire/blob/main/AGENTS.md
   }
 
   notaire = system "Notaire" {
-    description "Gestión de la escribanía: gestiones, escrituras, protocolo, presupuestos, pagos e informes."
+    description "Notary office management: managements, deeds, protocol, budgets, payments and reports."
     link https://github.com/matiaspakua/notaire
 
     // trace: backend-api
-    backend = container "API backend" {
+    backend = container "Backend API" {
       technology "Spring Boot 4.1, Java 26"
-      description "REST /api/v1. Puertos y adaptadores (ADR-030). Flyway es el esquema."
+      description "REST API /api/v1 (OpenAPI). Ports and Adapters (ADR-030). Flyway owns the schema."
       link https://github.com/matiaspakua/notaire/tree/main/backend-api
     }
 
     // trace: frontend
-    frontend = webapp "Frontend web" {
+    frontend = webapp "Web frontend" {
       technology "Next.js 16, React 19, TypeScript"
-      description "UI hexagonal. Los route handlers proxean /api/v1 para que el JWT quede en una cookie httpOnly."
+      description "Hexagonal UI (ADR-030). Route handlers proxy /api/v1 to the backend, so the JWT stays in an httpOnly cookie."
       link https://github.com/matiaspakua/notaire/tree/main/frontend
     }
 
-    ingress = container "Proxy inverso" {
+    // trace: docker-compose.prod.yml
+    ingress = container "Reverse proxy" {
       technology "nginx 1.27"
-      description "Único ingreso en producción y staging: / al frontend, /api a la API, y solo /actuator/health hacia el backend."
+      description "Single ingress in production and staging: / to the frontend, /api to the backend, and only /actuator/health of the actuator. TLS ends in front of the proxy."
       link https://github.com/matiaspakua/notaire/blob/main/docker-compose.prod.yml
     }
 
-    database = database "Base notarial" {
+    database = database "Notarial database" {
       technology "PostgreSQL 16"
-      description "Un esquema. Solo el backend migra y escribe. ddl-auto=none."
+      description "One schema. Only the backend migrates and writes (ddl-auto=none)."
       link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/main/resources/db/migration
     }
 
+    // trace: docker-compose.yml
     pgadmin = container "pgAdmin" {
       technology "pgAdmin 4"
-      description "Consola de la base, solo en desarrollo."
+      description "Database console, only in development."
       link https://github.com/matiaspakua/notaire/blob/main/docker-compose.yml
     }
 
-    assistant = container "Asistente de IA" {
+    assistant = container "AI assistant" {
       #planned
-      technology "Spring AI 2.0 y modelo local (oMLX)"
-      description "CU88, issue 1964, ADR-031. Especificado. No está implementado."
+      technology "Spring AI 2.0 and a local model (oMLX)"
+      description "CU88, ADR-031. Specified, not implemented."
       link https://github.com/matiaspakua/notaire/issues/1964
     }
 
     // trace: docs
-    docsModule = module "Documentación" {
-      description "Base de conocimiento de negocio y de arquitectura."
+    docsModule = module "Documentation" {
+      description "Business and architecture knowledge base."
       link https://github.com/matiaspakua/notaire/tree/main/docs
     }
 
     // trace: contracts
-    contractsModule = module "Contratos" {
-      description "Costuras entre módulos y el OpenAPI que el frontend no puede desviarse."
+    contractsModule = module "Contracts" {
+      description "Seams between modules, and the OpenAPI document the frontend cannot drift from."
       link https://github.com/matiaspakua/notaire/blob/main/contracts/MODULE.md
     }
 
     // trace: workspace
     workspaceModule = module "Workspace" {
-      description "Manifiesto de módulos, preflight y guards que leen más de un módulo."
+      description "Module manifest, preflight, and the guards that read more than one module."
       link https://github.com/matiaspakua/notaire/tree/main/workspace
     }
   }
 
   // trace: infra
-  infrastructure = system "Infraestructura" {
-    description "Submódulo infra. Repositorio matiaspakua/infrastructure. Observabilidad, calidad y Kustomize."
+  // trace: infra/observability/docker-compose.yml
+  infrastructure = system "Infrastructure" {
+    description "Submodule infra, repository matiaspakua/infrastructure. Observability, quality and Kustomize."
     link https://github.com/matiaspakua/infrastructure
 
+    // trace: infra/observability/otel/collector.yml
     otelCollector = container "OpenTelemetry Collector" {
-      technology "otel-collector-contrib 0.162"
-      description "Recibe trazas y métricas OTLP del backend y del frontend."
+      technology "otel-collector-contrib"
+      description "Receives metrics and traces over OTLP (4317, 4318). Traces go to Tempo, metrics to an endpoint Prometheus reads."
       link https://github.com/matiaspakua/notaire/blob/main/infra/observability/otel/collector.yml
     }
 
+    // trace: infra/observability/prometheus/prometheus.yml
     prometheus = container "Prometheus" {
-      technology "Prometheus 3.15"
-      description "Raspa actuator/prometheus, exportadores y blackbox. Evalúa las reglas de alerta."
+      description "Reads actuator/prometheus, the collector, the exporters and the blackbox probes. Evaluates the alert rules."
       link https://github.com/matiaspakua/notaire/blob/main/infra/observability/prometheus/prometheus.yml
     }
 
+    // trace: infra/observability/alertmanager/alertmanager.yml
     alertmanager = container "Alertmanager" {
-      technology "Alertmanager 0.34"
-      description "Enruta las alertas de Prometheus."
+      description "Routes the alerts of Prometheus."
       link https://github.com/matiaspakua/notaire/blob/main/infra/observability/alertmanager/alertmanager.yml
     }
 
+    // trace: infra/observability/loki/promtail-config.yaml
+    promtail = container "Promtail" {
+      description "Reads the JSON logs of every container."
+      link https://github.com/matiaspakua/notaire/blob/main/infra/observability/loki/promtail-config.yaml
+    }
+
+    // trace: infra/observability/loki/local-config.yaml
     loki = container "Loki" {
-      technology "Loki 3.7 y Promtail 3.6"
-      description "Logs JSON de los contenedores."
+      description "Log store."
       link https://github.com/matiaspakua/notaire/blob/main/infra/observability/loki/local-config.yaml
     }
 
+    // trace: infra/observability/tempo/tempo.yml
     tempo = container "Tempo" {
-      technology "Tempo 2.10"
-      description "Almacén de trazas que alimenta el collector."
+      description "Trace store fed by the collector."
       link https://github.com/matiaspakua/notaire/blob/main/infra/observability/tempo/tempo.yml
     }
 
+    // trace: infra/observability/grafana
     grafana = container "Grafana" {
-      technology "Grafana 12.3"
-      description "Tableros de métricas, logs y trazas."
+      description "Dashboards for metrics, logs and traces."
       link https://github.com/matiaspakua/notaire/tree/main/infra/observability/grafana
     }
 
-    exporters = container "Exportadores" {
-      technology "postgres-exporter, blackbox, node-exporter, cAdvisor"
-      description "Métricas de la base, de endpoints, del host y de los contenedores."
+    exporters = container "Exporters" {
+      technology "postgres-exporter, node-exporter, cAdvisor"
+      description "Metrics of the database, the host and the containers."
       link https://github.com/matiaspakua/notaire/blob/main/infra/observability/docker-compose.yml
     }
 
+    blackbox = container "Blackbox exporter" {
+      description "Probes the endpoints Prometheus asks for."
+      link https://github.com/matiaspakua/notaire/blob/main/infra/observability/docker-compose.yml
+    }
+
+    // trace: infra/scripts/run-sonar.sh
     sonarqube = container "SonarQube" {
-      technology "SonarQube Community 26.9 y Postgres 15"
-      description "Quality gate sobre código nuevo. Su base es distinta de la base notarial."
+      technology "SonarQube Community"
+      description "Quality gate on new code."
       link https://github.com/matiaspakua/notaire/blob/main/infra/scripts/run-sonar.sh
     }
 
-    homer = container "Tablero Homer" {
-      technology "b4bz/homer v26.08.3"
-      description "Servicio dashboard del compose de observabilidad, puerto 8888."
+    sonarDatabase = database "SonarQube database" {
+      technology "PostgreSQL 15"
+      description "Belongs to SonarQube. It holds no notarial data."
       link https://github.com/matiaspakua/notaire/blob/main/infra/observability/docker-compose.yml
     }
 
-    securityReports = container "Informes de seguridad" {
-      technology "nginx 1.27"
-      description "Publica reports/security en el puerto 8890."
+    homer = container "Homer hub" {
+      technology "Homer"
+      description "Service dashboard of the observability compose, port 8888: one page for every operations tool."
       link https://github.com/matiaspakua/notaire/blob/main/infra/observability/docker-compose.yml
     }
 
+    securityReports = container "Security reports" {
+      technology "nginx"
+      description "Serves reports/security on port 8890."
+      link https://github.com/matiaspakua/notaire/blob/main/infra/observability/docker-compose.yml
+    }
+
+    // trace: infra/performance/k6
     k6 = tool "k6" {
-      description "Prueba de carga en infra/performance/k6."
+      description "Load test in infra/performance/k6."
       link https://github.com/matiaspakua/notaire/blob/main/infra/performance/k6/load-test.js
     }
   }
 
   // trace: security
-  notaireSecurity = system "Seguridad de Notaire" {
-    description "Submódulo security. Repositorio matiaspakua/notaire-security. Gates, política y Semgrep. Los modelos de amenazas atados al código siguen en el producto."
+  notaireSecurity = system "Notaire security" {
+    description "Submodule security, repository matiaspakua/notaire-security. Gates, policy and Semgrep rules. The threat models tied to the code stay in the product."
     link https://github.com/matiaspakua/notaire-security
 
+    // trace: security/run_gates.py
     runGates = tool "run_gates.py" {
-      description "Corre el catálogo de casos en local y, en un tag, lo repite el workflow de release."
+      description "Runs the case catalog locally; on a tag the release workflow repeats it."
       link https://github.com/matiaspakua/notaire/blob/main/security/run_gates.py
     }
 
-    catalog = artifact "Catálogo de casos" {
-      description "security/cases/catalog.yml. Exige STRIDE, LINDDUN y los SR abiertos en el modelo del sistema."
+    // trace: security/cases/catalog.yml
+    catalog = artifact "Case catalog" {
+      description "Requires STRIDE, LINDDUN and the open security requirements in the system model."
       link https://github.com/matiaspakua/notaire/blob/main/security/cases/catalog.yml
     }
 
-    secretScan = tool "Escaneo de secretos" {
+    // trace: security/scan_secrets.py
+    secretScan = tool "Secret scan" {
       description "security/scan_secrets.py."
       link https://github.com/matiaspakua/notaire/blob/main/security/scan_secrets.py
     }
 
+    // trace: security/semgrep
     semgrep = tool "Semgrep" {
-      description "Reglas y fixtures en security/semgrep."
+      description "Rules and fixtures in security/semgrep."
       link https://github.com/matiaspakua/notaire/tree/main/security/semgrep
     }
 
     ruleset = tool "protect-main" {
-      #finding
-      description "Estado deseado del ruleset en security/rulesets. El ruleset vivo sigue desalineado: issue 2490."
+      #finding #security
+      description "Issue #2490, open"
       link https://github.com/matiaspakua/notaire/issues/2490
     }
   }
 
   notaireTesting = system "notaire-testing" {
-    description "Repositorio aparte matiaspakua/notaire-testing. El producto solo deja un README y fija los workflows reutilizables."
+    description "Separate repository matiaspakua/notaire-testing. The product keeps a README and pins its reusable workflows."
     link https://github.com/matiaspakua/notaire-testing
 
     e2e = suite "Playwright E2E" {
       technology "Playwright"
-      description "e2e/tests, specs TS-nnnn, contra el frontend y la API en marcha. Workflow e2e.yml."
+      description "e2e/tests against the running frontend and API. Workflow e2e.yml."
       link https://github.com/matiaspakua/notaire-testing/tree/main/e2e
     }
 
-    databaseVv = suite "V&V de base" {
-      technology "Flyway CLI y psql"
-      description "database/checks aplica las migraciones del producto sobre un PostgreSQL 16 vacío. Workflow database-vv.yml."
+    databaseVv = suite "Database V&V" {
+      technology "Flyway CLI and psql"
+      description "database/checks applies the product's migrations to an empty PostgreSQL 16. Workflow database-vv.yml."
       link https://github.com/matiaspakua/notaire-testing/tree/main/database
     }
 
-    httpIntegration = suite "Integración HTTP" {
+    httpIntegration = suite "HTTP integration" {
       technology "curl"
-      description "integration/http comprueba la superficie de la API y el humo de login (401 anónimo, 200 con token)."
+      description "integration/http checks the API surface and the login smoke test (401 anonymous, 200 with a token)."
       link https://github.com/matiaspakua/notaire-testing/tree/main/integration
     }
 
-    swing = suite "E2E Swing" {
-      #todo
-      description "e2e-swing/ está en el repo de pruebas. Este modelo no afirma qué cubre: el cliente Swing del producto está retirado."
-      link https://github.com/matiaspakua/notaire-testing/tree/main/e2e-swing
+    swing = suite "Swing E2E" {
+      #legacy
+      description "Retired with the desktop client (#811). e2e-swing/ covers nothing that runs today."
+      link https://github.com/matiaspakua/notaire/issues/811
     }
   }
 
   github = external "GitHub" {
-    description "Repositorio, Issues, Actions, imágenes GHCR y GitHub Pages."
+    description "Repository, Issues, Actions, GHCR images and GitHub Pages."
     link https://github.com/matiaspakua/notaire
 
+    // trace: .github/workflows
     actions = container "GitHub Actions" {
-      description "CI, CD, CodeQL, ZAP y Pages corren en un tag o a demanda. El preflight local es la gate del pull request."
+      description "CI, CD, CodeQL, ZAP and Pages run on a tag or on demand. The local preflight is the gate of a pull request."
       link https://github.com/matiaspakua/notaire/tree/main/.github/workflows
     }
 
     ghcr = container "GHCR" {
-      description "ghcr.io/matiaspakua/notaire/backend y frontend."
+      description "ghcr.io/matiaspakua/notaire/backend and frontend."
       link https://github.com/matiaspakua/notaire/blob/main/docker-compose.prod.yml
     }
 
+    // trace: github-page
     pages = webapp "GitHub Pages" {
-      description "Sitio público, incluida esta arquitectura."
+      description "Public site: portfolio, technical documents and this architecture model at /architecture/."
       link https://matiaspakua.github.io/notaire/
     }
 
     issues = tool "Issues" {
-      description "Tracker del perfil: gh issue view y gh issue list sobre matiaspakua/notaire."
+      description "Tracker of the profile: gh issue view and gh issue list on matiaspakua/notaire."
       link https://github.com/matiaspakua/notaire/blob/main/.aisdlc/aisdlc.toml
     }
   }
 
-  localModel = external "Servidor de modelo local" {
+  localModel = external "Local model server" {
     #planned
-    description "oMLX en la máquina de la oficina para el asistente del producto (ADR-031). El harness local-ai ya habla con oMLX en el Mac. El asistente del producto no está implementado."
+    description "oMLX on the office machine for the product's assistant (ADR-031). No data leaves the office. Only the local-ai harness uses oMLX today."
     link https://github.com/matiaspakua/notaire/blob/main/local-ai/README.md
   }
 
-  notary -> notaire.frontend "Gestiona escrituras, protocolo y presupuestos" {
+  notary -> notaire.frontend "Manages deeds, protocol and budgets" {
     technology "HTTPS"
   }
-  clerk -> notaire.frontend "Lleva gestiones, pagos y testimonios" {
+  clerk -> notaire.frontend "Runs managements, payments and testimonies" {
     technology "HTTPS"
     navigateTo createManagement
   }
-  admin -> notaire.frontend "Administra usuarios, roles y auditoría" {
+  admin -> notaire.frontend "Administers users, roles, catalogs and audit" {
     technology "HTTPS"
   }
-  operator -> infrastructure.grafana "Mira tableros y alertas"
-  operator -> github.actions "Corta un release"
-  agent -> github.issues "Toma el Issue" {
+  operator -> infrastructure.grafana "Watches dashboards and alerts"
+  operator -> github.actions "Cuts a release"
+  agent -> github.issues "Takes the Issue" {
     navigateTo intentLoop
   }
 
-  notaire.ingress -[http]-> notaire.frontend "Enruta /"
-  notaire.ingress -[http]-> notaire.backend "Enruta /api"
-  notaire.frontend -[http]-> notaire.backend "Proxean /api/v1 con la cookie httpOnly"
-  notaire.backend -[sql]-> notaire.database "Lee, escribe y migra al arrancar"
-  notaire.pgadmin -[sql]-> notaire.database "Inspecciona, solo en desarrollo"
-  notaire.backend -> notaire.assistant "Delegaría preguntas del asistente" {
+  notaire.ingress -[http]-> notaire.frontend "Routes /"
+  notaire.ingress -[http]-> notaire.backend "Routes /api"
+  notaire.frontend -[http]-> notaire.backend "Proxies /api/v1 with the httpOnly JWT cookie"
+  notaire.backend -[sql]-> notaire.database "Reads and writes; Flyway migrates on start"
+  notaire.pgadmin -[sql]-> notaire.database "Inspects, only in development"
+  notaire.backend -> notaire.assistant "Would delegate assistant questions" {
     #planned
   }
-  notaire.assistant -[http]-> localModel "Prompts, cuando exista" {
+  notaire.assistant -[http]-> localModel "Prompts, once it exists" {
     #planned
   }
 
-  notaire.backend -[telemetry]-> infrastructure.otelCollector "OTLP"
-  notaire.frontend -[telemetry]-> infrastructure.otelCollector "Trazas del navegador por /api/otlp"
-  infrastructure.prometheus -[telemetry]-> notaire.backend "Raspa /actuator/prometheus"
-  infrastructure.prometheus -[telemetry]-> notaire.frontend "Raspa /api/metrics"
-  infrastructure.prometheus -[telemetry]-> infrastructure.exporters "Raspa"
-  infrastructure.otelCollector -[telemetry]-> infrastructure.tempo "Exporta trazas"
-  infrastructure.prometheus -> infrastructure.alertmanager "Dispara alertas"
-  infrastructure.grafana -> infrastructure.prometheus "Consulta métricas"
-  infrastructure.grafana -> infrastructure.loki "Consulta logs"
-  infrastructure.grafana -> infrastructure.tempo "Consulta trazas"
-  infrastructure.exporters -[sql]-> notaire.database "Lee pg_stat con el rol de solo lectura"
-  infrastructure.sonarqube -> notaire "Analiza backend y frontend"
-  infrastructure.k6 -> notaire.ingress "Carga el ingreso"
+  notaire.backend -[telemetry]-> infrastructure.otelCollector "OTLP metrics and traces"
+  notaire.frontend -[telemetry]-> infrastructure.otelCollector "Browser traces via /api/otlp"
+  infrastructure.prometheus -[telemetry]-> notaire.backend "Scrapes /actuator/prometheus"
+  infrastructure.prometheus -[telemetry]-> infrastructure.exporters "Scrapes"
+  infrastructure.prometheus -> infrastructure.otelCollector "Scrapes the metrics it received"
+  infrastructure.prometheus -> infrastructure.blackbox "Asks for probes"
+  infrastructure.blackbox -[http]-> notaire.frontend "Probes the page"
+  infrastructure.blackbox -[http]-> notaire.backend "Probes the health endpoint"
+  infrastructure.otelCollector -[telemetry]-> infrastructure.tempo "Exports traces"
+  infrastructure.promtail -> infrastructure.loki "Ships container logs"
+  infrastructure.promtail -[telemetry]-> notaire "Reads the container logs"
+  infrastructure.prometheus -> infrastructure.alertmanager "Fires alerts"
+  infrastructure.grafana -> infrastructure.prometheus "Queries metrics"
+  infrastructure.grafana -> infrastructure.loki "Queries logs"
+  infrastructure.grafana -> infrastructure.tempo "Queries traces"
+  infrastructure.exporters -[sql]-> notaire.database "Reads pg_stat with a read-only role"
+  infrastructure.sonarqube -> notaire "Analyses backend and frontend"
+  infrastructure.sonarqube -[sql]-> infrastructure.sonarDatabase "Keeps its analyses"
+  infrastructure.k6 -> notaire.ingress "Loads the ingress"
 
-  notaireSecurity.runGates -> notaire "Gate local y de release"
-  notaireTesting.e2e -[verifies]-> notaire.frontend "Recorre la UI"
-  notaireTesting.httpIntegration -[verifies]-> notaire.backend "Contrato HTTP y login"
-  notaireTesting.databaseVv -[verifies]-> notaire.database "Migraciones y roles"
+  notaireSecurity.runGates -> notaire "Local and release gate"
+  notaireTesting.e2e -[verifies]-> notaire.frontend "Walks the UI"
+  notaireTesting.httpIntegration -[verifies]-> notaire.backend "HTTP contract and login"
+  notaireTesting.databaseVv -[verifies]-> notaire.database "Migrations and roles"
 
-  github.actions -> github.ghcr "Publica imágenes"
-  github.actions -> github.pages "Despliega el sitio"
-  github.ghcr -> notaire "Entrega las imágenes de backend y frontend"
+  github.actions -> github.ghcr "Publishes signed images"
+  github.actions -> github.pages "Deploys the site"
+  github.ghcr -> notaire "Provides the backend and frontend images"
 }

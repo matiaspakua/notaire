@@ -1,0 +1,24 @@
+---
+title: "Login with MFA"
+---
+sequenceDiagram
+  autonumber
+  actor notary as Notary
+  participant notaire_frontend_edge_bff as BFF /api/v1
+  participant notaire_backend_inbound_userController as UserController
+  participant notaire_backend_security_lockout as Login lockout
+  participant notaire_backend_security_mfaGate as MFA gate
+  participant notaire_backend_application_slices_mfa as MFA
+  participant notaire_backend_outbound_totpCipher as TOTP cipher
+  notary->>notaire_frontend_edge_bff: POST /api/v1/users/login
+  notaire_frontend_edge_bff->>notaire_backend_inbound_userController: Credentials
+  notaire_backend_inbound_userController->>notaire_backend_security_lockout: Is the account locked?
+  notaire_backend_inbound_userController->>notaire_backend_security_mfaGate: Password valid: is a second factor due?
+  notaire_backend_inbound_userController-->>notaire_frontend_edge_bff: MFA challenge (no session yet)
+  notary->>notaire_frontend_edge_bff: POST /api/v1/users/login/mfa with the TOTP code
+  notaire_frontend_edge_bff->>notaire_backend_inbound_userController: Challenge and code
+  notaire_backend_inbound_userController->>notaire_backend_security_mfaGate: Verify the code
+  notaire_backend_security_mfaGate->>notaire_backend_application_slices_mfa: VerifySecondFactorUseCase
+  notaire_backend_application_slices_mfa->>notaire_backend_outbound_totpCipher: Decrypts the secret
+  notaire_backend_inbound_userController-->>notaire_frontend_edge_bff: Set-Cookie: httpOnly JWT
+  notaire_frontend_edge_bff-->>notary: Dashboard

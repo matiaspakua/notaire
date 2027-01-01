@@ -78,7 +78,6 @@ jobs:
           cache-dependency-path: |
             github-page/package-lock.json
             frontend/package-lock.json
-            docs/200-architecture/210-architecture-model/package-lock.json
             architecture/likec4/package-lock.json
 
       - name: Install
@@ -90,21 +89,10 @@ jobs:
 
       # #2483: the architecture views are generated from the LikeC4 model; a stale copy fails here.
       - name: Install the architecture model (LikeC4)
-        working-directory: docs/200-architecture/210-architecture-model
-        run: npm ci
-
-      - name: Architecture model is valid and generated
-        working-directory: docs/200-architecture/210-architecture-model
-        run: |
-          npm run validate
-          node --test scripts/mermaid.test.mjs
-          npm run check
-
-      - name: Install the whole-architecture LikeC4 model
         working-directory: architecture/likec4
         run: npm ci
 
-      - name: Whole architecture model is valid
+      - name: Architecture model is valid, generated and matches the code
         working-directory: architecture/likec4
         run: npm run check
 
@@ -129,9 +117,6 @@ jobs:
         run: npm run build:demo
 
       - name: Build the LikeC4 architecture site into the export
-        run: npm run build:model
-
-      - name: Build the whole-architecture LikeC4 site into the export
         run: npm run build:architecture
 
       - name: Internal link check

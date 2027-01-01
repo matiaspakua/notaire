@@ -1,0 +1,18 @@
+---
+title: "Components: budget and payment"
+---
+flowchart TB
+  clerk(["Clerk"])
+  notaire_frontend_core_budget["budget"]
+  notaire_frontend_core_payment["payment"]
+  notaire_frontend_core_concept["concept"]
+  notaire_backend_application_slices_budget["Budget"]
+  notaire_backend_application_slices_payment["Payment"]
+  notaire_backend_application_slices_concept["Concept"]
+  notaire_database[("Notarial database<br/><i>PostgreSQL 16</i><br/>Flyway V56")]
+  classDef c_sky fill:#e0f2fe,stroke:#0369a1,color:#0f172a
+  classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
+  classDef c_green fill:#dcfce7,stroke:#15803d,color:#0f172a
+  class clerk c_green
+  class notaire_frontend_core_budget,notaire_frontend_core_payment,notaire_frontend_core_concept,notaire_backend_application_slices_budget,notaire_backend_application_slices_payment,notaire_backend_application_slices_concept c_sky
+  class notaire_database c_indigo

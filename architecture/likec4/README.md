@@ -1,65 +1,78 @@
-# Arquitectura de Notaire (LikeC4)
+# Notaire architecture (LikeC4)
 
-Modelo único de la arquitectura, escrito desde el código. Los diagramas salen de este modelo: no se dibujan a mano.
+The one model of the architecture, written from the code. Every architecture diagram comes from it: none is drawn by hand. Use case CU76; the decision is [ADR-033](../../docs/200-architecture/202-ADR/ADR-033-likec4-architecture-model.md).
 
-Issue [#2531](https://github.com/matiaspakua/notaire/issues/2531), caso de uso CU76. La decisión de usar LikeC4 está en [ADR-033](../../docs/200-architecture/202-ADR/ADR-033-likec4-architecture-model.md). El modelo anterior, en [`docs/200-architecture/210-architecture-model`](../../docs/200-architecture/210-architecture-model/README.md), sigue generando las copias Mermaid de esa decisión. Este directorio es el modelo completo de después del split.
+## Files
 
-## Qué hay en cada archivo
+| File | Holds |
+|------|-------|
+| `src/spec.c4` | Kinds, tags and relationship types |
+| `src/landscape.c4` | People, the product, observability, GitHub and the repositories of the split |
+| `src/backend.c4`, `src/frontend.c4` | The two hexagons (ADR-030), with one component per context |
+| `src/security.c4` | Threat artifacts, data controls and what each control reads (CU78) |
+| `src/delivery.c4` | Test suites, quality gates, security scans and workflows |
+| `src/factory.c4` | The AI SDLC kit (`framework/ai-sdlc`) and RepoLens (`framework/repolens`), with their pins |
+| `src/deployment.c4` | Development, production, staging, production on Kubernetes and Cursor Cloud |
+| `src/views.c4` | The views. Their ids are public addresses: never rename one |
+| `src/facts.c4` | Generated: counts, pins and images. Do not edit |
+| `generated/mermaid/*.mmd` | Generated: one Mermaid file per view. Do not edit |
 
-| Archivo | Contenido |
-|---------|-----------|
-| `src/spec.c4` | Kinds, tags y tipos de relación |
-| `src/landscape.c4` | Personas, el producto y los repos del split |
-| `src/backend.c4` | Hexágono del backend y un componente por caso de uso |
-| `src/frontend.c4` | Borde, páginas y un componente por contexto de `frontend/src/core` |
-| `src/security.c4` | Límites de confianza, STRIDE, LINDDUN y Threat Dragon |
-| `src/testing.c4` | Qué suite ejercita qué contenedor |
-| `src/factory.c4` | Fábrica AI SDLC y RepoLens |
-| `src/deployment.c4` | Desarrollo, producción, staging y Cursor Cloud |
-| `src/views.c4` | Vistas, incluidos los flujos dinámicos |
+An element exists because code, configuration or a document names it. `planned` is specified and not built. `finding` is a gap with an open Issue: the drift check fails when that Issue is closed.
 
-Un elemento existe porque hay código, configuración o un documento que lo nombra. Si el árbol no se pudo leer (los submódulos `draclab/ai_sdlc` y `draclab/repolens` no estuvieron disponibles al escribir esto), el elemento lleva la etiqueta `todo` y el borde punteado. `planned` es algo especificado y no implementado. `finding` es una deuda con Issue.
+## Commands
 
-## Cómo editarlo
-
-1. Cambia el `.c4` que corresponde. No edites un diagrama exportado.
-2. Si agregás un módulo en `workspace/modules.yaml`, un paquete en `application/usecase`, un paquete en `adapter/in/web` o un contexto en `frontend/src/core`, agregá una línea `// trace: <ruta>` junto al elemento. El chequeo de deriva falla si falta.
-3. Enlazá el elemento al archivo con `link`. `navigateTo <id>` en una relación abre un flujo dinámico (login, alta, archivo, PDF o el bucle de la fábrica).
-
-## Comandos
-
-Desde este directorio. La versión de LikeC4 está fijada en `package.json` (1.60.0, la misma que ya valida el modelo de ADR-033).
+From this folder, with Node 22 or later.
 
 ```bash
-cd architecture/likec4
 npm ci
-npm run dev            # vista previa: npx likec4 start, en http://localhost:5173
-npm run validate       # el modelo no compila: sale 1
-npm run drift          # módulos y paquetes del código contra las trazas
-npm test               # el chequeo de deriva
-npm run check          # validate + test + drift
-npm run build          # sitio estático en dist/site
-npm run export:png     # dist/png, una imagen por vista
+npm run dev              # live preview at http://localhost:5173
+npm run validate         # syntax and semantics
+npm run generate         # facts.c4, the .mmd files, the blocks in docs/ and the GitHub Pages data
+npm run generate:check   # exit 1 when a generated file is out of date
+npm run drift            # the model against the repository
+npm test                 # the tests of these scripts
+npm run check            # validate, test and drift
+npm run build            # static site in dist/site
+npm run export:png       # one image per view in dist/png (downloads Chromium the first time)
 ```
 
-`npm run dev` es `likec4 start`. Hace falta Node 22. La exportación PNG abre un navegador: la primera vez LikeC4 descarga Chromium. Esta versión del CLI no exporta SVG (`likec4 export` ofrece png, jpg, json, drawio y markdown).
+## The drift check
 
-El preflight corre `npm run drift` siempre (no instala nada) y `npm run validate` cuando el cambio toca el sitio o este directorio.
+`npm run drift` runs in the local preflight of every branch. It fails when:
 
-## Vistas
+- the model does not load, or a generated file is out of date;
+- a module of `workspace/modules.yaml`, a package of `application/usecase` or `adapter/in/web`, or a context of `frontend/src/core` has no `// trace:` line;
+- a `// trace:` line points to nothing;
+- a count, pin or image differs from the repository, or an environment has other services than its compose files or overlay;
+- a finding links a closed Issue. GitHub is read without a token.
 
-Paisaje (`index`), contexto, contenedores, backend, frontend, un componente por módulo principal (gestión, personas, documentos, protocolo, dinero, informes, autenticación), seguridad, pruebas, fábrica, cuatro despliegues y cinco flujos:
+What a checkout cannot verify, such as an empty submodule or GitHub out of reach, is listed as **not checked**. The preflight summary shows it under `skipped`, never under `passed`.
 
-| Id | Flujo |
-|----|--------|
-| `loginJwt` | Login, cookie httpOnly, JWT y revocación al salir |
-| `createManagement` | Alta completa de una gestión, con carpeta Activa |
-| `archiveOnHold` | Carpeta en espera y archivo que pide confirmación |
-| `pdfReport` | Libro de índices, el mismo camino que el resto de los PDF |
-| `intentLoop` | Issue, OpenSpec, RepoLens, preflight y pull request |
+## Editing
 
-En el sitio publicado, una vista es `/notaire/architecture/#/view/<id>/`.
+1. Change the `.c4` file, never an exported diagram.
+2. Put `// trace: <path>` above the element that a module, package or file describes.
+3. Do not type a count, a pin or an image: `workspace/sdlc/model_facts.py` reads them, and `scripts/facts.mjs` says which element shows each one.
+4. A new compose service or Kubernetes workload needs a deployment node with `metadata { service '<name>' }` in each environment that runs it.
+5. Run `npm run generate` and commit what it writes.
 
-## Qué no entra acá
+To show a view in a Markdown file under `docs/`, write its markers around an empty block and run `npm run generate`:
 
-Los ciclos de vida del dominio, los casos de uso uno por uno, las secuencias por CU y el modelo de datos siguen en Mermaid ([ADR-027](../../docs/200-architecture/202-ADR/ADR-027-mermaid-diagrams.md)). Los `.puml` de [`docs/200-architecture/204-diagrams`](../../docs/200-architecture/204-diagrams/README.md) son legado.
+````markdown
+<!-- likec4-view: containers -->
+```mermaid
+```
+<!-- /likec4-view -->
+````
+
+## Published
+
+GitHub Pages serves the interactive model at `/notaire/architecture/`, where a view is `#/view/<id>/`, and every view as Mermaid at `/notaire/docs/architecture/model/`. Addresses under the earlier `/notaire/architecture-model/` open the same view.
+
+## Upgrading LikeC4
+
+Pin an exact version that is at least two weeks old, run `npm run generate` and review the diff of `generated/`: a new release can change how views are computed.
+
+## Outside the model
+
+Domain life cycles, single use cases, their sequences and the data model stay in Mermaid ([ADR-027](../../docs/200-architecture/202-ADR/ADR-027-mermaid-diagrams.md)). The `.puml` files of [`204-diagrams`](../../docs/200-architecture/204-diagrams/README.md) are legacy.

@@ -1,0 +1,45 @@
+---
+title: "Components: PDF reports"
+---
+flowchart TB
+  notary(["Notary"])
+  subgraph notaire_frontend_ui["UI"]
+    notaire_frontend_ui_reportsPage["Reports<br/><i>src/app/dashboard/reports/page.tsx</i>"]
+  end
+  subgraph notaire_backend["Backend API<br/><i>Spring Boot 4.1, Java 26</i>"]
+    subgraph notaire_backend_inbound["Inbound adapters"]
+      notaire_backend_inbound_reportController["ReportController<br/><i>GET /api/v1/reports</i>"]
+    end
+    subgraph notaire_backend_outbound["Outbound adapters"]
+      notaire_backend_outbound_reportService["ReportService<br/><i>adapter.out.report</i>"]
+      notaire_backend_outbound_pdfBox["PDF renderer<br/><i>Apache PDFBox</i>"]
+    end
+    subgraph notaire_backend_application["Application"]
+      notaire_backend_application_portsIn["Inbound ports"]
+    end
+  end
+  subgraph notaire_frontend_core["Core<br/>34 contexts"]
+    notaire_frontend_core_protocolReport["protocol-report"]
+  end
+  subgraph notaire_frontend_adapters["HTTP adapters"]
+    notaire_frontend_adapters_reportGateway["Report gateway<br/><i>protocol-report-http-gateway.ts</i>"]
+  end
+  subgraph notaire_frontend_edge["Server edge"]
+    notaire_frontend_edge_bff["BFF /api/v1<br/><i>backend-proxy.ts</i>"]
+  end
+  notaire_database[("Notarial database<br/><i>PostgreSQL 16</i><br/>Flyway V56")]
+  notaire_frontend_ui_reportsPage -- "Asks for the report" --> notaire_frontend_core_protocolReport
+  notaire_frontend_core_protocolReport -- "Through its port" --> notaire_frontend_adapters_reportGateway
+  notaire_frontend_adapters_reportGateway -- "GET /api/v1/reports" --> notaire_frontend_edge_bff
+  notaire_backend_inbound_reportController -- "Asks for the PDF" --> notaire_backend_application_portsIn
+  notaire_backend_outbound_reportService -- "ReportService implements GenerateReportsUseCase" --> notaire_backend_application_portsIn
+  notaire_backend_outbound_reportService -- "Renders" --> notaire_backend_outbound_pdfBox
+  classDef c_sky fill:#e0f2fe,stroke:#0369a1,color:#0f172a
+  classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
+  classDef c_green fill:#dcfce7,stroke:#15803d,color:#0f172a
+  classDef debt fill:#fef3c7,stroke:#b45309,stroke-width:2px,stroke-dasharray:6 3,color:#0f172a
+  class notary c_green
+  class notaire_frontend_ui_reportsPage,notaire_backend_inbound_reportController,notaire_backend_outbound_pdfBox,notaire_frontend_core_protocolReport,notaire_backend_application_portsIn,notaire_frontend_adapters_reportGateway,notaire_frontend_edge_bff c_sky
+  class notaire_backend_outbound_reportService debt
+  class notaire_database c_indigo
+  linkStyle 4 stroke:#b91c1c,stroke-width:2px,color:#b91c1c

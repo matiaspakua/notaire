@@ -2,9 +2,11 @@
 
 > **arc42 Template v8.2** — based on [docs.arc42.org](https://docs.arc42.org/home/)
 >
-> **Version:** 4.0 | **Date:** 2026-11-24 | **Author:** Architecture Team
+> **Version:** 4.1 | **Date:** 2027-01-01 | **Author:** Architecture Team
 >
-> **Changelog v4.0**: Architecture views are generated from the [LikeC4 model](../210-architecture-model/README.md) ([ADR-033](../202-ADR/ADR-033-likec4-architecture-model.md), #2483): no PlantUML left. Corrected drift: no Swing client, no `jpa`/`service` packages, frontend hexagon complete, module grants and MFA enforced, ingress and observability in the topology, backend memory limits. §11 lists the findings of the modelling pass (#2484–#2490); #2484, #2487 and #2488 were fixed in the same cycle.
+> **Changelog v4.1**: One architecture model, [`architecture/likec4`](../../../architecture/likec4/README.md) (#2626). The counts of this document are only in the generated block of §8.8. Module grants are enforced by the server (§2 and §1 still said they were not).
+>
+> **Changelog v4.0**: Architecture views are generated from the [LikeC4 model](../../../architecture/likec4/README.md) ([ADR-033](../202-ADR/ADR-033-likec4-architecture-model.md), #2483): no PlantUML left. Corrected drift: no Swing client, no `jpa`/`service` packages, frontend hexagon complete, module grants and MFA enforced, ingress and observability in the topology, backend memory limits. §11 lists the findings of the modelling pass (#2484–#2490); #2484, #2487 and #2488 were fixed in the same cycle.
 >
 > **Changelog v3.5**: Spring Boot 4.1.2, Flyway through V53, and the technology assessment in [TECHNOLOGY-STACK.md](../TECHNOLOGY-STACK.md) (#1976).
 >
@@ -56,7 +58,7 @@ The system originated as a monolithic Java Swing desktop application with direct
 |----------|-------------|----------|
 | 1 | **Maintainability** | New features delivered in < 6 months; developers onboard in < 2 weeks |
 | 2 | **Testability** | ≥ 80% code coverage; all changes validated by unit, integration, and E2E tests |
-| 3 | **Security** | JWT authentication, `ROLE_ADMIN` on admin paths and admin writes, full audit trail for legal compliance. Tenants are isolated by deployment; module grants are not yet enforced server-side (ADR-029) |
+| 3 | **Security** | JWT authentication, `ROLE_ADMIN` on admin paths and admin writes, full audit trail for legal compliance. Tenants are isolated by deployment and the server checks the module grant of each request (ADR-029) |
 | 4 | **Scalability** | Backend scales horizontally via stateless containers |
 | 5 | **Observability** | Real-time metrics, structured logs, and alerts via LPG stack |
 
@@ -102,7 +104,7 @@ The system originated as a monolithic Java Swing desktop application with direct
 |-----------|-------------|
 | Audit trail | All CRUD operations must be recorded for legal compliance |
 | Data retention | Notarial records must be preserved indefinitely |
-| Access control | Authenticated access to sensitive notarial data. `ROLE_ADMIN` guards admin paths and admin writes; each installation serves one notary (ADR-029); module grants are not yet enforced server-side |
+| Access control | Authenticated access to sensitive notarial data. `ROLE_ADMIN` guards admin paths and admin writes; each installation serves one notary (ADR-029); the server checks the module grant of each request |
 
 ---
 
@@ -110,39 +112,61 @@ The system originated as a monolithic Java Swing desktop application with direct
 
 ### 3.1 Business Context
 
-Who uses Notaire and what it depends on. Generated from the [LikeC4 model](../210-architecture-model/README.md); every view is also interactive on
-[GitHub Pages](https://matiaspakua.github.io/notaire/architecture-model/#/view/index/).
+Who uses Notaire and what it depends on. Generated from the [LikeC4 model](../../../architecture/likec4/README.md); every view is also interactive on
+[GitHub Pages](https://matiaspakua.github.io/notaire/architecture/#/view/index/).
 
 <!-- likec4-view: index -->
 ```mermaid
 ---
-title: "System context"
+title: "System landscape"
 ---
 flowchart TB
   notary(["Notary"])
   clerk(["Clerk"])
   admin(["Administrator"])
   operator(["Operator"])
+  agent(["Factory agent"])
+  aiSdlc["AI SDLC factory<br/>@ a6437e3"]
+  delivery["Delivery and quality system"]
+  repolens["RepoLens<br/>@ 6f6a74cd"]
+  notaireSecurity["Notaire security"]
+  notaireTesting["notaire-testing"]
   github["GitHub"]
   notaire["Notaire"]
-  observability["Observability and DevSecOps stack"]
+  infrastructure["Infrastructure"]
   localModel["Local model server"]
   notary -- "Manages deeds, protocol and budgets" --> notaire
-  clerk -- "Runs procedures, payments and testimonies" --> notaire
+  clerk -- "Runs managements, payments and testimonies" --> notaire
   admin -- "Administers users, roles, catalogs and audit" --> notaire
-  operator -- "Watches dashboards and alerts" --> observability
-  notaire -. "OTLP traces (+3)" .-> observability
-  observability -- "Analyses backend and frontend (+6)" --> notaire
-  operator -- "Releases and deploys" --> github
-  github -- "Provides backend and frontend images" --> notaire
-  notaire -- "Prompts (planned)" --> localModel
+  operator -- "Watches dashboards and alerts" --> infrastructure
+  notaire -. "OTLP metrics and traces (+3)" .-> infrastructure
+  infrastructure -- "Reads the container logs (+9)" --> notaire
+  notaireSecurity -- "Local and release gate (+1)" --> notaire
+  notaireTesting -. "Migrations and roles (+2)" .-> notaire
+  delivery -. "Checks (+9)" .-> notaire
+  delivery -- "Runs" --> infrastructure
+  delivery -- "Is run by (+2)" --> notaireSecurity
+  delivery -- "Runs" --> notaireTesting
+  operator -- "Watches the runs" --> aiSdlc
+  agent -- "Follows the profile" --> aiSdlc
+  aiSdlc -- "Changes the product, does not run inside it" --> notaire
+  aiSdlc -- "Requires Gate 1 (+1)" --> delivery
+  aiSdlc -. "Asks for code knowledge" .-> repolens
+  repolens -. "Indexes the worktree" .-> notaire
+  operator -- "Cuts a release" --> github
+  agent -- "Takes the Issue" --> github
+  delivery -. "Run on (+3)" .-> github
+  repolens -- "Does not replace the tracker" --> github
+  github -- "Provides the backend and frontend images" --> notaire
+  notaire -- "Prompts, once it exists" --> localModel
+  aiSdlc -- "Talks to oMLX on the Mac" --> localModel
   classDef c_primary fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
   classDef c_green fill:#dcfce7,stroke:#15803d,color:#0f172a
   classDef c_muted fill:#f8fafc,stroke:#64748b,color:#334155
   classDef planned fill:#f8fafc,stroke:#64748b,stroke-dasharray:2 3,color:#334155
-  class notary,clerk,admin,operator c_green
+  class notary,clerk,admin,operator,agent c_green
+  class aiSdlc,delivery,repolens,notaireSecurity,notaireTesting,notaire,infrastructure c_primary
   class github c_muted
-  class notaire,observability c_primary
   class localModel planned
 ```
 <!-- /likec4-view -->
@@ -172,37 +196,41 @@ flowchart TB
   notary(["Notary"])
   clerk(["Clerk"])
   admin(["Administrator"])
-  subgraph observability["Observability and DevSecOps stack"]
-    observability_prometheus["Prometheus<br/><i>Prometheus 3.15</i>"]
-    observability_otelCollector["OpenTelemetry Collector<br/><i>otel-collector-contrib 0.162</i>"]
+  subgraph infrastructure["Infrastructure"]
+    infrastructure_grafana["Grafana"]
+    infrastructure_prometheus["Prometheus"]
+    infrastructure_otelCollector["OpenTelemetry Collector<br/><i>otel-collector-contrib</i>"]
   end
   subgraph notaire["Notaire"]
     notaire_ingress["Reverse proxy<br/><i>nginx 1.27</i>"]
+    notaire_pgadmin["pgAdmin<br/><i>pgAdmin 4</i>"]
     notaire_frontend["Web frontend<br/><i>Next.js 16, React 19, TypeScript</i>"]
     notaire_backend["Backend API<br/><i>Spring Boot 4.1, Java 26</i>"]
-    notaire_database[("Notarial database<br/><i>PostgreSQL 16</i>")]
-    notaire_assistant["AI assistant<br/><i>Spring AI 2.0 + local model (oMLX)</i>"]
+    notaire_database[("Notarial database<br/><i>PostgreSQL 16</i><br/>Flyway V56")]
+    notaire_assistant["AI assistant<br/><i>Spring AI 2.0 and a local model (oMLX)</i>"]
   end
   localModel["Local model server"]
   notary -- "Manages deeds, protocol and budgets" --> notaire_frontend
-  clerk -- "Runs procedures, payments and testimonies" --> notaire_frontend
+  clerk -- "Runs managements, payments and testimonies" --> notaire_frontend
   admin -- "Administers users, roles, catalogs and audit" --> notaire_frontend
   notaire_backend -- "Reads and writes, Flyway migrates on start" --> notaire_database
-  notaire_backend -- "Delegates assistant questions (planned)" --> notaire_assistant
+  notaire_backend -- "Would delegate assistant questions" --> notaire_assistant
   notaire_frontend -- "Proxies /api/v1 with the httpOnly JWT cookie" --> notaire_backend
   notaire_ingress -- "Routes /api" --> notaire_backend
-  notaire_ingress -- "Routes / (UI)" --> notaire_frontend
-  notaire_assistant -- "Prompts (planned)" --> localModel
-  notaire_backend -. "OTLP traces" .-> observability_otelCollector
-  notaire_frontend -. "Browser traces via /api/otlp" .-> observability_otelCollector
-  observability_prometheus -. "Scrapes /actuator/prometheus" .-> notaire_backend
-  observability_prometheus -. "Scrapes /api/metrics" .-> notaire_frontend
+  notaire_ingress -- "Routes /" --> notaire_frontend
+  notaire_pgadmin -- "Inspects, only in development" --> notaire_database
+  notaire_assistant -- "Prompts, once it exists" --> localModel
+  notaire_backend -. "OTLP metrics and traces" .-> infrastructure_otelCollector
+  notaire_frontend -. "Browser traces via /api/otlp" .-> infrastructure_otelCollector
+  infrastructure_prometheus -. "Scrapes /actuator/prometheus" .-> notaire_backend
+  infrastructure_prometheus -- "Scrapes the metrics it received" --> infrastructure_otelCollector
+  infrastructure_grafana -- "Queries metrics" --> infrastructure_prometheus
   classDef c_primary fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
   classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
   classDef c_green fill:#dcfce7,stroke:#15803d,color:#0f172a
   classDef planned fill:#f8fafc,stroke:#64748b,stroke-dasharray:2 3,color:#334155
   class notary,clerk,admin c_green
-  class observability_prometheus,notaire_ingress,notaire_frontend,notaire_backend,observability_otelCollector c_primary
+  class infrastructure_grafana,infrastructure_prometheus,notaire_ingress,notaire_pgadmin,notaire_frontend,notaire_backend,infrastructure_otelCollector c_primary
   class notaire_database c_indigo
   class notaire_assistant,localModel planned
 ```
@@ -251,7 +279,7 @@ flowchart LR
 | Phase 3: Backend API | ✅ Complete | Controllers, repositories, entities, Flyway migrations |
 | Phase 4: Frontend | 🔄 In Progress | Next.js 16 app (`frontend/`) — Swing is not a target client |
 | Phase 5: Observability | ✅ Complete | Full LPG stack + SonarQube + Homer dashboard |
-| Phase 6: Deprecation | 🔶 Partial | Swing, `jpa` and `service` removed (#1046, #576, #1918); ArchUnit baselines empty (#1693). Left: the JPA model in `business`/`repository` ([#2486](https://github.com/matiaspakua/notaire/issues/2486)) and ports on legacy DTOs ([#2485](https://github.com/matiaspakua/notaire/issues/2485)) |
+| Phase 6: Deprecation | 🔶 Partial | Swing, `jpa` and `service` removed (#1046, #576, #1918); ArchUnit baselines empty (#1693). Left: the JPA model in `business`/`repository` ([#2486](https://github.com/matiaspakua/notaire/issues/2486)) and ports on legacy DTOs ([#2350](https://github.com/matiaspakua/notaire/issues/2350)) |
 
 Live delivery status: [Delivery Board](https://github.com/users/matiaspakua/projects/1) /
 [docs/github/README.md](../../github/README.md). Phase narrative:
@@ -278,97 +306,131 @@ title: "Backend hexagon"
 ---
 flowchart TB
   notaire_ingress["Reverse proxy<br/><i>nginx 1.27</i>"]
-  observability["Observability and DevSecOps stack"]
   subgraph notaire_backend["Backend API<br/><i>Spring Boot 4.1, Java 26</i>"]
-    subgraph notaire_backend_inbound["Inbound adapters"]
-      notaire_backend_inbound_openapi["OpenAPI contract<br/><i>springdoc</i>"]
-      notaire_backend_inbound_web["REST controllers<br/><i>Spring MVC</i>"]
-      notaire_backend_inbound_errors["Global exception handler<br/><i>@RestControllerAdvice</i>"]
-    end
-    subgraph notaire_backend_security["Security filter chain"]
+    subgraph notaire_backend_security["Security chain"]
       notaire_backend_security_csrf["CSRF double submit<br/><i>Spring Security CSRF</i>"]
+      notaire_backend_security_jwtFilter["JWT filter<br/><i>JwtAuthenticationFilter, JwtTokenService</i>"]
+      notaire_backend_security_authCookie["Session cookie<br/><i>AuthCookieService</i>"]
+      notaire_backend_security_mfaGate["MFA gate<br/><i>TokenLoginMfaGate, TOTP</i>"]
       notaire_backend_security_lockout["Login lockout<br/><i>LoginAttemptService</i>"]
-      notaire_backend_security_jwtFilter["JWT authentication filter<br/><i>JwtAuthenticationFilter, JwtTokenService</i>"]
-      notaire_backend_security_mfaGate["MFA login gate<br/><i>TokenLoginMfaGate, TOTP</i>"]
-      notaire_backend_security_rateLimit["API rate limit<br/><i>ApiRateLimitFilter</i>"]
-      notaire_backend_security_moduleAuthz["Role-module authorization<br/><i>RoleModuleAuthorizationFilter</i>"]
-    end
-    subgraph notaire_backend_crosscutting["Cross-cutting"]
-      notaire_backend_crosscutting_config["Composition root<br/><i>config.*</i>"]
-      notaire_backend_crosscutting_audit["Audit aspect<br/><i>Spring AOP</i>"]
-      notaire_backend_crosscutting_flyway["Flyway migrations<br/><i>Flyway</i>"]
-      notaire_backend_crosscutting_observe["Observability<br/><i>Micrometer, OTLP, logback JSON</i>"]
+      notaire_backend_security_rateLimit["API quota<br/><i>ApiRateLimitFilter</i>"]
+      notaire_backend_security_moduleAuthz["Module permission<br/><i>RoleModuleAuthorizationFilter</i>"]
     end
     subgraph notaire_backend_outbound["Outbound adapters"]
-      notaire_backend_outbound_persistence["Persistence adapters<br/><i>Spring Data JPA, Hibernate 7</i>"]
-      notaire_backend_outbound_reports["PDF reports<br/><i>PDFBox</i>"]
-      notaire_backend_outbound_crypto["Security adapters<br/><i>AES-GCM, SecureRandom, Clock</i>"]
-      notaire_backend_outbound_legacyJpa["Legacy JPA model<br/><i>com.licensis.notaire.business, .repository</i>"]
+      notaire_backend_outbound_reportService["ReportService<br/><i>adapter.out.report</i>"]
+      notaire_backend_outbound_clockAndRandom["Clock and random<br/><i>SystemClockAdapter, SecureRandomAdapter</i>"]
+      notaire_backend_outbound_pdfBox["PDF renderer<br/><i>Apache PDFBox</i>"]
+      notaire_backend_outbound_managementOps["ManagementOpsAdapter"]
+      notaire_backend_outbound_totpCipher["TOTP cipher<br/><i>AES-256-GCM</i>"]
+      notaire_backend_outbound_persistence["Persistence adapters<br/><i>Spring Data JPA, Hibernate</i><br/>25 persistence contexts"]
+      notaire_backend_outbound_archiveDebt["Archive and debt<br/><i>ManagementArchiveDebtService</i>"]
+      notaire_backend_outbound_folderService["Procedure folders<br/><i>ProcedureFolderService</i>"]
+      notaire_backend_outbound_legacyJpa["Legacy JPA model<br/><i>packages business and repository</i><br/>40 @Entity classes<br/>26 of them in business<br/>26 repository files"]
+    end
+    subgraph notaire_backend_crosscutting["Cross-cutting"]
+      notaire_backend_crosscutting_config["Composition root<br/><i>package config</i>"]
+      notaire_backend_crosscutting_audit["Audit aspect<br/><i>AuditAspect</i>"]
+      notaire_backend_crosscutting_flyway["Flyway migrations<br/><i>Flyway</i>"]
+      notaire_backend_crosscutting_observe["Observability<br/><i>Micrometer, OTLP, JSON logs</i>"]
+    end
+    subgraph notaire_backend_inbound["Inbound adapters"]
+      notaire_backend_inbound_openapi["OpenAPI contract<br/><i>springdoc</i>"]
+      notaire_backend_inbound_userController["UserController<br/><i>POST /api/v1/users/login, /login/mfa and /logout</i>"]
+      notaire_backend_inbound_managementController["ManagementController<br/><i>POST /api/v1/managements and /managements/complete-case</i>"]
+      notaire_backend_inbound_folderController["ProcedureFolderController<br/><i>PUT /api/v1/procedure-folders/{id}/wait</i>"]
+      notaire_backend_inbound_reportController["ReportController<br/><i>GET /api/v1/reports</i>"]
+      notaire_backend_inbound_web["Other REST controllers<br/><i>Spring MVC</i><br/>24 contexts"]
+      notaire_backend_inbound_errors["Global exception handler<br/><i>GlobalExceptionHandler</i>"]
     end
     subgraph notaire_backend_application["Application"]
-      notaire_backend_application_useCases["Use cases<br/><i>@Service @Transactional</i>"]
-      notaire_backend_application_legacyDtoPorts["Ports speaking legacy web DTOs"]
-      notaire_backend_application_portsOut["Outbound ports"]
+      notaire_backend_application_slices["Use cases<br/>24 contexts"]
       notaire_backend_application_portsIn["Inbound ports"]
+      notaire_backend_application_legacyDtoPorts["Ports that speak web DTOs<br/>4 files import web DTOs"]
+      notaire_backend_application_portsOut["Outbound ports"]
     end
     subgraph notaire_backend_domain["Domain"]
-      notaire_backend_domain_model["Domain model<br/><i>Java records and classes</i>"]
+      notaire_backend_domain_model["Domain model<br/><i>Java records and classes</i><br/>21 contexts"]
       notaire_backend_domain_missingDomain["Contexts without a domain model"]
     end
   end
+  infrastructure["Infrastructure"]
   notaire_frontend["Web frontend<br/><i>Next.js 16, React 19, TypeScript</i>"]
-  notaire_database[("Notarial database<br/><i>PostgreSQL 16</i>")]
-  notaire_backend_inbound_web -- "Exceptions mapped by" --> notaire_backend_inbound_errors
-  notaire_frontend -- "Every /api/v1 call" --> notaire_backend_security_jwtFilter
-  notaire_ingress -- "Login and MFA challenge (production wires the MFA key, policy and COOKIE_SECURE)" --> notaire_backend_security_mfaGate
-  notaire_backend_security_moduleAuthz -- "Granted module" --> notaire_backend_inbound_web
-  notaire_backend_security_jwtFilter -- "Authenticated request" --> notaire_backend_security_rateLimit
+  notaire_database[("Notarial database<br/><i>PostgreSQL 16</i><br/>Flyway V56")]
+  notaire_ingress -- "Login, with the MFA key, the MFA policy and COOKIE_SECURE set in production" --> notaire_backend_inbound_userController
+  notaire_backend_inbound_web -- "Exceptions are mapped by" --> notaire_backend_inbound_errors
+  notaire_backend_inbound_openapi -- "Describes" --> notaire_backend_inbound_web
+  notaire_frontend -- "Forwards the call and its cookie" --> notaire_backend_security_jwtFilter
+  notaire_backend_inbound_userController -- "Sets or clears the session cookie" --> notaire_backend_security_authCookie
+  notaire_backend_inbound_userController -- "Asks whether a second factor is due" --> notaire_backend_security_mfaGate
+  notaire_backend_inbound_userController -- "Checks and records failed logins" --> notaire_backend_security_lockout
+  notaire_backend_security_rateLimit -- "Counts the window" --> notaire_database
+  notaire_backend_security_moduleAuthz -- "Reads the modules granted to the role" --> notaire_database
+  notaire_backend_security_moduleAuthz -- "Module permission held" --> notaire_backend_inbound_userController
+  notaire_backend_security_moduleAuthz -- "Module permission held" --> notaire_backend_inbound_managementController
+  notaire_backend_security_moduleAuthz -- "Module permission held" --> notaire_backend_inbound_folderController
+  notaire_backend_security_moduleAuthz -- "Module permission held" --> notaire_backend_inbound_reportController
+  notaire_backend_security_moduleAuthz -- "Module permission held" --> notaire_backend_inbound_web
+  notaire_backend_security_jwtFilter -- "Token is valid, or the path is public" --> notaire_backend_security_rateLimit
   notaire_backend_security_rateLimit -- "Within quota" --> notaire_backend_security_moduleAuthz
+  notaire_backend_inbound_userController -- "Checks the password" --> notaire_backend_application_slices
+  notaire_backend_inbound_managementController -- "Validated command" --> notaire_backend_application_slices
+  notaire_backend_inbound_folderController -- "Puts the folder on hold" --> notaire_backend_application_slices
+  notaire_backend_inbound_reportController -- "Asks for the PDF" --> notaire_backend_application_portsIn
   notaire_backend_inbound_web -- "Calls" --> notaire_backend_application_portsIn
-  notaire_backend_security_mfaGate -- "Login and MFA use cases" --> notaire_backend_application_portsIn
-  notaire_backend_security_lockout -- "Records failed logins" --> notaire_backend_application_portsIn
-  notaire_backend_application_useCases -- "Implements" --> notaire_backend_application_portsIn
-  notaire_backend_application_legacyDtoPorts -- "Part of" --> notaire_backend_application_portsIn
-  notaire_backend_application_useCases -- "Uses" --> notaire_backend_application_portsOut
-  notaire_backend_application_useCases -- "Applies rules of" --> notaire_backend_domain_model
-  notaire_backend_outbound_persistence -- "Implements" --> notaire_backend_application_portsOut
-  notaire_backend_outbound_persistence -- "Maps to and from" --> notaire_backend_domain_model
-  notaire_backend_outbound_persistence -- "Holds the rules of" --> notaire_backend_domain_missingDomain
-  notaire_backend_outbound_legacyJpa -- "Hibernate" --> notaire_database
-  notaire_backend_outbound_reports -- "Implements GenerateReportsUseCase (finding)" --> notaire_backend_application_portsIn
-  notaire_backend_outbound_reports -- "Implements" --> notaire_backend_application_portsOut
-  notaire_backend_outbound_crypto -- "Implements" --> notaire_backend_application_portsOut
-  notaire_backend_outbound_persistence -- "Still uses entities and repositories of" --> notaire_backend_outbound_legacyJpa
-  observability -. "Scrapes /actuator/prometheus" .-> notaire_backend_crosscutting_observe
-  notaire_backend_crosscutting_audit -- "Appends" --> notaire_database
-  notaire_backend_crosscutting_audit -- "Writes AuditRecord" --> notaire_backend_outbound_legacyJpa
-  notaire_backend_crosscutting_observe -. "Traces" .-> observability
-  notaire_backend_crosscutting_flyway -- "Migrates on start" --> notaire_database
-  observability -. "Scrapes /api/metrics" .-> notaire_frontend
-  notaire_ingress -- "Routes / (UI)" --> notaire_frontend
-  notaire_frontend -. "Browser traces via /api/otlp (+1)" .-> observability
-  observability -- "Reads pg_stat (+1)" --> notaire_database
+  notaire_backend_security_mfaGate -- "Assesses and verifies the second factor" --> notaire_backend_application_slices
+  notaire_backend_application_portsIn -- "Include" --> notaire_backend_application_legacyDtoPorts
+  notaire_backend_application_slices -- "Implement" --> notaire_backend_application_portsIn
+  notaire_backend_application_slices -- "Use" --> notaire_backend_application_portsOut
+  notaire_backend_application_slices -- "Apply the rules of" --> notaire_backend_domain_model
+  notaire_backend_application_slices -- "Saves and archives" --> notaire_backend_outbound_managementOps
+  notaire_backend_application_slices -- "Creates the folder, puts it on hold" --> notaire_backend_outbound_folderService
+  notaire_backend_application_slices -- "Encrypts and decrypts the TOTP secret" --> notaire_backend_outbound_totpCipher
+  notaire_backend_outbound_managementOps -- "Stores the management" --> notaire_database
+  notaire_backend_outbound_reportService -- "ReportService implements GenerateReportsUseCase" --> notaire_backend_application_portsIn
+  notaire_backend_outbound_pdfBox -- "Implements" --> notaire_backend_application_portsOut
+  notaire_backend_outbound_persistence -- "Reads and writes" --> notaire_database
+  notaire_backend_outbound_persistence -- "Implement" --> notaire_backend_application_portsOut
+  notaire_backend_outbound_persistence -- "Map to and from" --> notaire_backend_domain_model
+  notaire_backend_outbound_persistence -- "Hold the rules of" --> notaire_backend_domain_missingDomain
+  notaire_backend_outbound_legacyJpa -- "Is mapped to" --> notaire_database
+  notaire_backend_outbound_totpCipher -- "Implements" --> notaire_backend_application_portsOut
+  notaire_backend_outbound_clockAndRandom -- "Implement" --> notaire_backend_application_portsOut
+  notaire_backend_outbound_managementOps -- "Archives and adds up the debt" --> notaire_backend_outbound_archiveDebt
+  notaire_backend_outbound_managementOps -- "Creates the folder of a complete case" --> notaire_backend_outbound_folderService
+  notaire_backend_outbound_reportService -- "Renders" --> notaire_backend_outbound_pdfBox
+  notaire_backend_outbound_persistence -- "Still use the entities of" --> notaire_backend_outbound_legacyJpa
+  infrastructure -. "Scrapes /actuator/prometheus" .-> notaire_backend_crosscutting_observe
+  notaire_backend_crosscutting_audit -- "Appends to audit_records" --> notaire_database
+  notaire_backend_crosscutting_observe -. "Sends metrics and traces" .-> infrastructure
+  notaire_backend_crosscutting_flyway -- "Migrates at start" --> notaire_database
+  infrastructure -- "Probes the page" --> notaire_frontend
+  notaire_ingress -- "Routes /" --> notaire_frontend
+  notaire_frontend -. "Browser traces via /api/otlp (+1)" .-> infrastructure
+  infrastructure -- "Reads pg_stat with a read-only role (+1)" --> notaire_database
   notaire_backend_crosscutting_config -- "Builds" --> notaire_backend_security
-  notaire_frontend -- "Forwards the request and the httpOnly cookie" --> notaire_backend
   classDef c_primary fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
+  classDef c_secondary fill:#ede9fe,stroke:#6d28d9,color:#0f172a
   classDef c_sky fill:#e0f2fe,stroke:#0369a1,color:#0f172a
   classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
   classDef c_red fill:#fee2e2,stroke:#b91c1c,color:#0f172a
   classDef finding fill:#fee2e2,stroke:#b91c1c,stroke-width:2px,stroke-dasharray:6 3,color:#0f172a
-  class notaire_ingress,observability,notaire_frontend c_primary
-  class notaire_backend_inbound_openapi,notaire_backend_crosscutting_config,notaire_backend_crosscutting_audit,notaire_backend_crosscutting_flyway,notaire_backend_crosscutting_observe,notaire_backend_outbound_persistence,notaire_backend_outbound_reports,notaire_backend_outbound_crypto,notaire_backend_inbound_web,notaire_backend_inbound_errors,notaire_backend_application_useCases,notaire_backend_application_portsOut,notaire_backend_application_portsIn,notaire_backend_domain_model c_sky
-  class notaire_backend_security_csrf,notaire_backend_security_lockout,notaire_backend_security_jwtFilter,notaire_backend_security_mfaGate,notaire_backend_security_rateLimit,notaire_backend_security_moduleAuthz c_red
-  class notaire_backend_outbound_legacyJpa,notaire_backend_application_legacyDtoPorts,notaire_backend_domain_missingDomain finding
+  classDef debt fill:#fef3c7,stroke:#b45309,stroke-width:2px,stroke-dasharray:6 3,color:#0f172a
+  class notaire_ingress,infrastructure,notaire_frontend c_primary
+  class notaire_backend_security_csrf,notaire_backend_security_jwtFilter,notaire_backend_security_authCookie,notaire_backend_security_mfaGate,notaire_backend_security_lockout,notaire_backend_security_rateLimit,notaire_backend_security_moduleAuthz,notaire_backend_outbound_totpCipher c_red
+  class notaire_backend_outbound_reportService debt
+  class notaire_backend_outbound_clockAndRandom,notaire_backend_crosscutting_config,notaire_backend_outbound_pdfBox,notaire_backend_inbound_openapi,notaire_backend_crosscutting_audit,notaire_backend_crosscutting_flyway,notaire_backend_inbound_userController,notaire_backend_crosscutting_observe,notaire_backend_inbound_managementController,notaire_backend_inbound_folderController,notaire_backend_inbound_reportController,notaire_backend_inbound_web,notaire_backend_inbound_errors,notaire_backend_application_portsIn,notaire_backend_outbound_managementOps,notaire_backend_outbound_persistence,notaire_backend_outbound_archiveDebt,notaire_backend_outbound_folderService,notaire_backend_application_portsOut,notaire_backend_domain_model c_sky
+  class notaire_backend_application_slices c_secondary
+  class notaire_backend_application_legacyDtoPorts,notaire_backend_outbound_legacyJpa,notaire_backend_domain_missingDomain finding
   class notaire_database c_indigo
-  linkStyle 17 stroke:#b91c1c,stroke-width:2px,color:#b91c1c
+  linkStyle 30 stroke:#b91c1c,stroke-width:2px,color:#b91c1c
 ```
 <!-- /likec4-view -->
 
 | Package | Role |
 |---|---|
-| `adapter.in.web.<context>` | 24 contexts: thin controllers, web DTOs, mappers; inbound ports only (R1) |
-| `application.port.in/out`, `application.usecase.<context>` | 24 use-case slices, `@Service` + `@Transactional` only (R2), acyclic (R7) |
-| `domain.<context>` | 19 contexts with a plain-Java model (R3) |
+| `adapter.in.web.<context>` | Thin controllers, web DTOs, mappers; inbound ports only (R1) |
+| `application.port.in/out`, `application.usecase.<context>` | One slice per context, `@Service` + `@Transactional` only (R2), acyclic (R7) |
+| `domain.<context>` | Plain-Java model of each context (R3) |
 | `adapter.out.persistence.<context>`, `.pdf`, `.report`, `.security` | Port implementations (R4) |
 | `config` | Composition root: Spring wiring, security chains, OpenAPI, global exception handler |
 | `exception` | Domain and application exceptions; the inbound adapter maps HTTP status |
@@ -380,9 +442,9 @@ flowchart TB
 | Aspect | Today |
 |---|---|
 | ArchUnit R1–R8 | R1–R7 baselines empty; `jpa` and `service` packages deleted (#576, #1918); R8 lists the legacy-package dependents in the repo-facts block and only shrinks (#2484) |
-| JPA model | 36 `@Entity` classes (47 classes) in `business` and 36 Spring Data repositories in `repository`, used by the persistence adapters, `config`, `audit` and `security` ([#2486](https://github.com/matiaspakua/notaire/issues/2486)) |
-| Ports on legacy DTOs | 40 application files in 8 contexts import `com.licensis.notaire.dto` ([#2485](https://github.com/matiaspakua/notaire/issues/2485)); ArchUnit R8 stops new ones ([#2484](https://github.com/matiaspakua/notaire/issues/2484)) |
-| Contexts without a domain model | audit, budget, item, report, catalog, documentcosttemplate; `GenerateReportsUseCase` is implemented in `adapter.out.report` ([#2486](https://github.com/matiaspakua/notaire/issues/2486)) |
+| JPA model | Most `@Entity` classes are still in `business`, and their Spring Data repositories in `repository`, used by the persistence adapters, `config`, `audit` and `security` ([#2486](https://github.com/matiaspakua/notaire/issues/2486)) |
+| Ports on legacy DTOs | Inbound ports of `document` and `workflow` import `com.licensis.notaire.dto` ([#2350](https://github.com/matiaspakua/notaire/issues/2350)); ArchUnit R8 stops new ones ([#2484](https://github.com/matiaspakua/notaire/issues/2484)) |
+| Contexts without a domain model | budget, catalog, report; `GenerateReportsUseCase` is implemented in `adapter.out.report` ([#2486](https://github.com/matiaspakua/notaire/issues/2486)) |
 
 ### 5.3 Level 2 — Frontend Internal Structure
 
@@ -396,57 +458,71 @@ title: "Frontend hexagon"
 ---
 flowchart TB
   subgraph notaire_frontend["Web frontend<br/><i>Next.js 16, React 19, TypeScript</i>"]
-    subgraph notaire_frontend_ui["UI adapters"]
-      notaire_frontend_ui_i18n["i18n"]
-      notaire_frontend_ui_pages["Pages and components<br/><i>React 19, Tailwind, design tokens</i>"]
-      notaire_frontend_ui_hooks["Query hooks<br/><i>TanStack Query</i>"]
-    end
-    notaire_frontend_composition["Composition root<br/><i>composition/*.ts</i>"]
     subgraph notaire_frontend_adapters["HTTP adapters"]
-      notaire_frontend_adapters_http["HTTP port adapters<br/><i>lib/api-client</i>"]
+      notaire_frontend_adapters_http["Other gateways<br/><i>lib/api-client</i>"]
+      notaire_frontend_adapters_authGateway["Auth gateway<br/><i>auth-http-gateway.ts</i>"]
+      notaire_frontend_adapters_managementGateway["Management gateway<br/><i>management-http-gateway.ts</i>"]
+      notaire_frontend_adapters_reportGateway["Report gateway<br/><i>protocol-report-http-gateway.ts</i>"]
     end
-    subgraph notaire_frontend_edge["Edge (Next.js server)"]
-      notaire_frontend_edge_bff["API route handlers<br/><i>app/api/*/route.ts</i>"]
+    subgraph notaire_frontend_edge["Server edge"]
       notaire_frontend_edge_proxy["Route proxy<br/><i>src/proxy.ts</i>"]
+      notaire_frontend_edge_otlp["OTLP intake<br/><i>POST /api/otlp/v1/traces</i>"]
+      notaire_frontend_edge_bff["BFF /api/v1<br/><i>backend-proxy.ts</i>"]
     end
-    subgraph notaire_frontend_core["Core"]
-      notaire_frontend_core_usecases["Use cases and ports<br/><i>TypeScript</i>"]
-      notaire_frontend_core_model["Domain types and rules<br/><i>TypeScript</i>"]
+    notaire_frontend_composition["Composition root<br/><i>src/composition</i>"]
+    subgraph notaire_frontend_ui["UI"]
+      notaire_frontend_ui_pages["Pages and components<br/><i>React, Tailwind, design tokens</i>"]
+      notaire_frontend_ui_loginPage["Login<br/><i>src/app/login/page.tsx</i>"]
+      notaire_frontend_ui_managementPage["Managements<br/><i>src/app/dashboard/managements/page.tsx</i>"]
+      notaire_frontend_ui_reportsPage["Reports<br/><i>src/app/dashboard/reports/page.tsx</i>"]
+      notaire_frontend_ui_hooks["Query hooks<br/><i>TanStack Query</i>"]
+      notaire_frontend_ui_i18n["i18n"]
     end
+    notaire_frontend_core["Core<br/>34 contexts"]
   end
   notary(["Notary"])
   notaire_backend["Backend API<br/><i>Spring Boot 4.1, Java 26</i>"]
-  subgraph observability["Observability and DevSecOps stack"]
-    observability_otelCollector["OpenTelemetry Collector<br/><i>otel-collector-contrib 0.162</i>"]
+  subgraph infrastructure["Infrastructure"]
+    infrastructure_otelCollector["OpenTelemetry Collector<br/><i>otel-collector-contrib</i>"]
   end
-  notaire_frontend_edge_bff -- "Forwards the request and the httpOnly cookie" --> notaire_backend
-  notaire_frontend_composition -- "Provides use cases" --> notaire_frontend_ui_hooks
-  notaire_frontend_edge_proxy -- "Guards and adds CSP" --> notaire_frontend_ui_pages
-  notaire_frontend_ui_pages -- "Uses" --> notaire_frontend_ui_hooks
-  notaire_frontend_ui_hooks -- "Calls" --> notaire_frontend_core_usecases
-  notaire_frontend_core_usecases -- "Applies" --> notaire_frontend_core_model
-  notaire_frontend_composition -- "Wires" --> notaire_frontend_adapters_http
-  notaire_frontend_adapters_http -- "fetch /api/v1 (same origin)" --> notaire_frontend_edge_bff
-  notaire_frontend_adapters_http -- "Implements ports" --> notaire_frontend_core_usecases
-  notaire_backend -. "OTLP traces" .-> observability_otelCollector
-  notaire_frontend_edge_bff -. "Relays browser traces" .-> observability_otelCollector
-  notaire_frontend -- "Every /api/v1 call" --> notaire_backend
+  notaire_frontend_edge_bff -- "Forwards the call and its cookie" --> notaire_backend
+  notaire_frontend_composition -- "Provides the use cases" --> notaire_frontend_ui_hooks
+  notaire_frontend_edge_proxy -- "Guards, and adds the CSP" --> notaire_frontend_ui_pages
+  notaire_frontend_ui_loginPage -- "Login use case" --> notaire_frontend_core
+  notaire_frontend_ui_managementPage -- "Create, archive and put on hold" --> notaire_frontend_core
+  notaire_frontend_ui_reportsPage -- "Asks for the report" --> notaire_frontend_core
+  notaire_frontend_ui_hooks -- "Call the use cases of" --> notaire_frontend_core
+  notaire_frontend_ui_pages -- "Use" --> notaire_frontend_ui_hooks
+  notaire_frontend_ui_pages -- "Take their texts from" --> notaire_frontend_ui_i18n
+  notaire_frontend_core -- "Through its port" --> notaire_frontend_adapters_authGateway
+  notaire_frontend_core -- "Through its port" --> notaire_frontend_adapters_managementGateway
+  notaire_frontend_core -- "Through its port" --> notaire_frontend_adapters_reportGateway
+  notaire_frontend_adapters_http -- "Implement the ports of" --> notaire_frontend_core
+  notaire_frontend_adapters_http -- "Call /api/v1 on the same origin" --> notaire_frontend_edge_bff
+  notaire_frontend_adapters_authGateway -- "POST /api/v1/users" --> notaire_frontend_edge_bff
+  notaire_frontend_adapters_managementGateway -- "POST and PUT /api/v1" --> notaire_frontend_edge_bff
+  notaire_frontend_adapters_reportGateway -- "GET /api/v1/reports" --> notaire_frontend_edge_bff
+  notaire_backend -. "OTLP metrics and traces" .-> infrastructure_otelCollector
+  notaire_frontend_edge_otlp -. "Relays the browser traces" .-> infrastructure_otelCollector
+  notaire_frontend_composition -- "Wires" --> notaire_frontend_adapters
   notary -- "Manages deeds, protocol and budgets" --> notaire_frontend
   classDef c_primary fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
+  classDef c_secondary fill:#ede9fe,stroke:#6d28d9,color:#0f172a
   classDef c_sky fill:#e0f2fe,stroke:#0369a1,color:#0f172a
   classDef c_green fill:#dcfce7,stroke:#15803d,color:#0f172a
   classDef c_red fill:#fee2e2,stroke:#b91c1c,color:#0f172a
-  class notaire_frontend_ui_i18n,notaire_frontend_composition,notaire_frontend_adapters_http,notaire_frontend_edge_bff,notaire_frontend_ui_pages,notaire_frontend_ui_hooks,notaire_frontend_core_usecases,notaire_frontend_core_model c_sky
+  class notaire_frontend_adapters_http,notaire_frontend_edge_otlp,notaire_frontend_composition,notaire_frontend_ui_pages,notaire_frontend_ui_loginPage,notaire_frontend_ui_managementPage,notaire_frontend_ui_reportsPage,notaire_frontend_ui_hooks,notaire_frontend_ui_i18n,notaire_frontend_adapters_authGateway,notaire_frontend_adapters_managementGateway,notaire_frontend_adapters_reportGateway,notaire_frontend_edge_bff c_sky
   class notary c_green
   class notaire_frontend_edge_proxy c_red
-  class notaire_backend,observability_otelCollector c_primary
+  class notaire_frontend_core c_secondary
+  class notaire_backend,infrastructure_otelCollector c_primary
 ```
 <!-- /likec4-view -->
 
 Supporting areas: `theme` (design tokens and form patterns), `i18n` (es/en), `store` (client state), `lib` (API
 client, query client, logger, utilities).
 
-**Current state** (same measurement): 34 `core/<context>` folders, 35 HTTP adapter contexts and a composition
+**Current state** (same block): one `core/<context>` folder per context, an HTTP adapter for each and a composition
 root. `frontend/eslint-suppressions.json` is `{}`: no page, component or hook imports `lib/api-client` or calls
 `fetch` (#1696 ratchet done).
 
@@ -515,19 +591,23 @@ title: "Login with MFA"
 sequenceDiagram
   autonumber
   actor notary as Notary
-  participant notaire_frontend_edge_bff as API route handlers
-  participant notaire_backend_security_mfaGate as MFA login gate
+  participant notaire_frontend_edge_bff as BFF /api/v1
+  participant notaire_backend_inbound_userController as UserController
   participant notaire_backend_security_lockout as Login lockout
-  participant notaire_backend_outbound_crypto_totpCipher as TOTP secret encryption
+  participant notaire_backend_security_mfaGate as MFA gate
+  participant notaire_backend_application_slices_mfa as MFA
+  participant notaire_backend_outbound_totpCipher as TOTP cipher
   notary->>notaire_frontend_edge_bff: POST /api/v1/users/login
-  notaire_frontend_edge_bff->>notaire_backend_security_mfaGate: Credentials
-  notaire_backend_security_mfaGate->>notaire_backend_security_lockout: Check lockout and password
-  notaire_backend_security_lockout-->>notaire_backend_security_mfaGate: Password valid
-  notaire_backend_security_mfaGate-->>notaire_frontend_edge_bff: MFA challenge (no session yet)
+  notaire_frontend_edge_bff->>notaire_backend_inbound_userController: Credentials
+  notaire_backend_inbound_userController->>notaire_backend_security_lockout: Is the account locked?
+  notaire_backend_inbound_userController->>notaire_backend_security_mfaGate: Password valid: is a second factor due?
+  notaire_backend_inbound_userController-->>notaire_frontend_edge_bff: MFA challenge (no session yet)
   notary->>notaire_frontend_edge_bff: POST /api/v1/users/login/mfa with the TOTP code
-  notaire_frontend_edge_bff->>notaire_backend_security_mfaGate: Challenge + code
-  notaire_backend_security_mfaGate->>notaire_backend_outbound_crypto_totpCipher: Decrypt secret, verify code
-  notaire_backend_security_mfaGate-->>notaire_frontend_edge_bff: Set-Cookie: httpOnly JWT
+  notaire_frontend_edge_bff->>notaire_backend_inbound_userController: Challenge and code
+  notaire_backend_inbound_userController->>notaire_backend_security_mfaGate: Verify the code
+  notaire_backend_security_mfaGate->>notaire_backend_application_slices_mfa: VerifySecondFactorUseCase
+  notaire_backend_application_slices_mfa->>notaire_backend_outbound_totpCipher: Decrypts the secret
+  notaire_backend_inbound_userController-->>notaire_frontend_edge_bff: Set-Cookie: httpOnly JWT
   notaire_frontend_edge_bff-->>notary: Dashboard
 ```
 <!-- /likec4-view -->
@@ -544,43 +624,46 @@ its outbound port. The `AuditAspect` records the mutation (CU73).
 title: "Request through both hexagons"
 ---
 flowchart LR
-  notary(["Notary"])
-  notaire_frontend_ui_pages["Pages and components<br/><i>React 19, Tailwind, design tokens</i>"]
+  clerk(["Clerk"])
+  notaire_frontend_ui_pages["Pages and components<br/><i>React, Tailwind, design tokens</i>"]
   notaire_frontend_ui_hooks["Query hooks<br/><i>TanStack Query</i>"]
-  notaire_frontend_core_usecases["Use cases and ports<br/><i>TypeScript</i>"]
-  notaire_frontend_adapters_http["HTTP port adapters<br/><i>lib/api-client</i>"]
-  notaire_frontend_edge_bff["API route handlers<br/><i>app/api/*/route.ts</i>"]
-  notaire_backend_security_jwtFilter["JWT authentication filter<br/><i>JwtAuthenticationFilter, JwtTokenService</i>"]
-  notaire_backend_security_rateLimit["API rate limit<br/><i>ApiRateLimitFilter</i>"]
-  notaire_backend_security_moduleAuthz["Role-module authorization<br/><i>RoleModuleAuthorizationFilter</i>"]
-  notaire_backend_inbound_web["REST controllers<br/><i>Spring MVC</i>"]
+  notaire_frontend_core_payment["payment"]
+  notaire_frontend_adapters_http["Other gateways<br/><i>lib/api-client</i>"]
+  notaire_frontend_edge_bff["BFF /api/v1<br/><i>backend-proxy.ts</i>"]
+  notaire_backend_security_jwtFilter["JWT filter<br/><i>JwtAuthenticationFilter, JwtTokenService</i>"]
+  notaire_backend_security_rateLimit["API quota<br/><i>ApiRateLimitFilter</i>"]
+  notaire_backend_security_moduleAuthz["Module permission<br/><i>RoleModuleAuthorizationFilter</i>"]
+  notaire_backend_inbound_web["Other REST controllers<br/><i>Spring MVC</i><br/>24 contexts"]
   notaire_backend_application_portsIn["Inbound ports"]
-  notaire_backend_application_useCases["Use cases<br/><i>@Service @Transactional</i>"]
-  notaire_backend_domain_model["Domain model<br/><i>Java records and classes</i>"]
+  notaire_backend_application_slices_payment["Payment"]
+  notaire_backend_domain_model["Domain model<br/><i>Java records and classes</i><br/>21 contexts"]
   notaire_backend_application_portsOut["Outbound ports"]
-  notaire_backend_outbound_persistence["Persistence adapters<br/><i>Spring Data JPA, Hibernate 7</i>"]
-  notaire_backend_outbound_legacyJpa["Legacy JPA model<br/><i>com.licensis.notaire.business, .repository</i>"]
-  notaire_database[("Notarial database<br/><i>PostgreSQL 16</i>")]
-  notary -- "1. Saves the form" --> notaire_frontend_ui_pages
+  notaire_backend_outbound_persistence["Persistence adapters<br/><i>Spring Data JPA, Hibernate</i><br/>25 persistence contexts"]
+  notaire_backend_outbound_legacyJpa["Legacy JPA model<br/><i>packages business and repository</i><br/>40 @Entity classes<br/>26 of them in business<br/>26 repository files"]
+  notaire_database[("Notarial database<br/><i>PostgreSQL 16</i><br/>Flyway V56")]
+  clerk -- "1. Saves the form" --> notaire_frontend_ui_pages
   notaire_frontend_ui_pages -- "2. mutate()" --> notaire_frontend_ui_hooks
-  notaire_frontend_ui_hooks -- "3. execute(command)" --> notaire_frontend_core_usecases
-  notaire_frontend_adapters_http -- "4. POST /api/v1/payments" --> notaire_frontend_edge_bff
-  notaire_frontend_edge_bff -- "5. Forwards with the httpOnly cookie" --> notaire_backend_security_jwtFilter
-  notaire_backend_security_jwtFilter -- "6. Token valid" --> notaire_backend_security_rateLimit
-  notaire_backend_security_rateLimit -- "7. Within quota" --> notaire_backend_security_moduleAuthz
-  notaire_backend_security_moduleAuthz -- "8. Module granted" --> notaire_backend_inbound_web
-  notaire_backend_inbound_web -- "9. Validated command" --> notaire_backend_application_portsIn
-  notaire_backend_application_useCases -- "10. Applies balance rules" --> notaire_backend_domain_model
-  notaire_backend_application_useCases -- "11. save(payment)" --> notaire_backend_application_portsOut
-  notaire_backend_outbound_persistence -- "12. Maps to the entity" --> notaire_backend_outbound_legacyJpa
-  notaire_backend_outbound_legacyJpa -- "13. INSERT" --> notaire_database
+  notaire_frontend_ui_hooks -- "3. execute(command)" --> notaire_frontend_core_payment
+  notaire_frontend_core_payment -- "4. Through its port" --> notaire_frontend_adapters_http
+  notaire_frontend_adapters_http -- "5. POST /api/v1/payments" --> notaire_frontend_edge_bff
+  notaire_frontend_edge_bff -- "6. Forwards with the httpOnly cookie" --> notaire_backend_security_jwtFilter
+  notaire_backend_security_jwtFilter -- "7. Token valid" --> notaire_backend_security_rateLimit
+  notaire_backend_security_rateLimit -- "8. Within quota" --> notaire_backend_security_moduleAuthz
+  notaire_backend_security_moduleAuthz -- "9. Module permission held" --> notaire_backend_inbound_web
+  notaire_backend_inbound_web -- "10. Validated command" --> notaire_backend_application_portsIn
+  notaire_backend_application_portsIn -- "11. Is implemented by" --> notaire_backend_application_slices_payment
+  notaire_backend_application_slices_payment -- "12. Applies the balance rules" --> notaire_backend_domain_model
+  notaire_backend_application_slices_payment -- "13. save(payment)" --> notaire_backend_application_portsOut
+  notaire_backend_application_portsOut -- "14. Is implemented by" --> notaire_backend_outbound_persistence
+  notaire_backend_outbound_persistence -- "15. Maps to the entity" --> notaire_backend_outbound_legacyJpa
+  notaire_backend_outbound_legacyJpa -- "16. INSERT" --> notaire_database
   classDef c_sky fill:#e0f2fe,stroke:#0369a1,color:#0f172a
   classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
   classDef c_green fill:#dcfce7,stroke:#15803d,color:#0f172a
   classDef c_red fill:#fee2e2,stroke:#b91c1c,color:#0f172a
   classDef finding fill:#fee2e2,stroke:#b91c1c,stroke-width:2px,stroke-dasharray:6 3,color:#0f172a
-  class notary c_green
-  class notaire_frontend_ui_pages,notaire_frontend_ui_hooks,notaire_frontend_core_usecases,notaire_frontend_adapters_http,notaire_frontend_edge_bff,notaire_backend_inbound_web,notaire_backend_application_portsIn,notaire_backend_application_useCases,notaire_backend_domain_model,notaire_backend_application_portsOut,notaire_backend_outbound_persistence c_sky
+  class clerk c_green
+  class notaire_frontend_ui_pages,notaire_frontend_ui_hooks,notaire_frontend_core_payment,notaire_frontend_adapters_http,notaire_frontend_edge_bff,notaire_backend_inbound_web,notaire_backend_application_portsIn,notaire_backend_application_slices_payment,notaire_backend_domain_model,notaire_backend_application_portsOut,notaire_backend_outbound_persistence c_sky
   class notaire_backend_security_jwtFilter,notaire_backend_security_rateLimit,notaire_backend_security_moduleAuthz c_red
   class notaire_backend_outbound_legacyJpa finding
   class notaire_database c_indigo
@@ -638,58 +721,87 @@ title: "Deployment: development"
 ---
 flowchart TB
   subgraph dev_appNet["notary-network"]
-    subgraph dev_appNet_pgadminHost["notary-pgadmin :5050"]
+    subgraph dev_appNet_pgadminHost["notary-pgadmin :5050<br/>dpage/pgadmin4:9.18.0"]
       dev_appNet_pgadminHost_pgadmin["pgAdmin<br/><i>pgAdmin 4</i>"]
     end
-    subgraph dev_appNet_frontendHost["notaire-frontend :3000"]
+    subgraph dev_appNet_frontendHost["notaire-frontend :3000<br/>ghcr.io/matiaspakua/notaire/frontend, product version"]
       dev_appNet_frontendHost_frontend["Web frontend<br/><i>Next.js 16, React 19, TypeScript</i>"]
     end
-    subgraph dev_appNet_backendHost["notary-backend :8080"]
+    subgraph dev_appNet_backendHost["notary-backend :8080<br/>ghcr.io/matiaspakua/notaire/backend, product version"]
       dev_appNet_backendHost_backend["Backend API<br/><i>Spring Boot 4.1, Java 26</i>"]
     end
-    subgraph dev_appNet_dbHost["notary-postgres :5432<br/><i>postgres:16.15, volume postgres_data</i>"]
+    subgraph dev_appNet_dbHost["notary-postgres :5432<br/><i>volume postgres_data</i><br/>postgres:16.15"]
       dev_appNet_dbHost_database[("Notarial database<br/><i>PostgreSQL 16</i>")]
     end
   end
   subgraph dev_opsNet["devsecops-network"]
-    subgraph dev_opsNet_grafanaHost["grafana"]
-      dev_opsNet_grafanaHost_grafana["Grafana<br/><i>Grafana 12.3</i>"]
+    subgraph dev_opsNet_grafanaHost["grafana :3001<br/>grafana/grafana:12.3.11"]
+      dev_opsNet_grafanaHost_grafana["Grafana"]
     end
-    subgraph dev_opsNet_promHost["prometheus :9090"]
-      dev_opsNet_promHost_prometheus["Prometheus<br/><i>Prometheus 3.15</i>"]
-      dev_opsNet_promHost_alertmanager["Alertmanager<br/><i>Alertmanager 0.34</i>"]
+    subgraph dev_opsNet_promtailHost["promtail<br/>grafana/promtail:3.6.11"]
+      dev_opsNet_promtailHost_promtail["Promtail"]
     end
-    subgraph dev_opsNet_logsHost["loki :3100 + promtail"]
-      dev_opsNet_logsHost_loki["Loki<br/><i>Loki 3.7 + Promtail</i>"]
+    subgraph dev_opsNet_sonarHost["sonarqube :9000<br/>sonarqube:26.9.0.129388-community"]
+      dev_opsNet_sonarHost_sonarqube["SonarQube<br/><i>SonarQube Community</i>"]
     end
-    subgraph dev_opsNet_exportersHost["exporters"]
-      dev_opsNet_exportersHost_exporters["Exporters<br/><i>postgres-exporter, blackbox, node-exporter, cAdvisor</i>"]
+    subgraph dev_opsNet_promHost["prometheus :9090<br/>prom/prometheus:v3.15.0"]
+      dev_opsNet_promHost_prometheus["Prometheus"]
     end
-    subgraph dev_opsNet_collectorHost["otel-collector"]
-      dev_opsNet_collectorHost_otelCollector["OpenTelemetry Collector<br/><i>otel-collector-contrib 0.162</i>"]
+    subgraph dev_opsNet_logsHost["loki :3100<br/>grafana/loki:3.7.8"]
+      dev_opsNet_logsHost_loki["Loki"]
     end
-    subgraph dev_opsNet_tracesHost["tempo"]
-      dev_opsNet_tracesHost_tempo["Tempo<br/><i>Tempo 2.10</i>"]
+    subgraph dev_opsNet_sonarDbHost["sonar-db<br/>postgres:15.19"]
+      dev_opsNet_sonarDbHost_sonarDatabase[("SonarQube database<br/><i>PostgreSQL 15</i>")]
+    end
+    subgraph dev_opsNet_alertHost["alertmanager :9093<br/>prom/alertmanager:v0.34.1"]
+      dev_opsNet_alertHost_alertmanager["Alertmanager"]
+    end
+    subgraph dev_opsNet_blackboxHost["blackbox-exporter<br/>prom/blackbox-exporter:v0.28.0"]
+      dev_opsNet_blackboxHost_blackbox["Blackbox exporter"]
+    end
+    subgraph dev_opsNet_postgresExporterHost["postgres-exporter :9187<br/>prometheuscommunity/postgres-exporter:v0.20.1"]
+      dev_opsNet_postgresExporterHost_exporters["Exporters<br/><i>postgres-exporter, node-exporter, cAdvisor</i>"]
+    end
+    subgraph dev_opsNet_nodeExporterHost["node-exporter<br/>prom/node-exporter:v1.12.1"]
+      dev_opsNet_nodeExporterHost_exporters["Exporters<br/><i>postgres-exporter, node-exporter, cAdvisor</i>"]
+    end
+    subgraph dev_opsNet_cadvisorHost["cadvisor<br/>gcr.io/cadvisor/cadvisor:v0.55.1"]
+      dev_opsNet_cadvisorHost_exporters["Exporters<br/><i>postgres-exporter, node-exporter, cAdvisor</i>"]
+    end
+    subgraph dev_opsNet_collectorHost["otel-collector<br/>otel/opentelemetry-collector-contrib:0.162.0"]
+      dev_opsNet_collectorHost_otelCollector["OpenTelemetry Collector<br/><i>otel-collector-contrib</i>"]
+    end
+    subgraph dev_opsNet_tracesHost["tempo<br/>grafana/tempo:2.10.8"]
+      dev_opsNet_tracesHost_tempo["Tempo"]
     end
   end
-  dev_appNet_frontendHost_frontend -- "Proxies /api/v1 with the httpOnly JWT cookie (+2)" --> dev_appNet_backendHost_backend
-  dev_appNet_backendHost_backend -- "Reads and writes, Flyway migrates on start (+3)" --> dev_appNet_dbHost_database
-  dev_appNet_pgadminHost_pgadmin -- "Inspects (dev only)" --> dev_appNet_dbHost_database
-  dev_opsNet_promHost_prometheus -- "Fires alerts" --> dev_opsNet_promHost_alertmanager
+  dev_appNet_frontendHost_frontend -- "Proxies /api/v1 with the httpOnly JWT cookie (+1)" --> dev_appNet_backendHost_backend
+  dev_appNet_backendHost_backend -- "Reads and writes, Flyway migrates on start (+9)" --> dev_appNet_dbHost_database
+  dev_appNet_pgadminHost_pgadmin -- "Inspects, only in development" --> dev_appNet_dbHost_database
   dev_opsNet_collectorHost_otelCollector -. "Exports traces" .-> dev_opsNet_tracesHost_tempo
-  dev_opsNet_promHost_prometheus -. "Scrapes" .-> dev_opsNet_exportersHost_exporters
+  dev_opsNet_promHost_prometheus -- "Scrapes the metrics it received" --> dev_opsNet_collectorHost_otelCollector
+  dev_opsNet_promHost_prometheus -- "Fires alerts" --> dev_opsNet_alertHost_alertmanager
+  dev_opsNet_promHost_prometheus -- "Asks for probes" --> dev_opsNet_blackboxHost_blackbox
+  dev_opsNet_promHost_prometheus -. "Scrapes" .-> dev_opsNet_postgresExporterHost_exporters
+  dev_opsNet_promHost_prometheus -. "Scrapes" .-> dev_opsNet_nodeExporterHost_exporters
+  dev_opsNet_promHost_prometheus -. "Scrapes" .-> dev_opsNet_cadvisorHost_exporters
   dev_opsNet_grafanaHost_grafana -- "Queries metrics" --> dev_opsNet_promHost_prometheus
+  dev_opsNet_promtailHost_promtail -- "Ships container logs" --> dev_opsNet_logsHost_loki
   dev_opsNet_grafanaHost_grafana -- "Queries logs" --> dev_opsNet_logsHost_loki
   dev_opsNet_grafanaHost_grafana -- "Queries traces" --> dev_opsNet_tracesHost_tempo
+  dev_opsNet_sonarHost_sonarqube -- "Keeps its analyses" --> dev_opsNet_sonarDbHost_sonarDatabase
   dev_appNet_frontendHost_frontend -. "Browser traces via /api/otlp (+1)" .-> dev_opsNet_collectorHost_otelCollector
-  dev_opsNet_promHost_prometheus -. "Scrapes /api/metrics" .-> dev_appNet_frontendHost_frontend
-  dev_appNet_backendHost_backend -. "OTLP traces (+1)" .-> dev_opsNet_collectorHost_otelCollector
+  dev_opsNet_blackboxHost_blackbox -- "Probes the page" --> dev_appNet_frontendHost_frontend
+  dev_appNet_backendHost_backend -. "OTLP metrics and traces (+1)" .-> dev_opsNet_collectorHost_otelCollector
   dev_opsNet_promHost_prometheus -. "Scrapes /actuator/prometheus (+2)" .-> dev_appNet_backendHost_backend
-  dev_opsNet_exportersHost_exporters -- "Reads pg_stat (+1)" --> dev_appNet_dbHost_database
+  dev_opsNet_blackboxHost_blackbox -- "Probes the health endpoint" --> dev_appNet_backendHost_backend
+  dev_opsNet_postgresExporterHost_exporters -- "Reads pg_stat with a read-only role (+1)" --> dev_appNet_dbHost_database
+  dev_opsNet_nodeExporterHost_exporters -- "Reads pg_stat with a read-only role (+1)" --> dev_appNet_dbHost_database
+  dev_opsNet_cadvisorHost_exporters -- "Reads pg_stat with a read-only role (+1)" --> dev_appNet_dbHost_database
   classDef c_primary fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
   classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
-  class dev_appNet_pgadminHost_pgadmin,dev_opsNet_grafanaHost_grafana,dev_opsNet_promHost_prometheus,dev_opsNet_logsHost_loki,dev_opsNet_promHost_alertmanager,dev_opsNet_exportersHost_exporters,dev_appNet_frontendHost_frontend,dev_appNet_backendHost_backend,dev_opsNet_collectorHost_otelCollector,dev_opsNet_tracesHost_tempo c_primary
-  class dev_appNet_dbHost_database c_indigo
+  class dev_appNet_pgadminHost_pgadmin,dev_opsNet_grafanaHost_grafana,dev_opsNet_promtailHost_promtail,dev_opsNet_sonarHost_sonarqube,dev_opsNet_promHost_prometheus,dev_opsNet_logsHost_loki,dev_opsNet_alertHost_alertmanager,dev_opsNet_blackboxHost_blackbox,dev_opsNet_postgresExporterHost_exporters,dev_opsNet_nodeExporterHost_exporters,dev_opsNet_cadvisorHost_exporters,dev_appNet_frontendHost_frontend,dev_appNet_backendHost_backend,dev_opsNet_collectorHost_otelCollector,dev_opsNet_tracesHost_tempo c_primary
+  class dev_opsNet_sonarDbHost_sonarDatabase,dev_appNet_dbHost_database c_indigo
 ```
 <!-- /likec4-view -->
 
@@ -707,22 +819,22 @@ title: "Deployment: production"
 ---
 flowchart TB
   subgraph prod_edge["Public edge"]
-    prod_edge_proxyHost_ingress["Reverse proxy<br/><i>nginx 1.27</i>"]
+    prod_edge_proxyHost_ingress["Reverse proxy<br/><i>nginx 1.27</i><br/>nginx:1.27.5-alpine"]
   end
-  subgraph prod_private["notary-network (private)"]
-    subgraph prod_private_feHost["frontend<br/><i>ghcr.io/matiaspakua/notaire/frontend</i>"]
+  subgraph prod_private["notary-network, no host ports"]
+    subgraph prod_private_feHost["frontend<br/>ghcr.io/matiaspakua/notaire/frontend, product version"]
       prod_private_feHost_frontend["Web frontend<br/><i>Next.js 16, React 19, TypeScript</i>"]
     end
-    subgraph prod_private_beHost["backend<br/><i>ghcr.io/matiaspakua/notaire/backend</i>"]
+    subgraph prod_private_beHost["backend<br/>ghcr.io/matiaspakua/notaire/backend, product version"]
       prod_private_beHost_backend["Backend API<br/><i>Spring Boot 4.1, Java 26</i>"]
     end
-    subgraph prod_private_pgHost["postgres<br/><i>postgres:16, volume postgres_data</i>"]
+    subgraph prod_private_pgHost["postgres<br/><i>volumes postgres_data and production_marker (ADR-042)</i><br/>postgres:16.15"]
       prod_private_pgHost_database[("Notarial database<br/><i>PostgreSQL 16</i>")]
     end
   end
-  prod_private_feHost_frontend -- "Proxies /api/v1 with the httpOnly JWT cookie (+2)" --> prod_private_beHost_backend
-  prod_private_beHost_backend -- "Reads and writes, Flyway migrates on start (+3)" --> prod_private_pgHost_database
-  prod_edge_proxyHost_ingress -- "Routes / (UI)" --> prod_private_feHost_frontend
+  prod_private_feHost_frontend -- "Proxies /api/v1 with the httpOnly JWT cookie (+1)" --> prod_private_beHost_backend
+  prod_private_beHost_backend -- "Reads and writes, Flyway migrates on start (+9)" --> prod_private_pgHost_database
+  prod_edge_proxyHost_ingress -- "Routes /" --> prod_private_feHost_frontend
   prod_edge_proxyHost_ingress -- "Routes /api (+2)" --> prod_private_beHost_backend
   classDef c_primary fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
   classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
@@ -739,22 +851,22 @@ flowchart TB
 title: "Deployment: staging (Kubernetes)"
 ---
 flowchart TB
-  subgraph staging_cluster_proxyPod["reverse-proxy (Service LoadBalancer :80)"]
+  subgraph staging_cluster_proxyPod["reverse-proxy, Service LoadBalancer :80<br/>nginx:1.27.5-alpine"]
     staging_cluster_proxyPod_ingress["Reverse proxy<br/><i>nginx 1.27</i>"]
   end
-  subgraph staging_cluster_fePod["frontend (ClusterIP :3000)"]
+  subgraph staging_cluster_fePod["frontend, ClusterIP :3000<br/>ghcr.io/matiaspakua/notaire/frontend, product version"]
     staging_cluster_fePod_frontend["Web frontend<br/><i>Next.js 16, React 19, TypeScript</i>"]
   end
-  subgraph staging_cluster_bePod["backend (ClusterIP :8080)"]
+  subgraph staging_cluster_bePod["backend, ClusterIP :8080<br/>ghcr.io/matiaspakua/notaire/backend, product version"]
     staging_cluster_bePod_backend["Backend API<br/><i>Spring Boot 4.1, Java 26</i>"]
   end
-  subgraph staging_cluster_pgPod["postgres (ClusterIP :5432)"]
+  subgraph staging_cluster_pgPod["postgres, ClusterIP :5432<br/>postgres:16.15"]
     staging_cluster_pgPod_database[("Notarial database<br/><i>PostgreSQL 16</i>")]
   end
-  staging_cluster_proxyPod_ingress -- "Routes / (UI)" --> staging_cluster_fePod_frontend
+  staging_cluster_proxyPod_ingress -- "Routes /" --> staging_cluster_fePod_frontend
   staging_cluster_proxyPod_ingress -- "Routes /api (+2)" --> staging_cluster_bePod_backend
-  staging_cluster_fePod_frontend -- "Proxies /api/v1 with the httpOnly JWT cookie (+2)" --> staging_cluster_bePod_backend
-  staging_cluster_bePod_backend -- "Reads and writes, Flyway migrates on start (+3)" --> staging_cluster_pgPod_database
+  staging_cluster_fePod_frontend -- "Proxies /api/v1 with the httpOnly JWT cookie (+1)" --> staging_cluster_bePod_backend
+  staging_cluster_bePod_backend -- "Reads and writes, Flyway migrates on start (+9)" --> staging_cluster_pgPod_database
   classDef c_primary fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
   classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
   class staging_cluster_proxyPod_ingress,staging_cluster_fePod_frontend,staging_cluster_bePod_backend c_primary
@@ -885,7 +997,7 @@ All errors follow a uniform response structure defined in `ErrorResponse`:
 
 - **Flyway** is the single source of truth for database schema.
 - Migrations located at `backend-api/src/main/resources/db/migration/`.
-- Docker starts PostgreSQL **empty**; Flyway applies the versioned migrations on backend startup, through V53 at the time of v3.5. Applied files stay immutable. The full, current list is rendered on GitHub Pages at `/docs/database/`, straight from `db/migration/`.
+- Docker starts PostgreSQL **empty**; Flyway applies the versioned migrations on backend startup; the last one is in the block of §8.8. Applied files stay immutable. The full, current list is rendered on GitHub Pages at `/docs/database/`, straight from `db/migration/`.
 - Historical `init-db/` scripts archived at `docs/000-archive/init-db/`.
 - Repeatable migrations (`R__`) used for reversible operations.
 
@@ -980,6 +1092,12 @@ Generated by `python3 workspace/sdlc/generate-repo-facts.py`. Do not edit this b
 | Flyway version | V56 | highest `V{n}__*.sql` in `backend-api/src/main/resources/db/migration` |
 | Domain contexts | 21 | directories in `backend-api/.../domain` |
 | Use-case contexts | 24 | directories in `backend-api/.../application/usecase` |
+| Web contexts | 24 | directories in `backend-api/.../adapter/in/web` |
+| Persistence contexts | 25 | directories in `backend-api/.../adapter/out/persistence` |
+| Entities | 40 | `@Entity` classes in `backend-api/src/main/java` |
+| Entities in business | 26 | `@Entity` classes in `backend-api/.../business` |
+| Repository files | 26 | `backend-api/.../repository/**/*.java` |
+| Application files that import web DTOs | 4 | imports of `com.licensis.notaire.dto` in `backend-api/.../application` (#2350) |
 | Frontend contexts | 34 | directories in `frontend/src/core` |
 | R8 baseline lines | 460 | non-comment lines of `legacy-dependents-baseline.txt` |
 | Hexagon baseline lines | 0 | non-comment lines of `hexagon-baseline.txt` |
@@ -992,11 +1110,11 @@ Which suite verifies which part of the system, and the gates around them, are dr
 
 The `jpa` and `service` packages are gone (#576, #1918). What remains of the legacy layer:
 
-- `business`: the JPA model (36 `@Entity` classes among 47), used by the persistence adapters, `config`,
+- `business`: most of the JPA model (the block above counts its `@Entity` classes), used by the persistence adapters, `config`,
   `audit` and `security` ([#2486](https://github.com/matiaspakua/notaire/issues/2486));
-- `repository`: 36 Spring Data repositories, same users;
-- `dto`: web DTOs that eight contexts still use in their ports and use cases
-  ([#2485](https://github.com/matiaspakua/notaire/issues/2485)).
+- `repository`: their Spring Data repositories, same users;
+- `dto`: web DTOs that inbound ports of `document` and `workflow` still use
+  ([#2350](https://github.com/matiaspakua/notaire/issues/2350)).
 
 **Rule**: no new dependents on these packages. ArchUnit R8 (`LegacyPackageArchitectureTest`) enforces it with the
 shrink-only baseline whose line count is in the repo-facts block ([#2484](https://github.com/matiaspakua/notaire/issues/2484)).
@@ -1096,7 +1214,7 @@ mindmap
 
 | Risk | Impact | Probability | Mitigation |
 |------|--------|-------------|------------|
-| JPA model and web DTOs still in legacy packages | High — persistence types and web DTOs reach ports | Certain | One context per PR ([#2485](https://github.com/matiaspakua/notaire/issues/2485), [#2486](https://github.com/matiaspakua/notaire/issues/2486)); ArchUnit R8 blocks new dependents ([#2484](https://github.com/matiaspakua/notaire/issues/2484)) |
+| JPA model and web DTOs still in legacy packages | High — persistence types and web DTOs reach ports | Certain | One context per PR ([#2350](https://github.com/matiaspakua/notaire/issues/2350), [#2486](https://github.com/matiaspakua/notaire/issues/2486)); ArchUnit R8 blocks new dependents ([#2484](https://github.com/matiaspakua/notaire/issues/2484)) |
 | Kustomize PostgreSQL on `emptyDir` | High for any real use — data lost on restart | Certain in staging | PVC or a documented ephemeral base ([#2489](https://github.com/matiaspakua/notaire/issues/2489)) |
 | ~~`ControllerNegocio.java` (5,337 lines) — God class~~ (renamed `BusinessController`, removed in #900) | Resolved — only two identification-type lookups were reachable; now `business/IdentificationTypeLookup` | — | Done (#900) |
 | Legacy Swing client resurrected on `main` | Low — Dependabot noise / confusion | Low | Keep deleted (#1046); do not recreate; history in git |
@@ -1109,7 +1227,7 @@ mindmap
 |------|----------|----------|--------|
 | ~~~35 legacy JPA controllers~~ | `jpa` deleted (#576) | Resolved | — |
 | JPA model outside the persistence adapters | `business`, `repository` | High | Large — [#2486](https://github.com/matiaspakua/notaire/issues/2486) |
-| Ports and use cases on legacy web DTOs | `application.*` → `dto` (40 files) | Medium | Medium — [#2485](https://github.com/matiaspakua/notaire/issues/2485) |
+| Ports and use cases on legacy web DTOs | `application.port.in` of `document` and `workflow` → `dto` | Medium | Medium — [#2350](https://github.com/matiaspakua/notaire/issues/2350) |
 | ~~`ControllerNegocio.java` God class (5,337 lines)~~ | removed in #900 (`business/BusinessController.java` deleted) | Resolved | — |
 | ~~`JpaAdministrator` + `LegacyJpaEmfConfig`~~ | `service` deleted (#1918) | Resolved | — |
 | ~~`ValidationAdministrator` / `SessionAdministrator`~~ | deleted in #1918 | Resolved | — |
@@ -1126,45 +1244,39 @@ title: "Architecture findings"
 ---
 flowchart TB
   subgraph notaire["Notaire"]
-    subgraph notaire_backend["Backend API<br/><i>Spring Boot 4.1, Java 26</i>"]
-      subgraph notaire_backend_outbound["Outbound adapters"]
-        notaire_backend_outbound_persistence["Persistence adapters<br/><i>Spring Data JPA, Hibernate 7</i>"]
-        notaire_backend_outbound_legacyJpa["Legacy JPA model<br/><i>com.licensis.notaire.business, .repository</i>"]
-      end
-      subgraph notaire_backend_security["Security filter chain"]
-        notaire_backend_security_actuatorChain["Actuator chain<br/><i>HTTP Basic, @Order(1)</i>"]
-        notaire_backend_security_mfaGate["MFA login gate<br/><i>TokenLoginMfaGate, TOTP</i>"]
-      end
-      subgraph notaire_backend_domain["Domain"]
-        notaire_backend_domain_missingDomain["Contexts without a domain model"]
-      end
-      subgraph notaire_backend_application["Application"]
-        notaire_backend_application_legacyDtoPorts["Ports speaking legacy web DTOs"]
-        notaire_backend_application_portsIn["Inbound ports"]
-      end
+    subgraph notaire_backend_outbound["Outbound adapters"]
+      notaire_backend_outbound_reportService["ReportService<br/><i>adapter.out.report</i>"]
+      notaire_backend_outbound_persistence["Persistence adapters<br/><i>Spring Data JPA, Hibernate</i><br/>25 persistence contexts"]
+      notaire_backend_outbound_legacyJpa["Legacy JPA model<br/><i>packages business and repository</i><br/>40 @Entity classes<br/>26 of them in business<br/>26 repository files"]
     end
-    notaire_assistant["AI assistant<br/><i>Spring AI 2.0 + local model (oMLX)</i>"]
+    notaire_assistant["AI assistant<br/><i>Spring AI 2.0 and a local model (oMLX)</i>"]
     notaire_ingress["Reverse proxy<br/><i>nginx 1.27</i>"]
+    subgraph notaire_backend_application["Application"]
+      notaire_backend_application_portsIn["Inbound ports"]
+      notaire_backend_application_legacyDtoPorts["Ports that speak web DTOs<br/>4 files import web DTOs"]
+    end
+    subgraph notaire_backend_domain["Domain"]
+      notaire_backend_domain_missingDomain["Contexts without a domain model"]
+    end
   end
-  delivery_gates_ruleset[["protect-main ruleset<br/><i>GitHub ruleset 24128115</i>"]]
+  notaireSecurity_ruleset["protect-main"]
   localModel["Local model server"]
-  notaire_assistant -- "Prompts (planned)" --> localModel
-  notaire_backend_application_legacyDtoPorts -- "Part of" --> notaire_backend_application_portsIn
-  notaire_backend_outbound_persistence -- "Holds the rules of" --> notaire_backend_domain_missingDomain
-  notaire_backend_outbound_persistence -- "Still uses entities and repositories of" --> notaire_backend_outbound_legacyJpa
-  notaire_ingress -- "Forwards only /actuator/health, other actuator paths answer 404" --> notaire_backend_security_actuatorChain
-  notaire_ingress -- "Login and MFA challenge (production wires the MFA key, policy and COOKIE_SECURE)" --> notaire_backend_security_mfaGate
-  notaire_backend_security_mfaGate -- "Login and MFA use cases" --> notaire_backend_application_portsIn
+  notaire_assistant -- "Prompts, once it exists" --> localModel
+  notaire_backend_outbound_reportService -- "ReportService implements GenerateReportsUseCase" --> notaire_backend_application_portsIn
+  notaire_backend_application_portsIn -- "Include" --> notaire_backend_application_legacyDtoPorts
+  notaire_backend_outbound_persistence -- "Hold the rules of" --> notaire_backend_domain_missingDomain
+  notaire_backend_outbound_persistence -- "Still use the entities of" --> notaire_backend_outbound_legacyJpa
   classDef c_primary fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
   classDef c_sky fill:#e0f2fe,stroke:#0369a1,color:#0f172a
-  classDef c_red fill:#fee2e2,stroke:#b91c1c,color:#0f172a
   classDef finding fill:#fee2e2,stroke:#b91c1c,stroke-width:2px,stroke-dasharray:6 3,color:#0f172a
+  classDef debt fill:#fef3c7,stroke:#b45309,stroke-width:2px,stroke-dasharray:6 3,color:#0f172a
   classDef planned fill:#f8fafc,stroke:#64748b,stroke-dasharray:2 3,color:#334155
-  class delivery_gates_ruleset,notaire_backend_outbound_legacyJpa,notaire_backend_domain_missingDomain,notaire_backend_application_legacyDtoPorts finding
+  class notaireSecurity_ruleset,notaire_backend_outbound_legacyJpa,notaire_backend_domain_missingDomain,notaire_backend_application_legacyDtoPorts finding
   class notaire_assistant,localModel planned
+  class notaire_backend_outbound_reportService debt
   class notaire_ingress c_primary
   class notaire_backend_outbound_persistence,notaire_backend_application_portsIn c_sky
-  class notaire_backend_security_actuatorChain,notaire_backend_security_mfaGate c_red
+  linkStyle 1 stroke:#b91c1c,stroke-width:2px,color:#b91c1c
 ```
 <!-- /likec4-view -->
 
@@ -1279,10 +1391,10 @@ flowchart TB
 
 ### Diagram Sources
 
-**Architecture views come from the [LikeC4 model](../210-architecture-model/README.md)**
+**Architecture views come from the [LikeC4 model](../../../architecture/likec4/README.md)**
 ([ADR-033](../202-ADR/ADR-033-likec4-architecture-model.md)); the Mermaid blocks between `likec4-view` markers are
 generated by `npm run generate` and must not be edited by hand. The interactive model is published on
-[GitHub Pages](https://matiaspakua.github.io/notaire/architecture-model/). Other active diagrams are Mermaid
+[GitHub Pages](https://matiaspakua.github.io/notaire/architecture/). Other active diagrams are Mermaid
 ([ADR-027](../202-ADR/ADR-027-mermaid-diagrams.md)); policy in [`204-diagrams/README.md`](../204-diagrams/README.md).
 The superseded architecture PlantUML files are archived in `docs/000-archive/200-architecture/204-diagrams/`.
 

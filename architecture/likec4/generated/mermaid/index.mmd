@@ -1,0 +1,51 @@
+---
+title: "System landscape"
+---
+flowchart TB
+  notary(["Notary"])
+  clerk(["Clerk"])
+  admin(["Administrator"])
+  operator(["Operator"])
+  agent(["Factory agent"])
+  aiSdlc["AI SDLC factory<br/>@ a6437e3"]
+  delivery["Delivery and quality system"]
+  repolens["RepoLens<br/>@ 6f6a74cd"]
+  notaireSecurity["Notaire security"]
+  notaireTesting["notaire-testing"]
+  github["GitHub"]
+  notaire["Notaire"]
+  infrastructure["Infrastructure"]
+  localModel["Local model server"]
+  notary -- "Manages deeds, protocol and budgets" --> notaire
+  clerk -- "Runs managements, payments and testimonies" --> notaire
+  admin -- "Administers users, roles, catalogs and audit" --> notaire
+  operator -- "Watches dashboards and alerts" --> infrastructure
+  notaire -. "OTLP metrics and traces (+3)" .-> infrastructure
+  infrastructure -- "Reads the container logs (+9)" --> notaire
+  notaireSecurity -- "Local and release gate (+1)" --> notaire
+  notaireTesting -. "Migrations and roles (+2)" .-> notaire
+  delivery -. "Checks (+9)" .-> notaire
+  delivery -- "Runs" --> infrastructure
+  delivery -- "Is run by (+2)" --> notaireSecurity
+  delivery -- "Runs" --> notaireTesting
+  operator -- "Watches the runs" --> aiSdlc
+  agent -- "Follows the profile" --> aiSdlc
+  aiSdlc -- "Changes the product, does not run inside it" --> notaire
+  aiSdlc -- "Requires Gate 1 (+1)" --> delivery
+  aiSdlc -. "Asks for code knowledge" .-> repolens
+  repolens -. "Indexes the worktree" .-> notaire
+  operator -- "Cuts a release" --> github
+  agent -- "Takes the Issue" --> github
+  delivery -. "Run on (+3)" .-> github
+  repolens -- "Does not replace the tracker" --> github
+  github -- "Provides the backend and frontend images" --> notaire
+  notaire -- "Prompts, once it exists" --> localModel
+  aiSdlc -- "Talks to oMLX on the Mac" --> localModel
+  classDef c_primary fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
+  classDef c_green fill:#dcfce7,stroke:#15803d,color:#0f172a
+  classDef c_muted fill:#f8fafc,stroke:#64748b,color:#334155
+  classDef planned fill:#f8fafc,stroke:#64748b,stroke-dasharray:2 3,color:#334155
+  class notary,clerk,admin,operator,agent c_green
+  class aiSdlc,delivery,repolens,notaireSecurity,notaireTesting,notaire,infrastructure c_primary
+  class github c_muted
+  class localModel planned

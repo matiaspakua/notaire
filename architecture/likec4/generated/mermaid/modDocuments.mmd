@@ -1,0 +1,22 @@
+---
+title: "Components: documents"
+---
+flowchart TB
+  clerk(["Clerk"])
+  notaire_frontend_core_submittedDocument["submitted-document"]
+  notaire_frontend_core_documentType["document-type"]
+  notaire_frontend_core_documentReentry["document-reentry"]
+  notaire_frontend_core_copy["copy"]
+  notaire_frontend_core_item["item"]
+  notaire_frontend_core_testimony["testimony"]
+  notaire_backend_application_slices_document["Document"]
+  notaire_backend_application_slices_copy["Copy"]
+  notaire_backend_application_slices_item["Item"]
+  notaire_backend_application_slices_testimony["Testimony"]
+  notaire_database[("Notarial database<br/><i>PostgreSQL 16</i><br/>Flyway V56")]
+  classDef c_sky fill:#e0f2fe,stroke:#0369a1,color:#0f172a
+  classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
+  classDef c_green fill:#dcfce7,stroke:#15803d,color:#0f172a
+  class clerk c_green
+  class notaire_frontend_core_submittedDocument,notaire_frontend_core_documentType,notaire_frontend_core_documentReentry,notaire_frontend_core_copy,notaire_frontend_core_item,notaire_frontend_core_testimony,notaire_backend_application_slices_document,notaire_backend_application_slices_copy,notaire_backend_application_slices_item,notaire_backend_application_slices_testimony c_sky
+  class notaire_database c_indigo

@@ -14,7 +14,7 @@ traces so the stack can manage this system.
 
 ## Architecture
 
-Generated from the [LikeC4 model](../210-architecture-model/README.md) (ADR-033). Prometheus scrapes the backend
+Generated from the [LikeC4 model](../../../architecture/likec4/README.md) (ADR-033). Prometheus scrapes the backend
 (`/actuator/prometheus`, Basic Auth), the frontend (`/api/metrics`), the exporters and blackbox probes, and fires
 alerts to Alertmanager. Promtail ships container logs to Loki. Backend and frontend send OTLP traces to the
 collector, which exports them to Tempo. Grafana (`:3001`) reads all three; Homer (`:8888`) links every tool.
@@ -26,40 +26,53 @@ title: "Observability"
 ---
 flowchart TB
   operator(["Operator"])
-  subgraph observability["Observability and DevSecOps stack"]
-    observability_grafana["Grafana<br/><i>Grafana 12.3</i>"]
-    observability_prometheus["Prometheus<br/><i>Prometheus 3.15</i>"]
-    observability_loki["Loki<br/><i>Loki 3.7 + Promtail</i>"]
-    observability_alertmanager["Alertmanager<br/><i>Alertmanager 0.34</i>"]
-    observability_exporters["Exporters<br/><i>postgres-exporter, blackbox, node-exporter, cAdvisor</i>"]
-    observability_sonarqube["SonarQube<br/><i>SonarQube Community 26.9</i>"]
-    observability_homer["Homer hub<br/><i>Homer</i>"]
-    observability_otelCollector["OpenTelemetry Collector<br/><i>otel-collector-contrib 0.162</i>"]
-    observability_tempo["Tempo<br/><i>Tempo 2.10</i>"]
+  subgraph infrastructure["Infrastructure"]
+    infrastructure_grafana["Grafana"]
+    infrastructure_promtail["Promtail"]
+    infrastructure_sonarqube["SonarQube<br/><i>SonarQube Community</i>"]
+    infrastructure_prometheus["Prometheus"]
+    infrastructure_loki["Loki"]
+    infrastructure_sonarDatabase[("SonarQube database<br/><i>PostgreSQL 15</i>")]
+    infrastructure_alertmanager["Alertmanager"]
+    infrastructure_exporters["Exporters<br/><i>postgres-exporter, node-exporter, cAdvisor</i>"]
+    infrastructure_blackbox["Blackbox exporter"]
+    infrastructure_homer["Homer hub<br/><i>Homer</i>"]
+    infrastructure_securityReports["Security reports<br/><i>nginx</i>"]
+    infrastructure_otelCollector["OpenTelemetry Collector<br/><i>otel-collector-contrib</i>"]
+    infrastructure_tempo["Tempo"]
   end
-  notaire_frontend["Web frontend<br/><i>Next.js 16, React 19, TypeScript</i>"]
-  notaire_backend["Backend API<br/><i>Spring Boot 4.1, Java 26</i>"]
-  notaire_database[("Notarial database<br/><i>PostgreSQL 16</i>")]
-  operator -- "Watches dashboards and alerts" --> observability_grafana
-  observability_otelCollector -. "Exports traces" .-> observability_tempo
-  observability_prometheus -- "Fires alerts" --> observability_alertmanager
-  observability_prometheus -. "Scrapes" .-> observability_exporters
-  observability_grafana -- "Queries metrics" --> observability_prometheus
-  observability_grafana -- "Queries logs" --> observability_loki
-  observability_grafana -- "Queries traces" --> observability_tempo
-  observability_prometheus -. "Scrapes /actuator/prometheus" .-> notaire_backend
-  notaire_backend -. "OTLP traces" .-> observability_otelCollector
-  observability_prometheus -. "Scrapes /api/metrics" .-> notaire_frontend
-  notaire_frontend -. "Browser traces via /api/otlp" .-> observability_otelCollector
+  subgraph notaire["Notaire"]
+    notaire_frontend["Web frontend<br/><i>Next.js 16, React 19, TypeScript</i>"]
+    notaire_backend["Backend API<br/><i>Spring Boot 4.1, Java 26</i>"]
+    notaire_database[("Notarial database<br/><i>PostgreSQL 16</i><br/>Flyway V56")]
+  end
+  operator -- "Watches dashboards and alerts" --> infrastructure_grafana
+  infrastructure_otelCollector -. "Exports traces" .-> infrastructure_tempo
+  infrastructure_prometheus -- "Scrapes the metrics it received" --> infrastructure_otelCollector
+  infrastructure_prometheus -- "Fires alerts" --> infrastructure_alertmanager
+  infrastructure_prometheus -. "Scrapes" .-> infrastructure_exporters
+  infrastructure_prometheus -- "Asks for probes" --> infrastructure_blackbox
+  infrastructure_grafana -- "Queries metrics" --> infrastructure_prometheus
+  infrastructure_promtail -- "Ships container logs" --> infrastructure_loki
+  infrastructure_grafana -- "Queries logs" --> infrastructure_loki
+  infrastructure_grafana -- "Queries traces" --> infrastructure_tempo
+  infrastructure_sonarqube -- "Keeps its analyses" --> infrastructure_sonarDatabase
+  infrastructure_prometheus -. "Scrapes /actuator/prometheus" .-> notaire_backend
+  infrastructure_blackbox -- "Probes the health endpoint" --> notaire_backend
+  notaire_backend -. "OTLP metrics and traces" .-> infrastructure_otelCollector
+  infrastructure_blackbox -- "Probes the page" --> notaire_frontend
+  notaire_frontend -. "Browser traces via /api/otlp" .-> infrastructure_otelCollector
   notaire_frontend -- "Proxies /api/v1 with the httpOnly JWT cookie" --> notaire_backend
-  observability_exporters -- "Reads pg_stat" --> notaire_database
+  infrastructure_exporters -- "Reads pg_stat with a read-only role" --> notaire_database
   notaire_backend -- "Reads and writes, Flyway migrates on start" --> notaire_database
+  infrastructure_promtail -. "Reads the container logs" .-> notaire
+  infrastructure_sonarqube -- "Analyses backend and frontend" --> notaire
   classDef c_primary fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
   classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
   classDef c_green fill:#dcfce7,stroke:#15803d,color:#0f172a
   class operator c_green
-  class observability_grafana,observability_prometheus,observability_loki,observability_alertmanager,observability_exporters,observability_sonarqube,observability_homer,notaire_frontend,notaire_backend,observability_otelCollector,observability_tempo c_primary
-  class notaire_database c_indigo
+  class infrastructure_grafana,infrastructure_promtail,infrastructure_sonarqube,infrastructure_prometheus,infrastructure_loki,infrastructure_alertmanager,infrastructure_exporters,infrastructure_blackbox,infrastructure_homer,infrastructure_securityReports,notaire_frontend,notaire_backend,infrastructure_otelCollector,infrastructure_tempo c_primary
+  class infrastructure_sonarDatabase,notaire_database c_indigo
 ```
 <!-- /likec4-view -->
 

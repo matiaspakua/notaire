@@ -1,0 +1,86 @@
+---
+title: "Deployment: development"
+---
+flowchart TB
+  subgraph dev_appNet["notary-network"]
+    subgraph dev_appNet_pgadminHost["notary-pgadmin :5050<br/>dpage/pgadmin4:9.18.0"]
+      dev_appNet_pgadminHost_pgadmin["pgAdmin<br/><i>pgAdmin 4</i>"]
+    end
+    subgraph dev_appNet_frontendHost["notaire-frontend :3000<br/>ghcr.io/matiaspakua/notaire/frontend, product version"]
+      dev_appNet_frontendHost_frontend["Web frontend<br/><i>Next.js 16, React 19, TypeScript</i>"]
+    end
+    subgraph dev_appNet_backendHost["notary-backend :8080<br/>ghcr.io/matiaspakua/notaire/backend, product version"]
+      dev_appNet_backendHost_backend["Backend API<br/><i>Spring Boot 4.1, Java 26</i>"]
+    end
+    subgraph dev_appNet_dbHost["notary-postgres :5432<br/><i>volume postgres_data</i><br/>postgres:16.15"]
+      dev_appNet_dbHost_database[("Notarial database<br/><i>PostgreSQL 16</i>")]
+    end
+  end
+  subgraph dev_opsNet["devsecops-network"]
+    subgraph dev_opsNet_grafanaHost["grafana :3001<br/>grafana/grafana:12.3.11"]
+      dev_opsNet_grafanaHost_grafana["Grafana"]
+    end
+    subgraph dev_opsNet_promtailHost["promtail<br/>grafana/promtail:3.6.11"]
+      dev_opsNet_promtailHost_promtail["Promtail"]
+    end
+    subgraph dev_opsNet_sonarHost["sonarqube :9000<br/>sonarqube:26.9.0.129388-community"]
+      dev_opsNet_sonarHost_sonarqube["SonarQube<br/><i>SonarQube Community</i>"]
+    end
+    subgraph dev_opsNet_promHost["prometheus :9090<br/>prom/prometheus:v3.15.0"]
+      dev_opsNet_promHost_prometheus["Prometheus"]
+    end
+    subgraph dev_opsNet_logsHost["loki :3100<br/>grafana/loki:3.7.8"]
+      dev_opsNet_logsHost_loki["Loki"]
+    end
+    subgraph dev_opsNet_sonarDbHost["sonar-db<br/>postgres:15.19"]
+      dev_opsNet_sonarDbHost_sonarDatabase[("SonarQube database<br/><i>PostgreSQL 15</i>")]
+    end
+    subgraph dev_opsNet_alertHost["alertmanager :9093<br/>prom/alertmanager:v0.34.1"]
+      dev_opsNet_alertHost_alertmanager["Alertmanager"]
+    end
+    subgraph dev_opsNet_blackboxHost["blackbox-exporter<br/>prom/blackbox-exporter:v0.28.0"]
+      dev_opsNet_blackboxHost_blackbox["Blackbox exporter"]
+    end
+    subgraph dev_opsNet_postgresExporterHost["postgres-exporter :9187<br/>prometheuscommunity/postgres-exporter:v0.20.1"]
+      dev_opsNet_postgresExporterHost_exporters["Exporters<br/><i>postgres-exporter, node-exporter, cAdvisor</i>"]
+    end
+    subgraph dev_opsNet_nodeExporterHost["node-exporter<br/>prom/node-exporter:v1.12.1"]
+      dev_opsNet_nodeExporterHost_exporters["Exporters<br/><i>postgres-exporter, node-exporter, cAdvisor</i>"]
+    end
+    subgraph dev_opsNet_cadvisorHost["cadvisor<br/>gcr.io/cadvisor/cadvisor:v0.55.1"]
+      dev_opsNet_cadvisorHost_exporters["Exporters<br/><i>postgres-exporter, node-exporter, cAdvisor</i>"]
+    end
+    subgraph dev_opsNet_collectorHost["otel-collector<br/>otel/opentelemetry-collector-contrib:0.162.0"]
+      dev_opsNet_collectorHost_otelCollector["OpenTelemetry Collector<br/><i>otel-collector-contrib</i>"]
+    end
+    subgraph dev_opsNet_tracesHost["tempo<br/>grafana/tempo:2.10.8"]
+      dev_opsNet_tracesHost_tempo["Tempo"]
+    end
+  end
+  dev_appNet_frontendHost_frontend -- "Proxies /api/v1 with the httpOnly JWT cookie (+1)" --> dev_appNet_backendHost_backend
+  dev_appNet_backendHost_backend -- "Reads and writes, Flyway migrates on start (+9)" --> dev_appNet_dbHost_database
+  dev_appNet_pgadminHost_pgadmin -- "Inspects, only in development" --> dev_appNet_dbHost_database
+  dev_opsNet_collectorHost_otelCollector -. "Exports traces" .-> dev_opsNet_tracesHost_tempo
+  dev_opsNet_promHost_prometheus -- "Scrapes the metrics it received" --> dev_opsNet_collectorHost_otelCollector
+  dev_opsNet_promHost_prometheus -- "Fires alerts" --> dev_opsNet_alertHost_alertmanager
+  dev_opsNet_promHost_prometheus -- "Asks for probes" --> dev_opsNet_blackboxHost_blackbox
+  dev_opsNet_promHost_prometheus -. "Scrapes" .-> dev_opsNet_postgresExporterHost_exporters
+  dev_opsNet_promHost_prometheus -. "Scrapes" .-> dev_opsNet_nodeExporterHost_exporters
+  dev_opsNet_promHost_prometheus -. "Scrapes" .-> dev_opsNet_cadvisorHost_exporters
+  dev_opsNet_grafanaHost_grafana -- "Queries metrics" --> dev_opsNet_promHost_prometheus
+  dev_opsNet_promtailHost_promtail -- "Ships container logs" --> dev_opsNet_logsHost_loki
+  dev_opsNet_grafanaHost_grafana -- "Queries logs" --> dev_opsNet_logsHost_loki
+  dev_opsNet_grafanaHost_grafana -- "Queries traces" --> dev_opsNet_tracesHost_tempo
+  dev_opsNet_sonarHost_sonarqube -- "Keeps its analyses" --> dev_opsNet_sonarDbHost_sonarDatabase
+  dev_appNet_frontendHost_frontend -. "Browser traces via /api/otlp (+1)" .-> dev_opsNet_collectorHost_otelCollector
+  dev_opsNet_blackboxHost_blackbox -- "Probes the page" --> dev_appNet_frontendHost_frontend
+  dev_appNet_backendHost_backend -. "OTLP metrics and traces (+1)" .-> dev_opsNet_collectorHost_otelCollector
+  dev_opsNet_promHost_prometheus -. "Scrapes /actuator/prometheus (+2)" .-> dev_appNet_backendHost_backend
+  dev_opsNet_blackboxHost_blackbox -- "Probes the health endpoint" --> dev_appNet_backendHost_backend
+  dev_opsNet_postgresExporterHost_exporters -- "Reads pg_stat with a read-only role (+1)" --> dev_appNet_dbHost_database
+  dev_opsNet_nodeExporterHost_exporters -- "Reads pg_stat with a read-only role (+1)" --> dev_appNet_dbHost_database
+  dev_opsNet_cadvisorHost_exporters -- "Reads pg_stat with a read-only role (+1)" --> dev_appNet_dbHost_database
+  classDef c_primary fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
+  classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
+  class dev_appNet_pgadminHost_pgadmin,dev_opsNet_grafanaHost_grafana,dev_opsNet_promtailHost_promtail,dev_opsNet_sonarHost_sonarqube,dev_opsNet_promHost_prometheus,dev_opsNet_logsHost_loki,dev_opsNet_alertHost_alertmanager,dev_opsNet_blackboxHost_blackbox,dev_opsNet_postgresExporterHost_exporters,dev_opsNet_nodeExporterHost_exporters,dev_opsNet_cadvisorHost_exporters,dev_appNet_frontendHost_frontend,dev_appNet_backendHost_backend,dev_opsNet_collectorHost_otelCollector,dev_opsNet_tracesHost_tempo c_primary
+  class dev_opsNet_sonarDbHost_sonarDatabase,dev_appNet_dbHost_database c_indigo

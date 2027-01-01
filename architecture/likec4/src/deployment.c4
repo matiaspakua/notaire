@@ -1,115 +1,367 @@
-// Topología de despliegue. Fuentes: docker-compose.yml, docker-compose.prod.yml,
-// docker-compose.cloud.yml e infra/deploy/kustomize (base y overlay staging).
+// Where each service runs. One node per service of the compose and Kustomize files: `service` is its
+// name there, and the generator adds the image (src/facts.c4). The drift check compares both.
 
 deployment {
-  environment dev "Desarrollo (Docker Compose)" {
-    description "docker-compose.yml en la máquina de desarrollo. La red de observabilidad se une a la de la app."
+  // trace: docker-compose.yml
+  // trace: infra/observability/docker-compose.yml
+  environment dev "Development (Docker Compose)" {
+    description "docker-compose.yml on a developer machine, plus the observability compose. COMPOSE_PROJECT_NAME isolates parallel stacks."
 
     network appNet "notary-network" {
       host frontendHost "notaire-frontend :3000" {
+        metadata {
+          service 'frontend'
+        }
         instanceOf notaire.frontend
       }
       host backendHost "notary-backend :8080" {
+        metadata {
+          service 'backend'
+        }
         instanceOf notaire.backend
       }
       host dbHost "notary-postgres :5432" {
-        technology "postgres:16.15, volumen postgres_data"
+        technology "volume postgres_data"
+        metadata {
+          service 'postgres'
+        }
         instanceOf notaire.database
       }
       host pgadminHost "notary-pgadmin :5050" {
+        metadata {
+          service 'pgadmin'
+        }
         instanceOf notaire.pgadmin
       }
     }
 
     network opsNet "devsecops-network" {
-      description "infra/observability/docker-compose.yml."
+      description "infra/observability/docker-compose.yml; joins notaire-app-network to reach the application."
 
       host collectorHost "otel-collector" {
+        metadata {
+          service 'otel-collector'
+        }
         instanceOf infrastructure.otelCollector
       }
       host promHost "prometheus :9090" {
+        metadata {
+          service 'prometheus'
+        }
         instanceOf infrastructure.prometheus
+      }
+      host alertHost "alertmanager :9093" {
+        metadata {
+          service 'alertmanager'
+        }
         instanceOf infrastructure.alertmanager
       }
-      host logsHost "loki :3100 y promtail" {
-        instanceOf infrastructure.loki
+      host blackboxHost "blackbox-exporter" {
+        metadata {
+          service 'blackbox-exporter'
+        }
+        instanceOf infrastructure.blackbox
       }
-      host tracesHost "tempo" {
-        instanceOf infrastructure.tempo
-      }
-      host grafanaHost "grafana" {
-        instanceOf infrastructure.grafana
-      }
-      host exportersHost "exportadores" {
+      host postgresExporterHost "postgres-exporter :9187" {
+        metadata {
+          service 'postgres-exporter'
+        }
         instanceOf infrastructure.exporters
       }
-      host sonarHost "sonarqube y sonar-db" {
+      host nodeExporterHost "node-exporter" {
+        metadata {
+          service 'node-exporter'
+        }
+        instanceOf infrastructure.exporters
+      }
+      host cadvisorHost "cadvisor" {
+        metadata {
+          service 'cadvisor'
+        }
+        instanceOf infrastructure.exporters
+      }
+      host logsHost "loki :3100" {
+        metadata {
+          service 'loki'
+        }
+        instanceOf infrastructure.loki
+      }
+      host promtailHost "promtail" {
+        metadata {
+          service 'promtail'
+        }
+        instanceOf infrastructure.promtail
+      }
+      host tracesHost "tempo" {
+        metadata {
+          service 'tempo'
+        }
+        instanceOf infrastructure.tempo
+      }
+      host grafanaHost "grafana :3001" {
+        metadata {
+          service 'grafana'
+        }
+        instanceOf infrastructure.grafana
+      }
+      host sonarHost "sonarqube :9000" {
+        metadata {
+          service 'sonarqube'
+        }
         instanceOf infrastructure.sonarqube
       }
+      host sonarDbHost "sonar-db" {
+        metadata {
+          service 'sonar-db'
+        }
+        instanceOf infrastructure.sonarDatabase
+      }
       host homerHost "homer :8888" {
+        metadata {
+          service 'dashboard'
+        }
         instanceOf infrastructure.homer
+      }
+      host reportsHost "security-reports :8890" {
+        metadata {
+          service 'security-reports'
+        }
         instanceOf infrastructure.securityReports
       }
     }
   }
 
-  environment prod "Producción (docker-compose.prod.yml)" {
-    description "Un host. El proxy es el único puerto publicado. Las imágenes salen de GHCR. Sin pgAdmin. postgres monta postgres_data y el marcador vacío production_marker (ADR-042)."
+  // trace: docker-compose.prod.yml
+  environment prod "Production (docker-compose.prod.yml)" {
+    description "One host. The proxy is the only published port, and TLS ends in front of the proxy (HTTPS-TLS-RUNBOOK). Images come from GHCR. No pgAdmin."
 
-    network edge "Borde público" {
+    network edge "Public edge" {
       host proxyHost "notary-reverse-proxy :80" {
-        technology "nginx:1.27.5-alpine"
+        metadata {
+          service 'reverse-proxy'
+        }
         instanceOf notaire.ingress
       }
     }
 
-    network private "notary-network, sin puertos de host" {
+    network private "notary-network, no host ports" {
       host feHost "frontend" {
-        technology "ghcr.io/matiaspakua/notaire/frontend"
+        metadata {
+          service 'frontend'
+        }
         instanceOf notaire.frontend
       }
       host beHost "backend" {
-        technology "ghcr.io/matiaspakua/notaire/backend"
+        metadata {
+          service 'backend'
+        }
         instanceOf notaire.backend
       }
       host pgHost "postgres" {
-        technology "postgres:16.15, volumen postgres_data"
+        technology "volumes postgres_data and production_marker (ADR-042)"
+        metadata {
+          service 'postgres'
+        }
         instanceOf notaire.database
       }
     }
   }
 
+  // trace: infra/deploy/kustomize/overlays/staging
   environment staging "Staging (Kustomize)" {
-    description "infra/deploy/kustomize/overlays/staging, namespace notaire. El base espeja el compose de producción. Cada pod corre como un usuario que no es root, en un sistema de archivos de solo lectura (ADR-040)."
+    description "Overlay staging, namespace notaire, one replica each, images pinned to the release tag. Each pod runs as a user that is not root, on a read-only file system (ADR-040)."
 
     network cluster "namespace notaire" {
       pod proxyPod "reverse-proxy, Service LoadBalancer :80" {
+        metadata {
+          service 'reverse-proxy'
+        }
         instanceOf notaire.ingress
       }
       pod fePod "frontend, ClusterIP :3000" {
+        metadata {
+          service 'frontend'
+        }
         instanceOf notaire.frontend
       }
       pod bePod "backend, ClusterIP :8080" {
+        metadata {
+          service 'backend'
+        }
         instanceOf notaire.backend
       }
       pod pgPod "postgres, ClusterIP :5432" {
         #finding
-        description "Los datos van a emptyDir: se pierden al reiniciar el pod. Issue 2489."
+        description "Data on emptyDir: lost on every pod restart."
         link https://github.com/matiaspakua/notaire/issues/2489
+        metadata {
+          service 'postgres'
+        }
         instanceOf notaire.database
       }
     }
   }
 
-  environment cloud "Cursor Cloud (docker-compose.cloud.yml)" {
-    description "Override para Docker anidado. Los cuatro servicios usan la red del host y 127.0.0.1. No es un entorno de oficina."
+  // trace: infra/deploy/kustomize/overlays/prod
+  environment prodKubernetes "Production on Kubernetes (Kustomize)" {
+    description "Overlay prod: the same four services as staging, labelled as production, one replica each. Each pod runs as a user that is not root, on a read-only file system (ADR-040)."
 
-    network hostNet "network_mode host" {
-      host cloudHost "127.0.0.1" {
+    network cluster "namespace notaire" {
+      pod proxyPod "reverse-proxy, Service LoadBalancer :80" {
+        metadata {
+          service 'reverse-proxy'
+        }
+        instanceOf notaire.ingress
+      }
+      pod fePod "frontend, ClusterIP :3000" {
+        metadata {
+          service 'frontend'
+        }
         instanceOf notaire.frontend
+      }
+      pod bePod "backend, ClusterIP :8080" {
+        metadata {
+          service 'backend'
+        }
         instanceOf notaire.backend
+      }
+      pod pgPod "postgres, ClusterIP :5432" {
+        #finding
+        description "Data on emptyDir: lost on every pod restart."
+        link https://github.com/matiaspakua/notaire/issues/2489
+        metadata {
+          service 'postgres'
+        }
         instanceOf notaire.database
+      }
+    }
+  }
+
+  // trace: docker-compose.cloud.yml
+  // trace: infra/observability/docker-compose.cloud.yml
+  environment cloud "Cursor Cloud (docker-compose.cloud.yml)" {
+    description "Override for nested Docker, where bridge networking fails. Not an office environment."
+
+    network hostNet "network_mode host, 127.0.0.1" {
+      host frontendHost "frontend :3000" {
+        metadata {
+          service 'frontend'
+        }
+        instanceOf notaire.frontend
+      }
+      host backendHost "backend :8080" {
+        metadata {
+          service 'backend'
+        }
+        instanceOf notaire.backend
+      }
+      host dbHost "postgres :5432" {
+        technology "volume postgres_data"
+        metadata {
+          service 'postgres'
+        }
+        instanceOf notaire.database
+      }
+      host pgadminHost "pgadmin :5050" {
+        metadata {
+          service 'pgadmin'
+        }
         instanceOf notaire.pgadmin
+      }
+    }
+
+    network opsNet "devsecops-network" {
+      description "Keeps its own network and reaches the application through host-gateway."
+
+      host collectorHost "otel-collector :4317, :4318" {
+        metadata {
+          service 'otel-collector'
+        }
+        instanceOf infrastructure.otelCollector
+      }
+      host promHost "prometheus :9090" {
+        metadata {
+          service 'prometheus'
+        }
+        instanceOf infrastructure.prometheus
+      }
+      host alertHost "alertmanager :9093" {
+        metadata {
+          service 'alertmanager'
+        }
+        instanceOf infrastructure.alertmanager
+      }
+      host blackboxHost "blackbox-exporter" {
+        metadata {
+          service 'blackbox-exporter'
+        }
+        instanceOf infrastructure.blackbox
+      }
+      host postgresExporterHost "postgres-exporter :9187" {
+        metadata {
+          service 'postgres-exporter'
+        }
+        instanceOf infrastructure.exporters
+      }
+      host nodeExporterHost "node-exporter" {
+        metadata {
+          service 'node-exporter'
+        }
+        instanceOf infrastructure.exporters
+      }
+      host cadvisorHost "cadvisor" {
+        metadata {
+          service 'cadvisor'
+        }
+        instanceOf infrastructure.exporters
+      }
+      host logsHost "loki :3100" {
+        metadata {
+          service 'loki'
+        }
+        instanceOf infrastructure.loki
+      }
+      host promtailHost "promtail" {
+        metadata {
+          service 'promtail'
+        }
+        instanceOf infrastructure.promtail
+      }
+      host tracesHost "tempo" {
+        metadata {
+          service 'tempo'
+        }
+        instanceOf infrastructure.tempo
+      }
+      host grafanaHost "grafana :3001" {
+        metadata {
+          service 'grafana'
+        }
+        instanceOf infrastructure.grafana
+      }
+      host sonarHost "sonarqube :9000" {
+        metadata {
+          service 'sonarqube'
+        }
+        instanceOf infrastructure.sonarqube
+      }
+      host sonarDbHost "sonar-db" {
+        metadata {
+          service 'sonar-db'
+        }
+        instanceOf infrastructure.sonarDatabase
+      }
+      host homerHost "homer :8888" {
+        metadata {
+          service 'dashboard'
+        }
+        instanceOf infrastructure.homer
+      }
+      host reportsHost "security-reports :8890" {
+        metadata {
+          service 'security-reports'
+        }
+        instanceOf infrastructure.securityReports
       }
     }
   }

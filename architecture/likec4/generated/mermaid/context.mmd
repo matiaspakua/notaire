@@ -1,0 +1,33 @@
+---
+title: "System context"
+---
+flowchart TB
+  notary(["Notary"])
+  clerk(["Clerk"])
+  admin(["Administrator"])
+  operator(["Operator"])
+  notaireSecurity["Notaire security"]
+  notaireTesting["notaire-testing"]
+  github["GitHub"]
+  notaire["Notaire"]
+  infrastructure["Infrastructure"]
+  localModel["Local model server"]
+  notary -- "Manages deeds, protocol and budgets" --> notaire
+  clerk -- "Runs managements, payments and testimonies" --> notaire
+  admin -- "Administers users, roles, catalogs and audit" --> notaire
+  operator -- "Watches dashboards and alerts" --> infrastructure
+  notaire -. "OTLP metrics and traces (+3)" .-> infrastructure
+  infrastructure -- "Reads the container logs (+9)" --> notaire
+  operator -- "Cuts a release" --> github
+  github -- "Provides the backend and frontend images" --> notaire
+  notaire -- "Prompts, once it exists" --> localModel
+  notaireSecurity -- "Local and release gate (+1)" --> notaire
+  notaireTesting -. "Migrations and roles (+2)" .-> notaire
+  classDef c_primary fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
+  classDef c_green fill:#dcfce7,stroke:#15803d,color:#0f172a
+  classDef c_muted fill:#f8fafc,stroke:#64748b,color:#334155
+  classDef planned fill:#f8fafc,stroke:#64748b,stroke-dasharray:2 3,color:#334155
+  class notary,clerk,admin,operator c_green
+  class notaireSecurity,notaireTesting,notaire,infrastructure c_primary
+  class github c_muted
+  class localModel planned

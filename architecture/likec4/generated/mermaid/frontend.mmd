@@ -1,0 +1,63 @@
+---
+title: "Frontend hexagon"
+---
+flowchart TB
+  subgraph notaire_frontend["Web frontend<br/><i>Next.js 16, React 19, TypeScript</i>"]
+    subgraph notaire_frontend_adapters["HTTP adapters"]
+      notaire_frontend_adapters_http["Other gateways<br/><i>lib/api-client</i>"]
+      notaire_frontend_adapters_authGateway["Auth gateway<br/><i>auth-http-gateway.ts</i>"]
+      notaire_frontend_adapters_managementGateway["Management gateway<br/><i>management-http-gateway.ts</i>"]
+      notaire_frontend_adapters_reportGateway["Report gateway<br/><i>protocol-report-http-gateway.ts</i>"]
+    end
+    subgraph notaire_frontend_edge["Server edge"]
+      notaire_frontend_edge_proxy["Route proxy<br/><i>src/proxy.ts</i>"]
+      notaire_frontend_edge_otlp["OTLP intake<br/><i>POST /api/otlp/v1/traces</i>"]
+      notaire_frontend_edge_bff["BFF /api/v1<br/><i>backend-proxy.ts</i>"]
+    end
+    notaire_frontend_composition["Composition root<br/><i>src/composition</i>"]
+    subgraph notaire_frontend_ui["UI"]
+      notaire_frontend_ui_pages["Pages and components<br/><i>React, Tailwind, design tokens</i>"]
+      notaire_frontend_ui_loginPage["Login<br/><i>src/app/login/page.tsx</i>"]
+      notaire_frontend_ui_managementPage["Managements<br/><i>src/app/dashboard/managements/page.tsx</i>"]
+      notaire_frontend_ui_reportsPage["Reports<br/><i>src/app/dashboard/reports/page.tsx</i>"]
+      notaire_frontend_ui_hooks["Query hooks<br/><i>TanStack Query</i>"]
+      notaire_frontend_ui_i18n["i18n"]
+    end
+    notaire_frontend_core["Core<br/>34 contexts"]
+  end
+  notary(["Notary"])
+  notaire_backend["Backend API<br/><i>Spring Boot 4.1, Java 26</i>"]
+  subgraph infrastructure["Infrastructure"]
+    infrastructure_otelCollector["OpenTelemetry Collector<br/><i>otel-collector-contrib</i>"]
+  end
+  notaire_frontend_edge_bff -- "Forwards the call and its cookie" --> notaire_backend
+  notaire_frontend_composition -- "Provides the use cases" --> notaire_frontend_ui_hooks
+  notaire_frontend_edge_proxy -- "Guards, and adds the CSP" --> notaire_frontend_ui_pages
+  notaire_frontend_ui_loginPage -- "Login use case" --> notaire_frontend_core
+  notaire_frontend_ui_managementPage -- "Create, archive and put on hold" --> notaire_frontend_core
+  notaire_frontend_ui_reportsPage -- "Asks for the report" --> notaire_frontend_core
+  notaire_frontend_ui_hooks -- "Call the use cases of" --> notaire_frontend_core
+  notaire_frontend_ui_pages -- "Use" --> notaire_frontend_ui_hooks
+  notaire_frontend_ui_pages -- "Take their texts from" --> notaire_frontend_ui_i18n
+  notaire_frontend_core -- "Through its port" --> notaire_frontend_adapters_authGateway
+  notaire_frontend_core -- "Through its port" --> notaire_frontend_adapters_managementGateway
+  notaire_frontend_core -- "Through its port" --> notaire_frontend_adapters_reportGateway
+  notaire_frontend_adapters_http -- "Implement the ports of" --> notaire_frontend_core
+  notaire_frontend_adapters_http -- "Call /api/v1 on the same origin" --> notaire_frontend_edge_bff
+  notaire_frontend_adapters_authGateway -- "POST /api/v1/users" --> notaire_frontend_edge_bff
+  notaire_frontend_adapters_managementGateway -- "POST and PUT /api/v1" --> notaire_frontend_edge_bff
+  notaire_frontend_adapters_reportGateway -- "GET /api/v1/reports" --> notaire_frontend_edge_bff
+  notaire_backend -. "OTLP metrics and traces" .-> infrastructure_otelCollector
+  notaire_frontend_edge_otlp -. "Relays the browser traces" .-> infrastructure_otelCollector
+  notaire_frontend_composition -- "Wires" --> notaire_frontend_adapters
+  notary -- "Manages deeds, protocol and budgets" --> notaire_frontend
+  classDef c_primary fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
+  classDef c_secondary fill:#ede9fe,stroke:#6d28d9,color:#0f172a
+  classDef c_sky fill:#e0f2fe,stroke:#0369a1,color:#0f172a
+  classDef c_green fill:#dcfce7,stroke:#15803d,color:#0f172a
+  classDef c_red fill:#fee2e2,stroke:#b91c1c,color:#0f172a
+  class notaire_frontend_adapters_http,notaire_frontend_edge_otlp,notaire_frontend_composition,notaire_frontend_ui_pages,notaire_frontend_ui_loginPage,notaire_frontend_ui_managementPage,notaire_frontend_ui_reportsPage,notaire_frontend_ui_hooks,notaire_frontend_ui_i18n,notaire_frontend_adapters_authGateway,notaire_frontend_adapters_managementGateway,notaire_frontend_adapters_reportGateway,notaire_frontend_edge_bff c_sky
+  class notary c_green
+  class notaire_frontend_edge_proxy c_red
+  class notaire_frontend_core c_secondary
+  class notaire_backend,infrastructure_otelCollector c_primary

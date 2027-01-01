@@ -1,31 +1,31 @@
-// Vistas. Los id son estables: el sitio y el chequeo de deriva los nombran.
+// View ids are stable: the documents, the Pages site and the drift check name them.
 
 views {
-  style element.tag = #todo {
-    color muted
-    border dotted
-  }
-  style element.tag = #planned {
-    color muted
-    border dotted
+  style element.tag = #debt {
+    color amber
+    border dashed
   }
   style element.tag = #finding {
     color red
     border dashed
   }
+  style element.tag = #planned {
+    color muted
+    border dotted
+  }
 
   view index {
-    title "Paisaje"
-    description "Repos del split: producto, infraestructura, seguridad, pruebas y la fábrica con RepoLens."
+    title "System landscape"
+    description "The repositories around Notaire: product, infrastructure, security, tests, and the factory with RepoLens."
     include
       notary, clerk, admin, operator, agent,
       notaire, infrastructure, notaireSecurity, notaireTesting,
-      aiSdlc, repolens, github, localModel
+      delivery, aiSdlc, repolens, github, localModel
   }
 
   view context {
-    title "Contexto del sistema"
-    description "Quién usa Notaire en runtime y de qué sistemas externos depende. La fábrica no corre dentro del producto."
+    title "System context"
+    description "Who uses Notaire at run time and which systems it depends on. The factory does not run inside the product."
     include
       notary, clerk, admin, operator,
       notaire, infrastructure, github, localModel,
@@ -33,8 +33,8 @@ views {
   }
 
   view containers of notaire {
-    title "Contenedores"
-    description "Bloques de runtime de Notaire y la observabilidad que los rodea."
+    title "Containers"
+    description "Runtime building blocks of Notaire and the observability stack around them."
     include
       *,
       notary, clerk, admin,
@@ -42,22 +42,32 @@ views {
       localModel
     exclude
       notaire.docsModule, notaire.contractsModule, notaire.workspaceModule,
-      notaire.suites, notaire.threats,
-      aiSdlc, repolens, notaireTesting, notaireSecurity
+      notaire.threats,
+      delivery, aiSdlc, repolens, notaireTesting, notaireSecurity
   }
 
   view backend of notaire.backend {
-    title "Backend"
-    description "Capas del hexágono y los casos de uso."
+    title "Backend hexagon"
+    description "Ports and Adapters in backend-api (ADR-030). Amber and red boxes are measured debt with their Issues."
     include
       *,
-      notaire.frontend.edge.bff,
-      notaire.database
+      notaire.backend.inbound.*,
+      notaire.backend.security.*,
+      notaire.backend.application.*,
+      notaire.backend.domain.*,
+      notaire.backend.outbound.*,
+      notaire.backend.crosscutting.*,
+      notaire.frontend, notaire.database
+    exclude
+      delivery, notaireTesting,
+      notaire.backend.security.actuatorChain,
+      notaire.backend.security.credentialsGuard,
+      notaire.backend.security.tokenRevocation
   }
 
   view modManagement {
-    title "Componentes: gestión"
-    description "Alta completa, carpeta y archivo. CU02, CU16 y CU85."
+    title "Components: managements"
+    description "Complete case, folder and archive. CU02, CU16 and CU85."
     include
       clerk,
       notaire.frontend.ui.managementPage,
@@ -77,8 +87,8 @@ views {
   }
 
   view modPeople {
-    title "Componentes: personas y usuarios"
-    description "Persona, usuario, identificación y MFA."
+    title "Components: people and users"
+    description "Person, user, identification and second factor."
     include
       admin, notary,
       notaire.frontend.core.person,
@@ -96,8 +106,8 @@ views {
   }
 
   view modDocuments {
-    title "Componentes: documentos"
-    description "Documentos presentados, copias, ítems y testimonios."
+    title "Components: documents"
+    description "Submitted documents, copies, items and testimonies."
     include
       clerk,
       notaire.frontend.core.submittedDocument,
@@ -114,8 +124,8 @@ views {
   }
 
   view modProtocol {
-    title "Componentes: protocolo"
-    description "Escritura, folio, cuaderno, inmueble y minuta."
+    title "Components: protocol"
+    description "Deed, folio, notebook, property and registration draft."
     include
       notary,
       notaire.frontend.core.deed,
@@ -132,8 +142,8 @@ views {
   }
 
   view modMoney {
-    title "Componentes: presupuesto y pago"
-    description "Presupuesto, conceptos y pagos."
+    title "Components: budget and payment"
+    description "Budgets, concepts and payments."
     include
       clerk,
       notaire.frontend.core.budget,
@@ -146,8 +156,8 @@ views {
   }
 
   view modReports {
-    title "Componentes: informes PDF"
-    description "Del botón en Informes hasta PDFBox. CU24 y el resto de GET /api/v1/reports."
+    title "Components: PDF reports"
+    description "From the button in Reports to PDFBox. CU24 and the rest of GET /api/v1/reports."
     include
       notary,
       notaire.frontend.ui.reportsPage,
@@ -155,15 +165,15 @@ views {
       notaire.frontend.adapters.reportGateway,
       notaire.frontend.edge.bff,
       notaire.backend.inbound.reportController,
-      notaire.backend.application.slices.report,
+      notaire.backend.application.portsIn,
       notaire.backend.outbound.reportService,
       notaire.backend.outbound.pdfBox,
       notaire.database
   }
 
   view modAuth {
-    title "Componentes: autenticación"
-    description "Cookie httpOnly, JWT, cupo, MFA y revocación. CU84."
+    title "Components: authentication"
+    description "httpOnly cookie, JWT, quota, second factor and revocation. CU84."
     include
       notary,
       notaire.frontend.ui.loginPage,
@@ -178,159 +188,291 @@ views {
   }
 
   view frontend of notaire.frontend {
-    title "Frontend"
-    description "Borde, páginas, adaptadores HTTP y contextos del núcleo."
+    title "Frontend hexagon"
+    description "Next.js UI, core, HTTP adapters and the server-side edge (ADR-030)."
     include
       *,
-      notaire.backend,
+      notaire.frontend.edge.*,
+      notaire.frontend.ui.*,
+      notaire.frontend.core,
+      notaire.frontend.adapters.*,
+      notaire.backend, infrastructure.otelCollector,
       notary
+    exclude delivery, notaireTesting
+  }
+
+  view observability of infrastructure {
+    title "Observability"
+    description "Metrics, logs, traces, probes and alerts around the application (infra/observability)."
+    include
+      *,
+      notaire, notaire.backend, notaire.frontend, notaire.database,
+      operator
+    exclude infrastructure.k6, notaire.ingress, delivery
   }
 
   view security {
-    title "Seguridad"
-    description "Límites de confianza, controles y los artefactos STRIDE, LINDDUN y Threat Dragon. CU78."
+    title "Security controls"
+    description "Controls along the request path and on stored data, by trust area, with the STRIDE, LINDDUN and Threat Dragon artifacts (CU78)."
+    include notary
+    group "Browser" {
+      include notaire.frontend.ui.loginPage
+    }
+    group "Office edge" {
+      include
+        notaire.ingress,
+        notaire.frontend.edge.proxy,
+        notaire.frontend.edge.bff
+    }
+    group "Authenticated API" {
+      include
+        notaire.backend.security.*,
+        notaire.backend.inbound.userController,
+        notaire.backend.inbound.web,
+        notaire.backend.outbound.totpCipher,
+        notaire.backend.crosscutting.audit
+    }
+    group "Notarial data" {
+      include
+        notaire.database,
+        notaire.database.*
+    }
     include
-      notary,
-      trust.*,
-      notaire.ingress,
-      notaire.frontend.edge.*,
-      notaire.backend.security.*,
-      notaire.backend.outbound.totpCipher,
       notaire.threats.*,
       notaireSecurity.catalog,
-      notaire.database
+      infrastructure.prometheus, infrastructure.exporters
+    exclude
+      notaire, notaire.frontend, notaire.backend, notaire.backend.security, notaire.backend.inbound,
+      notaireSecurity, infrastructure
+  }
+
+  view securityPipeline of delivery.securityScans {
+    title "Security scanning"
+    description "The local security gate (security/run_gates.py) and the release workflows that repeat it."
+    include
+      *,
+      delivery.gates.preflight,
+      delivery.workflows.ci, delivery.workflows.securityWf, delivery.workflows.cd,
+      notaireSecurity.*,
+      notaire.threats,
+      github.ghcr
   }
 
   view testing {
-    title "Pruebas"
-    description "Qué suite ejercita qué contenedor. CU76."
+    title "Tests"
+    description "Which suite verifies which part of the system (CU76)."
     include
-      notaire.suites.*,
+      delivery.tests.*,
       notaireTesting.*,
       infrastructure.k6,
-      notaire.frontend,
+      notaire.frontend, notaire.frontend.core, notaire.frontend.adapters,
       notaire.backend,
+      notaire.backend.inbound, notaire.backend.security,
+      notaire.backend.application, notaire.backend.domain, notaire.backend.outbound,
       notaire.database,
       notaire.ingress,
       github.pages
   }
 
-  view factory {
-    title "Fábrica AI SDLC"
-    description "El kit, el perfil de Notaire y RepoLens. El CLI aisdlc, aisdlc serve, el tablero y el índice de RepoLens salen del código de los submódulos."
+  view delivery of delivery {
+    title "CI/CD and quality gates"
+    description "From Gate 1 to the release: the local preflight is the pull request gate, the workflows run on release tags."
     include
-      agent,
+      delivery.gates.*,
+      delivery.workflows.*,
+      delivery.tests,
+      delivery.securityScans,
+      notaireSecurity.ruleset,
+      github.ghcr, github.pages, github.actions
+  }
+
+  view factory {
+    title "AI SDLC factory"
+    description "The kit, the Notaire profile and RepoLens, as they are in the code of the submodules."
+    include
+      agent, operator,
       aiSdlc.*,
+      aiSdlc.cli.*,
       repolens.*,
+      repolens.cli.*,
+      delivery.gates.openspecGate, delivery.gates.preflight,
       github.issues,
       notaire,
       localModel
   }
 
+  view findings {
+    title "Architecture findings"
+    description "Debt and gaps this model shows, each with its Issue."
+    include
+      element.tag = #finding,
+      element.tag = #debt,
+      element.tag = #planned,
+      notaire.ingress,
+      notaire.backend.application.portsIn,
+      notaire.backend.outbound.persistence
+  }
+
+  dynamic view apiRequest {
+    title "Request through both hexagons"
+    description "A clerk saves a payment: page, core, BFF, security chain, use case, persistence."
+    clerk -> notaire.frontend.ui.pages "Saves the form"
+    notaire.frontend.ui.pages -> notaire.frontend.ui.hooks "mutate()"
+    notaire.frontend.ui.hooks -> notaire.frontend.core.payment "execute(command)"
+    notaire.frontend.core.payment -> notaire.frontend.adapters.http "Through its port"
+    notaire.frontend.adapters.http -> notaire.frontend.edge.bff "POST /api/v1/payments"
+    notaire.frontend.edge.bff -> notaire.backend.security.jwtFilter "Forwards with the httpOnly cookie"
+    notaire.backend.security.jwtFilter -> notaire.backend.security.rateLimit "Token valid"
+    notaire.backend.security.rateLimit -> notaire.backend.security.moduleAuthz "Within quota"
+    notaire.backend.security.moduleAuthz -> notaire.backend.inbound.web "Module permission held"
+    notaire.backend.inbound.web -> notaire.backend.application.portsIn "Validated command"
+    notaire.backend.application.portsIn -> notaire.backend.application.slices.payment "Is implemented by"
+    notaire.backend.application.slices.payment -> notaire.backend.domain.model "Applies the balance rules"
+    notaire.backend.application.slices.payment -> notaire.backend.application.portsOut "save(payment)"
+    notaire.backend.application.portsOut -> notaire.backend.outbound.persistence "Is implemented by"
+    notaire.backend.outbound.persistence -> notaire.backend.outbound.legacyJpa "Maps to the entity"
+    notaire.backend.outbound.legacyJpa -> notaire.database "INSERT"
+  }
+
   dynamic view loginJwt {
-    title "Login, JWT y revocación"
-    description "POST /api/v1/users/login, el segundo factor si la política lo pide, la cookie httpOnly y el logout que revoca el JWT. CU84."
-    notary -> notaire.frontend.ui.loginPage "Usuario y contraseña"
-    notaire.frontend.ui.loginPage -> notaire.frontend.adapters.authGateway "login()"
+    title "Login, JWT and revocation"
+    description "POST /api/v1/users/login is a public path: it crosses the security chain without a session. Then the httpOnly cookie, and the logout that revokes the JWT. CU84."
+    notary -> notaire.frontend.ui.loginPage "User name and password"
+    notaire.frontend.ui.loginPage -> notaire.frontend.core.auth "Login use case"
+    notaire.frontend.core.auth -> notaire.frontend.adapters.authGateway "login()"
     notaire.frontend.adapters.authGateway -> notaire.frontend.edge.bff "POST /api/v1/users/login"
-    notaire.frontend.edge.bff -> notaire.backend.inbound.userController "Reenvía el cuerpo"
-    notaire.backend.inbound.userController -> notaire.backend.security.mfaGate "Credenciales"
-    notaire.backend.security.mfaGate -> notaire.backend.security.lockout "Intentos y contraseña"
-    notaire.backend.security.mfaGate -> notaire.backend.outbound.totpCipher "Si hay TOTP, descifra y verifica"
-    notaire.backend.inbound.userController -> notaire.backend.security.authCookie "Set-Cookie httpOnly y JWT en el JSON"
-    notaire.backend.security.jwtFilter -> notaire.backend.security.tokenRevocation "Cada pedido posterior consulta revoked_tokens"
+    notaire.frontend.edge.bff -> notaire.backend.inbound.userController "Forwards the body"
+    notaire.backend.inbound.userController -> notaire.backend.security.lockout "Is the account locked?"
+    notaire.backend.inbound.userController -> notaire.backend.application.slices.user "Checks the password"
+    notaire.backend.inbound.userController -> notaire.backend.security.mfaGate "Is a second factor due?"
+    notaire.backend.inbound.userController -> notaire.backend.security.authCookie "Set-Cookie: httpOnly JWT"
+    notaire.backend.security.jwtFilter -> notaire.backend.security.tokenRevocation "Every later call looks up revoked_tokens"
     notary -> notaire.frontend.edge.bff "POST /api/v1/users/logout"
     notaire.frontend.edge.bff -> notaire.backend.inbound.userController "Logout"
-    notaire.backend.inbound.userController -> notaire.backend.security.tokenRevocation "Revoca el JWT"
+    notaire.backend.inbound.userController -> notaire.backend.security.tokenRevocation "Revokes the JWT"
     notaire.backend.security.tokenRevocation -> notaire.database "INSERT revoked_tokens"
-    notaire.backend.inbound.userController -> notaire.backend.security.authCookie "Borra la cookie"
+    notaire.backend.inbound.userController -> notaire.backend.security.authCookie "Clears the cookie"
+  }
+
+  dynamic view loginMfa {
+    variant sequence
+    title "Login with MFA"
+    description "POST /api/v1/users/login, then /login/mfa when the role requires TOTP (ADR-032, CU84)."
+    notary -> notaire.frontend.edge.bff "POST /api/v1/users/login"
+    notaire.frontend.edge.bff -> notaire.backend.inbound.userController "Credentials"
+    notaire.backend.inbound.userController -> notaire.backend.security.lockout "Is the account locked?"
+    notaire.backend.inbound.userController -> notaire.backend.security.mfaGate "Password valid: is a second factor due?"
+    notaire.frontend.edge.bff <- notaire.backend.inbound.userController "MFA challenge (no session yet)"
+    notary -> notaire.frontend.edge.bff "POST /api/v1/users/login/mfa with the TOTP code"
+    notaire.frontend.edge.bff -> notaire.backend.inbound.userController "Challenge and code"
+    notaire.backend.inbound.userController -> notaire.backend.security.mfaGate "Verify the code"
+    notaire.backend.security.mfaGate -> notaire.backend.application.slices.mfa "VerifySecondFactorUseCase"
+    notaire.backend.application.slices.mfa -> notaire.backend.outbound.totpCipher "Decrypts the secret"
+    notaire.frontend.edge.bff <- notaire.backend.inbound.userController "Set-Cookie: httpOnly JWT"
+    notary <- notaire.frontend.edge.bff "Dashboard"
   }
 
   dynamic view createManagement {
-    title "Alta de gestión"
-    description "La pantalla confirma el caso completo: gestión, trámite y carpeta Activa. El POST /managements sin complete-case no crea carpeta."
-    clerk -> notaire.frontend.ui.managementPage "Confirma el caso"
-    notaire.frontend.ui.managementPage -> notaire.frontend.core.management "caso de uso"
+    title "Create a management"
+    description "The page confirms the complete case: management, procedure and a folder in state Activa. POST /managements without complete-case creates no folder."
+    clerk -> notaire.frontend.ui.managementPage "Confirms the case"
+    notaire.frontend.ui.managementPage -> notaire.frontend.core.management "Use case"
     notaire.frontend.core.management -> notaire.frontend.adapters.managementGateway "POST /managements/complete-case"
-    notaire.frontend.adapters.managementGateway -> notaire.frontend.edge.bff "Con la cookie"
-    notaire.frontend.edge.bff -> notaire.backend.security.jwtFilter "Reenvía"
-    notaire.backend.security.jwtFilter -> notaire.backend.security.rateLimit "Token vigente"
-    notaire.backend.security.rateLimit -> notaire.backend.security.moduleAuthz "Dentro del cupo"
-    notaire.backend.security.moduleAuthz -> notaire.backend.inbound.managementController "Módulo concedido"
+    notaire.frontend.adapters.managementGateway -> notaire.frontend.edge.bff "With the cookie"
+    notaire.frontend.edge.bff -> notaire.backend.security.jwtFilter "Forwards"
+    notaire.backend.security.jwtFilter -> notaire.backend.security.rateLimit "Token valid"
+    notaire.backend.security.rateLimit -> notaire.backend.security.moduleAuthz "Within quota"
+    notaire.backend.security.moduleAuthz -> notaire.backend.inbound.managementController "Module permission held"
     notaire.backend.inbound.managementController -> notaire.backend.application.slices.management "createCompleteCase"
-    notaire.backend.application.slices.management -> notaire.backend.outbound.managementOps "Valida y persiste"
-    notaire.backend.outbound.managementOps -> notaire.backend.outbound.folderService "generateFolderForProcedure, estado Activa"
-    notaire.backend.outbound.folderService -> notaire.database "INSERT de la carpeta"
+    notaire.backend.application.slices.management -> notaire.backend.outbound.managementOps "Validates and saves"
+    notaire.backend.outbound.managementOps -> notaire.backend.outbound.folderService "generateFolderForProcedure, state Activa"
+    notaire.backend.outbound.folderService -> notaire.database "INSERT the folder"
   }
 
   dynamic view archiveOnHold {
-    title "Archivo con carpeta en espera"
-    description "Poner la carpeta en espera es otro pedido. Archivar sin confirmar choca si queda alguna en Espera. Confirmar archiva la gestión y todas las carpetas. CU16 y CU85."
-    clerk -> notaire.frontend.ui.managementPage "Pone la carpeta en espera"
-    notaire.frontend.ui.managementPage -> notaire.frontend.adapters.managementGateway "PUT /procedure-folders/{id}/wait"
-    notaire.frontend.adapters.managementGateway -> notaire.backend.inbound.folderController "Motivo"
-    notaire.backend.inbound.folderController -> notaire.backend.application.slices.procedure "putOnHold"
-    notaire.backend.application.slices.procedure -> notaire.backend.outbound.folderService "Estado Espera"
-    clerk -> notaire.frontend.ui.managementPage "Archiva sin confirmar"
-    notaire.frontend.ui.managementPage -> notaire.backend.inbound.managementController "POST /managements/{id}/archive?confirmado=false"
-    notaire.backend.inbound.managementController -> notaire.backend.outbound.archiveDebt "Hay una carpeta en Espera: conflicto"
-    clerk -> notaire.frontend.ui.managementPage "Archiva confirmando"
-    notaire.frontend.ui.managementPage -> notaire.backend.inbound.managementController "confirmado=true"
-    notaire.backend.inbound.managementController -> notaire.backend.outbound.archiveDebt "Transición a Archivada"
-    notaire.backend.outbound.archiveDebt -> notaire.backend.outbound.folderService "Todas las carpetas pasan a Archivada"
-    notaire.backend.outbound.archiveDebt -> notaire.database "Guarda gestión y carpetas"
+    title "Archive with a folder on hold"
+    description "Putting a folder on hold is its own request. Archiving without confirmation conflicts while a folder is in state Espera. Confirming archives the management and every folder. Each request crosses the same security chain. CU16 and CU85."
+    clerk -> notaire.frontend.ui.managementPage "Puts the folder on hold"
+    notaire.frontend.ui.managementPage -> notaire.frontend.core.management "Use case"
+    notaire.frontend.core.management -> notaire.frontend.adapters.managementGateway "PUT /procedure-folders/{id}/wait"
+    notaire.frontend.adapters.managementGateway -> notaire.frontend.edge.bff "With the cookie"
+    notaire.frontend.edge.bff -> notaire.backend.security.jwtFilter "Forwards"
+    notaire.backend.security.jwtFilter -> notaire.backend.security.rateLimit "Token valid"
+    notaire.backend.security.rateLimit -> notaire.backend.security.moduleAuthz "Within quota"
+    notaire.backend.security.moduleAuthz -> notaire.backend.inbound.folderController "Module permission held"
+    notaire.backend.inbound.folderController -> notaire.backend.application.slices.procedure "putOnHold, with the reason"
+    notaire.backend.application.slices.procedure -> notaire.backend.outbound.folderService "State Espera"
+    clerk -> notaire.frontend.ui.managementPage "Archives without confirming"
+    notaire.frontend.adapters.managementGateway -> notaire.frontend.edge.bff "POST /managements/{id}/archive?confirmado=false"
+    notaire.backend.security.moduleAuthz -> notaire.backend.inbound.managementController "Module permission held"
+    notaire.backend.inbound.managementController -> notaire.backend.application.slices.management "manageManagements.archive"
+    notaire.backend.application.slices.management -> notaire.backend.outbound.managementOps "archive"
+    notaire.backend.outbound.managementOps -> notaire.backend.outbound.archiveDebt "A folder is in Espera: conflict"
+    clerk -> notaire.frontend.ui.managementPage "Archives and confirms"
+    notaire.frontend.adapters.managementGateway -> notaire.frontend.edge.bff "confirmado=true"
+    notaire.backend.outbound.managementOps -> notaire.backend.outbound.archiveDebt "Moves to Archivada"
+    notaire.backend.outbound.archiveDebt -> notaire.backend.outbound.folderService "Every folder moves to Archivada"
+    notaire.backend.outbound.archiveDebt -> notaire.database "Saves the management and its folders"
   }
 
   dynamic view pdfReport {
-    title "Informe PDF"
-    description "El libro de índices (CU24) usa el mismo camino que el resto de GET /api/v1/reports: ReportService y PDFBox."
-    notary -> notaire.frontend.ui.reportsPage "Pide el libro de índices"
-    notaire.frontend.ui.reportsPage -> notaire.frontend.core.protocolReport "caso de uso"
+    title "PDF report"
+    description "The index book (CU24) takes the same path as the rest of GET /api/v1/reports: ReportService and PDFBox."
+    notary -> notaire.frontend.ui.reportsPage "Asks for the index book"
+    notaire.frontend.ui.reportsPage -> notaire.frontend.core.protocolReport "Use case"
     notaire.frontend.core.protocolReport -> notaire.frontend.adapters.reportGateway "GET /api/v1/reports/index-book"
-    notaire.frontend.adapters.reportGateway -> notaire.frontend.edge.bff "Pide los bytes"
-    notaire.frontend.edge.bff -> notaire.backend.security.jwtFilter "Cookie"
-    notaire.backend.security.jwtFilter -> notaire.backend.inbound.reportController "Autenticado"
-    notaire.backend.inbound.reportController -> notaire.backend.application.slices.report "GenerateReportsUseCase"
-    notaire.backend.application.slices.report -> notaire.backend.outbound.reportService "Arma el documento"
-    notaire.backend.outbound.reportService -> notaire.database "Lee folios y escrituras"
-    notaire.backend.outbound.reportService -> notaire.backend.outbound.pdfBox "Render PDFBox"
-    notaire.backend.outbound.pdfBox -> notaire.frontend.ui.reportsPage "application/pdf"
+    notaire.frontend.adapters.reportGateway -> notaire.frontend.edge.bff "Asks for the bytes"
+    notaire.frontend.edge.bff -> notaire.backend.security.jwtFilter "Forwards with the cookie"
+    notaire.backend.security.jwtFilter -> notaire.backend.security.rateLimit "Token valid"
+    notaire.backend.security.rateLimit -> notaire.backend.security.moduleAuthz "Within quota"
+    notaire.backend.security.moduleAuthz -> notaire.backend.inbound.reportController "Module permission held"
+    notaire.backend.inbound.reportController -> notaire.backend.application.portsIn "GenerateReportsUseCase"
+    notaire.backend.application.portsIn -> notaire.backend.outbound.reportService "Is implemented by"
+    notaire.backend.outbound.reportService -> notaire.database "Reads folios and deeds"
+    notaire.backend.outbound.reportService -> notaire.backend.outbound.pdfBox "Renders"
+    notaire.backend.inbound.reportController -> notaire.frontend.edge.bff "application/pdf"
   }
 
   dynamic view intentLoop {
-    title "Bucle de intención con RepoLens"
-    description "Issue, Gate 1, retrieval con RepoLens, test que falla, preflight y pull request."
-    agent -> github.issues "Abre o toma el Issue con su caso de uso"
-    agent -> aiSdlc.openspec "Gate 1: propuesta, specs, diseño y tareas"
-    agent -> repolens.cli "search si no conoce el símbolo; impact para callers"
-    repolens.cli -> notaire "Lee el worktree y devuelve archivos"
-    agent -> notaire.backend "Escribe el test que falla y después el código"
-    agent -> aiSdlc.preflight "preflight.sh antes del push"
-    aiSdlc.preflight -> github.actions "El pull request espera checks. El CI de producto corre en el tag"
-    agent -> aiSdlc.evidence "La corrida queda en el ledger"
+    title "Intent loop with RepoLens"
+    description "Issue, Gate 1, lookup with RepoLens, failing test, local preflight and pull request."
+    agent -> github.issues "Opens or takes the Issue with its use case"
+    agent -> delivery.gates.openspecGate "Gate 1: proposal, specs, design and tasks"
+    agent -> repolens.cli "search for an unknown symbol, impact for its callers"
+    repolens.cli -> notaire "Reads the worktree and returns files"
+    agent -> notaire "Writes the failing test, then the code"
+    agent -> delivery.gates.preflight "preflight.sh before the push"
+    delivery.gates.preflight -> github.actions "Product CI runs on the release tag, not on the pull request"
+    agent -> aiSdlc.evidence "The run stays in the ledger"
   }
 
   deployment view dev {
-    title "Despliegue: desarrollo"
-    description "docker-compose.yml más el compose de observabilidad."
+    title "Deployment: development"
+    description "docker-compose.yml plus the observability compose."
     include dev.**
   }
 
   deployment view prod {
-    title "Despliegue: producción"
-    description "docker-compose.prod.yml. El proxy es el único puerto publicado."
+    title "Deployment: production"
+    description "docker-compose.prod.yml: the proxy is the only published port."
     include prod.**
   }
 
   deployment view staging {
-    title "Despliegue: staging"
-    description "Kustomize, overlay staging, namespace notaire."
+    title "Deployment: staging (Kubernetes)"
+    description "Kustomize base and staging overlay, namespace notaire."
     include staging.**
   }
 
+  deployment view prodKubernetes {
+    title "Deployment: production on Kubernetes"
+    description "Kustomize base and production overlay, namespace notaire."
+    include prodKubernetes.**
+  }
+
   deployment view cloud {
-    title "Despliegue: Cursor Cloud"
-    description "docker-compose.cloud.yml. Red del host para Docker anidado."
+    title "Deployment: Cursor Cloud"
+    description "docker-compose.cloud.yml: the host network, for nested Docker."
     include cloud.**
   }
 }

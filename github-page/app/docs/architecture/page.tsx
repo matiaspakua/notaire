@@ -49,7 +49,7 @@ export default function DocsArchitecturePage() {
             href="/docs/architecture/code/"
             className="font-semibold text-brand-700 underline decoration-brand-700/30 underline-offset-2 hover:decoration-current"
           >
-            Whole architecture after the repository split
+            How to change the architecture model
           </Link>
         </p>
       </section>

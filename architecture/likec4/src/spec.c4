@@ -1,117 +1,103 @@
-// Vocabulario del modelo de arquitectura de Notaire (#2531, CU76).
-// Cada kind, tag y tipo de relación que usan los demás archivos se declara aquí.
+// Vocabulary of the Notaire architecture model (ADR-033, CU76).
+// Every kind, tag and relationship kind the other files use is declared here.
 
 specification {
   element person {
-    notation "Persona"
+    notation "Person"
     style {
       shape person
       color green
     }
   }
-
   element system {
-    notation "Sistema"
+    notation "Software system"
     style {
       color primary
     }
   }
-
   element external {
-    notation "Sistema externo"
+    notation "External system"
     style {
       color muted
     }
   }
-
   element container {
-    notation "Contenedor"
+    notation "Container"
     style {
       color primary
     }
   }
-
   element webapp {
-    notation "Aplicación web"
+    notation "Web application"
     style {
       shape browser
       color primary
     }
   }
-
   element database {
-    notation "Base de datos"
+    notation "Database"
     style {
       shape storage
       color indigo
     }
   }
-
   element layer {
-    notation "Capa"
+    notation "Layer"
     style {
       color secondary
     }
   }
-
   element component {
-    notation "Componente"
+    notation "Component"
     style {
       shape component
       color sky
     }
   }
-
   element module {
-    notation "Módulo del repositorio"
+    notation "Repository module"
     style {
       shape rectangle
       color slate
     }
   }
-
   element control {
-    notation "Control de seguridad"
+    notation "Security control"
     style {
       shape rectangle
       color red
     }
   }
-
-  element boundary {
-    notation "Límite de confianza"
-    style {
-      shape rectangle
-      color amber
-    }
-  }
-
   element artifact {
-    notation "Artefacto"
+    notation "Artifact"
     style {
       shape document
       color amber
     }
   }
-
   element suite {
-    notation "Suite de pruebas"
+    notation "Test suite"
     style {
       shape rectangle
       color green
     }
   }
-
   element gate {
-    notation "Gate"
+    notation "Quality gate"
     style {
       shape queue
       color amber
     }
   }
-
+  element pipeline {
+    notation "CI/CD workflow"
+    style {
+      shape rectangle
+      color slate
+    }
+  }
   element tool {
-    notation "Herramienta"
+    notation "Tool"
     style {
       shape rectangle
       color gray
@@ -119,52 +105,53 @@ specification {
   }
 
   deploymentNode environment {
-    notation "Entorno"
+    notation "Environment"
     style {
       color gray
     }
   }
-
   deploymentNode network {
-    notation "Red"
+    notation "Network"
     style {
       color slate
     }
   }
-
   deploymentNode host {
-    notation "Host"
+    notation "Compose service"
   }
-
   deploymentNode pod {
-    notation "Carga Kubernetes"
+    notation "Kubernetes workload"
   }
 
   relationship http {
     technology "HTTP/JSON"
   }
-
   relationship sql {
     technology "JDBC"
     line dashed
   }
-
   relationship telemetry {
     color amber
     line dotted
   }
-
+  relationship implements {
+    line dashed
+    head onormal
+  }
   relationship verifies {
     color green
     line dotted
   }
-
   relationship retrieves {
     color secondary
     line dotted
   }
+  relationship triggers {
+    color slate
+  }
 
-  tag todo
+  tag legacy
+  tag debt
   tag planned
   tag finding
   tag security

@@ -3,24 +3,24 @@ import { pair } from "./es";
 
 pair("Architecture as code", "Arquitectura como código");
 pair(
-  "One LikeC4 model draws the whole system: the split repositories, the containers, the modules, and the flows.",
-  "Un modelo LikeC4 dibuja todo el sistema: los repositorios separados, los contenedores, los módulos y los flujos.",
+  "How to change the one LikeC4 model that draws the whole system.",
+  "Cómo cambiar el único modelo LikeC4 que dibuja todo el sistema.",
 );
 pair("Open the interactive architecture", "Abrir la arquitectura interactiva");
 pair("How to change a diagram", "Cómo cambiar un diagrama");
 pair(
-  "Edit the files in architecture/likec4. Run the preview, then validate and check drift before you push.",
-  "Edita los archivos en architecture/likec4. Ejecuta la vista previa, después valida y revisa la deriva antes de subir.",
+  "Edit the files in architecture/likec4. Run the preview, generate the copies, then run the check before you push.",
+  "Edita los archivos en architecture/likec4. Ejecuta la vista previa, genera las copias y ejecuta el chequeo antes de subir.",
 );
 pair(
-  "The folder README, in Spanish, has the commands. A gap that the code did not confirm is tagged todo.",
-  "El README de la carpeta, en español, tiene los comandos. Lo que el código no confirmó lleva la etiqueta todo.",
+  "The folder README has the commands. A gap that the code did not confirm is tagged todo.",
+  "El README de la carpeta tiene los comandos. Lo que el código no confirmó lleva la etiqueta todo.",
 );
 pair(
-  "LikeC4 model of the whole system after the repository split, with the flows.",
-  "El modelo LikeC4 de todo el sistema después del split, con los flujos.",
+  "How to change the LikeC4 model of the system.",
+  "Cómo cambiar el modelo LikeC4 del sistema.",
 );
-pair("Whole architecture after the repository split", "Toda la arquitectura después de separar los repositorios");
+pair("How to change the architecture model", "Cómo cambiar el modelo de arquitectura");
 
 pair("Technical docs · Glossary", "Documentación técnica · Glosario");
 pair("Every term, in plain words", "Cada término, en palabras simples");

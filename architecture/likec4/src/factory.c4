@@ -1,146 +1,117 @@
-// La fábrica AI SDLC y RepoLens son sistemas distintos del producto.
-// El contrato está en .aisdlc/aisdlc.toml, AGENTS.md y workspace/modules.yaml.
-// Lo interno sale de framework/ai-sdlc y framework/repolens (main materializado:
-// aisdlc 4e7e64c6, repolens 160aa82b).
+// The AI SDLC factory and RepoLens are systems of their own, not parts of the product.
+// The contract is .aisdlc/aisdlc.toml, AGENTS.md and workspace/modules.yaml; the pins of both submodules are in facts.c4.
 
 model {
   // trace: framework/ai-sdlc
-  // trace: framework/ai-sdlc/factory-dashboard
-  // trace: local-ai
-  aiSdlc = system "Fábrica AI SDLC" {
-    description "Kit draclab/ai_sdlc, adoptado por Notaire con el perfil .aisdlc/aisdlc.toml. No reemplaza la Constitución: la ejecuta."
+  // trace: .aisdlc/aisdlc.toml
+  aiSdlc = system "AI SDLC factory" {
+    description "Kit draclab/ai_sdlc, submodule framework/ai-sdlc, adopted with the profile .aisdlc/aisdlc.toml. It does not replace the Constitution: it runs it."
     link https://github.com/matiaspakua/notaire/blob/main/.aisdlc/aisdlc.toml
 
-    profile = artifact "Perfil de Notaire" {
+    profile = artifact "Notaire profile" {
       technology ".aisdlc/aisdlc.toml"
-      description "Tracker de Issues, OpenSpec en docs/openspec/changes, commits convencionales, TDD y etapas plan, red, pre-push y pre-pr."
+      description "Issue tracker, OpenSpec in docs/openspec/changes, conventional commits, TDD, and the stages with their gates."
       link https://github.com/matiaspakua/notaire/blob/main/.aisdlc/aisdlc.toml
     }
 
     // trace: framework/ai-sdlc/bin/aisdlc
-    cli = tool "CLI aisdlc" {
-      technology "Python 3.11, solo stdlib"
-      description "framework/ai-sdlc/bin/aisdlc. doctor, gate, ratchet, skills, budget, foreman, evidence y serve. No se instala: el entrypoint agrega el kit al path."
+    cli = tool "aisdlc CLI" {
+      technology "Python, standard library only"
+      description "framework/ai-sdlc/bin/aisdlc. It is not installed: the entry point adds the kit to the path."
       link https://github.com/draclab/ai_sdlc/blob/main/bin/aisdlc
 
       // trace: framework/ai-sdlc/aisdlc/gates.py
-      gates = component "Gates del perfil" {
-        technology "aisdlc/gates.py, ratchet.py, skills.py"
-        description "gate corre una etapa. ratchet solo achica baselines. skills lintea el catálogo. budget mide el contexto siempre cargado."
+      // trace: framework/ai-sdlc/aisdlc/ratchet.py
+      // trace: framework/ai-sdlc/aisdlc/skills.py
+      gates = component "Profile gates" {
+        technology "gates.py, ratchet.py, skills.py"
+        description "gate runs one stage, ratchet only shrinks baselines, skills checks the catalog and budget measures the always-loaded context."
         link https://github.com/draclab/ai_sdlc/blob/main/aisdlc/gates.py
       }
 
       // trace: framework/ai-sdlc/aisdlc/serve.py
       // trace: framework/ai-sdlc/openapi
-      serve = container "aisdlc serve" {
+      serve = component "aisdlc serve" {
         technology "HTTP, OpenAPI 3.1"
-        description "Servidor del contrato openapi/aisdlc-factory.openapi.yaml. El tablero no llama al CLI: habla con este HTTP."
+        description "Serves the contract of openapi/ and the interface of framework/ai-sdlc/ui."
         link https://github.com/draclab/ai_sdlc/blob/main/aisdlc/serve.py
       }
 
       // trace: framework/ai-sdlc/aisdlc/foreman.py
       foreman = component "Foreman" {
-        technology "aisdlc/foreman.py"
-        description "plan, route y claim leen los knobs de las etapas. claim rechaza el despacho si el intake falla y intake.required es true. No ejecuta agentes."
+        technology "foreman.py"
+        description "plan, route and claim read the settings of the stages. It does not run agents."
         link https://github.com/draclab/ai_sdlc/blob/main/aisdlc/foreman.py
       }
     }
 
-    evidence = artifact "Ledger de evidencia" {
-      description ".aisdlc/evidence. El perfil lo declara como cadena de hashes verificable con aisdlc evidence verify."
+    // trace: framework/ai-sdlc/ui
+    ui = webapp "Factory interface" {
+      technology "Plain HTML and JavaScript"
+      description "framework/ai-sdlc/ui, served by aisdlc serve. It talks only to that server."
+      link https://github.com/draclab/ai_sdlc/blob/main/ui/README.md
+    }
+
+    evidence = artifact "Evidence ledger" {
+      description ".aisdlc/evidence. A hash chain that aisdlc evidence verify checks."
       link https://github.com/matiaspakua/notaire/blob/main/.aisdlc/aisdlc.toml
     }
 
-    localHarness = tool "Motor local" {
-      description "local-ai: foreman.sh, oMLX y Codex en el Mac. El producto no lo importa."
+    // trace: local-ai
+    localHarness = tool "Local engine" {
+      description "local-ai: foreman.sh, oMLX and Codex on the Mac. The product does not import it."
       link https://github.com/matiaspakua/notaire/blob/main/local-ai/MODULE.md
-    }
-
-    // trace: framework/ai-sdlc/factory-dashboard/src/server
-    // trace: framework/ai-sdlc/factory-dashboard/src/ui
-    dashboard = webapp "Tablero de la fábrica" {
-      technology "Node, fuera del núcleo stdlib"
-      description "factory-dashboard. Solo HTTP: aisdlc serve y la API de RepoLens. No lee el worktree ni guarda el token en el browser."
-      link https://github.com/draclab/ai_sdlc/blob/main/factory-dashboard/MODULE.md
-
-      server = component "Proxy del tablero" {
-        technology "src/server/upstream.ts"
-        description "Reenvía /api/factory/* al kit y lee conocimiento. Las escrituras piden X-Dashboard-CSRF. DELETE reenvía If-Match."
-        link https://github.com/draclab/ai_sdlc/blob/main/factory-dashboard/src/server/upstream.ts
-      }
-
-      ui = component "Vistas" {
-        technology "src/ui/views"
-        description "Overview, Runs, Projects, Knowledge, Metrics, IntentMetrics, Catalogs y Coach."
-        link https://github.com/draclab/ai_sdlc/blob/main/factory-dashboard/src/ui/App.tsx
-      }
-    }
-
-    openspec = gate "Gate 1 OpenSpec" {
-      technology "openspec validate --strict y validate-sdlc-plan.sh"
-      description "Issue, caso de uso, propuesta, specs, diseño y tareas antes del código. El CLI se corre desde docs/."
-      link https://github.com/matiaspakua/notaire/blob/main/docs/openspec/NOTAIRE-ADAPTATIONS.md
-    }
-
-    preflight = gate "Preflight" {
-      technology "workspace/sdlc/preflight.sh"
-      description "Gate del pull request. --all es la gate del release. GitHub no reejecuta el producto en el pull request."
-      link https://github.com/matiaspakua/notaire/blob/main/workspace/sdlc/preflight.sh
     }
   }
 
   // trace: framework/repolens
   repolens = system "RepoLens" {
-    description "Submódulo framework/repolens. Repositorio draclab/repolens. Grafo local de conocimiento del código. No tiene consumidor en el producto en runtime."
+    description "Submodule framework/repolens, repository draclab/repolens. A local knowledge graph of the code. Nothing in the running product uses it."
     link https://github.com/matiaspakua/notaire/blob/main/AGENTS.md
 
     // trace: framework/repolens/bin/repolens
-    cli = tool "CLI repolens" {
+    cli = tool "repolens CLI" {
       technology "Python, SQLite"
-      description "framework/repolens/bin/repolens, versión 0.9.1. search si no se conoce el símbolo, impact para callers, miss cuando se cae a rg."
+      description "search when the symbol is not known, impact for callers, miss when the answer came from rg."
       link https://github.com/draclab/repolens/blob/main/bin/repolens
 
       // trace: framework/repolens/repolens/indexer.py
       // trace: framework/repolens/repolens/extractors
-      index = component "Índice" {
+      index = component "Index" {
         technology "indexer.py, extractors/, linker.py, embed.py"
-        description "Extrae código, tests y docs, arma aristas tipadas y embeddings, y los guarda en .repolens/graph.db."
+        description "Extracts code, tests and docs, links them with typed edges and embeddings, and keeps them in .repolens/graph.db."
         link https://github.com/draclab/repolens/blob/main/repolens/indexer.py
       }
 
       // trace: framework/repolens/repolens/engine.py
       // trace: framework/repolens/repolens/mcp_server.py
       // trace: framework/repolens/repolens/api.py
-      query = component "Consulta" {
+      query = component "Query" {
         technology "engine.py, api.py, mcp_server.py"
-        description "search híbrido (léxico, semántico y grafo), impact, path, outline y snippet. MCP por stdio y HTTP en serve."
+        description "Hybrid search (words, meaning and graph), impact, path, outline and snippet, over MCP and HTTP."
         link https://github.com/draclab/repolens/blob/main/repolens/engine.py
       }
     }
 
-    knowledge = artifact "Proveedor de conocimiento" {
+    knowledge = artifact "Knowledge provider" {
       technology "[knowledge] provider = repolens"
-      description "El perfil engancha el CLI. Las etapas plan, red y pre-pr declaran mcp = repolens."
+      description "The profile hooks the CLI in; the stages that need it declare mcp = repolens."
       link https://github.com/matiaspakua/notaire/blob/main/.aisdlc/aisdlc.toml
     }
   }
 
-  agent -> aiSdlc.profile "Sigue el perfil" {
+  agent -> aiSdlc.profile "Follows the profile" {
     navigateTo intentLoop
   }
-  aiSdlc.cli -> aiSdlc.profile "Lee"
-  aiSdlc.profile -> aiSdlc.openspec "Exige Gate 1"
-  aiSdlc.profile -> aiSdlc.preflight "Exige la gate local antes del push"
-  aiSdlc.profile -> aiSdlc.evidence "Anota la corrida"
-  aiSdlc.localHarness -> localModel "Habla con oMLX en el Mac"
-  aiSdlc.dashboard.server -> aiSdlc.cli.serve "Proxy /api/factory" {
-    technology "HTTP"
-  }
-  aiSdlc.dashboard.server -> repolens.cli.query "GET de conocimiento, solo lectura" {
-    technology "HTTP"
-  }
-  aiSdlc -> notaire "Cambia el producto, no corre dentro de él"
-  aiSdlc.profile -[retrieves]-> repolens.knowledge "plan, red y pre-pr"
-  repolens.cli -[retrieves]-> notaire "Indexa el worktree"
-  repolens.cli -> github.issues "No reemplaza al tracker"
+  operator -> aiSdlc.ui "Watches the runs"
+  aiSdlc.cli -> aiSdlc.profile "Reads"
+  aiSdlc.cli.serve -> aiSdlc.ui "Serves"
+  aiSdlc.profile -> delivery.gates.openspecGate "Requires Gate 1"
+  aiSdlc.profile -> delivery.gates.preflight "Requires the local gate before a push"
+  aiSdlc.profile -> aiSdlc.evidence "Records the run"
+  aiSdlc.localHarness -> localModel "Talks to oMLX on the Mac"
+  aiSdlc -> notaire "Changes the product, does not run inside it"
+  aiSdlc.profile -[retrieves]-> repolens.knowledge "Asks for code knowledge"
+  repolens.cli -[retrieves]-> notaire "Indexes the worktree"
+  repolens.cli -> github.issues "Does not replace the tracker"
 }

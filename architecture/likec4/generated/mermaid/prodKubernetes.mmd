@@ -1,0 +1,24 @@
+---
+title: "Deployment: production on Kubernetes"
+---
+flowchart TB
+  subgraph prodKubernetes_cluster_proxyPod["reverse-proxy, Service LoadBalancer :80<br/>nginx:1.27.5-alpine"]
+    prodKubernetes_cluster_proxyPod_ingress["Reverse proxy<br/><i>nginx 1.27</i>"]
+  end
+  subgraph prodKubernetes_cluster_fePod["frontend, ClusterIP :3000<br/>ghcr.io/matiaspakua/notaire/frontend, product version"]
+    prodKubernetes_cluster_fePod_frontend["Web frontend<br/><i>Next.js 16, React 19, TypeScript</i>"]
+  end
+  subgraph prodKubernetes_cluster_bePod["backend, ClusterIP :8080<br/>ghcr.io/matiaspakua/notaire/backend, product version"]
+    prodKubernetes_cluster_bePod_backend["Backend API<br/><i>Spring Boot 4.1, Java 26</i>"]
+  end
+  subgraph prodKubernetes_cluster_pgPod["postgres, ClusterIP :5432<br/>postgres:16.15"]
+    prodKubernetes_cluster_pgPod_database[("Notarial database<br/><i>PostgreSQL 16</i>")]
+  end
+  prodKubernetes_cluster_proxyPod_ingress -- "Routes /" --> prodKubernetes_cluster_fePod_frontend
+  prodKubernetes_cluster_proxyPod_ingress -- "Routes /api (+2)" --> prodKubernetes_cluster_bePod_backend
+  prodKubernetes_cluster_fePod_frontend -- "Proxies /api/v1 with the httpOnly JWT cookie (+1)" --> prodKubernetes_cluster_bePod_backend
+  prodKubernetes_cluster_bePod_backend -- "Reads and writes, Flyway migrates on start (+9)" --> prodKubernetes_cluster_pgPod_database
+  classDef c_primary fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
+  classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
+  class prodKubernetes_cluster_proxyPod_ingress,prodKubernetes_cluster_fePod_frontend,prodKubernetes_cluster_bePod_backend c_primary
+  class prodKubernetes_cluster_pgPod_database c_indigo

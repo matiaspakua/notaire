@@ -11,8 +11,8 @@ the observability/deploy product is the git submodule
 
 ## Architecture
 
-Generated from the [LikeC4 model](../210-architecture-model/README.md) (ADR-033); interactive on
-[GitHub Pages](https://matiaspakua.github.io/notaire/architecture-model/#/view/dev/).
+Generated from the [LikeC4 model](../../../architecture/likec4/README.md) (ADR-033); interactive on
+[GitHub Pages](https://matiaspakua.github.io/notaire/architecture/#/view/dev/).
 
 ### Development (`docker-compose.yml` + `infra/observability/docker-compose.yml`)
 
@@ -23,58 +23,87 @@ title: "Deployment: development"
 ---
 flowchart TB
   subgraph dev_appNet["notary-network"]
-    subgraph dev_appNet_pgadminHost["notary-pgadmin :5050"]
+    subgraph dev_appNet_pgadminHost["notary-pgadmin :5050<br/>dpage/pgadmin4:9.18.0"]
       dev_appNet_pgadminHost_pgadmin["pgAdmin<br/><i>pgAdmin 4</i>"]
     end
-    subgraph dev_appNet_frontendHost["notaire-frontend :3000"]
+    subgraph dev_appNet_frontendHost["notaire-frontend :3000<br/>ghcr.io/matiaspakua/notaire/frontend, product version"]
       dev_appNet_frontendHost_frontend["Web frontend<br/><i>Next.js 16, React 19, TypeScript</i>"]
     end
-    subgraph dev_appNet_backendHost["notary-backend :8080"]
+    subgraph dev_appNet_backendHost["notary-backend :8080<br/>ghcr.io/matiaspakua/notaire/backend, product version"]
       dev_appNet_backendHost_backend["Backend API<br/><i>Spring Boot 4.1, Java 26</i>"]
     end
-    subgraph dev_appNet_dbHost["notary-postgres :5432<br/><i>postgres:16.15, volume postgres_data</i>"]
+    subgraph dev_appNet_dbHost["notary-postgres :5432<br/><i>volume postgres_data</i><br/>postgres:16.15"]
       dev_appNet_dbHost_database[("Notarial database<br/><i>PostgreSQL 16</i>")]
     end
   end
   subgraph dev_opsNet["devsecops-network"]
-    subgraph dev_opsNet_grafanaHost["grafana"]
-      dev_opsNet_grafanaHost_grafana["Grafana<br/><i>Grafana 12.3</i>"]
+    subgraph dev_opsNet_grafanaHost["grafana :3001<br/>grafana/grafana:12.3.11"]
+      dev_opsNet_grafanaHost_grafana["Grafana"]
     end
-    subgraph dev_opsNet_promHost["prometheus :9090"]
-      dev_opsNet_promHost_prometheus["Prometheus<br/><i>Prometheus 3.15</i>"]
-      dev_opsNet_promHost_alertmanager["Alertmanager<br/><i>Alertmanager 0.34</i>"]
+    subgraph dev_opsNet_promtailHost["promtail<br/>grafana/promtail:3.6.11"]
+      dev_opsNet_promtailHost_promtail["Promtail"]
     end
-    subgraph dev_opsNet_logsHost["loki :3100 + promtail"]
-      dev_opsNet_logsHost_loki["Loki<br/><i>Loki 3.7 + Promtail</i>"]
+    subgraph dev_opsNet_sonarHost["sonarqube :9000<br/>sonarqube:26.9.0.129388-community"]
+      dev_opsNet_sonarHost_sonarqube["SonarQube<br/><i>SonarQube Community</i>"]
     end
-    subgraph dev_opsNet_exportersHost["exporters"]
-      dev_opsNet_exportersHost_exporters["Exporters<br/><i>postgres-exporter, blackbox, node-exporter, cAdvisor</i>"]
+    subgraph dev_opsNet_promHost["prometheus :9090<br/>prom/prometheus:v3.15.0"]
+      dev_opsNet_promHost_prometheus["Prometheus"]
     end
-    subgraph dev_opsNet_collectorHost["otel-collector"]
-      dev_opsNet_collectorHost_otelCollector["OpenTelemetry Collector<br/><i>otel-collector-contrib 0.162</i>"]
+    subgraph dev_opsNet_logsHost["loki :3100<br/>grafana/loki:3.7.8"]
+      dev_opsNet_logsHost_loki["Loki"]
     end
-    subgraph dev_opsNet_tracesHost["tempo"]
-      dev_opsNet_tracesHost_tempo["Tempo<br/><i>Tempo 2.10</i>"]
+    subgraph dev_opsNet_sonarDbHost["sonar-db<br/>postgres:15.19"]
+      dev_opsNet_sonarDbHost_sonarDatabase[("SonarQube database<br/><i>PostgreSQL 15</i>")]
+    end
+    subgraph dev_opsNet_alertHost["alertmanager :9093<br/>prom/alertmanager:v0.34.1"]
+      dev_opsNet_alertHost_alertmanager["Alertmanager"]
+    end
+    subgraph dev_opsNet_blackboxHost["blackbox-exporter<br/>prom/blackbox-exporter:v0.28.0"]
+      dev_opsNet_blackboxHost_blackbox["Blackbox exporter"]
+    end
+    subgraph dev_opsNet_postgresExporterHost["postgres-exporter :9187<br/>prometheuscommunity/postgres-exporter:v0.20.1"]
+      dev_opsNet_postgresExporterHost_exporters["Exporters<br/><i>postgres-exporter, node-exporter, cAdvisor</i>"]
+    end
+    subgraph dev_opsNet_nodeExporterHost["node-exporter<br/>prom/node-exporter:v1.12.1"]
+      dev_opsNet_nodeExporterHost_exporters["Exporters<br/><i>postgres-exporter, node-exporter, cAdvisor</i>"]
+    end
+    subgraph dev_opsNet_cadvisorHost["cadvisor<br/>gcr.io/cadvisor/cadvisor:v0.55.1"]
+      dev_opsNet_cadvisorHost_exporters["Exporters<br/><i>postgres-exporter, node-exporter, cAdvisor</i>"]
+    end
+    subgraph dev_opsNet_collectorHost["otel-collector<br/>otel/opentelemetry-collector-contrib:0.162.0"]
+      dev_opsNet_collectorHost_otelCollector["OpenTelemetry Collector<br/><i>otel-collector-contrib</i>"]
+    end
+    subgraph dev_opsNet_tracesHost["tempo<br/>grafana/tempo:2.10.8"]
+      dev_opsNet_tracesHost_tempo["Tempo"]
     end
   end
-  dev_appNet_frontendHost_frontend -- "Proxies /api/v1 with the httpOnly JWT cookie (+2)" --> dev_appNet_backendHost_backend
-  dev_appNet_backendHost_backend -- "Reads and writes, Flyway migrates on start (+3)" --> dev_appNet_dbHost_database
-  dev_appNet_pgadminHost_pgadmin -- "Inspects (dev only)" --> dev_appNet_dbHost_database
-  dev_opsNet_promHost_prometheus -- "Fires alerts" --> dev_opsNet_promHost_alertmanager
+  dev_appNet_frontendHost_frontend -- "Proxies /api/v1 with the httpOnly JWT cookie (+1)" --> dev_appNet_backendHost_backend
+  dev_appNet_backendHost_backend -- "Reads and writes, Flyway migrates on start (+9)" --> dev_appNet_dbHost_database
+  dev_appNet_pgadminHost_pgadmin -- "Inspects, only in development" --> dev_appNet_dbHost_database
   dev_opsNet_collectorHost_otelCollector -. "Exports traces" .-> dev_opsNet_tracesHost_tempo
-  dev_opsNet_promHost_prometheus -. "Scrapes" .-> dev_opsNet_exportersHost_exporters
+  dev_opsNet_promHost_prometheus -- "Scrapes the metrics it received" --> dev_opsNet_collectorHost_otelCollector
+  dev_opsNet_promHost_prometheus -- "Fires alerts" --> dev_opsNet_alertHost_alertmanager
+  dev_opsNet_promHost_prometheus -- "Asks for probes" --> dev_opsNet_blackboxHost_blackbox
+  dev_opsNet_promHost_prometheus -. "Scrapes" .-> dev_opsNet_postgresExporterHost_exporters
+  dev_opsNet_promHost_prometheus -. "Scrapes" .-> dev_opsNet_nodeExporterHost_exporters
+  dev_opsNet_promHost_prometheus -. "Scrapes" .-> dev_opsNet_cadvisorHost_exporters
   dev_opsNet_grafanaHost_grafana -- "Queries metrics" --> dev_opsNet_promHost_prometheus
+  dev_opsNet_promtailHost_promtail -- "Ships container logs" --> dev_opsNet_logsHost_loki
   dev_opsNet_grafanaHost_grafana -- "Queries logs" --> dev_opsNet_logsHost_loki
   dev_opsNet_grafanaHost_grafana -- "Queries traces" --> dev_opsNet_tracesHost_tempo
+  dev_opsNet_sonarHost_sonarqube -- "Keeps its analyses" --> dev_opsNet_sonarDbHost_sonarDatabase
   dev_appNet_frontendHost_frontend -. "Browser traces via /api/otlp (+1)" .-> dev_opsNet_collectorHost_otelCollector
-  dev_opsNet_promHost_prometheus -. "Scrapes /api/metrics" .-> dev_appNet_frontendHost_frontend
-  dev_appNet_backendHost_backend -. "OTLP traces (+1)" .-> dev_opsNet_collectorHost_otelCollector
+  dev_opsNet_blackboxHost_blackbox -- "Probes the page" --> dev_appNet_frontendHost_frontend
+  dev_appNet_backendHost_backend -. "OTLP metrics and traces (+1)" .-> dev_opsNet_collectorHost_otelCollector
   dev_opsNet_promHost_prometheus -. "Scrapes /actuator/prometheus (+2)" .-> dev_appNet_backendHost_backend
-  dev_opsNet_exportersHost_exporters -- "Reads pg_stat (+1)" --> dev_appNet_dbHost_database
+  dev_opsNet_blackboxHost_blackbox -- "Probes the health endpoint" --> dev_appNet_backendHost_backend
+  dev_opsNet_postgresExporterHost_exporters -- "Reads pg_stat with a read-only role (+1)" --> dev_appNet_dbHost_database
+  dev_opsNet_nodeExporterHost_exporters -- "Reads pg_stat with a read-only role (+1)" --> dev_appNet_dbHost_database
+  dev_opsNet_cadvisorHost_exporters -- "Reads pg_stat with a read-only role (+1)" --> dev_appNet_dbHost_database
   classDef c_primary fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
   classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
-  class dev_appNet_pgadminHost_pgadmin,dev_opsNet_grafanaHost_grafana,dev_opsNet_promHost_prometheus,dev_opsNet_logsHost_loki,dev_opsNet_promHost_alertmanager,dev_opsNet_exportersHost_exporters,dev_appNet_frontendHost_frontend,dev_appNet_backendHost_backend,dev_opsNet_collectorHost_otelCollector,dev_opsNet_tracesHost_tempo c_primary
-  class dev_appNet_dbHost_database c_indigo
+  class dev_appNet_pgadminHost_pgadmin,dev_opsNet_grafanaHost_grafana,dev_opsNet_promtailHost_promtail,dev_opsNet_sonarHost_sonarqube,dev_opsNet_promHost_prometheus,dev_opsNet_logsHost_loki,dev_opsNet_alertHost_alertmanager,dev_opsNet_blackboxHost_blackbox,dev_opsNet_postgresExporterHost_exporters,dev_opsNet_nodeExporterHost_exporters,dev_opsNet_cadvisorHost_exporters,dev_appNet_frontendHost_frontend,dev_appNet_backendHost_backend,dev_opsNet_collectorHost_otelCollector,dev_opsNet_tracesHost_tempo c_primary
+  class dev_opsNet_sonarDbHost_sonarDatabase,dev_appNet_dbHost_database c_indigo
 ```
 <!-- /likec4-view -->
 
@@ -93,22 +122,22 @@ title: "Deployment: production"
 ---
 flowchart TB
   subgraph prod_edge["Public edge"]
-    prod_edge_proxyHost_ingress["Reverse proxy<br/><i>nginx 1.27</i>"]
+    prod_edge_proxyHost_ingress["Reverse proxy<br/><i>nginx 1.27</i><br/>nginx:1.27.5-alpine"]
   end
-  subgraph prod_private["notary-network (private)"]
-    subgraph prod_private_feHost["frontend<br/><i>ghcr.io/matiaspakua/notaire/frontend</i>"]
+  subgraph prod_private["notary-network, no host ports"]
+    subgraph prod_private_feHost["frontend<br/>ghcr.io/matiaspakua/notaire/frontend, product version"]
       prod_private_feHost_frontend["Web frontend<br/><i>Next.js 16, React 19, TypeScript</i>"]
     end
-    subgraph prod_private_beHost["backend<br/><i>ghcr.io/matiaspakua/notaire/backend</i>"]
+    subgraph prod_private_beHost["backend<br/>ghcr.io/matiaspakua/notaire/backend, product version"]
       prod_private_beHost_backend["Backend API<br/><i>Spring Boot 4.1, Java 26</i>"]
     end
-    subgraph prod_private_pgHost["postgres<br/><i>postgres:16, volume postgres_data</i>"]
+    subgraph prod_private_pgHost["postgres<br/><i>volumes postgres_data and production_marker (ADR-042)</i><br/>postgres:16.15"]
       prod_private_pgHost_database[("Notarial database<br/><i>PostgreSQL 16</i>")]
     end
   end
-  prod_private_feHost_frontend -- "Proxies /api/v1 with the httpOnly JWT cookie (+2)" --> prod_private_beHost_backend
-  prod_private_beHost_backend -- "Reads and writes, Flyway migrates on start (+3)" --> prod_private_pgHost_database
-  prod_edge_proxyHost_ingress -- "Routes / (UI)" --> prod_private_feHost_frontend
+  prod_private_feHost_frontend -- "Proxies /api/v1 with the httpOnly JWT cookie (+1)" --> prod_private_beHost_backend
+  prod_private_beHost_backend -- "Reads and writes, Flyway migrates on start (+9)" --> prod_private_pgHost_database
+  prod_edge_proxyHost_ingress -- "Routes /" --> prod_private_feHost_frontend
   prod_edge_proxyHost_ingress -- "Routes /api (+2)" --> prod_private_beHost_backend
   classDef c_primary fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
   classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
@@ -143,22 +172,22 @@ the [infra operation page](../../../infra/docs/OPERATION.md). This guide does no
 title: "Deployment: staging (Kubernetes)"
 ---
 flowchart TB
-  subgraph staging_cluster_proxyPod["reverse-proxy (Service LoadBalancer :80)"]
+  subgraph staging_cluster_proxyPod["reverse-proxy, Service LoadBalancer :80<br/>nginx:1.27.5-alpine"]
     staging_cluster_proxyPod_ingress["Reverse proxy<br/><i>nginx 1.27</i>"]
   end
-  subgraph staging_cluster_fePod["frontend (ClusterIP :3000)"]
+  subgraph staging_cluster_fePod["frontend, ClusterIP :3000<br/>ghcr.io/matiaspakua/notaire/frontend, product version"]
     staging_cluster_fePod_frontend["Web frontend<br/><i>Next.js 16, React 19, TypeScript</i>"]
   end
-  subgraph staging_cluster_bePod["backend (ClusterIP :8080)"]
+  subgraph staging_cluster_bePod["backend, ClusterIP :8080<br/>ghcr.io/matiaspakua/notaire/backend, product version"]
     staging_cluster_bePod_backend["Backend API<br/><i>Spring Boot 4.1, Java 26</i>"]
   end
-  subgraph staging_cluster_pgPod["postgres (ClusterIP :5432)"]
+  subgraph staging_cluster_pgPod["postgres, ClusterIP :5432<br/>postgres:16.15"]
     staging_cluster_pgPod_database[("Notarial database<br/><i>PostgreSQL 16</i>")]
   end
-  staging_cluster_proxyPod_ingress -- "Routes / (UI)" --> staging_cluster_fePod_frontend
+  staging_cluster_proxyPod_ingress -- "Routes /" --> staging_cluster_fePod_frontend
   staging_cluster_proxyPod_ingress -- "Routes /api (+2)" --> staging_cluster_bePod_backend
-  staging_cluster_fePod_frontend -- "Proxies /api/v1 with the httpOnly JWT cookie (+2)" --> staging_cluster_bePod_backend
-  staging_cluster_bePod_backend -- "Reads and writes, Flyway migrates on start (+3)" --> staging_cluster_pgPod_database
+  staging_cluster_fePod_frontend -- "Proxies /api/v1 with the httpOnly JWT cookie (+1)" --> staging_cluster_bePod_backend
+  staging_cluster_bePod_backend -- "Reads and writes, Flyway migrates on start (+9)" --> staging_cluster_pgPod_database
   classDef c_primary fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
   classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
   class staging_cluster_proxyPod_ingress,staging_cluster_fePod_frontend,staging_cluster_bePod_backend c_primary
