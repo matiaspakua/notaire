@@ -92,7 +92,7 @@ class WiringTest(unittest.TestCase):
         ).split()
         self.assertEqual("160000", recorded[0])
         # maint/1.1 tip: reports 2.0.0, includes ai_sdlc#29 and #70 (preflight lanes). No git tag exists for it.
-        expected = "f02c38bda5bf8cbc0d8947d07e43013bfed57cfb"
+        expected = "a6437e3e629644a1ed3a3b879b4c146de45b514a"
         self.assertEqual(expected, recorded[1])
         checked_out = subprocess.check_output(
             ["git", "rev-parse", "HEAD"],

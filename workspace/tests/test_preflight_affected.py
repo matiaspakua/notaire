@@ -109,16 +109,26 @@ class PagesSectionTest(unittest.TestCase):
         self.assertLess(pages.index("frontend/node_modules"), pages.index("npm run build:demo"))
 
     def test_the_pages_build_checks_and_builds_the_architecture_model(self):
-        """#2483: the export links to /notaire/architecture-model/, as pages-ci.yml builds it."""
+        """#2626: one model in architecture/likec4 generates the copies; the old site is gone."""
         text = (Path(__file__).resolve().parents[2] / "framework" / "ai-sdlc" / "gates" / "preflight_run.sh").read_text(encoding="utf-8")
         pages = text[text.index('section "GitHub Pages app (github-page)"'):text.index('section "Server-backed suites"')]
-        model = "docs/200-architecture/210-architecture-model"
-        self.assertIn(f"{model}/node_modules", pages)
-        self.assertIn("npm run check", pages)
-        self.assertLess(pages.index(f"{model}/node_modules"), pages.index("npm run build:model"))
-        self.assertLess(pages.index("npm run build:model"), pages.index("check-links.mjs"))
-        self.assertLess(pages.index("npm run build:architecture"), pages.index("check-links.mjs"))
         self.assertIn("architecture/likec4", pages)
+        self.assertIn("npm run generate:check", pages)
+        self.assertNotIn("docs/200-architecture/210-architecture-model", pages)
+        self.assertNotIn("npm run build:model", pages)
+        self.assertLess(pages.index("npm run build:architecture"), pages.index("check-links.mjs"))
+
+    def test_the_architecture_check_runs_on_every_branch(self):
+        """#2626: drift-check validates the model and checks copies and traces before any group."""
+        text = (Path(__file__).resolve().parents[2] / "framework" / "ai-sdlc" / "gates" / "preflight_run.sh").read_text(encoding="utf-8")
+        drift = text.index('run "architecture drift" node architecture/likec4/scripts/drift-check.mjs')
+        pages = text.index('section "GitHub Pages app (github-page)"')
+        self.assertLess(drift, pages, "the architecture check is inside a later group")
+        script = (Path(__file__).resolve().parents[2] / "architecture" / "likec4" / "scripts" / "drift-check.mjs").read_text(
+            encoding="utf-8"
+        )
+        for needed in ("valid", "copies", "traces"):
+            self.assertIn(needed, script, f"drift-check.mjs does not check {needed}")
 
 
 if __name__ == "__main__":

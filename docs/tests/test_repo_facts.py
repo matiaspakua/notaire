@@ -101,6 +101,24 @@ class DriftTest(unittest.TestCase):
         for stale in ("430 test classes", "148 test files", "107 specs", "652-line", "lists 652"):
             self.assertNotIn(stale, text, stale)
 
+    def test_the_sad_has_no_typed_count(self):
+        """N8 to N11: the SAD repeats architecture counts only inside the generated block."""
+        text = (ROOT / "docs/200-architecture/201-SAD/sad.md").read_text(encoding="utf-8")
+        generated = text.split("<!-- repo-facts -->", 1)
+        self.assertEqual(2, len(generated), "the SAD has no repo-facts block")
+        outside = generated[0] + generated[1].split("<!-- /repo-facts -->", 1)[-1]
+        stale = (
+            "36 `@Entity`",
+            "36 Spring Data repositories",
+            "19 contexts with a plain-Java model",
+            "40 application files in 8 contexts",
+            "#2485](https://github.com/matiaspakua/notaire/issues/2485)",
+            "24 contexts: thin controllers",
+        )
+        for item in stale:
+            self.assertNotIn(item, outside, item)
+        self.assertIn("#2350", text)
+
 
 if __name__ == "__main__":
     unittest.main()
