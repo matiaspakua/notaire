@@ -2,7 +2,7 @@
 model {
   extend aiSdlc {
     metadata {
-      pin '@ a6437e3'
+      pin '@ 27918ec'
     }
   }
   extend delivery.gates.boundaries {

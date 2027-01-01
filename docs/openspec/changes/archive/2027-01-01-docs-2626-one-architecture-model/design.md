@@ -26,7 +26,7 @@ Both models were validated but not compared with the code. The kit runs `archite
 | An altered old address sends the reader to another site | Constant path, known ids only, test over hostile addresses |
 | A missing module or no network hides an error | "Not checked" is counted apart and listed in the summary |
 | A finding describes an open security item | `#security` findings publish number and state only, checked over the model, the site and the documents |
-| The kit commit brings unreviewed code | Full commit id approved by the Owner; its diff is the preflight, its test and the changelog |
+| The kit commit brings unreviewed code | Full commit id approved by the Owner; its diff is the preflight, its test, the fix of the kit's own tests (temporary files honour `TMPDIR`, the running Python, bash 3.2) and the changelog |
 | The local gate becomes slower | The model is loaded once. Measured before and after in the execution notes |
 | The change is larger than the 400-line guide | The model, its copies, the site and the pin depend on each other; half of it breaks links or the preflight |
 

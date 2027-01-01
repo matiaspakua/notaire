@@ -34,7 +34,7 @@
 - [x] 4.4 Environments, traces and findings in `drift-check.mjs`
 - [x] 4.5 List what was not checked in the preflight summary
 - [x] 4.6 Remove the second model, its site and its build script
-- [x] 4.7 Move the kit pin to the approved commit — the submodule is at `a6437e3e629644a1ed3a3b879b4c146de45b514a`, committed in `07a11a514`
+- [x] 4.7 Move the kit pin to the approved commit — the Owner staged `27918ec2326f0093613d1cbb7f4baa6ff7550a99` in person on 2027-01-01; `07a11a514` holds the commit approved before it
 - [x] 4.8 Site: data, page, translations and the page for old addresses
 - [x] 4.9 Regenerate the facts blocks, the Mermaid copies and the site data
 - [x] 4.10 The Spanish summary of `/docs/architecture/code/` says what the page shows

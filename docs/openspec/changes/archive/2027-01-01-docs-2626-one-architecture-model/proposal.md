@@ -25,7 +25,7 @@ The plan record is [one-architecture-model.md](../../one-architecture-model.md).
 - Five environments have one view each, compared with their compose files or overlay.
 - The check fails on a trace to nothing, an environment that differs and a closed finding. What it cannot check is listed as not checked.
 - One public site at `/architecture/`. `/architecture-model/` leads to the same view.
-- The kit pin is at `a6437e3e629644a1ed3a3b879b4c146de45b514a`, the approved commit, whose preflight knows one model.
+- The kit pin is at `27918ec2326f0093613d1cbb7f4baa6ff7550a99`, the approved commit, whose preflight knows one model.
 
 ## Reglas de negocio
 
@@ -64,7 +64,7 @@ None.
 - Endpoints: none
 - Database (Flyway `V{n}`): none
 - Configuration / `.env`: none
-- Dependencies: one `likec4` npm project instead of two; kit commit `a6437e3`
+- Dependencies: one `likec4` npm project instead of two; kit commit `27918ec`
 
 ### Write set
 
@@ -101,6 +101,7 @@ None.
 - `workspace/tests/test_preflight_affected.py`
 - `workspace/tests/test_preflight_github_checks.py`
 - `workspace/tests/test_aisdlc_adoption.py`
+- `workspace/tests/test_gate_scripts_honour_tmpdir.py`
 - `workspace/modules.yaml`
 - `framework/ai-sdlc`
 - `AGENTS.md`
