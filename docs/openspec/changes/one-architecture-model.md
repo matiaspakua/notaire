@@ -360,6 +360,11 @@ empty list. The kit's `main` already corrects the last two, and the first in `ve
 repository holds none of the three file contents. Red was right to stop. The plan keeps its decision and does not start the build: the
 stage asks the Owner for the commit in `questions.json`. Sending the plan to Red again without it would stop at the same check.
 
+**The question came back once more without an answer (2027-01-01).** The policy has no commit id to give and no decision that refuses the
+fix, and says that only the Owner can act. What a plan can decide is decided: yes to the fix, its exact content, and how Red checks it.
+What is missing is an act outside this workspace, so asking the policy or running the stage again cannot end it. The Owner has two
+ways out: do the two steps below, or refuse the fix and say what the gate should then do with the kit's own tests.
+
 **Not chosen:**
 
 - *Write the id of a commit that does not exist, or let Red accept `a6437e3`.* The first is invented. With the second the gate fails as before.
