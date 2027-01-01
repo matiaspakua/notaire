@@ -131,13 +131,24 @@ class GateScriptsHonourTmpdirTest(unittest.TestCase):
     def test_bare_mktemp_ignores_tmpdir_on_macos(self):
         if platform.system() != "Darwin":
             self.skipTest("bare mktemp ignoring TMPDIR is the Darwin behaviour this change works around")
-        source = (ROOT / "framework" / "ai-sdlc" / "gates" / "preflight_run.sh").read_text(encoding="utf-8")
-        self.assertIn('log="$(mktemp)"', source)
+        source = (ROOT / "framework" / "ai-sdlc" / "gates" / "fleet_token.sh").read_text(encoding="utf-8")
+        self.assertIn("key_file=$(mktemp)", source)
         adapter = ROOT / "workspace" / "sdlc" / "bin" / "mktemp"
         self.assertTrue(
             adapter.is_file(),
             "bare mktemp ignores TMPDIR on macOS; the Notaire adapter workspace/sdlc/bin/mktemp is missing",
         )
+
+    def test_the_kit_preflight_honours_tmpdir_without_the_adapter(self):
+        path = ROOT / "framework" / "ai-sdlc" / "gates" / "preflight_run.sh"
+        found: list[str] = []
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+            if MKTEMP_CALL.search(line) and not TMPDIR_TEMPLATE.search(line):
+                found.append(f"{path}:{number}: mktemp ignores TMPDIR: {stripped}")
+        self.assertEqual([], found, "\n".join(found))
 
     def test_every_gate_script_temp_file_honours_tmpdir(self):
         problems: list[str] = []
