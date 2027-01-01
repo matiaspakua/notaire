@@ -128,6 +128,31 @@ imports transport DTO types", which is exactly these 4 files.
    `python3 -m unittest docs.tests.test_repo_facts`.
 10. **Last step of Green: archive without a commit.** In `docs/`, `openspec archive docs-2626-one-architecture-model --yes`.
 
+### What is left to build
+
+Steps 1 to 10 are on the branch (commits `6eef398ca`, `b03d2bb4a`, `97ece25a8`), except the kit pin in step 6. Do not seed, translate or
+archive again. Green stopped on three questions; "Settled after Green stopped" under Decision answers them. What remains:
+
+1. **Red: correct two tests and add one.**
+   - In `docs/tests/test_architecture_model.py`, `test_nothing_points_at_the_removed_model` skips paths under `framework/ai-sdlc/`
+     and nothing else. Do not add the name to `SKIP_POINTERS`, which matches any folder of that name.
+   - In `workspace/tests/test_preflight_affected.py`, `test_the_pages_build_checks_and_builds_the_architecture_model` keeps its
+     assertions on the pages section, except the one for `npm run generate:check`. In its place it asserts that the section calls
+     `architecture_model_generated` and `$(architecture_model_site)`, and it **runs** those two functions: it cuts the kit text from
+     `SECOND_MODEL=` to `lane_pages() {`, and runs it with `bash` at the repository root, with `run` replaced by a function that prints
+     its arguments. The output must contain `cd architecture/likec4` and `npm run generate:check`, must not contain
+     `210-architecture-model`, and `architecture_model_site` must print nothing.
+   - In `github-page/tests/architecture-model.test.tsx`, a new test
+     `the Spanish summary of the code page says how to change the model`.
+   - Expected before Green: the first test already passes, because the folder is gone; write that in the execution log. The second
+     fails until the kit is checked out at the approved commit. The third fails until the line changes.
+2. **Green: the Spanish line.** In `github-page/lib/i18n.ts:106`, `summaryEs` becomes `"Cómo cambiar el modelo LikeC4 del sistema."`.
+3. **Green: confirm the pin.** `git -C framework/ai-sdlc rev-parse HEAD` must print `a6437e3e629644a1ed3a3b879b4c146de45b514a`. If it
+   does not, run the command of "For a person before the build" once. If the sandbox refuses it, report that the pin is not moved
+   and stop there: no other way to write the pin (`git update-index`, a second clone, a changed expected value) is allowed.
+4. **Green: run the seven Python test files of the change, `npm run check` in `architecture/likec4`, and Vitest in `github-page`.**
+   `test_documented_shas_equal_gitlinks` reads the committed pin, so it passes only after the factory's commit.
+
 ### Engineering rules
 
 - **Hot path (rule 1).** The local gate. Measured today: drift check 0.1 s, `likec4 validate` 2.8 s, copies check 0.8 s.
@@ -185,7 +210,9 @@ imports transport DTO types", which is exactly these 4 files.
 Node tests are in `architecture/likec4/scripts/`. `drift-check.test.mjs`, which the kit always runs, imports the other new
 test files, so none is left out of the gate. All fail before and pass after, unless marked.
 
-- Scenario 1: `docs/tests/test_architecture_model.py::test_there_is_one_likec4_project` and `::test_nothing_points_at_the_removed_model`
+- Scenario 1: `docs/tests/test_architecture_model.py::test_there_is_one_likec4_project` and `::test_nothing_points_at_the_removed_model`.
+  The second does not read `framework/ai-sdlc`, which is another repository's code; the test of scenario 18 on the pages build proves
+  that the kit does not use the removed folder here
 - Scenario 2: `architecture/likec4/scripts/model.test.mjs::the model is valid and keeps the 30 earlier view ids`
 - Scenario 3: `docs/tests/test_architecture_model.py::test_the_model_and_its_readme_are_in_english`; the allowed Spanish
   names are a list in the test, each with the file that stores it
@@ -204,7 +231,8 @@ test files, so none is left out of the gate. All fail before and pass after, unl
 - Scenario 12: `github-page/e2e/architecture.spec.ts::old addresses open the same view`, every old id and an unknown one;
   `github-page/tests/architecture-model.test.tsx` for the function
 - Scenario 13: `github-page/e2e/architecture.spec.ts::every view is shown and opens`, English and Spanish, in the projects
-  `mobile` and `desktop`, with no sideways scroll and no axe violation
+  `mobile` and `desktop`, with no sideways scroll and no axe violation;
+  `github-page/tests/architecture-model.test.tsx::the Spanish summary of the code page says how to change the model`
 - Scenario 14: `architecture/likec4/scripts/drift-check.test.mjs::a trace to nothing names the element and the path`
 - Scenario 15: `architecture/likec4/scripts/drift-check.test.mjs::an absent module is not checked`, which also checks that the three
   totals add up; `workspace/tests/test_preflight_github_checks.py::test_architecture_not_checked_is_listed_as_skipped`
@@ -212,7 +240,9 @@ test files, so none is left out of the gate. All fail before and pass after, unl
 - Scenario 17: `architecture/likec4/scripts/findings.test.mjs::closed fails, no network is not checked`, with a fake `fetch`: open,
   closed, 403, 404, time-out
 - Scenario 18: `workspace/tests/test_preflight_affected.py::test_the_architecture_check_runs_on_every_branch` (the kit calls
-  `drift-check.mjs` outside every group) and `architecture/likec4/scripts/drift-check.test.mjs::one run checks validity, copies and traces`
+  `drift-check.mjs` outside every group) and `architecture/likec4/scripts/drift-check.test.mjs::one run checks validity, copies and traces`;
+  `workspace/tests/test_preflight_affected.py::test_the_pages_build_checks_and_builds_the_architecture_model`, which runs the kit's own
+  choice of model in this repository
 - Scenario 19: `docs/tests/test_architecture_model.py::test_open_security_items_give_number_and_state_only`, over the model,
   the site's data, both languages and the documents that embed views
 - Scenario 20: `github-page/tests/architecture-model.test.tsx::the redirect never leaves the site`, over generated hostile
@@ -253,6 +283,46 @@ LikeC4 metadata in one generated file, and one command that already runs on ever
 - *Widen the `pages` group.* Minutes on every branch instead of about a second.
 - *A static redirect for each old view.* The view is in the hash, which a server never sees.
 
+### Settled after Green stopped (2027-01-01)
+
+Green asked three questions. The policy did not answer them and sent them to the plan. It noted that the second and the third are for
+a person, so **whoever approves this plan approves these two changes**: two corrected tests, and one more file in the write set.
+
+1. **The kit pin: yes, to `a6437e3e629644a1ed3a3b879b4c146de45b514a`, in this change.** The Owner approved that exact commit and this
+   move on 2026-12-28, so no new approval is needed. What is missing is the act: the sandbox does not let an agent write
+   the submodule's git folder. A person runs one command, given below. Until then the local gate of this branch fails, because the
+   present kit still opens the deleted folder.
+2. **The two Red tests: correct them.** They contradict the commit the Owner approved, and not the reverse.
+   - The approved `gates/preflight_run.sh` names the old folder on purpose, for projects that still have two models. Criterion 1 is
+     about Notaire's documents and scripts. The kit is another repository, and only that path is skipped. No Notaire file
+     names the folder today, except the two tests and the history that scenario 1 allows.
+   - The approved kit runs `generate:check` in `architecture_model_generated`, written above the section the test reads. The corrected
+     test runs that function instead of searching for its text, so it asks for more than before. Tried on the approved text in this
+     repository: it chooses `architecture/likec4` with `generate:check`, and adds no step for a second site.
+   - *Not chosen:* asking for another kit commit only to satisfy the text of a test. It needs a new approval and gives the same behaviour.
+3. **`github-page/lib/i18n.ts`: yes, one line, added to the write set.** The Spanish summary of `/docs/architecture/code/` says the page
+   shows the model with its flows. The page now explains how to change the model. The intent covers this documentation in both
+   languages, and leaving the line would publish a wrong statement.
+
+Two deviations of Green are accepted: `/docs/architecture/code/` stays as a short page, because its address is public; some
+relations have no kind, so their lines lose a style but not their meaning.
+
+**Two texts stay as they are.** The approval of the first plan asked to reduce `docs/200-architecture/208-devsecops/README.md:357` and
+`github-page/app/ai-sdlc/quality-gates/page.tsx:59`, or to record why not. They tell the reader how to merge after #2001, and say that
+GitHub may *refuse* a merge; they do not say that a protection is missing. Neither shows the model. The same step is in
+`CI-MERGE-GATE.md`, `SECURITY-GATES.md` and `RELEASE.md`, and the intent leaves the branch rules (#2490) out.
+
+## For a person before the build
+
+An agent cannot write the submodule's git folder (`Operation not permitted`). Run this in `notaire`, in the worktree of NOTA-16. The commit
+is already on this machine, so it needs no network:
+
+```bash
+git -C framework/ai-sdlc checkout a6437e3e629644a1ed3a3b879b4c146de45b514a && git add framework/ai-sdlc
+```
+
+Then `git -C framework/ai-sdlc rev-parse HEAD` prints that id. Do not commit: the factory does.
+
 ## Threats
 
 | Threat | What could happen | What stops it |
@@ -261,7 +331,7 @@ LikeC4 metadata in one generated file, and one command that already runs on ever
 | T2 Publishing a weakness | The site describes an open security item, as it does today for #2490 | `#security` findings publish number and state only, in both languages. Scenario 19 |
 | T3 A false "passed" | An absent private module or no network hides an error | Three outcomes, and "not checked" in the summary. Scenarios 15 and 17 |
 | T4 The network check | A link in the model makes the check call another host, or leaks a credential | The address is a constant and only the digits come from the model. No token is read or sent |
-| T5 A changed kit commit | The pin brings in unreviewed code | The full commit id the Owner approved. Its diff is the preflight, its test and the changelog |
+| T5 A changed kit commit | The pin brings in unreviewed code | The full commit id the Owner approved. Its diff is the preflight, its test and the changelog. The build checks the id and may not write the pin another way |
 
 ## Write set
 
@@ -316,6 +386,7 @@ LikeC4 metadata in one generated file, and one command that already runs on ever
 - `github-page/lib/architecture-model.json`
 - `github-page/lib/docs-content.ts`
 - `github-page/lib/site.ts`
+- `github-page/lib/i18n.ts`
 - `github-page/lib/i18n/**`
 - `github-page/tests/architecture-model.test.tsx`
 - `github-page/e2e/architecture.spec.ts`
