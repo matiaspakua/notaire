@@ -356,14 +356,16 @@ The gate itself reported 6 failures, so its setting is not identical to this one
 the kit, not in this change: plain `mktemp` ignores `TMPDIR` on macOS, one test calls the system's old `python3`, and bash 3.2 rejects an
 empty list. The kit's `main` already corrects the last two, and the first in `verify.sh`. So this is in effect a backport.
 
-**State (2027-01-01): the plan is settled, and the build waits for the Owner.** The staged kit is still `a6437e3`, and the local kit
-repository holds none of the three file contents. Red was right to stop. The policy was asked four times for the commit (APR-296 to APR-299)
-and has no record to answer from.
+**State (2027-01-01): blocked on the Owner.** The staged kit is still `a6437e3`, and the local kit repository holds none of the three file
+contents. What is left to build cannot start: Red's first step stops while that is so. The policy has no commit to give (APR-296 to
+APR-299), and its review of the plan refused to approve it in this state.
 
-The plan asks no question of its own: it decides the fix, its exact content and the check. The commit is a **precondition of the build**,
-set out in "For a person before the build", and nobody has approved it yet. Red's first step enforces it: while the staged kit is `a6437e3`
-Red writes nothing and stops, and the branch is not merged. If the Owner refuses the fix instead, this plan no longer holds: it needs the
-Owner's decision on what the pre-push gate does with the kit's own tests, and a new approval.
+The fix also goes against the Owner's comment of 2026-12-28, that no change to the kit is left in this intent. That was written before the
+gate had run the kit's tests. This plan proposes the fix, and only the Owner can set that comment aside. The Owner chooses one:
+
+1. **Accept the fix:** do the two steps of "For a person before the build". The plan then holds as it stands. It is done right when the checks of
+   step 1 in "What is left to build" pass.
+2. **Refuse the fix:** decide how the kit's own failing tests are resolved. The plan then changes to match, and needs a new approval.
 
 **Not chosen:**
 
@@ -474,6 +476,8 @@ The second step of the pin needs the Owner's act above. The two texts about merg
 
 ## Open questions
 
+- [blocking] For the Owner in person: do you accept the kit fix, and is its commit merged into `maint/1.1` and staged in `framework/ai-sdlc`
+  (full id)? Or do you refuse it, and how are the kit's own failing tests then to be resolved?
 - [not blocking] The threat register (`THREAT-MODEL-SYSTEM.md`) describes its open rows LD-4, LD-5 and LD-9 in full, without an issue.
   Taken as outside this intent: the model stops repeating their state and only links the register. Should they be
   reduced to an issue number and state too?
