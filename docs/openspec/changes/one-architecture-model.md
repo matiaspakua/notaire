@@ -25,10 +25,11 @@ issue #811. A reader cannot tell which model is right, and the checks let a wron
 - **One public site** at `/architecture/`, one documentation page in English and Spanish, and `/architecture-model/`
   as a page that leads to the same view.
 - **One specification** and amended ADR-033 and ADR-027.
-- **The kit pin** moves to `a6437e3e629644a1ed3a3b879b4c146de45b514a` (approved by the Owner on 2026-12-28). Its only
-  difference is that its preflight accepts one model.
+- **The kit pin** moves in two steps, both on the kit's `maint/1.1`. The first is on the branch: `a6437e3e629644a1ed3a3b879b4c146de45b514a`
+  (approved by the Owner on 2026-12-28), whose preflight accepts one model. The second is a commit on top of it that lets the kit's own
+  tests pass on a Mac inside the gate. **It does not exist yet, and the Owner has not approved it**; see "For a person before the build".
 
-Unchanged: product behaviour, API, database, the kit's code.
+Unchanged: product behaviour, API, database. The kit changes in its own repository, as the paired change the intent foresees.
 
 Out of scope, as the intent says: call arrows in the module views, contracts between repositories, the HTTPS runbook in
 `notaire-security`, the debts of #2486, #2489 and #2490, the diagrams ADR-027 keeps in Mermaid, and new GitHub checks
@@ -130,28 +131,46 @@ imports transport DTO types", which is exactly these 4 files.
 
 ### What is left to build
 
-Steps 1 to 10 are on the branch (commits `6eef398ca`, `b03d2bb4a`, `97ece25a8`), except the kit pin in step 6. Do not seed, translate or
-archive again. Green stopped on three questions; "Settled after Green stopped" under Decision answers them. What remains:
+Steps 1 to 10 are on the branch, with the pin at `a6437e3` (last commits `07a11a514` and `f6a519299`). Do not seed, translate or archive
+again. What remains is the second step of the pin. Below, *the new commit* is the one a person has staged in `framework/ai-sdlc`.
 
-1. **Red: correct two tests and add one.**
-   - In `docs/tests/test_architecture_model.py`, `test_nothing_points_at_the_removed_model` skips paths under `framework/ai-sdlc/`
-     and nothing else. Do not add the name to `SKIP_POINTERS`, which matches any folder of that name.
-   - In `workspace/tests/test_preflight_affected.py`, `test_the_pages_build_checks_and_builds_the_architecture_model` keeps its
-     assertions on the pages section, except the one for `npm run generate:check`. In its place it asserts that the section calls
-     `architecture_model_generated` and `$(architecture_model_site)`, and it **runs** those two functions: it cuts the kit text from
-     `SECOND_MODEL=` to `lane_pages() {`, and runs it with `bash` at the repository root, with `run` replaced by a function that prints
-     its arguments. The output must contain `cd architecture/likec4` and `npm run generate:check`, must not contain
-     `210-architecture-model`, and `architecture_model_site` must print nothing.
-   - In `github-page/tests/architecture-model.test.tsx`, a new test
-     `the Spanish summary of the code page says how to change the model`.
-   - Expected before Green: the first test already passes, because the folder is gone; write that in the execution log. The second
-     fails until the kit is checked out at the approved commit. The third fails until the line changes.
-2. **Green: the Spanish line.** In `github-page/lib/i18n.ts:106`, `summaryEs` becomes `"Cómo cambiar el modelo LikeC4 del sistema."`.
-3. **Green: confirm the pin.** `git -C framework/ai-sdlc rev-parse HEAD` must print `a6437e3e629644a1ed3a3b879b4c146de45b514a`. If it
-   does not, run the command of "For a person before the build" once. If the sandbox refuses it, report that the pin is not moved
-   and stop there: no other way to write the pin (`git update-index`, a second clone, a changed expected value) is allowed.
-4. **Green: run the seven Python test files of the change, `npm run check` in `architecture/likec4`, and Vitest in `github-page`.**
-   `test_documented_shas_equal_gitlinks` reads the committed pin, so it passes only after the factory's commit.
+1. **Red: check the new commit by its content, before writing anything.** In `notaire`:
+
+   ```bash
+   git -C framework/ai-sdlc rev-parse HEAD && git ls-files -s framework/ai-sdlc
+   git -C framework/ai-sdlc merge-base --is-ancestor a6437e3e629644a1ed3a3b879b4c146de45b514a HEAD && echo descends
+   git -C framework/ai-sdlc diff --name-only a6437e3e629644a1ed3a3b879b4c146de45b514a HEAD
+   git -C framework/ai-sdlc ls-tree HEAD gates/preflight_run.sh tests/test_ci_fail_closed.py verify.sh
+   ```
+
+   The two ids are equal and are not `a6437e3`, the second command prints `descends`, the third lists the three files of the table and at
+   most `CHANGELOG.md` besides, and the fourth gives these contents:
+
+   | Kit file | Content id (blob) |
+   |---|---|
+   | `gates/preflight_run.sh` | `6253f5e9b59cdd7703ba44b8751c1be3546a51b2` |
+   | `tests/test_ci_fail_closed.py` | `875f2d6136341fe04e2a1fbd55c8653f4a1ce94d` |
+   | `verify.sh` | `b8a6c0f6a6b04a3eb506ad84b439dd6367fc57a5` |
+
+   If anything differs, stop and ask a person one question that gives the difference. Do not move the pin, edit the kit or accept other content.
+2. **Red: two tests in `workspace/tests/test_aisdlc_adoption.py`.**
+   - The present test of the submodule: `expected` becomes the full id of the new commit, and its comment says what the commit adds.
+     It fails only until this line changes, so it is a correction and not a new failing test. Write that in the execution log.
+   - New: `test_no_current_file_names_the_former_kit_pin`. It reads the staged id with `git ls-files -s`. Each of `AGENTS.md`, `README.md`,
+     `CHANGELOG.md`, `ai_sdlc_framework.md`, `MULTI-TEAM-CONTRACT.md`, the specification `ai-sdlc-kit-adoption`, `docs-content.ts` and
+     `modules.yaml` names its first 7 characters. No tracked file names `a6437e3`, except this test and `docs/openspec/changes/`, which is
+     history. It fails until Green.
+3. **Green: name the new commit.** By hand: `AGENTS.md:94`, `README.md:101,205,219`, `CHANGELOG.md:19`,
+   `docs/300-development/306-ai-sdlc-framework/ai_sdlc_framework.md:7`, `docs/300-development/MULTI-TEAM-CONTRACT.md:11`,
+   `docs/openspec/specs/ai-sdlc-kit-adoption/spec.md:15,29`, `github-page/lib/docs-content.ts:29,115` and `workspace/modules.yaml:38`. In the
+   archived change `2027-01-01-docs-2626-one-architecture-model`, which is not merged yet: the two ids of its `ai-sdlc-kit-adoption` delta,
+   and one sentence on the second step in `proposal.md`, `design.md:29` and `tasks.md`.
+4. **Green: regenerate, never type.** `python3 workspace/sdlc/generate-repo-facts.py`, then `npm run generate` in `architecture/likec4`. This
+   updates `facts.c4`, the Mermaid copies, the block in `sad.md` and `github-page/lib/architecture-model.json`.
+5. **Green: run** `python3 -m unittest docs.tests.test_repo_facts docs.tests.test_architecture_model workspace.tests.test_aisdlc_adoption
+   workspace.tests.test_model_facts`, `npm run check` in `architecture/likec4`, and `tests/architecture-model.test.tsx` with Vitest in `github-page`.
+   `docs.tests.test_fleet_pins_match_submodules` compares the documents with the **committed** pin, so it can fail until the factory commits.
+   The kit's own tests are the gate's to run.
 
 ### Engineering rules
 
@@ -162,7 +181,8 @@ archive again. Green stopped on three questions; "Settled after Green stopped" u
   would run the whole site build on every backend branch. The site build loses one LikeC4 build.
 - **Less code (rule 2).** These go: the second model and its npm project, `build-architecture-model.mjs`, `build:model`, the
   duplicate workflow steps, `architecture-as-code`, the factory-dashboard elements, the typed numbers in the SAD.
-- **Bugs to pin (rule 3).** N1 to N13 and the further errors, one test each.
+- **Bugs to pin (rule 3).** N1 to N13 and the further errors, one test each. The faults of the kit are pinned by the kit's own tests, which
+  fail without the patch.
 - **Invariants (rule 4).** `docs/INVARIANTS.md` does not exist here, so none is reserved. Tests prove them:
   1. Traces found + not checked + failed = traces in the model.
   2. What is not checked is never counted as passed.
@@ -223,7 +243,8 @@ test files, so none is left out of the gate. All fail before and pass after, unl
   `security` and each dynamic view with an authenticated request; `::no trust zone is a step`
 - Scenario 7: `architecture/likec4/scripts/model.test.mjs::observability and production show the real wiring`
 - Scenario 8: `architecture/likec4/scripts/facts.test.mjs::a stale count or pin fails by name`, for every fact;
-  `workspace/tests/test_model_facts.py` for how each one is counted
+  `workspace/tests/test_model_facts.py` for how each one is counted;
+  `workspace/tests/test_aisdlc_adoption.py::test_no_current_file_names_the_former_kit_pin` for the kit pin in the documents
 - Scenario 9: `architecture/likec4/scripts/environments.test.mjs::the five views match their files`
 - Scenario 10: `architecture/likec4/scripts/environments.test.mjs::added, changed and removed services fail by name`, every
   combination of 5 environments and 3 changes; `::an application image behind the product version fails`
@@ -290,8 +311,7 @@ a person, so **whoever approves this plan approves these two changes**: two corr
 
 1. **The kit pin: yes, to `a6437e3e629644a1ed3a3b879b4c146de45b514a`, in this change.** The Owner approved that exact commit and this
    move on 2026-12-28, so no new approval is needed. What is missing is the act: the sandbox does not let an agent write
-   the submodule's git folder. A person runs one command, given below. Until then the local gate of this branch fails, because the
-   present kit still opens the deleted folder.
+   the submodule's git folder. A person ran the command, and this step is done.
 2. **The two Red tests: correct them.** They contradict the commit the Owner approved, and not the reverse.
    - The approved `gates/preflight_run.sh` names the old folder on purpose, for projects that still have two models. Criterion 1 is
      about Notaire's documents and scripts. The kit is another repository, and only that path is skipped. No Notaire file
@@ -307,21 +327,67 @@ a person, so **whoever approves this plan approves these two changes**: two corr
 Two deviations of Green are accepted: `/docs/architecture/code/` stays as a short page, because its address is public; some
 relations have no kind, so their lines lose a style but not their meaning.
 
-**Two texts stay as they are.** The approval of the first plan asked to reduce `docs/200-architecture/208-devsecops/README.md:357` and
+**Two texts stay as they are** *(replaced: Green corrected both later, as the Owner asked that the text about merging say only what is true today)*. The approval of the first plan asked to reduce `docs/200-architecture/208-devsecops/README.md:357` and
 `github-page/app/ai-sdlc/quality-gates/page.tsx:59`, or to record why not. They tell the reader how to merge after #2001, and say that
 GitHub may *refuse* a merge; they do not say that a protection is missing. Neither shows the model. The same step is in
 `CI-MERGE-GATE.md`, `SECURITY-GATES.md` and `RELEASE.md`, and the intent leaves the branch rules (#2490) out.
 
+### Settled after Green stopped on the kit's own tests (2027-01-01)
+
+The question: may the kit get the small fix in `kit-self-tests.patch`, and which commit is then the pin?
+
+**The fix: yes, as a commit on the kit's `maint/1.1`, made by a person.** The intent foresees it: "Paired change in the AI SDLC kit … then
+Notaire moves its pin". The earlier note that no change to the kit is left was true of the preflight and the single model; this fault
+showed only when the gate ran the kit's tests, which it does only when the pin moves.
+
+**The commit id: this plan cannot give it, and does not approve one.** The commit does not exist, and only the Owner approves a pin. The plan
+fixes its content instead: a descendant of `a6437e3` with the three file contents listed in "What is left to build", and nothing else but
+the kit's changelog.
+
+What was checked while planning, on a clean clone of the kit in an agent's sandbox (Python 3.14, bash 3.2):
+
+| Kit | Result |
+|---|---|
+| `a6437e3` | 839 tests, 7 failures |
+| `a6437e3` with the patch | 839 tests, none fails, 12 skipped; `tests/parallel.py`: 102 of 102 modules, 37 s |
+| The patch without its `verify.sh` part | 1 failure, `TEST_ENV[@]: unbound variable` |
+
+The gate itself reported 6 failures, so its setting is not identical to this one: only its next run proves the fix there. The faults are in
+the kit, not in this change: plain `mktemp` ignores `TMPDIR` on macOS, one test calls the system's old `python3`, and bash 3.2 rejects an
+empty list. The kit's `main` already corrects the last two, and the first in `verify.sh`. So this is in effect a backport.
+
+**Not chosen:**
+
+- *Run the gate without containment.* It weakens every check to pass one, and the old `python3` would still fail.
+- *Skip the kit's tests, or retry.* A skipped check would count as passed.
+- *Correct it from Notaire.* `preflight.sh` already puts its own `mktemp` first, but the kit's tests set their own `PATH`.
+- *Pin the kit's `main`.* It is the 3.x line, without the `gates/` folder that Notaire's gate calls.
+- *Go back to `f02c38b`.* Its preflight opens the folder of the removed model.
+
 ## For a person before the build
 
-An agent cannot write the submodule's git folder (`Operation not permitted`). Run this in `notaire`, in the worktree of NOTA-16. The commit
-is already on this machine, so it needs no network:
+**Two acts, both the Owner's: publish the kit fix, and approve its commit as the pin.** Staging the commit in step 2 is the approval. Until
+then the local gate of this branch stays red. It replaces the earlier instruction to leave the kit at `a6437e3`.
 
-```bash
-git -C framework/ai-sdlc checkout a6437e3e629644a1ed3a3b879b4c146de45b514a && git add framework/ai-sdlc
-```
+1. In a separate clone of the kit, with access to `draclab/ai_sdlc`. Set `PATCH` to the full path of `kit-self-tests.patch`, in the artifacts
+   of this intent (sha256 `71a555def5747009106c580b63e003c913607434cea2ed74be90fd707b60ffa5`):
 
-Then `git -C framework/ai-sdlc rev-parse HEAD` prints that id. Do not commit: the factory does.
+   ```bash
+   git clone --branch maint/1.1 https://github.com/draclab/ai_sdlc kit-nota16 && cd kit-nota16
+   git switch -c fix/self-tests-on-macos && git apply "$PATCH"
+   python3 tests/parallel.py
+   git commit -am "fix(gates): temporary files honour TMPDIR and the self-tests run on macOS"
+   ```
+
+   The tests take under a minute and end with `102/102 modules passed`. Push the branch and merge it into `maint/1.1`, with nothing else in
+   the merge except, if wanted, an entry in `CHANGELOG.md`.
+2. In `notaire`, in the worktree of NOTA-16, with the full id of the commit that is now the tip of `maint/1.1`:
+
+   ```bash
+   git -C framework/ai-sdlc fetch origin maint/1.1 && git -C framework/ai-sdlc checkout <full commit id> && git add framework/ai-sdlc
+   ```
+
+   Do not commit: the factory does. Red then checks that the commit holds this fix and nothing else.
 
 ## Threats
 
@@ -331,7 +397,7 @@ Then `git -C framework/ai-sdlc rev-parse HEAD` prints that id. Do not commit: th
 | T2 Publishing a weakness | The site describes an open security item, as it does today for #2490 | `#security` findings publish number and state only, in both languages. Scenario 19 |
 | T3 A false "passed" | An absent private module or no network hides an error | Three outcomes, and "not checked" in the summary. Scenarios 15 and 17 |
 | T4 The network check | A link in the model makes the check call another host, or leaks a credential | The address is a constant and only the digits come from the model. No token is read or sent |
-| T5 A changed kit commit | The pin brings in unreviewed code | The full commit id the Owner approved. Its diff is the preflight, its test and the changelog. The build checks the id and may not write the pin another way |
+| T5 A changed kit commit | The pin brings in unreviewed code, in the very scripts that decide whether a change passes | The Owner publishes and stages the commit. Red compares the content of its three files and the list of changed files with this plan, and stops on any difference. The patch changes no check: where temporary files go, which Python a test stub uses, and how an empty list is written. No agent writes the pin or the kit |
 
 ## Write set
 
@@ -346,6 +412,7 @@ Then `git -C framework/ai-sdlc rev-parse HEAD` prints that id. Do not commit: th
 - `docs/200-architecture/204-diagrams/Diagrama de Clases/README.md`
 - `docs/200-architecture/206-security/README.md`
 - `docs/200-architecture/207-monitoring/README.md`
+- `docs/200-architecture/208-devsecops/README.md`
 - `docs/200-architecture/209-deployment/README.md`
 - `docs/300-development/303-testing/TEST-PLAN.md`
 - `docs/300-development/306-ai-sdlc-framework/ai_sdlc_framework.md`
@@ -380,6 +447,7 @@ Then `git -C framework/ai-sdlc rev-parse HEAD` prints that id. Do not commit: th
 - `github-page/scripts/build-architecture-site.mjs`
 - `github-page/app/architecture-model/page.tsx`
 - `github-page/app/docs/architecture/**`
+- `github-page/app/ai-sdlc/quality-gates/page.tsx`
 - `github-page/components/docs/ModelView.tsx`
 - `github-page/components/docs/ModelRedirect.tsx`
 - `github-page/lib/architecture-model.ts`
@@ -392,6 +460,7 @@ Then `git -C framework/ai-sdlc rev-parse HEAD` prints that id. Do not commit: th
 - `github-page/e2e/architecture.spec.ts`
 
 `AGENTS.md` and `framework/ai-sdlc` are owner-only paths. The Owner asked for both edits on 2026-12-28, only for the pin.
+The second step of the pin needs the Owner's act above. The two texts about merging were added to this list after Green corrected them.
 
 ## Open questions
 
@@ -402,3 +471,7 @@ Then `git -C framework/ai-sdlc rev-parse HEAD` prints that id. Do not commit: th
   repository, so it is not changed here.
 - [not blocking] An unknown view typed directly under `/architecture/` is handled by LikeC4's own page, not by Notaire.
   Scenario 12 is read as covering `/architecture-model/`, the address that disappears.
+- [not blocking] Other texts still describe how a merge is allowed, and were not corrected: `SECURITY-GATES.md:22-24`, `RELEASE.md:76-77`,
+  `github-page/lib/ai-sdlc-content.ts:80,267,342`, `github-page/app/docs/engineering/page.tsx:96` with their Spanish pairs, and
+  `CI-MERGE-GATE.md:33-36`, which only the Owner may change. They do not show the model. Taken as work for #2490: should they
+  be corrected there?
