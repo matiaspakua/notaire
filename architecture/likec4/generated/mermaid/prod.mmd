@@ -3,7 +3,7 @@ title: "Deployment: production"
 ---
 flowchart TB
   subgraph prod_edge["Public edge"]
-    prod_edge_proxyHost_ingress["Reverse proxy<br/><i>nginx 1.27</i><br/>nginx:1.27.5-alpine"]
+    prod_edge_proxyHost_ingress["Reverse proxy<br/><i>nginx 1.27</i><br/>TLS ends in front of the proxy<br/>nginx:1.27.5-alpine"]
   end
   subgraph prod_private["notary-network, no host ports"]
     subgraph prod_private_feHost["frontend<br/>ghcr.io/matiaspakua/notaire/frontend, product version"]

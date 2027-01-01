@@ -139,6 +139,7 @@ deployment {
       host proxyHost "notary-reverse-proxy :80" {
         metadata {
           service 'reverse-proxy'
+          tls 'TLS ends in front of the proxy'
         }
         instanceOf notaire.ingress
       }
@@ -210,6 +211,7 @@ deployment {
       pod proxyPod "reverse-proxy, Service LoadBalancer :80" {
         metadata {
           service 'reverse-proxy'
+          tls 'TLS ends in front of the proxy'
         }
         instanceOf notaire.ingress
       }

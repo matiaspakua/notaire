@@ -34,12 +34,25 @@ export function viewBody(id, source = readSrc()) {
   return next < 0 ? rest : rest.slice(0, next + 1);
 }
 
-export function relations(source) {
-  return [...source.matchAll(/([A-Za-z0-9_.]+)\s+(?:-\[[^\]]+\]-)?->\s+([A-Za-z0-9_.]+)\s+"([^"]*)"/g)].map(
-    (match) => ({
-      source: match[1],
-      target: match[2],
-      title: match[3],
-    }),
+export function dynamicViewIds(source = readSrc()) {
+  return [...source.matchAll(/^[ \t]*dynamic view (\w+)/gm)].map((match) => match[1]);
+}
+
+/** The arrows of a generated drawing, in order. An answer (`-->>`) is not a step of a request. */
+export function drawnSteps(id) {
+  const drawing = readFileSync(path.join(MODEL_DIR, "generated/mermaid", `${id}.mmd`), "utf8");
+  const arrow = /^ +(\w+) (?:--|-\.) "(?:\d+\. )?([^"]*)" (?:-->|\.->) (\w+)$|^ +(\w+)->>(\w+): (.*)$/gm;
+  return [...drawing.matchAll(arrow)].map((match) => ({
+    source: match[1] ?? match[4],
+    target: match[3] ?? match[5],
+    title: match[2] ?? match[6],
+  }));
+}
+
+/** One list of steps for each call that reaches the BFF from the browser. */
+export function requestsIn(steps) {
+  const starts = steps.flatMap((step, index) =>
+    step.target.endsWith("_frontend_edge_bff") && !step.source.includes("_backend_") ? [index] : [],
   );
+  return starts.map((start, index) => steps.slice(start, starts[index + 1]));
 }

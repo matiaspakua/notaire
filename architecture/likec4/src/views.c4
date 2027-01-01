@@ -404,12 +404,21 @@ views {
     notaire.backend.application.slices.procedure -> notaire.backend.outbound.folderService "State Espera"
     clerk -> notaire.frontend.ui.managementPage "Archives without confirming"
     notaire.frontend.adapters.managementGateway -> notaire.frontend.edge.bff "POST /managements/{id}/archive?confirmado=false"
+    notaire.frontend.edge.bff -> notaire.backend.security.jwtFilter "Forwards"
+    notaire.backend.security.jwtFilter -> notaire.backend.security.rateLimit "Token valid"
+    notaire.backend.security.rateLimit -> notaire.backend.security.moduleAuthz "Within quota"
     notaire.backend.security.moduleAuthz -> notaire.backend.inbound.managementController "Module permission held"
     notaire.backend.inbound.managementController -> notaire.backend.application.slices.management "manageManagements.archive"
     notaire.backend.application.slices.management -> notaire.backend.outbound.managementOps "archive"
     notaire.backend.outbound.managementOps -> notaire.backend.outbound.archiveDebt "A folder is in Espera: conflict"
     clerk -> notaire.frontend.ui.managementPage "Archives and confirms"
-    notaire.frontend.adapters.managementGateway -> notaire.frontend.edge.bff "confirmado=true"
+    notaire.frontend.adapters.managementGateway -> notaire.frontend.edge.bff "POST /managements/{id}/archive?confirmado=true"
+    notaire.frontend.edge.bff -> notaire.backend.security.jwtFilter "Forwards"
+    notaire.backend.security.jwtFilter -> notaire.backend.security.rateLimit "Token valid"
+    notaire.backend.security.rateLimit -> notaire.backend.security.moduleAuthz "Within quota"
+    notaire.backend.security.moduleAuthz -> notaire.backend.inbound.managementController "Module permission held"
+    notaire.backend.inbound.managementController -> notaire.backend.application.slices.management "manageManagements.archive"
+    notaire.backend.application.slices.management -> notaire.backend.outbound.managementOps "archive"
     notaire.backend.outbound.managementOps -> notaire.backend.outbound.archiveDebt "Moves to Archivada"
     notaire.backend.outbound.archiveDebt -> notaire.backend.outbound.folderService "Every folder moves to Archivada"
     notaire.backend.outbound.archiveDebt -> notaire.database "Saves the management and its folders"
@@ -454,7 +463,7 @@ views {
 
   deployment view prod {
     title "Deployment: production"
-    description "docker-compose.prod.yml: the proxy is the only published port."
+    description "docker-compose.prod.yml: the proxy is the only published port. TLS ends in front of the proxy."
     include prod.**
   }
 
@@ -466,7 +475,7 @@ views {
 
   deployment view prodKubernetes {
     title "Deployment: production on Kubernetes"
-    description "Kustomize base and production overlay, namespace notaire."
+    description "Kustomize base and production overlay, namespace notaire. TLS ends in front of the proxy."
     include prodKubernetes.**
   }
 

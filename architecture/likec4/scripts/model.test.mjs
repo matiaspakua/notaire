@@ -5,7 +5,17 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
-import { MODEL_DIR, REPO_ROOT, readReadme, readSrc, relations, viewBody, viewIds } from "./model-source.mjs";
+import {
+  MODEL_DIR,
+  REPO_ROOT,
+  drawnSteps,
+  dynamicViewIds,
+  readReadme,
+  readSrc,
+  requestsIn,
+  viewBody,
+  viewIds,
+} from "./model-source.mjs";
 
 const EARLIER_VIEW_IDS = [
   "index",
@@ -40,7 +50,13 @@ const EARLIER_VIEW_IDS = [
   "loginMfa",
 ];
 
-const REQUEST_VIEWS = ["security", "apiRequest", "createManagement", "archiveOnHold", "pdfReport"];
+const REQUEST_PATH = [
+  /_frontend_edge_bff$/,
+  /_security_jwtFilter$/,
+  /_security_rateLimit$/,
+  /_security_moduleAuthz$/,
+  /_backend_inbound_/,
+];
 
 function java(relative) {
   return readFileSync(path.join(REPO_ROOT, relative), "utf8");
@@ -77,13 +93,19 @@ function pinOf(moduleName) {
   return match[1];
 }
 
-function requestOrder(source) {
-  const steps = relations(source);
-  const token = steps.findIndex((step) => /jwtFilter|token/i.test(`${step.source} ${step.target} ${step.title}`));
-  const quota = steps.findIndex((step) => /rateLimit|quota|cupo/i.test(`${step.source} ${step.target} ${step.title}`));
-  const module = steps.findIndex((step) => /moduleAuthz|module/i.test(`${step.source} ${step.target} ${step.title}`));
-  const controller = steps.findIndex((step) => /Controller|inbound\.web/i.test(`${step.source} ${step.target}`));
-  return { token, quota, module, controller, steps };
+// The paths SecurityAndCorsConfig opens to everybody: login, second factor and logout.
+function publicPaths() {
+  const config = java("backend-api/src/main/java/com/licensis/notaire/config/SecurityAndCorsConfig.java");
+  return [...config.matchAll(/requestMatchers\(HttpMethod\.POST, "([^"]+)"\)\.permitAll/g)].map((match) => match[1]);
+}
+
+function isPublic(request) {
+  const called = request[0].title.match(/^POST (\S+)/)?.[1];
+  return publicPaths().includes(called);
+}
+
+function followsRequestPath(request) {
+  return REQUEST_PATH.every((stop, index) => stop.test(request[index]?.target ?? ""));
 }
 
 test("the model is valid and keeps the 30 earlier view ids", () => {
@@ -239,15 +261,6 @@ test("trust zones are areas, not steps of the request", () => {
   assert.doesNotMatch(security, /->\s*trust\.(browser|office|api|data)/, "a trust zone is still a step");
 });
 
-test("pdfReport and archiveOnHold keep the BFF, the quota and the module permission", () => {
-  for (const id of ["pdfReport", "archiveOnHold"]) {
-    const body = viewBody(id);
-    assert.match(body, /bff/i, `${id} skips the BFF`);
-    assert.match(body, /rateLimit|quota|cupo/i, `${id} skips the quota`);
-    assert.match(body, /moduleAuthz|module permission|módulo/i, `${id} skips the module permission`);
-  }
-});
-
 test("loginMfa goes through UserController, which calls lockout and the MFA gate", () => {
   const controller = java("backend-api/src/main/java/com/licensis/notaire/adapter/in/web/user/UserController.java");
   assert.match(controller, /rejectWhenLocked/);
@@ -272,17 +285,38 @@ test("the R8 baseline is the generated line count, not 652", () => {
 });
 
 test("a request passes token, quota, module permission, controller", () => {
-  for (const id of REQUEST_VIEWS) {
-    const body =
-      id === "security"
-        ? readFileSync(path.join(MODEL_DIR, "src/security.c4"), "utf8")
-        : viewBody(id);
-    assert.ok(body, `${id} is missing`);
-    const order = requestOrder(body);
-    assert.ok(order.token >= 0, `${id} has no token step`);
-    assert.ok(order.quota > order.token, `${id} quota does not follow the token`);
-    assert.ok(order.module > order.quota, `${id} module permission does not follow the quota`);
-    assert.ok(order.controller > order.module, `${id} controller does not follow the module permission`);
+  const checked = {};
+  for (const id of dynamicViewIds()) {
+    const requests = requestsIn(drawnSteps(id)).filter((request) => !isPublic(request));
+    requests.forEach((request, index) => {
+      const drawn = request.map((step) => step.target).join(" -> ");
+      assert.ok(followsRequestPath(request), `${id}, request ${index + 1} skips a control: ${drawn}`);
+    });
+    if (requests.length > 0) checked[id] = requests.length;
+  }
+  assert.deepEqual(checked, { apiRequest: 1, createManagement: 1, archiveOnHold: 3, pdfReport: 1 });
+});
+
+test("a request that skips any one control is found, also after a complete one", () => {
+  const complete = ["n_frontend_edge_bff", "n_security_jwtFilter", "n_security_rateLimit", "n_security_moduleAuthz", "n_backend_inbound_web"];
+  const steps = (targets) => targets.map((target) => ({ source: "clerk", target, title: "" }));
+  assert.deepEqual(requestsIn(steps([...complete, ...complete])).map(followsRequestPath), [true, true]);
+  for (let skipped = 1; skipped < complete.length; skipped += 1) {
+    const broken = complete.filter((_, index) => index !== skipped);
+    assert.deepEqual(requestsIn(steps([...complete, ...broken])).map(followsRequestPath), [true, false]);
+  }
+});
+
+test("the security view draws the request path, and only the public login goes around it", () => {
+  const steps = drawnSteps("security");
+  for (let stop = 1; stop < REQUEST_PATH.length; stop += 1) {
+    const [from, to] = [REQUEST_PATH[stop - 1], REQUEST_PATH[stop]];
+    assert.ok(steps.some((step) => from.test(step.source) && to.test(step.target)), `security misses ${from} to ${to}`);
+  }
+  const around = steps.filter((step) => /_backend_inbound_/.test(step.target) && !/_moduleAuthz$/.test(step.source));
+  for (const step of around) {
+    assert.match(step.target, /_userController$/);
+    assert.match(step.title, /^Login/);
   }
 });
 
@@ -295,25 +329,24 @@ test("no trust zone is a step", () => {
 });
 
 test("observability and production show the real wiring", () => {
-  const source = readSrc();
-  const steps = relations(source);
+  const steps = drawnSteps("observability");
+  const draws = (from, to) => steps.some((step) => step.source.endsWith(from) && step.target.endsWith(to));
+  assert.ok(draws("_promtail", "_loki"), "Promtail to Loki is missing");
+  assert.ok(draws("_prometheus", "_blackbox"), "Prometheus asking for the probes is missing");
+  assert.ok(draws("_blackbox", "_backend"), "the probe of the backend is missing");
+  assert.ok(draws("_blackbox", "_frontend"), "the probe of the frontend is missing");
+  assert.ok(draws("_prometheus", "_otelCollector"), "Prometheus reading the collector is missing");
   assert.ok(
-    steps.some((step) => /promtail/i.test(step.source) && /loki/i.test(step.target)),
-    "Promtail to Loki is missing",
+    steps.some((step) => step.target.endsWith("_otelCollector") && /metrics and traces/.test(step.title)),
+    "the backend sending metrics and traces is missing",
   );
-  assert.ok(
-    steps.some((step) => /blackbox|probe/i.test(`${step.source} ${step.target} ${step.title}`)),
-    "the blackbox probes are missing",
-  );
-  assert.ok(
-    steps.some(
-      (step) =>
-        (/prometheus/i.test(step.source) && /otelCollector|collector/i.test(step.target)) ||
-        (/otelCollector|collector/i.test(step.source) && /prometheus/i.test(step.target)),
-    ),
-    "Prometheus reading the collector is missing",
-  );
-  assert.match(source, /TLS ends in front of the proxy|TLS termina delante del proxy|TLS ending in front of the proxy/i);
-  assert.ok(viewIds().includes("prodKubernetes"), "missing added view prodKubernetes");
-  assert.match(source, /metrics and traces|métricas y trazas/i);
+
+  const published = JSON.parse(readFileSync(path.join(REPO_ROOT, "github-page/lib/architecture-model.json"), "utf8"));
+  const production = published.views.filter((view) => /^Deployment: production/.test(view.title));
+  assert.deepEqual(production.map((view) => view.id).sort(), ["prod", "prodKubernetes"]);
+  for (const { id, description, mermaid } of production) {
+    assert.match(description, /TLS ends in front of the proxy/, `${id}: the description does not say where TLS ends`);
+    const proxy = mermaid.split("\n").filter((line) => /proxy(Host|Pod)\w*\["/.test(line)).join("\n");
+    assert.match(proxy, /TLS ends in front of the proxy/, `${id}: the drawn proxy does not say where TLS ends`);
+  }
 });

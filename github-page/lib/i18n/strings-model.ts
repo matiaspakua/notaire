@@ -148,8 +148,8 @@ pair("Deployment: development", "Despliegue: desarrollo");
 pair("docker-compose.yml plus the observability compose.", "docker-compose.yml más el compose de observabilidad.");
 pair("Deployment: production", "Despliegue: producción");
 pair(
-  "docker-compose.prod.yml: the proxy is the only published port.",
-  "docker-compose.prod.yml: el proxy es el único puerto publicado.",
+  "docker-compose.prod.yml: the proxy is the only published port. TLS ends in front of the proxy.",
+  "docker-compose.prod.yml: el proxy es el único puerto publicado. TLS termina delante del proxy.",
 );
 pair("Deployment: staging (Kubernetes)", "Despliegue: staging (Kubernetes)");
 pair(
@@ -158,8 +158,8 @@ pair(
 );
 pair("Deployment: production on Kubernetes", "Despliegue: producción en Kubernetes");
 pair(
-  "Kustomize base and production overlay, namespace notaire.",
-  "Base de Kustomize y overlay de producción, namespace notaire.",
+  "Kustomize base and production overlay, namespace notaire. TLS ends in front of the proxy.",
+  "Base de Kustomize y overlay de producción, namespace notaire. TLS termina delante del proxy.",
 );
 pair("Deployment: Cursor Cloud", "Despliegue: Cursor Cloud");
 pair(

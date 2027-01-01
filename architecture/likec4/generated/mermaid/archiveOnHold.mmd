@@ -30,15 +30,24 @@ flowchart LR
   notaire_backend_application_slices_procedure -- "10. State Espera" --> notaire_backend_outbound_folderService
   clerk -- "11. Archives without confirming" --> notaire_frontend_ui_managementPage
   notaire_frontend_adapters_managementGateway -- "12. POST /managements/{id}/archive?confirmado=false" --> notaire_frontend_edge_bff
-  notaire_backend_security_moduleAuthz -- "13. Module permission held" --> notaire_backend_inbound_managementController
-  notaire_backend_inbound_managementController -- "14. manageManagements.archive" --> notaire_backend_application_slices_management
-  notaire_backend_application_slices_management -- "15. archive" --> notaire_backend_outbound_managementOps
-  notaire_backend_outbound_managementOps -- "16. A folder is in Espera: conflict" --> notaire_backend_outbound_archiveDebt
-  clerk -- "17. Archives and confirms" --> notaire_frontend_ui_managementPage
-  notaire_frontend_adapters_managementGateway -- "18. confirmado=true" --> notaire_frontend_edge_bff
-  notaire_backend_outbound_managementOps -- "19. Moves to Archivada" --> notaire_backend_outbound_archiveDebt
-  notaire_backend_outbound_archiveDebt -- "20. Every folder moves to Archivada" --> notaire_backend_outbound_folderService
-  notaire_backend_outbound_archiveDebt -- "21. Saves the management and its folders" --> notaire_database
+  notaire_frontend_edge_bff -- "13. Forwards" --> notaire_backend_security_jwtFilter
+  notaire_backend_security_jwtFilter -- "14. Token valid" --> notaire_backend_security_rateLimit
+  notaire_backend_security_rateLimit -- "15. Within quota" --> notaire_backend_security_moduleAuthz
+  notaire_backend_security_moduleAuthz -- "16. Module permission held" --> notaire_backend_inbound_managementController
+  notaire_backend_inbound_managementController -- "17. manageManagements.archive" --> notaire_backend_application_slices_management
+  notaire_backend_application_slices_management -- "18. archive" --> notaire_backend_outbound_managementOps
+  notaire_backend_outbound_managementOps -- "19. A folder is in Espera: conflict" --> notaire_backend_outbound_archiveDebt
+  clerk -- "20. Archives and confirms" --> notaire_frontend_ui_managementPage
+  notaire_frontend_adapters_managementGateway -- "21. POST /managements/{id}/archive?confirmado=true" --> notaire_frontend_edge_bff
+  notaire_frontend_edge_bff -- "22. Forwards" --> notaire_backend_security_jwtFilter
+  notaire_backend_security_jwtFilter -- "23. Token valid" --> notaire_backend_security_rateLimit
+  notaire_backend_security_rateLimit -- "24. Within quota" --> notaire_backend_security_moduleAuthz
+  notaire_backend_security_moduleAuthz -- "25. Module permission held" --> notaire_backend_inbound_managementController
+  notaire_backend_inbound_managementController -- "26. manageManagements.archive" --> notaire_backend_application_slices_management
+  notaire_backend_application_slices_management -- "27. archive" --> notaire_backend_outbound_managementOps
+  notaire_backend_outbound_managementOps -- "28. Moves to Archivada" --> notaire_backend_outbound_archiveDebt
+  notaire_backend_outbound_archiveDebt -- "29. Every folder moves to Archivada" --> notaire_backend_outbound_folderService
+  notaire_backend_outbound_archiveDebt -- "30. Saves the management and its folders" --> notaire_database
   classDef c_sky fill:#e0f2fe,stroke:#0369a1,color:#0f172a
   classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
   classDef c_green fill:#dcfce7,stroke:#15803d,color:#0f172a

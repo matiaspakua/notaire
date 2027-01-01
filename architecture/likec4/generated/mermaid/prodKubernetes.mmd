@@ -2,7 +2,7 @@
 title: "Deployment: production on Kubernetes"
 ---
 flowchart TB
-  subgraph prodKubernetes_cluster_proxyPod["reverse-proxy, Service LoadBalancer :80<br/>nginx:1.27.5-alpine"]
+  subgraph prodKubernetes_cluster_proxyPod["reverse-proxy, Service LoadBalancer :80<br/>TLS ends in front of the proxy<br/>nginx:1.27.5-alpine"]
     prodKubernetes_cluster_proxyPod_ingress["Reverse proxy<br/><i>nginx 1.27</i>"]
   end
   subgraph prodKubernetes_cluster_fePod["frontend, ClusterIP :3000<br/>ghcr.io/matiaspakua/notaire/frontend, product version"]
