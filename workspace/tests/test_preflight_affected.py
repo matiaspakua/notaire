@@ -6,6 +6,7 @@ Run with: python3 workspace/tests/test_preflight_affected.py
 from __future__ import annotations
 
 import importlib.util
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -110,13 +111,42 @@ class PagesSectionTest(unittest.TestCase):
 
     def test_the_pages_build_checks_and_builds_the_architecture_model(self):
         """#2626: one model in architecture/likec4 generates the copies; the old site is gone."""
-        text = (Path(__file__).resolve().parents[2] / "framework" / "ai-sdlc" / "gates" / "preflight_run.sh").read_text(encoding="utf-8")
+        root = Path(__file__).resolve().parents[2]
+        text = (root / "framework" / "ai-sdlc" / "gates" / "preflight_run.sh").read_text(encoding="utf-8")
         pages = text[text.index('section "GitHub Pages app (github-page)"'):text.index('section "Server-backed suites"')]
         self.assertIn("architecture/likec4", pages)
-        self.assertIn("npm run generate:check", pages)
+        self.assertIn("architecture_model_generated", pages)
+        self.assertIn("$(architecture_model_site)", pages)
         self.assertNotIn("docs/200-architecture/210-architecture-model", pages)
         self.assertNotIn("npm run build:model", pages)
         self.assertLess(pages.index("npm run build:architecture"), pages.index("check-links.mjs"))
+
+        start = text.find("SECOND_MODEL=")
+        end = text.find("lane_pages() {")
+        self.assertGreaterEqual(start, 0, "the kit does not define SECOND_MODEL")
+        self.assertGreater(end, start, "the kit does not define lane_pages after SECOND_MODEL")
+        snippet = text[start:end]
+        prelude = 'run() { printf "%s\\n" "$*"; }\n'
+
+        generated = subprocess.run(
+            ["bash", "-c", prelude + snippet + "\narchitecture_model_generated\n"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(0, generated.returncode, generated.stderr)
+        self.assertIn("cd architecture/likec4", generated.stdout)
+        self.assertIn("npm run generate:check", generated.stdout)
+        self.assertNotIn("210-architecture-model", generated.stdout)
+
+        site = subprocess.run(
+            ["bash", "-c", prelude + snippet + "\narchitecture_model_site\n"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(0, site.returncode, site.stderr)
+        self.assertEqual("", site.stdout)
 
     def test_the_architecture_check_runs_on_every_branch(self):
         """#2626: drift-check validates the model and checks copies and traces before any group."""

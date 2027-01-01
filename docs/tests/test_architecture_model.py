@@ -72,6 +72,12 @@ def is_test_file(path: Path) -> bool:
     return path.name.endswith((".test.mjs", ".test.ts", ".test.tsx", ".spec.ts"))
 
 
+def is_kit(path: Path) -> bool:
+    """The kit is another repository. Its preflight still names the old folder for projects that keep two models."""
+    relative = path.relative_to(ROOT).as_posix()
+    return relative == "framework/ai-sdlc" or relative.startswith("framework/ai-sdlc/")
+
+
 def walk_text_files():
     for path in ROOT.rglob("*"):
         if not path.is_file():
@@ -155,7 +161,7 @@ class ArchitectureModelTest(unittest.TestCase):
     def test_nothing_points_at_the_removed_model(self):
         offenders = []
         for path in walk_text_files():
-            if is_history(path) or is_test_file(path):
+            if is_history(path) or is_test_file(path) or is_kit(path):
                 continue
             text = path.read_text(encoding="utf-8", errors="replace")
             if "210-architecture-model" in text:

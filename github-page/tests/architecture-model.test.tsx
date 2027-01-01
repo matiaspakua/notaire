@@ -16,7 +16,7 @@ type Redirect = (address: string) => string;
 const redirectFromOldAddress = (
   architectureModel as typeof architectureModel & { redirectFromOldAddress?: Redirect }
 ).redirectFromOldAddress;
-import { pageIsTranslated } from "@/lib/i18n";
+import { factoryPageSummary, pageIsTranslated } from "@/lib/i18n";
 import { ES } from "@/lib/i18n/es";
 import "@/lib/i18n/strings";
 import { DOCS_PAGES } from "@/lib/site";
@@ -103,5 +103,11 @@ describe("LikeC4 architecture model on Pages", () => {
       expect(ES[view.description], view.description).toBeTruthy();
     }
     for (const group of MODEL_GROUPS) expect(ES[group.label], group.label).toBeTruthy();
+  });
+
+  it("the Spanish summary of the code page says how to change the model", () => {
+    expect(factoryPageSummary("/docs/architecture/code/", "es", "")).toBe(
+      "Cómo cambiar el modelo LikeC4 del sistema.",
+    );
   });
 });
