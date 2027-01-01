@@ -34,9 +34,11 @@
 - [x] 4.4 Environments, traces and findings in `drift-check.mjs`
 - [x] 4.5 List what was not checked in the preflight summary
 - [x] 4.6 Remove the second model, its site and its build script
-- [ ] 4.7 Move the kit pin to the approved commit — **blocked**: every text names `a6437e3`, but the submodule pointer still names `f02c38b`. The sandbox cannot write the submodule's git folder; a person runs `git -C framework/ai-sdlc checkout a6437e3e629644a1ed3a3b879b4c146de45b514a && git add framework/ai-sdlc`
+- [x] 4.7 Move the kit pin to the approved commit — the submodule is at `a6437e3e629644a1ed3a3b879b4c146de45b514a`, committed in `07a11a514`
 - [x] 4.8 Site: data, page, translations and the page for old addresses
 - [x] 4.9 Regenerate the facts blocks, the Mermaid copies and the site data
+- [x] 4.10 The Spanish summary of `/docs/architecture/code/` says what the page shows
+- [x] 4.11 The two published texts about merging give the desired rule, and issue #2490 with its state only
 
 ## 5. Actualizar tests existentes
 
@@ -50,7 +52,7 @@
 - [ ] 6.2 `mvn jacoco:check -pl backend-api` — coverage ratchet floor — not run: the change has no Java file
 - [ ] 6.3 `mvn verify -pl backend-api` — all quality gates (Checkstyle, SpotBugs) — not run: the change has no Java file
 - [ ] 6.4 `cd backend-api/api-test && npx @usebruno/cli run --env Development` — Bruno API suite — not run: no endpoint changes
-- [ ] 6.5 No `@Disabled` or skipped tests without documented, approved justification — two tests expect text that the approved kit contradicts; they are reported, not skipped
+- [x] 6.5 No `@Disabled` or skipped tests without documented, approved justification — none is skipped; the two tests that contradicted the approved kit were corrected with the approval of the plan
 
 ## 7. Ejecutar Playwright
 
@@ -102,6 +104,9 @@
 - *Mechanical.* `/docs/architecture/code/` stays as a short page on how to change the model. Its address is public and
   `github-page/e2e/site.spec.ts` opens it. The views are shown only on `/docs/architecture/model/`. It changes no
   scope, contract, data or permission.
+- *Asked by the Owner when approving the plan (APR-287).* The published text about merging says only what is true today.
+  That adds `docs/200-architecture/208-devsecops/README.md`, `github-page/app/ai-sdlc/quality-gates/page.tsx` and its
+  translation to the change; the plan had left the first two as they were.
 - *Mechanical.* Some relations in the model use `->` and not a kind: the test helper `relations()` in
   `architecture/likec4/scripts/model-source.mjs` does not read a kinded relation.
 

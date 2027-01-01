@@ -18,7 +18,7 @@ Issue → Specification → Tasks → Commits → PR → Merge → Release
 | Use Case | CU76 — Quality Assurance and Testing Infrastructure | exists |
 | Specification | `docs/openspec/changes/archive/2027-01-01-docs-2626-one-architecture-model/` | passed |
 | Branch | `factory/NOTA-16` | created |
-| Tasks | `tasks.md` | implemented, 4.7 blocked |
+| Tasks | `tasks.md` | implemented |
 | Commits | pending | pending |
 | Pull Request | pending | pending |
 | CI run | pending | pending |
@@ -52,10 +52,10 @@ Issue → Specification → Tasks → Commits → PR → Merge → Release
 | The five views match their files | `environments.test.mjs::the five views match their files` | passing |
 | A service that differs fails by name | `environments.test.mjs::added, changed and removed services fail by name` | passing |
 | A closed Issue fails and no network is not checked | `findings.test.mjs::closed fails, no network is not checked` | passing |
-| A security item gives number and state only | `test_architecture_model.py::test_open_security_items_give_number_and_state_only` | passing |
+| A security item gives number and state only | `test_architecture_model.py::test_open_security_items_give_number_and_state_only` and `::test_published_merge_text_gives_the_desired_rule_and_the_issue_only` | passing |
 | A product-only change still checks the model | `test_preflight_affected.py::test_the_architecture_check_runs_on_every_branch` | passing |
 | gitmodules points at the kit product | `test_aisdlc_adoption.py` | passing |
-| pin matches the owner-approved 2.0.0 commit | `test_aisdlc_adoption.py::test_framework_is_submodule_pinned_to_owner_approved_main` | blocked: the pointer is not moved (task 4.7) |
+| pin matches the owner-approved 2.0.0 commit | `test_aisdlc_adoption.py::test_framework_is_submodule_pinned_to_owner_approved_main` | passing |
 | profile invocation path unchanged | `test_aisdlc_adoption.py` | passing |
 
 ## Permanent documentation updated
@@ -70,6 +70,7 @@ Issue → Specification → Tasks → Commits → PR → Merge → Release
 | `docs/200-architecture/201-SAD/sad.md` | yes | pending |
 | `docs/200-architecture/206-security/README.md` | yes | pending |
 | `docs/200-architecture/207-monitoring/README.md` | yes | pending |
+| `docs/200-architecture/208-devsecops/README.md` | yes | pending |
 | `docs/200-architecture/209-deployment/README.md` | yes | pending |
 | `docs/300-development/303-testing/TEST-PLAN.md` | yes | pending |
 | `architecture/likec4/README.md` | yes | pending |

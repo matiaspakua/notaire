@@ -25,7 +25,7 @@ The plan record is [one-architecture-model.md](../../one-architecture-model.md).
 - Five environments have one view each, compared with their compose files or overlay.
 - The check fails on a trace to nothing, an environment that differs and a closed finding. What it cannot check is listed as not checked.
 - One public site at `/architecture/`. `/architecture-model/` leads to the same view.
-- The kit pin moves to the commit whose preflight knows one model.
+- The kit pin is at `a6437e3e629644a1ed3a3b879b4c146de45b514a`, the approved commit, whose preflight knows one model.
 
 ## Reglas de negocio
 
@@ -79,6 +79,7 @@ None.
 - `docs/200-architecture/204-diagrams/Diagrama de Clases/README.md`
 - `docs/200-architecture/206-security/README.md`
 - `docs/200-architecture/207-monitoring/README.md`
+- `docs/200-architecture/208-devsecops/README.md`
 - `docs/200-architecture/209-deployment/README.md`
 - `docs/300-development/303-testing/TEST-PLAN.md`
 - `docs/300-development/306-ai-sdlc-framework/ai_sdlc_framework.md`
@@ -119,7 +120,9 @@ None.
 - `github-page/lib/architecture-model.json`
 - `github-page/lib/docs-content.ts`
 - `github-page/lib/site.ts`
+- `github-page/lib/i18n.ts`
 - `github-page/lib/i18n/**`
+- `github-page/app/ai-sdlc/quality-gates/page.tsx`
 - `github-page/tests/architecture-model.test.tsx`
 - `github-page/e2e/architecture.spec.ts`
 
@@ -136,6 +139,7 @@ ADR-033 is amended: one source, one public address, generated facts and what mak
 | `docs/200-architecture/201-SAD/sad.md` | Generated counts instead of typed ones, views from the one model, v4.1 |
 | `docs/200-architecture/206-security/README.md` | Security views without trust zones as steps |
 | `docs/200-architecture/207-monitoring/README.md` | Observability view with Promtail, probes and the collector |
+| `docs/200-architecture/208-devsecops/README.md` | The merge rule: the desired ruleset, and issue #2490 with its state |
 | `docs/200-architecture/209-deployment/README.md` | Environment views from the one model |
 | `docs/300-development/303-testing/TEST-PLAN.md` | Testing and delivery views, generated counts |
 | `architecture/likec4/README.md` | English, commands of the one model |
