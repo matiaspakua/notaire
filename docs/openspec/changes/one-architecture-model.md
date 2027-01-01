@@ -25,9 +25,8 @@ issue #811. A reader cannot tell which model is right, and the checks let a wron
 - **One public site** at `/architecture/`, one documentation page in English and Spanish, and `/architecture-model/`
   as a page that leads to the same view.
 - **One specification** and amended ADR-033 and ADR-027.
-- **The kit pin** moves in two steps, both on the kit's `maint/1.1`. The first is on the branch: `a6437e3e629644a1ed3a3b879b4c146de45b514a`
-  (approved by the Owner on 2026-12-28), whose preflight accepts one model. The second is a commit on top of it that lets the kit's own
-  tests pass on a Mac inside the gate. **It does not exist yet, and the Owner has not approved it**; see "For a person before the build".
+- **The kit pin** moves to `27918ec2326f0093613d1cbb7f4baa6ff7550a99`, on the kit's `maint/1.1`. The Owner approved and staged it on
+  2027-01-01. Its preflight accepts one model, and the kit's own tests pass on a Mac inside the gate.
 
 Unchanged: product behaviour, API, database. The kit changes in its own repository, as the paired change the intent foresees.
 
@@ -131,46 +130,34 @@ imports transport DTO types", which is exactly these 4 files.
 
 ### What is left to build
 
-Steps 1 to 10 are on the branch, with the pin at `a6437e3` (last commits `07a11a514` and `f6a519299`). Do not seed, translate or archive
-again. What remains is the second step of the pin. Below, *the new commit* is the one a person has staged in `framework/ai-sdlc`.
+Steps 1 to 10 are on the branch, with the pin at the former commit `a6437e3` (last commits `07a11a514` and `f6a519299`). Do not seed,
+translate or archive again. What remains is to name the commit the Owner staged, `27918ec2326f0093613d1cbb7f4baa6ff7550a99`, wherever the
+branch names the former one. It is checked out and staged in `framework/ai-sdlc`: no agent moves it or edits the kit.
 
-1. **Red: check the new commit by its content, before writing anything.** In `notaire`:
-
-   ```bash
-   git -C framework/ai-sdlc rev-parse HEAD && git ls-files -s framework/ai-sdlc
-   git -C framework/ai-sdlc merge-base --is-ancestor a6437e3e629644a1ed3a3b879b4c146de45b514a HEAD && echo descends
-   git -C framework/ai-sdlc diff --name-only a6437e3e629644a1ed3a3b879b4c146de45b514a HEAD
-   git -C framework/ai-sdlc ls-tree HEAD gates/preflight_run.sh tests/test_ci_fail_closed.py verify.sh
-   ```
-
-   The two ids are equal and are not `a6437e3`, the second command prints `descends`, the third lists the three files of the table and at
-   most `CHANGELOG.md` besides, and the fourth gives these contents:
-
-   | Kit file | Content id (blob) |
-   |---|---|
-   | `gates/preflight_run.sh` | `6253f5e9b59cdd7703ba44b8751c1be3546a51b2` |
-   | `tests/test_ci_fail_closed.py` | `875f2d6136341fe04e2a1fbd55c8653f4a1ce94d` |
-   | `verify.sh` | `b8a6c0f6a6b04a3eb506ad84b439dd6367fc57a5` |
-
-   If anything differs, stop and ask a person one question that gives the difference. Do not move the pin, edit the kit or accept other content.
-2. **Red: two tests in `workspace/tests/test_aisdlc_adoption.py`.**
-   - The present test of the submodule: `expected` becomes the full id of the new commit, and its comment says what the commit adds.
-     It fails only until this line changes, so it is a correction and not a new failing test. Write that in the execution log.
-   - New: `test_no_current_file_names_the_former_kit_pin`. It reads the staged id with `git ls-files -s`. Each of `AGENTS.md`, `README.md`,
-     `CHANGELOG.md`, `ai_sdlc_framework.md`, `MULTI-TEAM-CONTRACT.md`, the specification `ai-sdlc-kit-adoption`, `docs-content.ts` and
-     `modules.yaml` names its first 7 characters. No tracked file names `a6437e3`, except this test and `docs/openspec/changes/`, which is
-     history. It fails until Green.
-3. **Green: name the new commit.** By hand: `AGENTS.md:94`, `README.md:101,205,219`, `CHANGELOG.md:19`,
+1. **Red: three tests.** Write in the execution log which ones only correct an expected value.
+   - `workspace/tests/test_aisdlc_adoption.py::test_framework_is_submodule_pinned_to_owner_approved_main`: `expected` becomes the full new id,
+     and its comment adds that the commit makes temporary files honour `TMPDIR`. It fails today and passes once corrected.
+   - New, in the same file: `test_no_current_file_names_the_former_kit_pin`. It reads the staged id with `git ls-files -s`. Each of `AGENTS.md`,
+     `README.md`, `CHANGELOG.md`, `ai_sdlc_framework.md`, `MULTI-TEAM-CONTRACT.md`, the specification `ai-sdlc-kit-adoption`,
+     `docs-content.ts` and `modules.yaml` names its first 7 characters. No tracked file names `a6437e3`, except this test and this record
+     (`docs/openspec/changes/one-architecture-model.md`), each excluded by its full path. It fails until Green.
+   - `workspace/tests/test_gate_scripts_honour_tmpdir.py::test_bare_mktemp_ignores_tmpdir_on_macos`, line 135: it fails today, because it
+     expects the plain `mktemp` that the new kit no longer has in `preflight_run.sh`. Read that plain call in `gates/fleet_token.sh` instead
+     (`key_file=$(mktemp)`), which still needs Notaire's adapter, and keep the adapter check. Add
+     `test_the_kit_preflight_honours_tmpdir_without_the_adapter`: every `mktemp` line of `preflight_run.sh` names `TMPDIR` itself. That one runs
+     on every system and passes at once; it would fail on the former commit.
+2. **Green: name the new commit.** By hand: `AGENTS.md:94`, `README.md:101,205,219`, `CHANGELOG.md:19`,
    `docs/300-development/306-ai-sdlc-framework/ai_sdlc_framework.md:7`, `docs/300-development/MULTI-TEAM-CONTRACT.md:11`,
    `docs/openspec/specs/ai-sdlc-kit-adoption/spec.md:15,29`, `github-page/lib/docs-content.ts:29,115` and `workspace/modules.yaml:38`. In the
-   archived change `2027-01-01-docs-2626-one-architecture-model`, which is not merged yet: the two ids of its `ai-sdlc-kit-adoption` delta,
-   and one sentence on the second step in `proposal.md`, `design.md:29` and `tasks.md`.
-4. **Green: regenerate, never type.** `python3 workspace/sdlc/generate-repo-facts.py`, then `npm run generate` in `architecture/likec4`. This
+   archived change `2027-01-01-docs-2626-one-architecture-model`, which is not merged yet: `proposal.md:28,67`, `tasks.md:37` (the Owner staged
+   this commit; `07a11a514` holds the former one) and `specs/ai-sdlc-kit-adoption/spec.md:7,21`. `design.md:29` names no id, but its list of
+   what the kit commit changes gains the fix of the kit's own tests.
+3. **Green: regenerate, never type.** `python3 workspace/sdlc/generate-repo-facts.py`, then `npm run generate` in `architecture/likec4`. This
    updates `facts.c4`, the Mermaid copies, the block in `sad.md` and `github-page/lib/architecture-model.json`.
-5. **Green: run** `python3 -m unittest docs.tests.test_repo_facts docs.tests.test_architecture_model workspace.tests.test_aisdlc_adoption
-   workspace.tests.test_model_facts`, `npm run check` in `architecture/likec4`, and `tests/architecture-model.test.tsx` with Vitest in `github-page`.
-   `docs.tests.test_fleet_pins_match_submodules` compares the documents with the **committed** pin, so it can fail until the factory commits.
-   The kit's own tests are the gate's to run.
+4. **Green: run** `python3 -m unittest docs.tests.test_repo_facts docs.tests.test_architecture_model workspace.tests.test_aisdlc_adoption
+   workspace.tests.test_model_facts workspace.tests.test_gate_scripts_honour_tmpdir workspace.tests.test_mktemp_adapter`, `npm run check` in
+   `architecture/likec4`, and `tests/architecture-model.test.tsx` with Vitest in `github-page`. `docs.tests.test_fleet_pins_match_submodules`
+   compares the documents with the **committed** pin, so it can fail until the factory commits. The kit's own tests are the gate's to run.
 
 ### Engineering rules
 
@@ -182,7 +169,7 @@ again. What remains is the second step of the pin. Below, *the new commit* is th
 - **Less code (rule 2).** These go: the second model and its npm project, `build-architecture-model.mjs`, `build:model`, the
   duplicate workflow steps, `architecture-as-code`, the factory-dashboard elements, the typed numbers in the SAD.
 - **Bugs to pin (rule 3).** N1 to N13 and the further errors, one test each. The faults of the kit are pinned by the kit's own tests, which
-  fail without the patch.
+  fail without its fix, and here by `test_the_kit_preflight_honours_tmpdir_without_the_adapter`.
 - **Invariants (rule 4).** `docs/INVARIANTS.md` does not exist here, so none is reserved. Tests prove them:
   1. Traces found + not checked + failed = traces in the model.
   2. What is not checked is never counted as passed.
@@ -263,7 +250,8 @@ test files, so none is left out of the gate. All fail before and pass after, unl
 - Scenario 18: `workspace/tests/test_preflight_affected.py::test_the_architecture_check_runs_on_every_branch` (the kit calls
   `drift-check.mjs` outside every group) and `architecture/likec4/scripts/drift-check.test.mjs::one run checks validity, copies and traces`;
   `workspace/tests/test_preflight_affected.py::test_the_pages_build_checks_and_builds_the_architecture_model`, which runs the kit's own
-  choice of model in this repository
+  choice of model in this repository; `workspace/tests/test_gate_scripts_honour_tmpdir.py`, so that the gate's temporary files stay in
+  `TMPDIR` with the new kit
 - Scenario 19: `docs/tests/test_architecture_model.py::test_open_security_items_give_number_and_state_only`, over the model,
   the site's data, both languages and the documents that embed views
 - Scenario 20: `github-page/tests/architecture-model.test.tsx::the redirect never leaves the site`, over generated hostile
@@ -309,9 +297,8 @@ LikeC4 metadata in one generated file, and one command that already runs on ever
 Green asked three questions. The policy did not answer them and sent them to the plan. It noted that the second and the third are for
 a person, so **whoever approves this plan approves these two changes**: two corrected tests, and one more file in the write set.
 
-1. **The kit pin: yes, to `a6437e3e629644a1ed3a3b879b4c146de45b514a`, in this change.** The Owner approved that exact commit and this
-   move on 2026-12-28, so no new approval is needed. What is missing is the act: the sandbox does not let an agent write
-   the submodule's git folder. A person ran the command, and this step is done.
+1. **The kit pin moves in this change.** The Owner approved `a6437e3` on 2026-12-28 and staged it, because the sandbox does not let an
+   agent write the submodule's git folder. The next section replaces that commit.
 2. **The two Red tests: correct them.** They contradict the commit the Owner approved, and not the reverse.
    - The approved `gates/preflight_run.sh` names the old folder on purpose, for projects that still have two models. Criterion 1 is
      about Notaire's documents and scripts. The kit is another repository, and only that path is skipped. No Notaire file
@@ -332,74 +319,33 @@ relations have no kind, so their lines lose a style but not their meaning.
 GitHub may *refuse* a merge; they do not say that a protection is missing. Neither shows the model. The same step is in
 `CI-MERGE-GATE.md`, `SECURITY-GATES.md` and `RELEASE.md`, and the intent leaves the branch rules (#2490) out.
 
-### Settled after Green stopped on the kit's own tests (2027-01-01)
+### Settled by the Owner: the kit's own tests (2027-01-01)
 
-The question: may the kit get the small fix in `kit-self-tests.patch`, and which commit is then the pin?
+The gate runs the kit's tests when the pin moves, and they failed on a Mac: plain `mktemp` ignores `TMPDIR` there, one test called the
+system's old `python3`, and bash 3.2 rejects an empty list. The Owner accepted the fix, merged it into `maint/1.1` and staged
+`27918ec2326f0093613d1cbb7f4baa6ff7550a99`. This sets aside the comment of 2026-12-28 that no change to the kit was left.
 
-**The fix: yes, as a commit on the kit's `maint/1.1`, made by a person.** The intent foresees it: "Paired change in the AI SDLC kit … then
-Notaire moves its pin". The earlier note that no change to the kit is left was true of the preflight and the single model; this fault
-showed only when the gate ran the kit's tests, which it does only when the pin moves.
+Checked while planning, on the staged commit:
 
-**The commit id: this plan cannot give it, and does not approve one.** The commit does not exist, and only the Owner approves a pin. The plan
-fixes its content instead: a descendant of `a6437e3` with the three file contents listed in "What is left to build", and nothing else but
-the kit's changelog.
-
-What was checked while planning, on a clean clone of the kit in an agent's sandbox (Python 3.14, bash 3.2):
-
-| Kit | Result |
+| Check | Result |
 |---|---|
-| `a6437e3` | 839 tests, 7 failures |
-| `a6437e3` with the patch | 839 tests, none fails, 12 skipped; `tests/parallel.py`: 102 of 102 modules, 37 s |
-| The patch without its `verify.sh` part | 1 failure, `TEST_ENV[@]: unbound variable` |
+| Staged id and checked-out id | Equal, both `27918ec…` |
+| Origin | Descends from `a6437e3`, and is the tip of `origin/maint/1.1` as last fetched here |
+| Files changed since `a6437e3` | `gates/preflight_run.sh`, `tests/test_ci_fail_closed.py`, `verify.sh` and `CHANGELOG.md` |
+| Content of the first three | The same as the fix this plan proposed, by content id |
+| The 34 Notaire test modules that read the kit | 289 tests, 2 fail: the expected id, and line 135 of the temporary-files test. Both are in step 1 of "What is left to build" |
 
-The gate itself reported 6 failures, so its setting is not identical to this one: only its next run proves the fix there. The faults are in
-the kit, not in this change: plain `mktemp` ignores `TMPDIR` on macOS, one test calls the system's old `python3`, and bash 3.2 rejects an
-empty list. The kit's `main` already corrects the last two, and the first in `verify.sh`. So this is in effect a backport.
+Not run on the staged commit: the kit's own tests. With the same fix on `a6437e3`, 839 tests ran and none failed (12 skipped). The gate's
+setting is not identical, so only its next run proves it there.
 
-**State (2027-01-01): blocked on the Owner.** The staged kit is still `a6437e3`, and the local kit repository holds none of the three file
-contents. What is left to build cannot start: Red's first step stops while that is so. The policy has no commit to give (APR-296 to
-APR-299), and its review of the plan refused to approve it in this state.
-
-The fix also goes against the Owner's comment of 2026-12-28, that no change to the kit is left in this intent. That was written before the
-gate had run the kit's tests. This plan proposes the fix, and only the Owner can set that comment aside. The Owner chooses one:
-
-1. **Accept the fix:** do the two steps of "For a person before the build". The plan then holds as it stands. It is done right when the checks of
-   step 1 in "What is left to build" pass.
-2. **Refuse the fix:** decide how the kit's own failing tests are resolved. The plan then changes to match, and needs a new approval.
+**Notaire's own `mktemp` adapter stays.** The kit's `fleet_token.sh` and `seed_change.sh` still use plain `mktemp`. `preflight.sh` also puts the
+adapter first; that file is the Owner's alone, and leaving the line does no harm.
 
 **Not chosen:**
 
-- *Write the id of a commit that does not exist, or let Red accept `a6437e3`.* The first is invented. With the second the gate fails as before.
-- *Run the gate without containment.* It weakens every check to pass one, and the old `python3` would still fail.
-- *Skip the kit's tests, or retry.* A skipped check would count as passed.
-- *Correct it from Notaire.* `preflight.sh` already puts its own `mktemp` first, but the kit's tests set their own `PATH`.
+- *Run the gate without containment, or skip or retry the kit's tests.* A weakened or skipped check would count as passed.
 - *Pin the kit's `main`.* It is the 3.x line, without the `gates/` folder that Notaire's gate calls.
-- *Go back to `f02c38b`.* Its preflight opens the folder of the removed model.
-
-## For a person before the build
-
-**Two acts, both the Owner's: publish the kit fix, and approve its commit as the pin.** Staging the commit in step 2 is the approval. Until
-then the local gate of this branch stays red. It replaces the earlier instruction to leave the kit at `a6437e3`.
-
-1. In a separate clone of the kit, with access to `draclab/ai_sdlc`. Set `PATCH` to the full path of `kit-self-tests.patch`, in the artifacts
-   of this intent (sha256 `71a555def5747009106c580b63e003c913607434cea2ed74be90fd707b60ffa5`):
-
-   ```bash
-   git clone --branch maint/1.1 https://github.com/draclab/ai_sdlc kit-nota16 && cd kit-nota16
-   git switch -c fix/self-tests-on-macos && git apply "$PATCH"
-   python3 tests/parallel.py
-   git commit -am "fix(gates): temporary files honour TMPDIR and the self-tests run on macOS"
-   ```
-
-   The tests take under a minute and end with `102/102 modules passed`. Push the branch and merge it into `maint/1.1`, with nothing else in
-   the merge except, if wanted, an entry in `CHANGELOG.md`.
-2. In `notaire`, in the worktree of NOTA-16, with the full id of the commit that is now the tip of `maint/1.1`:
-
-   ```bash
-   git -C framework/ai-sdlc fetch origin maint/1.1 && git -C framework/ai-sdlc checkout <full commit id> && git add framework/ai-sdlc
-   ```
-
-   Do not commit: the factory does. Red then checks that the commit holds this fix and nothing else.
+- *Delete the temporary-files test that fails.* The rule it protects still holds for two kit scripts.
 
 ## Threats
 
@@ -409,7 +355,7 @@ then the local gate of this branch stays red. It replaces the earlier instructio
 | T2 Publishing a weakness | The site describes an open security item, as it does today for #2490 | `#security` findings publish number and state only, in both languages. Scenario 19 |
 | T3 A false "passed" | An absent private module or no network hides an error | Three outcomes, and "not checked" in the summary. Scenarios 15 and 17 |
 | T4 The network check | A link in the model makes the check call another host, or leaks a credential | The address is a constant and only the digits come from the model. No token is read or sent |
-| T5 A changed kit commit | The pin brings in unreviewed code, in the very scripts that decide whether a change passes | The Owner publishes and stages the commit. Red compares the content of its three files and the list of changed files with this plan, and stops on any difference. The patch changes no check: where temporary files go, which Python a test stub uses, and how an empty list is written. No agent writes the pin or the kit |
+| T5 A changed kit commit | The pin brings in unreviewed code, in the very scripts that decide whether a change passes | The Owner published, approved and staged the commit. Its changed files and their content were compared with the proposed fix. The full id fixes that content, and a test fails on any other id. The fix changes no check: where temporary files go, which Python a test stub uses, and how an empty list is written. No agent writes the pin or the kit |
 
 ## Write set
 
@@ -446,6 +392,7 @@ then the local gate of this branch stays red. It replaces the earlier instructio
 - `workspace/tests/test_preflight_affected.py`
 - `workspace/tests/test_preflight_github_checks.py`
 - `workspace/tests/test_aisdlc_adoption.py`
+- `workspace/tests/test_gate_scripts_honour_tmpdir.py`
 - `workspace/modules.yaml`
 - `framework/ai-sdlc`
 - `AGENTS.md`
@@ -471,13 +418,11 @@ then the local gate of this branch stays red. It replaces the earlier instructio
 - `github-page/tests/architecture-model.test.tsx`
 - `github-page/e2e/architecture.spec.ts`
 
-`AGENTS.md` and `framework/ai-sdlc` are owner-only paths. The Owner asked for both edits on 2026-12-28, only for the pin.
-The second step of the pin needs the Owner's act above. The two texts about merging were added to this list after Green corrected them.
+`AGENTS.md` and `framework/ai-sdlc` are owner-only paths. The Owner asked for both edits, only for the pin, on 2026-12-28
+and again on 2027-01-01, and staged `framework/ai-sdlc` in person. The two texts about merging were added to this list after Green corrected them.
 
 ## Open questions
 
-- [blocking] For the Owner in person: do you accept the kit fix, and is its commit merged into `maint/1.1` and staged in `framework/ai-sdlc`
-  (full id)? Or do you refuse it, and how are the kit's own failing tests then to be resolved?
 - [not blocking] The threat register (`THREAT-MODEL-SYSTEM.md`) describes its open rows LD-4, LD-5 and LD-9 in full, without an issue.
   Taken as outside this intent: the model stops repeating their state and only links the register. Should they be
   reduced to an issue number and state too?
