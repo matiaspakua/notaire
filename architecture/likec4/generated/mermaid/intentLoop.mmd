@@ -1,0 +1,28 @@
+---
+title: "Intent loop with RepoLens"
+---
+flowchart LR
+  agent(["Factory agent"])
+  github_issues["Issues"]
+  delivery_gates_openspecGate[["Gate 1: OpenSpec<br/><i>openspec validate --strict, validate-sdlc-plan.sh</i>"]]
+  repolens_cli["repolens CLI<br/><i>Python, SQLite</i>"]
+  notaire["Notaire"]
+  delivery_gates_preflight[["Local preflight<br/><i>workspace/sdlc/preflight.sh</i>"]]
+  github_actions["GitHub Actions"]
+  aiSdlc_evidence["Evidence ledger"]
+  agent -- "1. Opens or takes the Issue with its use case" --> github_issues
+  agent -- "2. Gate 1: proposal, specs, design and tasks" --> delivery_gates_openspecGate
+  agent -- "3. search for an unknown symbol, impact for its callers" --> repolens_cli
+  repolens_cli -. "4. Reads the worktree and returns files" .-> notaire
+  agent -- "5. Writes the failing test, then the code" --> notaire
+  agent -- "6. preflight.sh before the push" --> delivery_gates_preflight
+  delivery_gates_preflight -- "7. Product CI runs on the release tag, not on the pull request" --> github_actions
+  agent -- "8. The run stays in the ledger" --> aiSdlc_evidence
+  classDef c_primary fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
+  classDef c_green fill:#dcfce7,stroke:#15803d,color:#0f172a
+  classDef c_amber fill:#fef3c7,stroke:#b45309,color:#0f172a
+  classDef c_gray fill:#f1f5f9,stroke:#475569,color:#0f172a
+  class agent c_green
+  class github_issues,repolens_cli c_gray
+  class delivery_gates_openspecGate,delivery_gates_preflight,aiSdlc_evidence c_amber
+  class notaire,github_actions c_primary

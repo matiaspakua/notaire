@@ -4,7 +4,7 @@
 
 | Diagram | Source | Rule |
 |---------|--------|------|
-| Architecture: context, containers, hexagons, security, testing and delivery, deployment | [LikeC4 model](../210-architecture-model/README.md) | Edit the `.c4` files, run `npm run generate`; never edit a block between `likec4-view` markers |
+| Architecture: context, containers, hexagons, security, testing and delivery, deployment | [LikeC4 model](../../../architecture/likec4/README.md) | Edit the `.c4` files, run `npm run generate`; never edit a block between `likec4-view` markers |
 | Domain lifecycles, use cases, per-CU sequences, ER, process flows | Mermaid fences in the consuming doc | ADR-027 |
 | New PlantUML | — | Not allowed in active docs |
 
@@ -18,8 +18,7 @@ work. The architecture PlantUML files that the model replaced (`architecture-leg
 
 | View | Location |
 |------|----------|
-| Whole architecture after the repository split (landscape, flows, deployment, security, testing, factory) | [`architecture/likec4/`](../../../architecture/likec4/README.md), Pages `/docs/architecture/code/` and `/architecture/` |
-| Architecture model that feeds the Mermaid copies (ADR-033) | [`210-architecture-model/`](../210-architecture-model/README.md), Pages `/docs/architecture/model/` and `/architecture-model/` |
+| The architecture model (landscape, modules, flows, environments, security, testing, factory; ADR-033) | [`architecture/likec4/`](../../../architecture/likec4/README.md), Pages `/docs/architecture/model/` and `/architecture/` |
 | Domain lifecycles (states, sequences, components) | [`CICLO-DE-VIDA.md`](../203-design/CICLO-DE-VIDA.md) |
 | Module ownership / dependencies | [`docs/300-development/MODULE-OWNERSHIP.md`](../../300-development/MODULE-OWNERSHIP.md) |
 

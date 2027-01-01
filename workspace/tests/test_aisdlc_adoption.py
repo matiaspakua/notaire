@@ -92,7 +92,8 @@ class WiringTest(unittest.TestCase):
         ).split()
         self.assertEqual("160000", recorded[0])
         # maint/1.1 tip: reports 2.0.0, includes ai_sdlc#29 and #70 (preflight lanes). No git tag exists for it.
-        expected = "f02c38bda5bf8cbc0d8947d07e43013bfed57cfb"
+        # This commit makes temporary files honour TMPDIR.
+        expected = "27918ec2326f0093613d1cbb7f4baa6ff7550a99"
         self.assertEqual(expected, recorded[1])
         checked_out = subprocess.check_output(
             ["git", "rev-parse", "HEAD"],
@@ -102,6 +103,52 @@ class WiringTest(unittest.TestCase):
         self.assertEqual(expected, checked_out)
         version = (KIT / "aisdlc" / "__init__.py").read_text(encoding="utf-8")
         self.assertIn('__version__ = "2.0.0"', version)
+
+    def test_no_current_file_names_the_former_kit_pin(self):
+        recorded = subprocess.check_output(
+            ["git", "ls-files", "-s", "framework/ai-sdlc"],
+            cwd=REPO_ROOT,
+            text=True,
+        ).split()
+        staged = recorded[1]
+        short = staged[:7]
+        current = (
+            REPO_ROOT / "AGENTS.md",
+            REPO_ROOT / "README.md",
+            REPO_ROOT / "CHANGELOG.md",
+            REPO_ROOT / "docs" / "300-development" / "306-ai-sdlc-framework" / "ai_sdlc_framework.md",
+            REPO_ROOT / "docs" / "300-development" / "MULTI-TEAM-CONTRACT.md",
+            REPO_ROOT / "docs" / "openspec" / "specs" / "ai-sdlc-kit-adoption" / "spec.md",
+            REPO_ROOT / "github-page" / "lib" / "docs-content.ts",
+            REPO_ROOT / "workspace" / "modules.yaml",
+        )
+        for path in current:
+            self.assertIn(short, path.read_text(encoding="utf-8"), str(path.relative_to(REPO_ROOT)))
+
+        former = "a6437e3"
+        excluded = {
+            "workspace/tests/test_aisdlc_adoption.py",
+            "docs/openspec/changes/one-architecture-model.md",
+        }
+        tracked = subprocess.check_output(
+            ["git", "ls-files"],
+            cwd=REPO_ROOT,
+            text=True,
+        ).splitlines()
+        offenders = []
+        for relative in tracked:
+            if relative in excluded:
+                continue
+            path = REPO_ROOT / relative
+            if not path.is_file():
+                continue
+            try:
+                text = path.read_text(encoding="utf-8")
+            except (UnicodeDecodeError, OSError):
+                continue
+            if former in text:
+                offenders.append(relative)
+        self.assertEqual([], offenders)
 
     def test_profile_declares_signal_stage(self):
         """#2159: cheap signal stage = ratchet + skills so preflight can record evidence."""

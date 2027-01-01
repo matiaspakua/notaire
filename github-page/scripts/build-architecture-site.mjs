@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds the whole-architecture LikeC4 site into out/architecture (#2531).
+// Builds the interactive LikeC4 site into out/architecture (#2531, ADR-033).
 // Hash routing: GitHub Pages serves only the root 404.html, so a deep link such as
 // /notaire/architecture/view/prod/ would 404; #/view/prod/ always loads index.html.
 import { execFileSync } from "node:child_process";
@@ -19,7 +19,7 @@ if (!existsSync(CLI)) {
 }
 execFileSync(
   CLI,
-  ["build", "--base", BASE, "--use-hash-history", "--title", "Arquitectura de Notaire", "-o", OUT, "."],
+  ["build", "--base", BASE, "--use-hash-history", "--title", "Notaire architecture", "-o", OUT, "."],
   { cwd: MODEL, stdio: "inherit" },
 );
 if (!existsSync(path.join(OUT, "index.html"))) {

@@ -1,69 +1,76 @@
-// Disciplina de seguridad (CU78). Los controles de la petición viven en el backend.
-// Aquí están los límites de confianza y los artefactos STRIDE, LINDDUN y Threat Dragon.
-// Esos artefactos están en el producto, no en el submódulo security.
+// Security (CU78). The controls of a request live in the backend; this file holds the threat artifacts,
+// the data controls and what each control reads. The trust zones are areas of the view `security`.
+// The artifacts stay in the product, not in the submodule security.
 
 model {
-  trust = boundary "Límites de confianza" {
-    description "Cuatro zonas. El diagrama de detalle es trust-boundaries.puml y el modelo Threat Dragon."
-    link https://github.com/matiaspakua/notaire/blob/main/docs/200-architecture/206-security/diagrams/trust-boundaries.puml
-
-    browser = boundary "Navegador" {
-      description "El JWT de la UI viaja en cookie httpOnly. El JSON de login también trae el token para clientes de API (SR-12)."
-      link https://github.com/matiaspakua/notaire/blob/main/docs/200-architecture/206-security/API-AUTHENTICATION-GUIDE.md
-    }
-
-    office = boundary "BFF de la oficina" {
-      description "Next.js termina la cookie y reenvía /api/v1. El navegador no conoce BACKEND_URL."
-      link https://github.com/matiaspakua/notaire/blob/main/frontend/src/lib/backend-proxy.ts
-    }
-
-    api = boundary "API autenticada" {
-      description "JWT, cupo, módulo del rol y MFA. Un inquilino por escribanía (ADR-029)."
-      link https://github.com/matiaspakua/notaire/blob/main/docs/200-architecture/206-security/THREAT-MODEL-SYSTEM.md
-    }
-
-    data = boundary "Datos notariales" {
-      description "PostgreSQL. El exportador entra con un rol de solo lectura. El audit log es append-only."
-      link https://github.com/matiaspakua/notaire/blob/main/docs/200-architecture/206-security/THREAT-MODEL-SYSTEM.md
-    }
-  }
-
   extend notaire {
-    threats = artifact "Modelo de amenazas del sistema" {
-      description "Registro del producto. El catálogo de security/ exige que estos nombres sigan presentes."
+    // trace: docs/200-architecture/206-security/THREAT-MODEL-SYSTEM.md
+    threats = artifact "System threat model" {
+      description "The register of the product. The catalog in security/ requires these names to stay."
       link https://github.com/matiaspakua/notaire/blob/main/docs/200-architecture/206-security/THREAT-MODEL-SYSTEM.md
 
       stride = artifact "STRIDE" {
-        technology "SR-11 a SR-18 en THREAT-MODEL-SYSTEM.md"
-        description "Filas del registro: IDOR intra-inquilino aceptado, cookie httpOnly, cupo de API, MFA, actuator y el resto de SR."
+        technology "SR rows of THREAT-MODEL-SYSTEM.md"
+        description "One row per threat with its control and its proof. The state of each row is in the register."
         link https://github.com/matiaspakua/notaire/blob/main/docs/200-architecture/206-security/THREAT-MODEL-SYSTEM.md
       }
 
       linddun = artifact "LINDDUN" {
-        technology "LD-1 a LD-9"
-        description "Privacidad de persona, testimonio, folio y documento presentado. LD-4, LD-5 y LD-9 siguen abiertos en el registro."
+        technology "LD rows of THREAT-MODEL-SYSTEM.md"
+        description "Privacy of person, testimony, folio and submitted document. The state of each row is in the register."
         link https://github.com/matiaspakua/notaire/blob/main/docs/200-architecture/206-security/THREAT-MODEL-SYSTEM.md
       }
 
+      // trace: docs/200-architecture/206-security/threat-model/notaire-system.threat-dragon.json
       threatDragon = artifact "Threat Dragon" {
         technology "notaire-system.threat-dragon.json"
-        description "Un elemento por activo del registro STRIDE. Los id de amenaza son los SR."
+        description "One element per asset of the STRIDE register. The threat ids are the SR ids."
         link https://github.com/matiaspakua/notaire/blob/main/docs/200-architecture/206-security/threat-model/notaire-system.threat-dragon.json
       }
     }
   }
 
-  notary -> trust.browser "Usa el navegador"
-  trust.browser -> notaire.frontend.edge.proxy "HTTPS"
-  notaire.frontend.edge.bff -> trust.office "La cookie no sale del BFF hacia el script"
-  trust.office -> notaire.backend.security.jwtFilter "Reenvía la cookie"
-  notaire.backend.security.jwtFilter -> trust.api "Token válido y no revocado"
-  trust.api -> notaire.backend.security.rateLimit "Cupo"
-  notaire.backend.security.moduleAuthz -> trust.data "Solo el módulo concedido"
-  trust.data -> notaire.database "JDBC del backend"
-  notaire.threats.stride -> trust "Nombra estas zonas"
-  notaire.threats.linddun -> notaire.database "Datos de persona, folio y documento"
-  notaire.threats.threatDragon -> notaire.threats.stride "Mismos SR, en el diagrama"
-  notaireSecurity.catalog -> notaire.threats "Exige STRIDE, LINDDUN y los SR"
-  notaire.ingress -> notaire.backend.security.actuatorChain "Solo reenvía /actuator/health"
+  extend notaire.database {
+    // trace: backend-api/src/main/resources/db/migration/V12__create_postgres_exporter_role.sql
+    // trace: backend-api/src/main/resources/db/migration/V51__grant_exporter_select_business_tables.sql
+    leastPrivilege = control "Least-privilege role" {
+      technology "Flyway V12 and V51"
+      description "The metrics exporter connects with a role that can only SELECT."
+      link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/resources/db/migration/V12__create_postgres_exporter_role.sql
+    }
+
+    // trace: backend-api/src/main/resources/db/migration/V47__audit_records_append_only.sql
+    auditLog = control "Append-only audit log" {
+      technology "audit_records, trigger of V47"
+      description "Changes and reads of personal data. A trigger rejects UPDATE, DELETE and TRUNCATE (CU73, #1636)."
+      link https://github.com/matiaspakua/notaire/blob/main/backend-api/src/main/resources/db/migration/V47__audit_records_append_only.sql
+    }
+  }
+
+  // Same order as a request: SecurityAndCorsConfig adds the filters in it.
+  notaire.backend.security.tokenRevocation -> notaire.database "Reads and adds revoked tokens" {
+    technology "JDBC"
+  }
+  notaire.backend.security.rateLimit -> notaire.database "Counts the window" {
+    technology "JDBC"
+  }
+  notaire.backend.security.moduleAuthz -> notaire.database "Reads the modules granted to the role" {
+    technology "JDBC"
+  }
+  notaire.ingress -> notaire.backend.inbound.userController "Login, with the MFA key, the MFA policy and COOKIE_SECURE set in production" {
+    technology "HTTP/JSON"
+    link https://github.com/matiaspakua/notaire/issues/2488
+  }
+
+  notaire.ingress -[http]-> notaire.backend.security.actuatorChain "Forwards only /actuator/health; other actuator paths answer 404" {
+    description "SR-18."
+    link https://github.com/matiaspakua/notaire/issues/2487
+  }
+  infrastructure.prometheus -> notaire.backend.security.actuatorChain "Authenticates its scrapes"
+  infrastructure.exporters -[sql]-> notaire.database.leastPrivilege "Connects as"
+  notaire.backend.crosscutting.audit -[sql]-> notaire.database.auditLog "Appends"
+
+  notaire.threats.threatDragon -> notaire.threats.stride "Draws the register"
+  notaire.threats.linddun -> notaire.database "Covers person, folio and document data"
+  notaireSecurity.catalog -> notaire.threats "Requires STRIDE, LINDDUN and the SR rows"
 }

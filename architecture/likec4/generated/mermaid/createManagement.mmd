@@ -1,0 +1,37 @@
+---
+title: "Create a management"
+---
+flowchart LR
+  clerk(["Clerk"])
+  notaire_frontend_ui_managementPage["Managements<br/><i>src/app/dashboard/managements/page.tsx</i>"]
+  notaire_frontend_core_management["management"]
+  notaire_frontend_adapters_managementGateway["Management gateway<br/><i>management-http-gateway.ts</i>"]
+  notaire_frontend_edge_bff["BFF /api/v1<br/><i>backend-proxy.ts</i>"]
+  notaire_backend_security_jwtFilter["JWT filter<br/><i>JwtAuthenticationFilter, JwtTokenService</i>"]
+  notaire_backend_security_rateLimit["API quota<br/><i>ApiRateLimitFilter</i>"]
+  notaire_backend_security_moduleAuthz["Module permission<br/><i>RoleModuleAuthorizationFilter</i>"]
+  notaire_backend_inbound_managementController["ManagementController<br/><i>POST /api/v1/managements and /managements/complete-case</i>"]
+  notaire_backend_application_slices_management["Management<br/><i>ManagementWriteService</i>"]
+  notaire_backend_outbound_managementOps["ManagementOpsAdapter"]
+  notaire_backend_outbound_folderService["Procedure folders<br/><i>ProcedureFolderService</i>"]
+  notaire_database[("Notarial database<br/><i>PostgreSQL 16</i><br/>Flyway V56")]
+  clerk -- "1. Confirms the case" --> notaire_frontend_ui_managementPage
+  notaire_frontend_ui_managementPage -- "2. Use case" --> notaire_frontend_core_management
+  notaire_frontend_core_management -- "3. POST /managements/complete-case" --> notaire_frontend_adapters_managementGateway
+  notaire_frontend_adapters_managementGateway -- "4. With the cookie" --> notaire_frontend_edge_bff
+  notaire_frontend_edge_bff -- "5. Forwards" --> notaire_backend_security_jwtFilter
+  notaire_backend_security_jwtFilter -- "6. Token valid" --> notaire_backend_security_rateLimit
+  notaire_backend_security_rateLimit -- "7. Within quota" --> notaire_backend_security_moduleAuthz
+  notaire_backend_security_moduleAuthz -- "8. Module permission held" --> notaire_backend_inbound_managementController
+  notaire_backend_inbound_managementController -- "9. createCompleteCase" --> notaire_backend_application_slices_management
+  notaire_backend_application_slices_management -- "10. Validates and saves" --> notaire_backend_outbound_managementOps
+  notaire_backend_outbound_managementOps -- "11. generateFolderForProcedure, state Activa" --> notaire_backend_outbound_folderService
+  notaire_backend_outbound_folderService -- "12. INSERT the folder" --> notaire_database
+  classDef c_sky fill:#e0f2fe,stroke:#0369a1,color:#0f172a
+  classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
+  classDef c_green fill:#dcfce7,stroke:#15803d,color:#0f172a
+  classDef c_red fill:#fee2e2,stroke:#b91c1c,color:#0f172a
+  class clerk c_green
+  class notaire_frontend_ui_managementPage,notaire_frontend_core_management,notaire_frontend_adapters_managementGateway,notaire_frontend_edge_bff,notaire_backend_inbound_managementController,notaire_backend_application_slices_management,notaire_backend_outbound_managementOps,notaire_backend_outbound_folderService c_sky
+  class notaire_backend_security_jwtFilter,notaire_backend_security_rateLimit,notaire_backend_security_moduleAuthz c_red
+  class notaire_database c_indigo

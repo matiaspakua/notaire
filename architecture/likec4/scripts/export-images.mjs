@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Exporta cada vista a PNG o SVG. LikeC4 usa un navegador para el render.
-// Uso, desde architecture/likec4: node scripts/export-images.mjs png|svg
+// Exports every view to PNG. LikeC4 renders them in a browser.
+// Usage, from architecture/likec4: node scripts/export-images.mjs png
 
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -12,15 +12,15 @@ const cli = path.join(root, "node_modules", ".bin", "likec4");
 const kind = process.argv[2];
 
 if (kind !== "png") {
-  console.error("uso: node scripts/export-images.mjs png");
-  console.error("likec4 1.60.0 exporta png, jpg, json, drawio y markdown. No exporta SVG.");
+  console.error("usage: node scripts/export-images.mjs png");
+  console.error("likec4 1.60.0 exports png, jpg, json, drawio and markdown. It does not export SVG.");
   process.exit(2);
 }
 if (!existsSync(cli)) {
-  console.error("likec4 no está instalado. Corre npm ci en architecture/likec4.");
+  console.error("likec4 is not installed. Run npm ci in architecture/likec4.");
   process.exit(1);
 }
 
 const out = path.join(root, "dist", kind);
 execFileSync(cli, ["export", kind, "-o", out, "."], { cwd: root, stdio: "inherit" });
-console.log(`exportadas en ${path.relative(root, out)}`);
+console.log(`exported to ${path.relative(root, out)}`);

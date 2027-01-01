@@ -103,8 +103,8 @@ personal data and notarial records, is covered by
 
 ## Security architecture views
 
-Generated from the [LikeC4 model](../210-architecture-model/README.md) (ADR-033); interactive on
-[GitHub Pages](https://matiaspakua.github.io/notaire/architecture-model/#/view/security/). The trust-boundary
+Generated from the [LikeC4 model](../../../architecture/likec4/README.md) (ADR-033); interactive on
+[GitHub Pages](https://matiaspakua.github.io/notaire/architecture/#/view/security/). The trust-boundary
 DFD used by the threat model stays in [`diagrams/trust-boundaries.puml`](diagrams/trust-boundaries.puml).
 
 ### Controls along the request path and on stored data
@@ -119,57 +119,77 @@ and production deployments wire the MFA key, the MFA policy and `COOKIE_SECURE`
 title: "Security controls"
 ---
 flowchart TB
-  notary(["Notary"])
-  subgraph notaire["Notaire"]
+  subgraph _gr1["Browser"]
+    notaire_frontend_ui_loginPage["Login<br/><i>src/app/login/page.tsx</i>"]
+  end
+  subgraph _gr2["Office edge"]
     notaire_frontend_edge_proxy["Route proxy<br/><i>src/proxy.ts</i>"]
-    notaire_frontend_edge_bff["API route handlers<br/><i>app/api/*/route.ts</i>"]
-    subgraph notaire_backend["Backend API<br/><i>Spring Boot 4.1, Java 26</i>"]
-      subgraph notaire_backend_security["Security filter chain"]
-        notaire_backend_security_lockout["Login lockout<br/><i>LoginAttemptService</i>"]
-        notaire_backend_security_csrf["CSRF double submit<br/><i>Spring Security CSRF</i>"]
-        notaire_backend_security_credentialsGuard["Production credentials guard<br/><i>ProductionCredentialsGuard</i>"]
-        notaire_backend_security_jwtFilter["JWT authentication filter<br/><i>JwtAuthenticationFilter, JwtTokenService</i>"]
-        notaire_backend_security_mfaGate["MFA login gate<br/><i>TokenLoginMfaGate, TOTP</i>"]
-        notaire_backend_security_actuatorChain["Actuator chain<br/><i>HTTP Basic, @Order(1)</i>"]
-        notaire_backend_security_rateLimit["API rate limit<br/><i>ApiRateLimitFilter</i>"]
-        notaire_backend_security_tokenRevocation["Token revocation<br/><i>TokenRevocationService</i>"]
-        notaire_backend_security_moduleAuthz["Role-module authorization<br/><i>RoleModuleAuthorizationFilter</i>"]
-      end
-      subgraph notaire_backend_crosscutting["Cross-cutting"]
-        notaire_backend_crosscutting_audit["Audit aspect<br/><i>Spring AOP</i>"]
-      end
-      subgraph notaire_backend_outbound["Outbound adapters"]
-        notaire_backend_outbound_crypto_totpCipher["TOTP secret encryption<br/><i>AES-256-GCM</i>"]
-      end
-    end
-    subgraph notaire_database["Notarial database<br/><i>PostgreSQL 16</i>"]
-      notaire_database_auditLog["Append-only audit log<br/><i>audit_records, V47 trigger</i>"]
-      notaire_database_leastPrivilege["Least-privilege roles<br/><i>Flyway V12, V51 exporter role</i>"]
-    end
     notaire_ingress["Reverse proxy<br/><i>nginx 1.27</i>"]
+    notaire_frontend_edge_bff["BFF /api/v1<br/><i>backend-proxy.ts</i>"]
   end
-  subgraph observability["Observability and DevSecOps stack"]
-    observability_prometheus["Prometheus<br/><i>Prometheus 3.15</i>"]
-    observability_exporters["Exporters<br/><i>postgres-exporter, blackbox, node-exporter, cAdvisor</i>"]
+  notary(["Notary"])
+  subgraph _gr3["Authenticated API"]
+    notaire_backend_security_csrf["CSRF double submit<br/><i>Spring Security CSRF</i>"]
+    notaire_backend_security_credentialsGuard["Credentials guard<br/><i>ProductionCredentialsGuard</i>"]
+    notaire_backend_outbound_totpCipher["TOTP cipher<br/><i>AES-256-GCM</i>"]
+    notaire_backend_security_actuatorChain["Actuator chain<br/><i>HTTP Basic, order 1</i>"]
+    notaire_backend_security_jwtFilter["JWT filter<br/><i>JwtAuthenticationFilter, JwtTokenService</i>"]
+    notaire_backend_crosscutting_audit["Audit aspect<br/><i>AuditAspect</i>"]
+    notaire_backend_security_rateLimit["API quota<br/><i>ApiRateLimitFilter</i>"]
+    notaire_backend_security_moduleAuthz["Module permission<br/><i>RoleModuleAuthorizationFilter</i>"]
+    notaire_backend_inbound_userController["UserController<br/><i>POST /api/v1/users/login, /login/mfa and /logout</i>"]
+    notaire_backend_inbound_web["Other REST controllers<br/><i>Spring MVC</i><br/>24 contexts"]
+    notaire_backend_security_authCookie["Session cookie<br/><i>AuthCookieService</i>"]
+    notaire_backend_security_tokenRevocation["Revocation<br/><i>TokenRevocationService</i>"]
+    notaire_backend_security_mfaGate["MFA gate<br/><i>TokenLoginMfaGate, TOTP</i>"]
+    notaire_backend_security_lockout["Login lockout<br/><i>LoginAttemptService</i>"]
   end
-  notaire_ingress -- "Login and MFA challenge (production wires the MFA key, policy and COOKIE_SECURE)" --> notaire_backend_security_mfaGate
+  infrastructure_prometheus["Prometheus"]
+  subgraph notaire_threats["System threat model"]
+    notaire_threats_linddun["LINDDUN<br/><i>LD rows of THREAT-MODEL-SYSTEM.md</i>"]
+    notaire_threats_threatDragon["Threat Dragon<br/><i>notaire-system.threat-dragon.json</i>"]
+    notaire_threats_stride["STRIDE<br/><i>SR rows of THREAT-MODEL-SYSTEM.md</i>"]
+  end
+  notaireSecurity_catalog["Case catalog"]
+  infrastructure_exporters["Exporters<br/><i>postgres-exporter, node-exporter, cAdvisor</i>"]
+  subgraph _gr4["Notarial data"]
+    subgraph notaire_database["Notarial database<br/><i>PostgreSQL 16</i><br/>Flyway V56"]
+      notaire_database_auditLog["Append-only audit log<br/><i>audit_records, trigger of V47</i>"]
+      notaire_database_leastPrivilege["Least-privilege role<br/><i>Flyway V12 and V51</i>"]
+    end
+  end
   notaire_ingress -- "Forwards only /actuator/health, other actuator paths answer 404" --> notaire_backend_security_actuatorChain
-  notaire_backend_security_jwtFilter -- "Authenticated request" --> notaire_backend_security_rateLimit
-  notaire_backend_security_jwtFilter -- "Checks revoked tokens" --> notaire_backend_security_tokenRevocation
+  notaire_frontend_edge_bff -- "Forwards the call and its cookie" --> notaire_backend_security_jwtFilter
+  notaire_backend_security_jwtFilter -- "Rejects a revoked JWT" --> notaire_backend_security_tokenRevocation
+  notaire_backend_security_jwtFilter -- "Token is valid, or the path is public" --> notaire_backend_security_rateLimit
   notaire_backend_security_rateLimit -- "Within quota" --> notaire_backend_security_moduleAuthz
-  notaire_backend_security_mfaGate -- "Decrypts the TOTP secret" --> notaire_backend_outbound_crypto_totpCipher
+  notaire_ingress -- "Login, with the MFA key, the MFA policy and COOKIE_SECURE set in production" --> notaire_backend_inbound_userController
+  notaire_backend_security_moduleAuthz -- "Module permission held" --> notaire_backend_inbound_userController
+  notaire_backend_inbound_userController -- "Sets or clears the session cookie" --> notaire_backend_security_authCookie
+  notaire_backend_inbound_userController -- "Revokes the JWT at logout" --> notaire_backend_security_tokenRevocation
+  notaire_backend_inbound_userController -- "Asks whether a second factor is due" --> notaire_backend_security_mfaGate
+  notaire_backend_inbound_userController -- "Checks and records failed logins" --> notaire_backend_security_lockout
+  notaire_backend_security_moduleAuthz -- "Module permission held" --> notaire_backend_inbound_web
   notaire_backend_crosscutting_audit -- "Appends" --> notaire_database_auditLog
-  observability_prometheus -- "Authenticates scrapes" --> notaire_backend_security_actuatorChain
-  observability_prometheus -. "Scrapes" .-> observability_exporters
-  observability_exporters -- "Connects as" --> notaire_database_leastPrivilege
+  notaire_threats_threatDragon -- "Draws the register" --> notaire_threats_stride
+  infrastructure_prometheus -- "Authenticates its scrapes" --> notaire_backend_security_actuatorChain
+  infrastructure_prometheus -. "Scrapes" .-> infrastructure_exporters
+  infrastructure_exporters -- "Connects as" --> notaire_database_leastPrivilege
+  notaire_backend_security_tokenRevocation -- "Reads and adds revoked tokens" --> notaire_database
+  notaire_backend_security_rateLimit -- "Counts the window" --> notaire_database
+  notaire_backend_security_moduleAuthz -- "Reads the modules granted to the role" --> notaire_database
+  notaire_threats_linddun -- "Covers person, folio and document data" --> notaire_database
+  notaireSecurity_catalog -- "Requires STRIDE, LINDDUN and the SR rows" --> notaire_threats
   classDef c_primary fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
   classDef c_sky fill:#e0f2fe,stroke:#0369a1,color:#0f172a
   classDef c_green fill:#dcfce7,stroke:#15803d,color:#0f172a
+  classDef c_amber fill:#fef3c7,stroke:#b45309,color:#0f172a
   classDef c_red fill:#fee2e2,stroke:#b91c1c,color:#0f172a
   class notary c_green
-  class notaire_frontend_edge_proxy,notaire_backend_security_lockout,notaire_backend_security_csrf,notaire_backend_security_credentialsGuard,notaire_database_auditLog,notaire_database_leastPrivilege,notaire_backend_security_jwtFilter,notaire_backend_security_mfaGate,notaire_backend_security_actuatorChain,notaire_backend_security_rateLimit,notaire_backend_security_tokenRevocation,notaire_backend_security_moduleAuthz,notaire_backend_outbound_crypto_totpCipher c_red
-  class notaire_frontend_edge_bff,notaire_backend_crosscutting_audit c_sky
-  class observability_prometheus,observability_exporters,notaire_ingress c_primary
+  class notaire_frontend_ui_loginPage,notaire_frontend_edge_bff,notaire_backend_crosscutting_audit,notaire_backend_inbound_userController,notaire_backend_inbound_web c_sky
+  class notaire_frontend_edge_proxy,notaire_backend_security_csrf,notaire_backend_security_credentialsGuard,notaire_backend_outbound_totpCipher,notaire_backend_security_actuatorChain,notaire_backend_security_jwtFilter,notaire_backend_security_rateLimit,notaire_backend_security_moduleAuthz,notaire_backend_security_authCookie,notaire_backend_security_tokenRevocation,notaire_backend_security_mfaGate,notaire_backend_security_lockout,notaire_database_auditLog,notaire_database_leastPrivilege c_red
+  class infrastructure_prometheus,notaire_ingress,infrastructure_exporters c_primary
+  class notaire_threats_linddun,notaireSecurity_catalog,notaire_threats_threatDragon,notaire_threats_stride c_amber
 ```
 <!-- /likec4-view -->
 
@@ -183,19 +203,23 @@ title: "Login with MFA"
 sequenceDiagram
   autonumber
   actor notary as Notary
-  participant notaire_frontend_edge_bff as API route handlers
-  participant notaire_backend_security_mfaGate as MFA login gate
+  participant notaire_frontend_edge_bff as BFF /api/v1
+  participant notaire_backend_inbound_userController as UserController
   participant notaire_backend_security_lockout as Login lockout
-  participant notaire_backend_outbound_crypto_totpCipher as TOTP secret encryption
+  participant notaire_backend_security_mfaGate as MFA gate
+  participant notaire_backend_application_slices_mfa as MFA
+  participant notaire_backend_outbound_totpCipher as TOTP cipher
   notary->>notaire_frontend_edge_bff: POST /api/v1/users/login
-  notaire_frontend_edge_bff->>notaire_backend_security_mfaGate: Credentials
-  notaire_backend_security_mfaGate->>notaire_backend_security_lockout: Check lockout and password
-  notaire_backend_security_lockout-->>notaire_backend_security_mfaGate: Password valid
-  notaire_backend_security_mfaGate-->>notaire_frontend_edge_bff: MFA challenge (no session yet)
+  notaire_frontend_edge_bff->>notaire_backend_inbound_userController: Credentials
+  notaire_backend_inbound_userController->>notaire_backend_security_lockout: Is the account locked?
+  notaire_backend_inbound_userController->>notaire_backend_security_mfaGate: Password valid: is a second factor due?
+  notaire_backend_inbound_userController-->>notaire_frontend_edge_bff: MFA challenge (no session yet)
   notary->>notaire_frontend_edge_bff: POST /api/v1/users/login/mfa with the TOTP code
-  notaire_frontend_edge_bff->>notaire_backend_security_mfaGate: Challenge + code
-  notaire_backend_security_mfaGate->>notaire_backend_outbound_crypto_totpCipher: Decrypt secret, verify code
-  notaire_backend_security_mfaGate-->>notaire_frontend_edge_bff: Set-Cookie: httpOnly JWT
+  notaire_frontend_edge_bff->>notaire_backend_inbound_userController: Challenge and code
+  notaire_backend_inbound_userController->>notaire_backend_security_mfaGate: Verify the code
+  notaire_backend_security_mfaGate->>notaire_backend_application_slices_mfa: VerifySecondFactorUseCase
+  notaire_backend_application_slices_mfa->>notaire_backend_outbound_totpCipher: Decrypts the secret
+  notaire_backend_inbound_userController-->>notaire_frontend_edge_bff: Set-Cookie: httpOnly JWT
   notaire_frontend_edge_bff-->>notary: Dashboard
 ```
 <!-- /likec4-view -->
@@ -211,33 +235,53 @@ scanners on a version tag and weekly.
 title: "Security scanning"
 ---
 flowchart TB
-  subgraph delivery_securityScans["Security scanning"]
-    delivery_securityScans_secrets[["Secret scan<br/><i>security/scan_secrets.py</i>"]]
-    delivery_securityScans_threatModel[["Threat model<br/><i>STRIDE register, Threat Dragon</i>"]]
-    delivery_securityScans_sca[["SCA and images<br/><i>Trivy, Dependabot</i>"]]
-    delivery_securityScans_sast[["SAST<br/><i>Semgrep, CodeQL</i>"]]
-    delivery_securityScans_dast[["DAST<br/><i>OWASP ZAP baseline</i>"]]
-    delivery_securityScans_supplyChain[["Signed images and SBOM<br/><i>cosign keyless, CycloneDX</i>"]]
-  end
   subgraph delivery_workflows["GitHub Actions workflows"]
     delivery_workflows_ci["CI<br/><i>ci.yml</i>"]
     delivery_workflows_securityWf["Security workflows<br/><i>codeql.yml, dast-zap.yml</i>"]
     delivery_workflows_cd["CD<br/><i>cd.yml</i>"]
   end
-  delivery_gates_preflight[["Local preflight<br/><i>workspace/sdlc/preflight.sh (PR), --all (release)</i>"]]
+  delivery_gates_preflight[["Local preflight<br/><i>workspace/sdlc/preflight.sh</i>"]]
+  subgraph delivery_securityScans["Security scanning"]
+    delivery_securityScans_sca[["SCA and images<br/><i>Trivy, Dependabot</i>"]]
+    delivery_securityScans_sast[["SAST<br/><i>Semgrep, CodeQL</i>"]]
+    delivery_securityScans_dast[["DAST<br/><i>OWASP ZAP baseline</i>"]]
+    delivery_securityScans_supplyChain[["Signed images and SBOM<br/><i>cosign keyless, CycloneDX</i>"]]
+    delivery_securityScans_threatModel[["Threat model<br/><i>STRIDE register, Threat Dragon</i>"]]
+  end
+  subgraph notaireSecurity["Notaire security"]
+    notaireSecurity_secretScan["Secret scan"]
+    notaireSecurity_runGates["run_gates.py"]
+    notaireSecurity_semgrep["Semgrep"]
+    notaireSecurity_ruleset["protect-main"]
+    notaireSecurity_catalog["Case catalog"]
+  end
   github_ghcr["GHCR"]
+  subgraph notaire["Notaire"]
+    notaire_threats["System threat model"]
+  end
   delivery_workflows_ci -- "Runs" --> delivery_securityScans_sca
   delivery_workflows_securityWf -- "Runs CodeQL" --> delivery_securityScans_sast
   delivery_workflows_securityWf -- "Runs ZAP" --> delivery_securityScans_dast
-  delivery_workflows_cd -- "Signs and attaches SBOM" --> delivery_securityScans_supplyChain
+  delivery_workflows_cd -- "Signs and attaches the SBOM" --> delivery_securityScans_supplyChain
+  delivery_securityScans_sast -- "Uses the rules of" --> notaireSecurity_semgrep
+  delivery_gates_preflight -- "Precedes the PR" --> notaireSecurity_ruleset
+  delivery_securityScans_threatModel -- "Checks" --> notaire_threats
+  notaireSecurity_catalog -- "Requires STRIDE, LINDDUN and the SR rows" --> notaire_threats
   delivery_workflows_cd -- "Pushes images" --> github_ghcr
   delivery_gates_preflight -- "Runs the local security gate" --> delivery_securityScans
+  delivery_securityScans -- "Is run by" --> notaireSecurity_runGates
+  notaireSecurity_runGates -- "Local and release gate" --> notaire
+  github_ghcr -- "Provides the backend and frontend images" --> notaire
   classDef c_primary fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
   classDef c_amber fill:#fef3c7,stroke:#b45309,color:#0f172a
   classDef c_slate fill:#e2e8f0,stroke:#334155,color:#0f172a
-  class delivery_securityScans_secrets,delivery_securityScans_threatModel,delivery_gates_preflight,delivery_securityScans_sca,delivery_securityScans_sast,delivery_securityScans_dast,delivery_securityScans_supplyChain c_amber
+  classDef c_gray fill:#f1f5f9,stroke:#475569,color:#0f172a
+  classDef finding fill:#fee2e2,stroke:#b91c1c,stroke-width:2px,stroke-dasharray:6 3,color:#0f172a
+  class delivery_gates_preflight,delivery_securityScans_sca,delivery_securityScans_sast,delivery_securityScans_dast,delivery_securityScans_supplyChain,delivery_securityScans_threatModel,notaireSecurity_catalog,notaire_threats c_amber
   class delivery_workflows_ci,delivery_workflows_securityWf,delivery_workflows_cd c_slate
+  class notaireSecurity_secretScan,notaireSecurity_runGates,notaireSecurity_semgrep c_gray
   class github_ghcr c_primary
+  class notaireSecurity_ruleset finding
 ```
 <!-- /likec4-view -->
 

@@ -1,0 +1,226 @@
+// Test pyramid, quality gates and pipelines (CU76). Sources: docs/300-development/303-testing,
+// .claude/rules/code-quality.md, workspace/sdlc/preflight.sh, .github/workflows, security/cases/catalog.yml.
+// Counts are not typed here: scripts/generate.mjs writes them to facts.c4.
+
+model {
+  delivery = system "Delivery and quality system" {
+    description "AI SDLC under CONSTITUTION.md: Issue, OpenSpec Gate 1, TDD, local preflight, PR, merge, release."
+    link https://github.com/matiaspakua/notaire/blob/main/CONSTITUTION.md
+
+    // trace: testing
+    tests = layer "Test pyramid" {
+      description "Owner target above 90% across the pyramid (#2046); floors only rise. The end-to-end, database and load suites live in notaire-testing and infra."
+      link https://github.com/matiaspakua/notaire/blob/main/docs/300-development/303-testing/TEST-PLAN.md
+
+      // trace: backend-api/src/test/java
+      unit = suite "Backend unit tests" {
+        technology "JUnit 5, Mockito, AssertJ"
+        description "Use cases, domain, mappers and adapters without Spring."
+        link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/test/java
+      }
+
+      // trace: backend-api/src/test/resources/architecture
+      archunit = suite "Architecture tests" {
+        technology "ArchUnit"
+        description "R1 to R6 hexagon rules, R7 use-case slice cycles and R8 dependents of the legacy packages (#2484)."
+        link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/test/resources/architecture
+      }
+
+      integration = suite "Backend integration tests" {
+        technology "Spring Boot Test, Testcontainers PostgreSQL"
+        description "Controllers, security chains, Flyway and JPA against a real PostgreSQL."
+        link https://github.com/matiaspakua/notaire/tree/main/backend-api/src/test/java
+      }
+
+      // trace: frontend/src/tests
+      vitest = suite "Frontend unit tests" {
+        technology "Vitest, Testing Library"
+        description "Core use cases, adapters, hooks, components and the import boundaries."
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/tests
+      }
+
+      // trace: backend-api/api-test
+      bruno = suite "API tests" {
+        technology "Bruno CLI"
+        description "Requests checked against the matrix of use cases and endpoints."
+        link https://github.com/matiaspakua/notaire/tree/main/backend-api/api-test
+      }
+
+      // trace: github-page/e2e
+      pagesSmoke = suite "Pages smoke" {
+        technology "Playwright and axe"
+        description "github-page/e2e checks the public site at 375 and 1280 px."
+        link https://github.com/matiaspakua/notaire/tree/main/github-page/e2e
+      }
+    }
+
+    gates = layer "Quality gates" {
+      description "Fail the build or stop the push."
+
+      openspecGate = gate "Gate 1: OpenSpec" {
+        technology "openspec validate --strict, validate-sdlc-plan.sh"
+        description "Issue, use case, proposal, specs, design and tasks before code. The CLI runs from docs/."
+        link https://github.com/matiaspakua/notaire/blob/main/docs/openspec/NOTAIRE-ADAPTATIONS.md
+      }
+
+      coverage = gate "Coverage floors" {
+        technology "JaCoCo and Vitest thresholds"
+        description "Raise-only; never lowered without an ADR."
+        link https://github.com/matiaspakua/notaire/blob/main/.claude/rules/code-quality.md
+      }
+
+      boundaries = gate "Architecture boundaries" {
+        technology "ArchUnit baselines, ESLint boundaries"
+        description "Baselines only shrink. The hexagon baseline is empty; R8 lists the dependents of the legacy packages."
+        link https://github.com/matiaspakua/notaire/issues/2484
+      }
+
+      staticAnalysis = gate "Static analysis" {
+        technology "Checkstyle, SpotBugs, SonarQube on new code"
+        description "No new blocker, critical or major issue."
+        link https://github.com/matiaspakua/notaire/blob/main/.claude/rules/code-quality.md
+      }
+
+      contract = gate "API contract" {
+        technology "OpenAPI export diff"
+        description "contracts/ must match the running API."
+        link https://github.com/matiaspakua/notaire/blob/main/contracts/MODULE.md
+      }
+
+      // trace: workspace/sdlc/preflight.sh
+      preflight = gate "Local preflight" {
+        technology "workspace/sdlc/preflight.sh"
+        description "The pre-push hook is the gate of a pull request; --all, with the suites that need a server, is the gate of a release (#2001, #2493)."
+        link https://github.com/matiaspakua/notaire/blob/main/workspace/sdlc/preflight.sh
+      }
+    }
+
+    securityScans = layer "Security scanning" {
+      #security
+      description "security/run_gates.py runs the case catalog locally."
+      link https://github.com/matiaspakua/notaire/blob/main/security/cases/catalog.yml
+
+      sast = gate "SAST" {
+        technology "Semgrep, CodeQL"
+        description "Static analysis of Java and TypeScript."
+      }
+
+      sca = gate "SCA and images" {
+        technology "Trivy, Dependabot"
+        description "Known vulnerabilities in dependencies and images."
+      }
+
+      dast = gate "DAST" {
+        technology "OWASP ZAP baseline"
+        description "Scan of the running application."
+      }
+
+      threatModel = gate "Threat model" {
+        technology "STRIDE register, Threat Dragon"
+        description "The register and the drawing name the same threats."
+        link https://github.com/matiaspakua/notaire/tree/main/docs/200-architecture/206-security/threat-model
+      }
+
+      supplyChain = gate "Signed images and SBOM" {
+        technology "cosign keyless, CycloneDX"
+        description "Every published image is signed and carries its bill of materials."
+      }
+    }
+
+    workflows = layer "GitHub Actions workflows" {
+      description "Run on a version tag and on demand. The site deploys on a push to main; CodeQL, ZAP, k6 and the backup smoke also run weekly."
+      link https://github.com/matiaspakua/notaire/tree/main/.github/workflows
+
+      // trace: .github/workflows/ci.yml
+      ci = pipeline "CI" {
+        technology "ci.yml"
+        description "Build, unit, integration, coverage, Trivy, Docker build, quality and reports."
+      }
+
+      // trace: .github/workflows/frontend-ci.yml
+      frontendCi = pipeline "Frontend CI" {
+        technology "frontend-ci.yml"
+        description "Lint, types, unit tests with coverage, and build."
+      }
+
+      // trace: .github/workflows/playwright-e2e.yml
+      e2eWf = pipeline "Playwright E2E" {
+        technology "playwright-e2e.yml"
+        description "Runs the suite of notaire-testing against the built application."
+      }
+
+      // trace: .github/workflows/pr-validation.yml
+      // trace: .github/workflows/sdlc-process.yml
+      prValidation = pipeline "PR validation" {
+        technology "pr-validation.yml, sdlc-process.yml"
+        description "Checks the OpenSpec change and the commits."
+      }
+
+      // trace: .github/workflows/codeql.yml
+      // trace: .github/workflows/dast-zap.yml
+      securityWf = pipeline "Security workflows" {
+        technology "codeql.yml, dast-zap.yml"
+        description "CodeQL and the ZAP baseline."
+      }
+
+      // trace: .github/workflows/cd.yml
+      cd = pipeline "CD" {
+        technology "cd.yml"
+        description "Builds, signs and publishes the backend and frontend images."
+      }
+
+      // trace: .github/workflows/pages-ci.yml
+      // trace: .github/workflows/deploy-github-page.yml
+      pagesWf = pipeline "Pages" {
+        technology "pages-ci.yml, deploy-github-page.yml"
+        description "Builds the public site, the reports and this model."
+      }
+
+      // trace: .github/workflows/performance-test.yml
+      // trace: .github/workflows/backup-restore-smoke.yml
+      // trace: .github/workflows/database-vv.yml
+      scheduled = pipeline "Scheduled checks" {
+        technology "performance-test.yml, backup-restore-smoke.yml, database-vv.yml"
+        description "Load test, backup and restore, and database checks."
+      }
+    }
+  }
+
+  delivery.tests.unit -[verifies]-> notaire.backend.application "Use cases and ports"
+  delivery.tests.unit -[verifies]-> notaire.backend.domain "Domain rules"
+  delivery.tests.archunit -[verifies]-> notaire.backend "Package dependencies"
+  delivery.tests.integration -[verifies]-> notaire.backend.security "Filter chains"
+  delivery.tests.integration -[verifies]-> notaire.backend.outbound "Persistence and reports"
+  delivery.tests.integration -[verifies]-> notaire.database "Real PostgreSQL"
+  delivery.tests.vitest -[verifies]-> notaire.frontend.core "Use cases"
+  delivery.tests.vitest -[verifies]-> notaire.frontend.adapters "HTTP adapters"
+  delivery.tests.bruno -[verifies]-> notaire.backend.inbound "REST contract"
+  delivery.tests.pagesSmoke -[verifies]-> github.pages "Public site"
+
+  delivery.gates.openspecGate -> delivery.gates.preflight "Precedes"
+  delivery.gates.preflight -> delivery.tests "Runs the suites the branch touches"
+  delivery.gates.preflight -> delivery.securityScans "Runs the local security gate"
+  delivery.gates.preflight -> delivery.gates.coverage "Enforces"
+  delivery.gates.preflight -> delivery.gates.boundaries "Enforces"
+  delivery.gates.preflight -> notaireSecurity.ruleset "Precedes the PR"
+
+  delivery.securityScans -> notaireSecurity.runGates "Is run by"
+  delivery.securityScans.sast -> notaireSecurity.semgrep "Uses the rules of"
+  delivery.securityScans.threatModel -> notaire.threats "Checks"
+
+  delivery.workflows.ci -[triggers]-> delivery.tests.unit "Runs"
+  delivery.workflows.ci -[triggers]-> delivery.tests.integration "Runs"
+  delivery.workflows.ci -[triggers]-> delivery.gates.staticAnalysis "Runs"
+  delivery.workflows.ci -[triggers]-> delivery.securityScans.sca "Runs"
+  delivery.workflows.frontendCi -[triggers]-> delivery.tests.vitest "Runs"
+  delivery.workflows.e2eWf -[triggers]-> notaireTesting.e2e "Runs"
+  delivery.workflows.prValidation -[triggers]-> delivery.gates.openspecGate "Checks"
+  delivery.workflows.securityWf -[triggers]-> delivery.securityScans.sast "Runs CodeQL"
+  delivery.workflows.securityWf -[triggers]-> delivery.securityScans.dast "Runs ZAP"
+  delivery.workflows.cd -[triggers]-> delivery.securityScans.supplyChain "Signs and attaches the SBOM"
+  delivery.workflows.cd -> github.ghcr "Pushes images"
+  delivery.workflows.pagesWf -> github.pages "Deploys"
+  delivery.workflows.scheduled -[triggers]-> infrastructure.k6 "Runs"
+  delivery.workflows.scheduled -[triggers]-> notaireTesting.databaseVv "Runs"
+  delivery.workflows -> github.actions "Run on"
+}

@@ -151,6 +151,38 @@ class PreflightGithubChecksTest(unittest.TestCase):
         for _label, reason in skip_reasons:
             self.assertNotEqual("passed", reason.lower())
 
+    def test_architecture_not_checked_is_listed_as_skipped(self):
+        """#2626: a trace or finding the check could not verify is skipped, never passed."""
+        rewrite = REWRITE.read_text(encoding="utf-8")
+        self.assertIn("architecture", rewrite.lower())
+        summary = (
+            "================ PREFLIGHT SUMMARY ================\n"
+            "passed:  1\n"
+            "skipped: 0\n"
+            "\n"
+            "PREFLIGHT PASSED\n"
+        )
+        own = tempfile.TemporaryDirectory()
+        self.addCleanup(own.cleanup)
+        marker = Path(own.name) / "architecture-not-checked"
+        marker.write_text("infra/observability/docker-compose.yml\n", encoding="utf-8")
+        env = dict(os.environ)
+        env["TMPDIR"] = own.name
+        rewritten = subprocess.run(
+            [sys.executable, str(REWRITE)],
+            input=summary,
+            capture_output=True,
+            text=True,
+            env=env,
+            cwd=ROOT,
+            timeout=10,
+        )
+        self.assertEqual(0, rewritten.returncode, rewritten.stdout + rewritten.stderr)
+        skipped = _section(rewritten.stdout, "skipped:")
+        passed = _section(rewritten.stdout, "passed:")
+        self.assertIn("architecture", skipped.lower(), rewritten.stdout)
+        self.assertNotIn("architecture", passed.lower(), rewritten.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

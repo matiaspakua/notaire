@@ -1,0 +1,79 @@
+---
+title: "Tests"
+---
+flowchart TB
+  subgraph delivery["Delivery and quality system"]
+    delivery_tests_archunit["Architecture tests<br/><i>ArchUnit</i>"]
+    delivery_tests_vitest["Frontend unit tests<br/><i>Vitest, Testing Library</i><br/>227 test files"]
+    delivery_tests_bruno["API tests<br/><i>Bruno CLI</i><br/>383 requests"]
+    delivery_tests_integration["Backend integration tests<br/><i>Spring Boot Test, Testcontainers PostgreSQL</i>"]
+    delivery_tests_unit["Backend unit tests<br/><i>JUnit 5, Mockito, AssertJ</i><br/>483 test classes"]
+    delivery_tests_pagesSmoke["Pages smoke<br/><i>Playwright and axe</i>"]
+  end
+  subgraph notaireTesting["notaire-testing"]
+    notaireTesting_swing["Swing E2E"]
+    notaireTesting_e2e["Playwright E2E<br/><i>Playwright</i><br/>108 specs"]
+    notaireTesting_httpIntegration["HTTP integration<br/><i>curl</i>"]
+    notaireTesting_databaseVv["Database V&V<br/><i>Flyway CLI and psql</i>"]
+  end
+  subgraph infrastructure["Infrastructure"]
+    infrastructure_k6["k6"]
+  end
+  subgraph notaire["Notaire"]
+    subgraph notaire_backend["Backend API<br/><i>Spring Boot 4.1, Java 26</i>"]
+      notaire_backend_inbound["Inbound adapters"]
+      notaire_backend_security["Security chain"]
+      notaire_backend_application["Application"]
+      notaire_backend_outbound["Outbound adapters"]
+      notaire_backend_domain["Domain"]
+    end
+    notaire_ingress["Reverse proxy<br/><i>nginx 1.27</i>"]
+    subgraph notaire_frontend["Web frontend<br/><i>Next.js 16, React 19, TypeScript</i>"]
+      notaire_frontend_core["Core<br/>34 contexts"]
+      notaire_frontend_adapters["HTTP adapters"]
+    end
+    notaire_database[("Notarial database<br/><i>PostgreSQL 16</i><br/>Flyway V56")]
+  end
+  subgraph github["GitHub"]
+    github_pages["GitHub Pages"]
+  end
+  delivery_tests_vitest -. "Use cases" .-> notaire_frontend_core
+  delivery_tests_vitest -. "HTTP adapters" .-> notaire_frontend_adapters
+  notaire_frontend_core -- "Through its port" --> notaire_frontend_adapters
+  notaire_frontend_adapters -- "Implement the ports of" --> notaire_frontend_core
+  delivery_tests_bruno -. "REST contract" .-> notaire_backend_inbound
+  delivery_tests_integration -. "Filter chains" .-> notaire_backend_security
+  notaire_backend_inbound -- "Sets or clears the session cookie (+3)" --> notaire_backend_security
+  notaire_backend_security -- "Module permission held" --> notaire_backend_inbound
+  delivery_tests_unit -. "Use cases and ports" .-> notaire_backend_application
+  notaire_backend_inbound -- "Asks for the PDF (+4)" --> notaire_backend_application
+  notaire_backend_security -- "Assesses and verifies the second factor" --> notaire_backend_application
+  delivery_tests_unit -. "Domain rules" .-> notaire_backend_domain
+  notaire_backend_application -- "Apply the rules of" --> notaire_backend_domain
+  delivery_tests_integration -. "Persistence and reports" .-> notaire_backend_outbound
+  notaire_backend_application -- "Saves and archives (+2)" --> notaire_backend_outbound
+  notaire_backend_outbound -- "Implement (+4)" --> notaire_backend_application
+  notaire_backend_outbound -- "Hold the rules of (+1)" --> notaire_backend_domain
+  delivery_tests_integration -. "Real PostgreSQL" .-> notaire_database
+  notaireTesting_databaseVv -. "Migrations and roles" .-> notaire_database
+  notaire_backend_security -- "Reads the modules granted to the role (+2)" --> notaire_database
+  notaire_backend_outbound -- "Is mapped to (+2)" --> notaire_database
+  infrastructure_k6 -- "Loads the ingress" --> notaire_ingress
+  notaire_ingress -- "Login, with the MFA key, the MFA policy and COOKIE_SECURE set in production" --> notaire_backend_inbound
+  notaire_ingress -- "Forwards only /actuator/health, other actuator paths answer 404" --> notaire_backend_security
+  delivery_tests_pagesSmoke -. "Public site" .-> github_pages
+  notaireTesting_e2e -. "Walks the UI" .-> notaire_frontend
+  delivery_tests_archunit -. "Package dependencies" .-> notaire_backend
+  notaireTesting_httpIntegration -. "HTTP contract and login" .-> notaire_backend
+  notaire_ingress -- "Routes /" --> notaire_frontend
+  classDef c_primary fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
+  classDef c_secondary fill:#ede9fe,stroke:#6d28d9,color:#0f172a
+  classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
+  classDef c_green fill:#dcfce7,stroke:#15803d,color:#0f172a
+  classDef c_gray fill:#f1f5f9,stroke:#475569,color:#0f172a
+  class notaireTesting_swing,notaireTesting_e2e,delivery_tests_archunit,notaireTesting_httpIntegration,delivery_tests_vitest,delivery_tests_bruno,delivery_tests_integration,delivery_tests_unit,delivery_tests_pagesSmoke,notaireTesting_databaseVv c_green
+  class infrastructure_k6 c_gray
+  class github_pages,notaire_ingress c_primary
+  class notaire_backend_inbound,notaire_backend_security,notaire_frontend_core,notaire_backend_application,notaire_frontend_adapters,notaire_backend_outbound,notaire_backend_domain c_secondary
+  class notaire_database c_indigo
+  linkStyle 15 stroke:#b91c1c,stroke-width:2px,color:#b91c1c

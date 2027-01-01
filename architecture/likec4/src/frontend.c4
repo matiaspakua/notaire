@@ -1,78 +1,108 @@
-// Hexágono del frontend. ADR-030. Los contextos son los directorios de frontend/src/core.
+// Frontend hexagon (ADR-030). The contexts are the folders of frontend/src/core.
 
 model {
   extend notaire.frontend {
-    edge = layer "Borde del servidor" {
-      description "Route handlers de Next. El navegador no llama al backend directo."
+    edge = layer "Server edge" {
+      description "Next.js server side. The browser never calls the backend directly."
       link https://github.com/matiaspakua/notaire/tree/main/frontend/src/app/api
 
-      proxy = component "Proxy de borde" {
-        technology "frontend/src/proxy.ts"
-        description "Deja pasar /login y /api. Las cookies de UX redirigen al resto. No es el JWT."
+      proxy = control "Route proxy" {
+        #security
+        technology "src/proxy.ts"
+        description "A CSP nonce per request, the list of public paths and the guard of the admin routes. It does not validate the JWT."
         link https://github.com/matiaspakua/notaire/blob/main/frontend/src/proxy.ts
       }
 
       bff = component "BFF /api/v1" {
         technology "backend-proxy.ts"
-        description "Reenvía Cookie y Set-Cookie hacia BACKEND_URL. El JWT httpOnly lo pone el backend."
+        description "Forwards the request with Cookie and Set-Cookie to BACKEND_URL. The backend issues the httpOnly JWT."
         link https://github.com/matiaspakua/notaire/blob/main/frontend/src/lib/backend-proxy.ts
       }
 
-      otlp = component "Ingreso OTLP" {
+      otlp = component "OTLP intake" {
         technology "POST /api/otlp/v1/traces"
-        description "El navegador exporta trazas aquí. El servidor las reenvía al collector."
+        description "The browser exports its traces here, and the server relays them to the collector."
         link https://github.com/matiaspakua/notaire/blob/main/frontend/src/app/api/otlp/v1/traces/route.ts
       }
     }
 
-    ui = layer "Páginas" {
-      description "App Router. No hay grupos (auth) ni (dashboard)."
+    ui = layer "UI" {
+      description "app, components and hooks. They call use cases, never lib/api-client or fetch (ESLint boundaries)."
       link https://github.com/matiaspakua/notaire/tree/main/frontend/src/app
+
+      pages = component "Pages and components" {
+        technology "React, Tailwind, design tokens"
+        description "One dashboard route per context, built with FormContainer, FormSection, FormField and FormActions."
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/app/dashboard
+      }
 
       loginPage = component "Login" {
         technology "src/app/login/page.tsx"
-        description "Envía usuario y contraseña. Ignora el token del JSON: la sesión es la cookie."
+        description "Sends user and password. It ignores the token of the JSON body: the session is the cookie."
         link https://github.com/matiaspakua/notaire/blob/main/frontend/src/app/login/page.tsx
       }
 
-      managementPage = component "Gestiones" {
+      managementPage = component "Managements" {
         technology "src/app/dashboard/managements/page.tsx"
-        description "Alta completa, archivo y carpeta en espera."
+        description "Complete case, archive and folder on hold."
         link https://github.com/matiaspakua/notaire/blob/main/frontend/src/app/dashboard/managements/page.tsx
       }
 
-      reportsPage = component "Informes" {
+      reportsPage = component "Reports" {
         technology "src/app/dashboard/reports/page.tsx"
-        description "Pide los PDF y los descarga como bytes."
+        description "Asks for the PDF files and downloads them as bytes."
         link https://github.com/matiaspakua/notaire/blob/main/frontend/src/app/dashboard/reports/page.tsx
+      }
+
+      hooks = component "Query hooks" {
+        technology "TanStack Query"
+        description "Wrap the use cases with caching and invalidation."
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/hooks
+      }
+
+      i18n = component "i18n" {
+        description "Message catalogs in Spanish and English."
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/messages
       }
     }
 
-    adapters = layer "Adaptadores HTTP" {
-      description "src/adapters/http. Único lugar que habla HTTP fuera del borde."
+    adapters = layer "HTTP adapters" {
+      description "src/adapters/http: one folder per context, with the mappers between wire and core types."
       link https://github.com/matiaspakua/notaire/tree/main/frontend/src/adapters/http
 
-      authGateway = component "Auth HTTP" {
+      http = component "Other gateways" {
+        technology "lib/api-client"
+        description "The gateways that the flows do not name."
+        link https://github.com/matiaspakua/notaire/tree/main/frontend/src/adapters/http
+      }
+
+      authGateway = component "Auth gateway" {
         technology "auth-http-gateway.ts"
-        description "POST /users/login y POST /users/logout."
+        description "POST /users/login and POST /users/logout."
         link https://github.com/matiaspakua/notaire/blob/main/frontend/src/adapters/http/auth/auth-http-gateway.ts
       }
 
-      managementGateway = component "Gestiones HTTP" {
+      managementGateway = component "Management gateway" {
         technology "management-http-gateway.ts"
-        description "POST /managements/complete-case, POST /managements/{id}/archive y PUT /procedure-folders/{id}/wait."
+        description "POST /managements/complete-case, POST /managements/{id}/archive and PUT /procedure-folders/{id}/wait."
         link https://github.com/matiaspakua/notaire/blob/main/frontend/src/adapters/http/management/management-http-gateway.ts
       }
 
-      reportGateway = component "Informes HTTP" {
+      reportGateway = component "Report gateway" {
         technology "protocol-report-http-gateway.ts"
-        description "GET de bytes sobre /reports."
+        description "GET of bytes under /reports."
         link https://github.com/matiaspakua/notaire/blob/main/frontend/src/adapters/http/protocol-report/protocol-report-http-gateway.ts
       }
     }
 
-    core = layer "Núcleo" {
-      description "src/core/<contexto>/{domain,application}. Un directorio por contexto."
+    composition = component "Composition root" {
+      technology "src/composition"
+      description "Builds the use cases with their gateways and hands them to the UI."
+      link https://github.com/matiaspakua/notaire/tree/main/frontend/src/composition
+    }
+
+    core = layer "Core" {
+      description "src/core: one folder per context with domain, ports and use cases. No React, Next, adapters or lib (ESLint boundaries)."
       link https://github.com/matiaspakua/notaire/tree/main/frontend/src/core
 
       // trace: frontend/src/core/audit
@@ -213,16 +243,25 @@ model {
       }
     }
 
-    ui.loginPage -> core.auth "caso de uso de login"
-    core.auth -> adapters.authGateway "puerto HTTP"
-    adapters.authGateway -[http]-> edge.bff "POST /api/v1/users/..."
-    ui.managementPage -> core.management "alta, archivo y espera"
-    core.management -> adapters.managementGateway "puerto HTTP"
-    adapters.managementGateway -[http]-> edge.bff "POST y PUT /api/v1"
-    ui.reportsPage -> core.protocolReport "pide el informe"
-    core.protocolReport -> adapters.reportGateway "bytes"
+    ui.pages -> ui.hooks "Use"
+    ui.pages -> ui.i18n "Take their texts from"
+    ui.hooks -> core "Call the use cases of"
+    ui.loginPage -> core.auth "Login use case"
+    ui.managementPage -> core.management "Create, archive and put on hold"
+    ui.reportsPage -> core.protocolReport "Asks for the report"
+    core.auth -> adapters.authGateway "Through its port"
+    core.management -> adapters.managementGateway "Through its port"
+    core.protocolReport -> adapters.reportGateway "Through its port"
+    composition -> adapters "Wires"
+    composition -> ui.hooks "Provides the use cases"
+    adapters.http -[implements]-> core "Implement the ports of"
+    adapters.http -[http]-> edge.bff "Call /api/v1 on the same origin"
+    adapters.authGateway -[http]-> edge.bff "POST /api/v1/users"
+    adapters.managementGateway -[http]-> edge.bff "POST and PUT /api/v1"
     adapters.reportGateway -[http]-> edge.bff "GET /api/v1/reports"
-    edge.bff -[http]-> notaire.backend "BACKEND_URL"
-    edge.otlp -[telemetry]-> infrastructure.otelCollector "Reenvía las trazas del navegador"
+    edge.proxy -> ui.pages "Guards, and adds the CSP"
+    edge.otlp -[telemetry]-> infrastructure.otelCollector "Relays the browser traces"
   }
+
+  notaire.frontend.edge.bff -[http]-> notaire.backend.security.jwtFilter "Forwards the call and its cookie"
 }

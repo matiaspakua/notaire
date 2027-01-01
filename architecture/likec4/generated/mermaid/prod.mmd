@@ -1,0 +1,26 @@
+---
+title: "Deployment: production"
+---
+flowchart TB
+  subgraph prod_edge["Public edge"]
+    prod_edge_proxyHost_ingress["Reverse proxy<br/><i>nginx 1.27</i><br/>TLS ends in front of the proxy<br/>nginx:1.27.5-alpine"]
+  end
+  subgraph prod_private["notary-network, no host ports"]
+    subgraph prod_private_feHost["frontend<br/>ghcr.io/matiaspakua/notaire/frontend, product version"]
+      prod_private_feHost_frontend["Web frontend<br/><i>Next.js 16, React 19, TypeScript</i>"]
+    end
+    subgraph prod_private_beHost["backend<br/>ghcr.io/matiaspakua/notaire/backend, product version"]
+      prod_private_beHost_backend["Backend API<br/><i>Spring Boot 4.1, Java 26</i>"]
+    end
+    subgraph prod_private_pgHost["postgres<br/><i>volumes postgres_data and production_marker (ADR-042)</i><br/>postgres:16.15"]
+      prod_private_pgHost_database[("Notarial database<br/><i>PostgreSQL 16</i>")]
+    end
+  end
+  prod_private_feHost_frontend -- "Proxies /api/v1 with the httpOnly JWT cookie (+1)" --> prod_private_beHost_backend
+  prod_private_beHost_backend -- "Reads and writes, Flyway migrates on start (+9)" --> prod_private_pgHost_database
+  prod_edge_proxyHost_ingress -- "Routes /" --> prod_private_feHost_frontend
+  prod_edge_proxyHost_ingress -- "Routes /api (+2)" --> prod_private_beHost_backend
+  classDef c_primary fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
+  classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
+  class prod_edge_proxyHost_ingress,prod_private_feHost_frontend,prod_private_beHost_backend c_primary
+  class prod_private_pgHost_database c_indigo

@@ -1,0 +1,64 @@
+---
+title: "Components: authentication"
+---
+flowchart TB
+  notary(["Notary"])
+  subgraph notaire["Notaire"]
+    subgraph notaire_frontend["Web frontend<br/><i>Next.js 16, React 19, TypeScript</i>"]
+      subgraph notaire_frontend_ui["UI"]
+        notaire_frontend_ui_loginPage["Login<br/><i>src/app/login/page.tsx</i>"]
+      end
+      subgraph notaire_frontend_edge["Server edge"]
+        notaire_frontend_edge_proxy["Route proxy<br/><i>src/proxy.ts</i>"]
+        notaire_frontend_edge_bff["BFF /api/v1<br/><i>backend-proxy.ts</i>"]
+      end
+      subgraph notaire_frontend_core["Core<br/>34 contexts"]
+        notaire_frontend_core_auth["auth"]
+      end
+      subgraph notaire_frontend_adapters["HTTP adapters"]
+        notaire_frontend_adapters_authGateway["Auth gateway<br/><i>auth-http-gateway.ts</i>"]
+      end
+    end
+    subgraph notaire_backend["Backend API<br/><i>Spring Boot 4.1, Java 26</i>"]
+      subgraph notaire_backend_security["Security chain"]
+        notaire_backend_security_moduleAuthz["Module permission<br/><i>RoleModuleAuthorizationFilter</i>"]
+        notaire_backend_security_authCookie["Session cookie<br/><i>AuthCookieService</i>"]
+        notaire_backend_security_mfaGate["MFA gate<br/><i>TokenLoginMfaGate, TOTP</i>"]
+        notaire_backend_security_lockout["Login lockout<br/><i>LoginAttemptService</i>"]
+        notaire_backend_security_jwtFilter["JWT filter<br/><i>JwtAuthenticationFilter, JwtTokenService</i>"]
+        notaire_backend_security_tokenRevocation["Revocation<br/><i>TokenRevocationService</i>"]
+        notaire_backend_security_rateLimit["API quota<br/><i>ApiRateLimitFilter</i>"]
+        notaire_backend_security_csrf["CSRF double submit<br/><i>Spring Security CSRF</i>"]
+        notaire_backend_security_actuatorChain["Actuator chain<br/><i>HTTP Basic, order 1</i>"]
+        notaire_backend_security_credentialsGuard["Credentials guard<br/><i>ProductionCredentialsGuard</i>"]
+      end
+      subgraph notaire_backend_inbound["Inbound adapters"]
+        notaire_backend_inbound_userController["UserController<br/><i>POST /api/v1/users/login, /login/mfa and /logout</i>"]
+      end
+      notaire_backend_outbound_totpCipher["TOTP cipher<br/><i>AES-256-GCM</i>"]
+    end
+    notaire_database[("Notarial database<br/><i>PostgreSQL 16</i><br/>Flyway V56")]
+  end
+  notaire_frontend_adapters_authGateway -- "POST /api/v1/users" --> notaire_frontend_edge_bff
+  notaire_frontend_ui_loginPage -- "Login use case" --> notaire_frontend_core_auth
+  notaire_frontend_core_auth -- "Through its port" --> notaire_frontend_adapters_authGateway
+  notaire_frontend_edge_bff -- "Forwards the call and its cookie" --> notaire_backend_security_jwtFilter
+  notaire_backend_inbound_userController -- "Sets or clears the session cookie" --> notaire_backend_security_authCookie
+  notaire_backend_inbound_userController -- "Revokes the JWT at logout" --> notaire_backend_security_tokenRevocation
+  notaire_backend_inbound_userController -- "Asks whether a second factor is due" --> notaire_backend_security_mfaGate
+  notaire_backend_inbound_userController -- "Checks and records failed logins" --> notaire_backend_security_lockout
+  notaire_backend_security_moduleAuthz -- "Module permission held" --> notaire_backend_inbound_userController
+  notaire_backend_security_jwtFilter -- "Rejects a revoked JWT" --> notaire_backend_security_tokenRevocation
+  notaire_backend_security_jwtFilter -- "Token is valid, or the path is public" --> notaire_backend_security_rateLimit
+  notaire_backend_security_rateLimit -- "Within quota" --> notaire_backend_security_moduleAuthz
+  notaire_backend_security_tokenRevocation -- "Reads and adds revoked tokens" --> notaire_database
+  notaire_backend_security_rateLimit -- "Counts the window" --> notaire_database
+  notaire_backend_security_moduleAuthz -- "Reads the modules granted to the role" --> notaire_database
+  classDef c_sky fill:#e0f2fe,stroke:#0369a1,color:#0f172a
+  classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
+  classDef c_green fill:#dcfce7,stroke:#15803d,color:#0f172a
+  classDef c_red fill:#fee2e2,stroke:#b91c1c,color:#0f172a
+  class notary c_green
+  class notaire_frontend_edge_proxy,notaire_backend_security_moduleAuthz,notaire_backend_security_authCookie,notaire_backend_security_mfaGate,notaire_backend_security_lockout,notaire_backend_security_jwtFilter,notaire_backend_security_tokenRevocation,notaire_backend_security_rateLimit,notaire_backend_security_csrf,notaire_backend_security_actuatorChain,notaire_backend_security_credentialsGuard,notaire_backend_outbound_totpCipher c_red
+  class notaire_frontend_ui_loginPage,notaire_backend_inbound_userController,notaire_frontend_core_auth,notaire_frontend_adapters_authGateway,notaire_frontend_edge_bff c_sky
+  class notaire_database c_indigo

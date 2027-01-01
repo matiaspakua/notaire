@@ -1,0 +1,75 @@
+---
+title: "Security controls"
+---
+flowchart TB
+  subgraph _gr1["Browser"]
+    notaire_frontend_ui_loginPage["Login<br/><i>src/app/login/page.tsx</i>"]
+  end
+  subgraph _gr2["Office edge"]
+    notaire_frontend_edge_proxy["Route proxy<br/><i>src/proxy.ts</i>"]
+    notaire_ingress["Reverse proxy<br/><i>nginx 1.27</i>"]
+    notaire_frontend_edge_bff["BFF /api/v1<br/><i>backend-proxy.ts</i>"]
+  end
+  notary(["Notary"])
+  subgraph _gr3["Authenticated API"]
+    notaire_backend_security_csrf["CSRF double submit<br/><i>Spring Security CSRF</i>"]
+    notaire_backend_security_credentialsGuard["Credentials guard<br/><i>ProductionCredentialsGuard</i>"]
+    notaire_backend_outbound_totpCipher["TOTP cipher<br/><i>AES-256-GCM</i>"]
+    notaire_backend_security_actuatorChain["Actuator chain<br/><i>HTTP Basic, order 1</i>"]
+    notaire_backend_security_jwtFilter["JWT filter<br/><i>JwtAuthenticationFilter, JwtTokenService</i>"]
+    notaire_backend_crosscutting_audit["Audit aspect<br/><i>AuditAspect</i>"]
+    notaire_backend_security_rateLimit["API quota<br/><i>ApiRateLimitFilter</i>"]
+    notaire_backend_security_moduleAuthz["Module permission<br/><i>RoleModuleAuthorizationFilter</i>"]
+    notaire_backend_inbound_userController["UserController<br/><i>POST /api/v1/users/login, /login/mfa and /logout</i>"]
+    notaire_backend_inbound_web["Other REST controllers<br/><i>Spring MVC</i><br/>24 contexts"]
+    notaire_backend_security_authCookie["Session cookie<br/><i>AuthCookieService</i>"]
+    notaire_backend_security_tokenRevocation["Revocation<br/><i>TokenRevocationService</i>"]
+    notaire_backend_security_mfaGate["MFA gate<br/><i>TokenLoginMfaGate, TOTP</i>"]
+    notaire_backend_security_lockout["Login lockout<br/><i>LoginAttemptService</i>"]
+  end
+  infrastructure_prometheus["Prometheus"]
+  subgraph notaire_threats["System threat model"]
+    notaire_threats_linddun["LINDDUN<br/><i>LD rows of THREAT-MODEL-SYSTEM.md</i>"]
+    notaire_threats_threatDragon["Threat Dragon<br/><i>notaire-system.threat-dragon.json</i>"]
+    notaire_threats_stride["STRIDE<br/><i>SR rows of THREAT-MODEL-SYSTEM.md</i>"]
+  end
+  notaireSecurity_catalog["Case catalog"]
+  infrastructure_exporters["Exporters<br/><i>postgres-exporter, node-exporter, cAdvisor</i>"]
+  subgraph _gr4["Notarial data"]
+    subgraph notaire_database["Notarial database<br/><i>PostgreSQL 16</i><br/>Flyway V56"]
+      notaire_database_auditLog["Append-only audit log<br/><i>audit_records, trigger of V47</i>"]
+      notaire_database_leastPrivilege["Least-privilege role<br/><i>Flyway V12 and V51</i>"]
+    end
+  end
+  notaire_ingress -- "Forwards only /actuator/health, other actuator paths answer 404" --> notaire_backend_security_actuatorChain
+  notaire_frontend_edge_bff -- "Forwards the call and its cookie" --> notaire_backend_security_jwtFilter
+  notaire_backend_security_jwtFilter -- "Rejects a revoked JWT" --> notaire_backend_security_tokenRevocation
+  notaire_backend_security_jwtFilter -- "Token is valid, or the path is public" --> notaire_backend_security_rateLimit
+  notaire_backend_security_rateLimit -- "Within quota" --> notaire_backend_security_moduleAuthz
+  notaire_ingress -- "Login, with the MFA key, the MFA policy and COOKIE_SECURE set in production" --> notaire_backend_inbound_userController
+  notaire_backend_security_moduleAuthz -- "Module permission held" --> notaire_backend_inbound_userController
+  notaire_backend_inbound_userController -- "Sets or clears the session cookie" --> notaire_backend_security_authCookie
+  notaire_backend_inbound_userController -- "Revokes the JWT at logout" --> notaire_backend_security_tokenRevocation
+  notaire_backend_inbound_userController -- "Asks whether a second factor is due" --> notaire_backend_security_mfaGate
+  notaire_backend_inbound_userController -- "Checks and records failed logins" --> notaire_backend_security_lockout
+  notaire_backend_security_moduleAuthz -- "Module permission held" --> notaire_backend_inbound_web
+  notaire_backend_crosscutting_audit -- "Appends" --> notaire_database_auditLog
+  notaire_threats_threatDragon -- "Draws the register" --> notaire_threats_stride
+  infrastructure_prometheus -- "Authenticates its scrapes" --> notaire_backend_security_actuatorChain
+  infrastructure_prometheus -. "Scrapes" .-> infrastructure_exporters
+  infrastructure_exporters -- "Connects as" --> notaire_database_leastPrivilege
+  notaire_backend_security_tokenRevocation -- "Reads and adds revoked tokens" --> notaire_database
+  notaire_backend_security_rateLimit -- "Counts the window" --> notaire_database
+  notaire_backend_security_moduleAuthz -- "Reads the modules granted to the role" --> notaire_database
+  notaire_threats_linddun -- "Covers person, folio and document data" --> notaire_database
+  notaireSecurity_catalog -- "Requires STRIDE, LINDDUN and the SR rows" --> notaire_threats
+  classDef c_primary fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
+  classDef c_sky fill:#e0f2fe,stroke:#0369a1,color:#0f172a
+  classDef c_green fill:#dcfce7,stroke:#15803d,color:#0f172a
+  classDef c_amber fill:#fef3c7,stroke:#b45309,color:#0f172a
+  classDef c_red fill:#fee2e2,stroke:#b91c1c,color:#0f172a
+  class notary c_green
+  class notaire_frontend_ui_loginPage,notaire_frontend_edge_bff,notaire_backend_crosscutting_audit,notaire_backend_inbound_userController,notaire_backend_inbound_web c_sky
+  class notaire_frontend_edge_proxy,notaire_backend_security_csrf,notaire_backend_security_credentialsGuard,notaire_backend_outbound_totpCipher,notaire_backend_security_actuatorChain,notaire_backend_security_jwtFilter,notaire_backend_security_rateLimit,notaire_backend_security_moduleAuthz,notaire_backend_security_authCookie,notaire_backend_security_tokenRevocation,notaire_backend_security_mfaGate,notaire_backend_security_lockout,notaire_database_auditLog,notaire_database_leastPrivilege c_red
+  class infrastructure_prometheus,notaire_ingress,infrastructure_exporters c_primary
+  class notaire_threats_linddun,notaireSecurity_catalog,notaire_threats_threatDragon,notaire_threats_stride c_amber

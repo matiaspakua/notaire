@@ -164,8 +164,8 @@ Guarded by `workspace/tests/test_cd_pin_tested_sha.py` and
   Release creation — no duplicate softprops notes. Definition:
   [SBOM.md](../../300-development/SBOM.md).
 - Operator runbook: [docs/300-development/RELEASE.md](../../300-development/RELEASE.md).
-- Respects protect-main (#1040): release PRs use required checks; no durable
-  Actions bypass.
+- The desired `protect-main` (#1040) makes no exception for release PRs: no
+  durable Actions bypass.
 
 Guarded by `workspace/tests/test_semver_release_process.py`.
 
@@ -351,10 +351,10 @@ settings. The pieces that belong in git are already in the tree:
 | Setting | Where it lives |
 |---------|----------------|
 | Code scanning | `.github/workflows/codeql.yml` (advanced setup). Do not also enable default setup. |
-| Dependabot version updates | `.github/dependabot.yml` (Maven, npm under `frontend/`, Docker for `/backend-api` + `/frontend`, GitHub Actions). Commit prefixes are allowed Conventional Commit types (`build(deps): …`, `ci: …`) so bot PRs can pass `PR Validation` and `Process Checks`. JDK majors for `eclipse-temurin` and all `maven` builder updates are ignored (ADR-017). npm minor/patch bumps arrive as one grouped PR, because strict required checks make each extra bot PR cost a rebase plus full CI (#1643). Guard: `security/tests/test_image_pins_and_dependabot.py` (#1621) |
+| Dependabot version updates | `.github/dependabot.yml` (Maven, npm under `frontend/`, Docker for `/backend-api` + `/frontend`, GitHub Actions). Commit prefixes are allowed Conventional Commit types (`build(deps): …`, `ci: …`) so bot PRs can pass `PR Validation` and `Process Checks`. JDK majors for `eclipse-temurin` and all `maven` builder updates are ignored (ADR-017). npm minor/patch bumps arrive as one grouped PR, so that one pull request is checked and merged instead of many (#1643). Guard: `security/tests/test_image_pins_and_dependabot.py` (#1621) |
 | Private vulnerability reporting | Already enabled. Policy: `SECURITY.md` |
 | Secret-scanning push protection, Dependabot alerts and security updates | GitHub settings. An admin runs `bash security/enable-gh-secure.sh --apply` |
-| Branch protection / ruleset | Classic branch protection is **not** enabled by the script unless `--with-branch-protection` is passed (and must stay unused). Ruleset `protect-main` (id `24128115`) on `~DEFAULT_BRANCH` enforces PR-only merges and blocks force-push/deletion; `bypass_actors` empty after #1041. Desired state (#2001) does **not** require `CI` / `Frontend CI` / `Playwright E2E` / `Code Lint` / `PR Validation`, because those workflows no longer run on pull requests. The Owner applies `bash security/apply-protect-main-ruleset.sh --apply` then `bash security/assert-protect-main-ruleset.sh` (#1040). Until that apply, the live ruleset still names the old checks and GitHub refuses every merge. Desired file: `security/rulesets/protect-main.desired.json`. |
+| Branch protection / ruleset | Classic branch protection is **not** enabled by the script unless `--with-branch-protection` is passed (and must stay unused). Desired ruleset `protect-main`: `security/rulesets/protect-main.desired.json`. It asks for a pull request, blocks force-push and deletion, has no bypass actor (#1041) and requires no status check, because the product workflows do not run on pull requests (#2001). The Owner applies it with `bash security/apply-protect-main-ruleset.sh --apply`, then runs `bash security/assert-protect-main-ruleset.sh` (#1040). Its state on GitHub: issue #2490, open. |
 
 ```bash
 bash security/enable-gh-secure.sh            # status

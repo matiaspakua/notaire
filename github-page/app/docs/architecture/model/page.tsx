@@ -10,8 +10,8 @@ import { HowList } from "./HowList";
 export const metadata = pageMetadata("/docs/architecture/model/");
 
 const HOW = [
-  "The model lives in docs/200-architecture/210-architecture-model (ADR-033), one file per concern.",
-  "npm run generate turns each computed view into Mermaid for the Markdown docs and for this page. npm run check and a docs test fail when a copy drifts.",
+  "The model lives in architecture/likec4 (ADR-033), one file per concern. Its counts and versions are read from the code.",
+  "npm run generate turns each computed view into Mermaid for the Markdown docs and for this page. npm run check fails when the model, a copy or a finding no longer matches the code.",
   "The Pages build publishes the interactive LikeC4 site next to this page.",
 ];
 
@@ -42,7 +42,7 @@ export default function ArchitectureModelPage() {
       </p>
 
       <SectionTitle id="findings">Findings</SectionTitle>
-      <p>What the modelling pass found that the code or the deployment still gets wrong.</p>
+      <p>What the code or the deployment still gets wrong, as the model shows it.</p>
       <Table
         head={["Finding", "Detail", "Issue"]}
         rows={MODEL_FINDINGS.map((f) => [
@@ -67,7 +67,7 @@ export default function ArchitectureModelPage() {
       <HowList steps={HOW} />
       <Sources
         items={[
-          { label: "Model README", href: src("docs/200-architecture/210-architecture-model/README.md") },
+          { label: "Model README", href: src("architecture/likec4/README.md") },
           { label: "ADR-033", href: src("docs/200-architecture/202-ADR/ADR-033-likec4-architecture-model.md") },
           { label: "SAD", href: src("docs/200-architecture/201-SAD/sad.md") },
         ]}

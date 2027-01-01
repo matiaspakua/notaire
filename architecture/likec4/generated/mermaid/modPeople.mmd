@@ -1,0 +1,39 @@
+---
+title: "Components: people and users"
+---
+flowchart TB
+  admin(["Administrator"])
+  notary(["Notary"])
+  subgraph notaire["Notaire"]
+    notaire_frontend_core_person["person"]
+    notaire_frontend_core_user["user"]
+    notaire_frontend_core_auth["auth"]
+    notaire_frontend_core_mfa["mfa"]
+    notaire_frontend_core_role["role"]
+    subgraph notaire_backend["Backend API<br/><i>Spring Boot 4.1, Java 26</i>"]
+      subgraph notaire_backend_application["Application"]
+        notaire_backend_application_slices_person["Person"]
+        notaire_backend_application_slices_identification["Identification"]
+        notaire_backend_application_slices_user["User<br/><i>AuthenticateUserService</i>"]
+        notaire_backend_application_slices_mfa["MFA"]
+      end
+      subgraph notaire_backend_inbound["Inbound adapters"]
+        notaire_backend_inbound_userController["UserController<br/><i>POST /api/v1/users/login, /login/mfa and /logout</i>"]
+      end
+      notaire_backend_security["Security chain"]
+    end
+    notaire_database[("Notarial database<br/><i>PostgreSQL 16</i><br/>Flyway V56")]
+  end
+  notaire_backend_inbound_userController -- "Checks the password" --> notaire_backend_application_slices_user
+  notaire_backend_inbound_userController -- "Sets or clears the session cookie (+3)" --> notaire_backend_security
+  notaire_backend_security -- "Assesses and verifies the second factor" --> notaire_backend_application_slices_mfa
+  notaire_backend_security -- "Module permission held" --> notaire_backend_inbound_userController
+  notaire_backend_security -- "Reads the modules granted to the role (+2)" --> notaire_database
+  classDef c_secondary fill:#ede9fe,stroke:#6d28d9,color:#0f172a
+  classDef c_sky fill:#e0f2fe,stroke:#0369a1,color:#0f172a
+  classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
+  classDef c_green fill:#dcfce7,stroke:#15803d,color:#0f172a
+  class admin,notary c_green
+  class notaire_frontend_core_person,notaire_frontend_core_user,notaire_frontend_core_auth,notaire_frontend_core_mfa,notaire_frontend_core_role,notaire_backend_application_slices_person,notaire_backend_application_slices_identification,notaire_backend_inbound_userController,notaire_backend_application_slices_user,notaire_backend_application_slices_mfa c_sky
+  class notaire_backend_security c_secondary
+  class notaire_database c_indigo

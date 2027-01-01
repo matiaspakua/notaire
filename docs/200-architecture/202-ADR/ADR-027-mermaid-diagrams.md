@@ -43,7 +43,7 @@ and produce inconsistent public docs.
 ## Amendment (ADR-033, 2026-11-24)
 
 Architecture views (context, containers, hexagons, security, testing and delivery, deployment) now come from the
-LikeC4 model in `210-architecture-model/`. Markdown still carries Mermaid, generated from the model between
+LikeC4 model in `architecture/likec4/`. Markdown still carries Mermaid, generated from the model between
 `likec4-view` markers. Every other diagram keeps this ADR unchanged.
 
 ## Navigation

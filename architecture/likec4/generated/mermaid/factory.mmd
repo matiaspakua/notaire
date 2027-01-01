@@ -1,0 +1,62 @@
+---
+title: "AI SDLC factory"
+---
+flowchart TB
+  agent(["Factory agent"])
+  operator(["Operator"])
+  subgraph aiSdlc["AI SDLC factory<br/>@ 27918ec"]
+    subgraph aiSdlc_cli["aisdlc CLI<br/><i>Python, standard library only</i>"]
+      aiSdlc_cli_gates["Profile gates<br/><i>gates.py, ratchet.py, skills.py</i>"]
+      aiSdlc_cli_foreman["Foreman<br/><i>foreman.py</i>"]
+      aiSdlc_cli_serve["aisdlc serve<br/><i>HTTP, OpenAPI 3.1</i>"]
+    end
+    aiSdlc_profile["Notaire profile<br/><i>.aisdlc/aisdlc.toml</i>"]
+    aiSdlc_ui["Factory interface<br/><i>Plain HTML and JavaScript</i>"]
+    aiSdlc_localHarness["Local engine"]
+    aiSdlc_evidence["Evidence ledger"]
+  end
+  subgraph repolens["RepoLens<br/>@ 6f6a74cd"]
+    subgraph repolens_cli["repolens CLI<br/><i>Python, SQLite</i>"]
+      repolens_cli_index["Index<br/><i>indexer.py, extractors/, linker.py, embed.py</i>"]
+      repolens_cli_query["Query<br/><i>engine.py, api.py, mcp_server.py</i>"]
+    end
+    repolens_knowledge["Knowledge provider<br/><i>[knowledge] provider = repolens</i>"]
+  end
+  subgraph github["GitHub"]
+    github_issues["Issues"]
+  end
+  notaire["Notaire"]
+  subgraph delivery["Delivery and quality system"]
+    subgraph delivery_gates["Quality gates"]
+      delivery_gates_openspecGate[["Gate 1: OpenSpec<br/><i>openspec validate --strict, validate-sdlc-plan.sh</i>"]]
+      delivery_gates_preflight[["Local preflight<br/><i>workspace/sdlc/preflight.sh</i>"]]
+    end
+  end
+  localModel["Local model server"]
+  agent -- "Follows the profile" --> aiSdlc_profile
+  operator -- "Watches the runs" --> aiSdlc_ui
+  aiSdlc_profile -- "Records the run" --> aiSdlc_evidence
+  aiSdlc_cli_serve -- "Serves" --> aiSdlc_ui
+  aiSdlc_profile -. "Asks for code knowledge" .-> repolens_knowledge
+  aiSdlc_profile -- "Requires Gate 1" --> delivery_gates_openspecGate
+  aiSdlc_profile -- "Requires the local gate before a push" --> delivery_gates_preflight
+  delivery_gates_openspecGate -- "Precedes" --> delivery_gates_preflight
+  agent -- "Takes the Issue" --> github_issues
+  aiSdlc_localHarness -- "Talks to oMLX on the Mac" --> localModel
+  notaire -- "Prompts, once it exists" --> localModel
+  aiSdlc_cli -- "Reads" --> aiSdlc_profile
+  repolens_cli -- "Does not replace the tracker" --> github_issues
+  aiSdlc -- "Changes the product, does not run inside it" --> notaire
+  repolens_cli -. "Indexes the worktree" .-> notaire
+  classDef c_primary fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
+  classDef c_sky fill:#e0f2fe,stroke:#0369a1,color:#0f172a
+  classDef c_green fill:#dcfce7,stroke:#15803d,color:#0f172a
+  classDef c_amber fill:#fef3c7,stroke:#b45309,color:#0f172a
+  classDef c_gray fill:#f1f5f9,stroke:#475569,color:#0f172a
+  classDef planned fill:#f8fafc,stroke:#64748b,stroke-dasharray:2 3,color:#334155
+  class agent,operator c_green
+  class aiSdlc_cli_gates,aiSdlc_cli_foreman,repolens_cli_index,repolens_cli_query,aiSdlc_cli_serve c_sky
+  class github_issues,aiSdlc_localHarness c_gray
+  class aiSdlc_profile,aiSdlc_evidence,repolens_knowledge,delivery_gates_openspecGate,delivery_gates_preflight c_amber
+  class aiSdlc_ui,notaire c_primary
+  class localModel planned

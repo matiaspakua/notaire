@@ -1,0 +1,47 @@
+---
+title: "Request through both hexagons"
+---
+flowchart LR
+  clerk(["Clerk"])
+  notaire_frontend_ui_pages["Pages and components<br/><i>React, Tailwind, design tokens</i>"]
+  notaire_frontend_ui_hooks["Query hooks<br/><i>TanStack Query</i>"]
+  notaire_frontend_core_payment["payment"]
+  notaire_frontend_adapters_http["Other gateways<br/><i>lib/api-client</i>"]
+  notaire_frontend_edge_bff["BFF /api/v1<br/><i>backend-proxy.ts</i>"]
+  notaire_backend_security_jwtFilter["JWT filter<br/><i>JwtAuthenticationFilter, JwtTokenService</i>"]
+  notaire_backend_security_rateLimit["API quota<br/><i>ApiRateLimitFilter</i>"]
+  notaire_backend_security_moduleAuthz["Module permission<br/><i>RoleModuleAuthorizationFilter</i>"]
+  notaire_backend_inbound_web["Other REST controllers<br/><i>Spring MVC</i><br/>24 contexts"]
+  notaire_backend_application_portsIn["Inbound ports"]
+  notaire_backend_application_slices_payment["Payment"]
+  notaire_backend_domain_model["Domain model<br/><i>Java records and classes</i><br/>21 contexts"]
+  notaire_backend_application_portsOut["Outbound ports"]
+  notaire_backend_outbound_persistence["Persistence adapters<br/><i>Spring Data JPA, Hibernate</i><br/>25 persistence contexts"]
+  notaire_backend_outbound_legacyJpa["Legacy JPA model<br/><i>packages business and repository</i><br/>40 @Entity classes<br/>26 of them in business<br/>26 repository files"]
+  notaire_database[("Notarial database<br/><i>PostgreSQL 16</i><br/>Flyway V56")]
+  clerk -- "1. Saves the form" --> notaire_frontend_ui_pages
+  notaire_frontend_ui_pages -- "2. mutate()" --> notaire_frontend_ui_hooks
+  notaire_frontend_ui_hooks -- "3. execute(command)" --> notaire_frontend_core_payment
+  notaire_frontend_core_payment -- "4. Through its port" --> notaire_frontend_adapters_http
+  notaire_frontend_adapters_http -- "5. POST /api/v1/payments" --> notaire_frontend_edge_bff
+  notaire_frontend_edge_bff -- "6. Forwards with the httpOnly cookie" --> notaire_backend_security_jwtFilter
+  notaire_backend_security_jwtFilter -- "7. Token valid" --> notaire_backend_security_rateLimit
+  notaire_backend_security_rateLimit -- "8. Within quota" --> notaire_backend_security_moduleAuthz
+  notaire_backend_security_moduleAuthz -- "9. Module permission held" --> notaire_backend_inbound_web
+  notaire_backend_inbound_web -- "10. Validated command" --> notaire_backend_application_portsIn
+  notaire_backend_application_portsIn -- "11. Is implemented by" --> notaire_backend_application_slices_payment
+  notaire_backend_application_slices_payment -- "12. Applies the balance rules" --> notaire_backend_domain_model
+  notaire_backend_application_slices_payment -- "13. save(payment)" --> notaire_backend_application_portsOut
+  notaire_backend_application_portsOut -- "14. Is implemented by" --> notaire_backend_outbound_persistence
+  notaire_backend_outbound_persistence -- "15. Maps to the entity" --> notaire_backend_outbound_legacyJpa
+  notaire_backend_outbound_legacyJpa -- "16. INSERT" --> notaire_database
+  classDef c_sky fill:#e0f2fe,stroke:#0369a1,color:#0f172a
+  classDef c_indigo fill:#e0e7ff,stroke:#4338ca,color:#0f172a
+  classDef c_green fill:#dcfce7,stroke:#15803d,color:#0f172a
+  classDef c_red fill:#fee2e2,stroke:#b91c1c,color:#0f172a
+  classDef finding fill:#fee2e2,stroke:#b91c1c,stroke-width:2px,stroke-dasharray:6 3,color:#0f172a
+  class clerk c_green
+  class notaire_frontend_ui_pages,notaire_frontend_ui_hooks,notaire_frontend_core_payment,notaire_frontend_adapters_http,notaire_frontend_edge_bff,notaire_backend_inbound_web,notaire_backend_application_portsIn,notaire_backend_application_slices_payment,notaire_backend_domain_model,notaire_backend_application_portsOut,notaire_backend_outbound_persistence c_sky
+  class notaire_backend_security_jwtFilter,notaire_backend_security_rateLimit,notaire_backend_security_moduleAuthz c_red
+  class notaire_backend_outbound_legacyJpa finding
+  class notaire_database c_indigo

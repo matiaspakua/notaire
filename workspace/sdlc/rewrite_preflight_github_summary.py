@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Rewrite the kit runner summary so a GitHub check that was not verified is
-listed as not checked, never as passed (#2611). The kit runner stays unchanged.
+listed as not checked, never as passed (#2611), and so is what the architecture
+check could not verify (#2626). The kit runner stays unchanged.
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ from pathlib import Path
 
 PHRASE = "not checked (GitHub not reachable)"
 MARKER_NAME = "notaire-github-not-checked"
+ARCHITECTURE_MARKER_NAME = "architecture-not-checked"
 GITHUB_CHECKS = (
     "board Status/label coherence",
     "CHANGELOG Unreleased fence",
@@ -23,8 +25,8 @@ GITHUB_CHECKS = (
 ANSI = re.compile(r"\033\[[0-9;]*m")
 
 
-def marker_path() -> Path:
-    return Path(os.environ.get("TMPDIR") or tempfile.gettempdir()) / MARKER_NAME
+def marker_path(name: str = MARKER_NAME) -> Path:
+    return Path(os.environ.get("TMPDIR") or tempfile.gettempdir()) / name
 
 
 def github_unavailable() -> bool:
@@ -153,6 +155,31 @@ def rewrite_summary(
     return [f"skipped: {count}\n" if line == "__SKIPPED_COUNT__\n" else line for line in out]
 
 
+def architecture_not_checked() -> list[str]:
+    """What drift-check.mjs could not verify; it removes the file when it verified everything."""
+    marker = marker_path(ARCHITECTURE_MARKER_NAME)
+    if not marker.is_file():
+        return []
+    return [line.strip() for line in marker.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def add_architecture(lines: list[str]) -> list[str]:
+    """Listed under `skipped:`; the kit prints that block only when it skipped something itself."""
+    listed = [f"  - architecture: {item} (not checked)\n" for item in architecture_not_checked()]
+    if not listed:
+        return lines
+    for index, line in enumerate(lines):
+        skipped_count = re.match(r"skipped:\s+(\d+)\s*$", plain(line))
+        if skipped_count:
+            total = int(skipped_count.group(1)) + len(listed)
+            return [*lines[:index], f"skipped: {total}\n", *listed, *lines[index + 1 :]]
+    end = next(
+        (index for index, line in enumerate(lines) if re.match(r"failed:|PREFLIGHT (PASSED|FAILED)", plain(line))),
+        len(lines),
+    )
+    return [*lines[:end], f"skipped: {len(listed)}\n", *listed, *lines[end:]]
+
+
 def main() -> int:
     moved_from_passed: list[str] = []
     skipped_labels: list[str] = []
@@ -179,12 +206,9 @@ def main() -> int:
         sys.stdout.write(rewrite_live(line, moved_from_passed, skipped_labels))
         sys.stdout.flush()
 
-    if not unavailable:
-        sys.stdout.writelines(summary)
-        sys.stdout.flush()
-        return 0
-
-    sys.stdout.writelines(rewrite_summary(summary, moved_from_passed, skipped_labels))
+    if unavailable:
+        summary = rewrite_summary(summary, moved_from_passed, skipped_labels)
+    sys.stdout.writelines(add_architecture(summary))
     sys.stdout.flush()
     return 0
 
