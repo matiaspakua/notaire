@@ -356,14 +356,14 @@ The gate itself reported 6 failures, so its setting is not identical to this one
 the kit, not in this change: plain `mktemp` ignores `TMPDIR` on macOS, one test calls the system's old `python3`, and bash 3.2 rejects an
 empty list. The kit's `main` already corrects the last two, and the first in `verify.sh`. So this is in effect a backport.
 
-**State after Red stopped (2027-01-01): not done, and no agent can settle it.** The staged kit is still `a6437e3`, and the local kit
-repository holds none of the three file contents. Red was right to stop. The plan keeps its decision and does not start the build: the
-stage asks the Owner for the commit in `questions.json`. Sending the plan to Red again without it would stop at the same check.
+**State (2027-01-01): the plan is settled, and the build waits for the Owner.** The staged kit is still `a6437e3`, and the local kit
+repository holds none of the three file contents. Red was right to stop. The policy was asked four times for the commit (APR-296 to APR-299)
+and has no record to answer from.
 
-**The question came back once more without an answer (2027-01-01).** The policy has no commit id to give and no decision that refuses the
-fix, and says that only the Owner can act. What a plan can decide is decided: yes to the fix, its exact content, and how Red checks it.
-What is missing is an act outside this workspace, so asking the policy or running the stage again cannot end it. The Owner has two
-ways out: do the two steps below, or refuse the fix and say what the gate should then do with the kit's own tests.
+The plan asks no question of its own: it decides the fix, its exact content and the check. The commit is a **precondition of the build**,
+set out in "For a person before the build", and nobody has approved it yet. Red's first step enforces it: while the staged kit is `a6437e3`
+Red writes nothing and stops, and the branch is not merged. If the Owner refuses the fix instead, this plan no longer holds: it needs the
+Owner's decision on what the pre-push gate does with the kit's own tests, and a new approval.
 
 **Not chosen:**
 
@@ -474,8 +474,6 @@ The second step of the pin needs the Owner's act above. The two texts about merg
 
 ## Open questions
 
-- [blocking] The kit commit with the fix is not published, approved or staged. Only the Owner can do it, with the commands of "For a person
-  before the build". What is its full id?
 - [not blocking] The threat register (`THREAT-MODEL-SYSTEM.md`) describes its open rows LD-4, LD-5 and LD-9 in full, without an issue.
   Taken as outside this intent: the model stops repeating their state and only links the register. Should they be
   reduced to an issue number and state too?
