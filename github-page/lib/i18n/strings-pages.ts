@@ -662,7 +662,7 @@ pair("cosign and CycloneDX", "cosign y CycloneDX");
 pair("label. The label is valid only on a PR that carries no OpenSpec change, and a check enforces that. Dependency bots and the release-please PR are the only automatic exemptions.", ". La etiqueta solo vale en un PR que no trae un cambio OpenSpec, y un control lo hace cumplir. Los bots de dependencias y el PR de release-please son las únicas exenciones automáticas.");
 pair("Security section", "sección de Seguridad");
 pair("hexagonal architecture page", "página de arquitectura hexagonal");
-pair("ruleset in git no longer lists the old required checks. The live ruleset is an Owner step (#2001): if GitHub still demands checks that never start, the pull request cannot merge.", "en git ya no lista los checks requeridos anteriores. El ruleset vivo es un paso del Owner (#2001): si GitHub sigue exigiendo checks que nunca arrancan, el pull request no se puede fusionar.");
+pair("ruleset in git asks for a pull request and for no status check. Its state on GitHub is issue #2490, open.", "en git pide un pull request y ningún status check. Su estado en GitHub es el issue #2490, abierto.");
 
 // Second pass (#2475): text identical in both languages after the first pass, and table headers.
 pair("Notaire on GitHub", "Notaire en GitHub");

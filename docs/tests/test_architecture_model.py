@@ -220,6 +220,24 @@ class ArchitectureModelTest(unittest.TestCase):
         model = "\n".join(text for label, text in published if label.startswith("architecture/likec4/src/"))
         self.assertRegex(model, r"Issue #2490,\s*open|#2490.*open", "the model must give #2490 as Issue #2490, open")
 
+    def test_published_merge_text_gives_the_desired_rule_and_the_issue_only(self):
+        """Two published texts said that GitHub refuses a merge. The live state is issue #2490: number and state, no more."""
+        claim = re.compile(
+            r"refuses every merge|cannot merge|no se puede fusionar|live ruleset still|release PRs use required checks"
+            r"|enforces PR-only",
+            re.I,
+        )
+        published = {
+            "docs/200-architecture/208-devsecops/README.md": r"issue #2490, open",
+            "github-page/app/ai-sdlc/quality-gates/page.tsx": r"issue #2490, open",
+            "github-page/lib/i18n/strings-pages.ts": r"issue #2490, abierto",
+        }
+        for relative, state in published.items():
+            with self.subTest(relative):
+                text = (ROOT / relative).read_text(encoding="utf-8")
+                self.assertEqual([], claim.findall(text))
+                self.assertRegex(text, state)
+
 
 if __name__ == "__main__":
     unittest.main()

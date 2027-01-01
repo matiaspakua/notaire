@@ -56,8 +56,7 @@ export default function QualityGatesPage() {
         <p className="text-sm text-slate-700 leading-relaxed">
           Product workflows do not start on <Code>pull_request</Code>. <Code>check-heavy-ci.sh</Code> exits 0 when those
           runs are simply absent, and it fails if a run on that commit is pending or red. The desired <Code>protect-main</Code>{" "}
-          ruleset in git no longer lists the old required checks. The live ruleset is an Owner step (#2001): if GitHub still
-          demands checks that never start, the pull request cannot merge.
+          ruleset in git asks for a pull request and for no status check. Its state on GitHub is issue #2490, open.
         </p>
         <Sources items={[{ label: "CI-MERGE-GATE.md", href: src("docs/300-development/304-ai-sdlc-cloud/CI-MERGE-GATE.md") }, { label: "check-heavy-ci.sh", href: src("workspace/sdlc/check-heavy-ci.sh") }, { label: "SECURITY-GATES.md", href: src("docs/300-development/304-ai-sdlc-cloud/SECURITY-GATES.md") }, { label: "protect-main.desired.json", href: src("security/rulesets/protect-main.desired.json") }]} />
       </Card>
