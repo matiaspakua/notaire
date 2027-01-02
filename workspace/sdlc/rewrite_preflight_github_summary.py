@@ -17,6 +17,7 @@ from pathlib import Path
 PHRASE = "not checked (GitHub not reachable)"
 MARKER_NAME = "notaire-github-not-checked"
 ARCHITECTURE_MARKER_NAME = "architecture-not-checked"
+INFRA_REPORT_VAR = "NOTAIRE_INFRA_SELECTION_REPORT"
 GITHUB_CHECKS = (
     "board Status/label coherence",
     "CHANGELOG Unreleased fence",
@@ -163,6 +164,14 @@ def architecture_not_checked() -> list[str]:
     return [line.strip() for line in marker.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
+def insert_before_result(lines: list[str], block: list[str]) -> list[str]:
+    end = next(
+        (index for index, line in enumerate(lines) if re.match(r"failed:|PREFLIGHT (PASSED|FAILED)", plain(line))),
+        len(lines),
+    )
+    return [*lines[:end], *block, *lines[end:]]
+
+
 def add_architecture(lines: list[str]) -> list[str]:
     """Listed under `skipped:`; the kit prints that block only when it skipped something itself."""
     listed = [f"  - architecture: {item} (not checked)\n" for item in architecture_not_checked()]
@@ -173,11 +182,35 @@ def add_architecture(lines: list[str]) -> list[str]:
         if skipped_count:
             total = int(skipped_count.group(1)) + len(listed)
             return [*lines[:index], f"skipped: {total}\n", *listed, *lines[index + 1 :]]
-    end = next(
-        (index for index, line in enumerate(lines) if re.match(r"failed:|PREFLIGHT (PASSED|FAILED)", plain(line))),
-        len(lines),
-    )
-    return [*lines[:end], f"skipped: {len(listed)}\n", *listed, *lines[end:]]
+    return insert_before_result(lines, [f"skipped: {len(listed)}\n", *listed])
+
+
+def infra_selection_block() -> list[str]:
+    path = os.environ.get(INFRA_REPORT_VAR)
+    if not path:
+        return []
+    report = Path(path)
+    if not report.is_file():
+        return []
+    lines = [line.strip() for line in report.read_text(encoding="utf-8").splitlines() if line.strip()]
+    if not lines:
+        return []
+    if lines[0] == "all":
+        reason = lines[1] if len(lines) > 1 else "every infrastructure test ran"
+        return [f"infrastructure tests: all run ({reason})\n"]
+    names = lines[1:] if lines[0] == "left-out" else lines
+    if not names:
+        return []
+    block = [f"not affected by the change: {len(names)} infrastructure tests\n"]
+    block.extend(f"{name}\n" for name in names)
+    return block
+
+
+def add_infra_selection(lines: list[str]) -> list[str]:
+    block = infra_selection_block()
+    if not block:
+        return lines
+    return insert_before_result(lines, block)
 
 
 def main() -> int:
@@ -208,7 +241,7 @@ def main() -> int:
 
     if unavailable:
         summary = rewrite_summary(summary, moved_from_passed, skipped_labels)
-    sys.stdout.writelines(add_architecture(summary))
+    sys.stdout.writelines(add_infra_selection(add_architecture(summary)))
     sys.stdout.flush()
     return 0
 

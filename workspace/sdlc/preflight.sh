@@ -35,12 +35,20 @@ case " ${MAVEN_ARGS:-} " in
 esac
 full=0
 skip_null_gate=0
+infra_mode=affected
 for arg in "$@"; do
   case "$arg" in
     --full|--all) full=1 ;;
     --fast|--list|--help|-h) skip_null_gate=1 ;;
   esac
+  case "$arg" in
+    --all|--fast|--fix) infra_mode=all ;;
+  esac
 done
+infra_report="$(mktemp "${TMPDIR:-/tmp}/notaire-infra-selection.XXXXXX")"
+trap 'rm -f "$infra_report"' EXIT
+export NOTAIRE_INFRA_SELECTION="$infra_mode"
+export NOTAIRE_INFRA_SELECTION_REPORT="$infra_report"
 # Before the stack step and the kit: the kit records a pass the pre-push hook trusts.
 if [ "$skip_null_gate" -eq 0 ]; then
   python3 "$REPO_ROOT/workspace/ci/enforce-quality-ratchet.py" --tool spotbugs || exit 1

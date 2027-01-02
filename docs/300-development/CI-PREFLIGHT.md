@@ -15,10 +15,17 @@ A high-risk PR (authentication, Flyway on existing rows, a REST contract others 
 server-backed suites of its groups with `PREFLIGHT_FULL=1 git push`. Everything a PR skipped runs before the
 release, and again in the version-tag CI.
 
-The process self-tests (workspace, contracts, security, infra, testing, docs, backend tools: 357 files) run on
-every PR gate, one process per file in parallel (`workspace/sdlc/run_self_tests.py`, #2502): 15 s instead of 67 s
-serial (93 s in the preflight before). Their tests stub external services; a test that calls the network or
-writes a shared file fails intermittently under the runner, which is how #2507 was found.
+The process self-tests (workspace, contracts, security, infra, testing, docs, backend tools: 412 files) run on
+every PR gate, one process per file in parallel (`workspace/sdlc/run_self_tests.py`, #2502). An infrastructure
+test runs only when the change touches `infra/` or a Notaire file that test declares
+(`workspace/sdlc/infra_test_inputs.json`); a test that reads the tracked-file list, or has no declaration,
+always runs. `--all`, `--fast` and `--fix` still run every infrastructure test. When the gate cannot tell,
+it runs them all and says why. The summary names each left-out test as not affected by the change.
+When the infra pointer moves, renew the record with
+`python3 workspace/sdlc/infra_selection.py --write-pin`. On a scratch copy of this work with one frontend
+page changed, the self-test step took 263.5 s with every infrastructure test and 39.3 s with the selection
+(load 3.8 then 2.5). Their tests stub external services; a test that calls the network or writes a shared
+file fails intermittently under the runner, which is how #2507 was found.
 
 Which groups a branch touches comes from `workspace/sdlc/preflight_affected.py --base origin/main`:
 
@@ -28,10 +35,10 @@ Which groups a branch touches comes from `workspace/sdlc/preflight_affected.py -
 | root `pom.xml` | backend, stack |
 | `frontend/` | frontend, stack |
 | `testing/` | testing, stack |
-| `infra/`, `workspace/stack/`, `docker-compose*`, a root `Dockerfile` | stack (server-backed: `--full`, `--all`) |
+| `infra/`, `workspace/stack/`, `docker-compose*`, a root `Dockerfile` | stack (server-backed: `--full`, `--all`); a change under `infra/` also runs every infrastructure test |
 | `github-page/`, `docs/`, `CHANGELOG.md`, `release/` | pages |
 | `framework/ai-sdlc/`, `local-ai/`, `.aisdlc/` | kit (`framework/` also runs the extraction boundaries with `--full`) |
-| `workspace/sdlc/`, `.githooks/`, `.claude/` | none: the process self-tests, which always run, cover them |
+| `workspace/sdlc/`, `.githooks/`, `.claude/` | none: the process self-tests cover them; a change to the selection files runs every infrastructure test |
 
 No path selects every group (#2497); only a missing comparison base does, and `--all` does on request.
 

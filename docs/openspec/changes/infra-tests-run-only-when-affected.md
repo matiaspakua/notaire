@@ -22,6 +22,9 @@ Found on this base (`ed3a8b399`):
   was stopped at a limit of 500 s without finishing. Every other file had ended about 80 s after the start. So the longest
   file decides the step, and leaving that one out can bring the gate under half. The idle times are still to be measured.
 - 15 of the 32 files read Notaire files outside `infra/`, some through `_restrictions.py` or the folder above `infra`.
+- Measured on a scratch copy of the finished work with one frontend page changed: the self-test step took 263.5 s
+  with every infrastructure test (load 3.8) and 39.3 s with the selection (load 2.5). 31 infrastructure tests were
+  left out; `test_infra_standalone.py` still ran.
 
 ## What changes
 

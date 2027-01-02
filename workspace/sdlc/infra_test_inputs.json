@@ -1,0 +1,78 @@
+{
+  "test_alertmanager.py": [],
+  "test_check_infra_credentials.py": [],
+  "test_dev_stack_isolation.py": [
+    "docker-compose.yml",
+    "workspace/stack/start.sh",
+    ".env.example",
+    "docs/200-architecture/209-deployment/README.md"
+  ],
+  "test_gate_tmpdir.py": [],
+  "test_grafana_panel_proof.py": [],
+  "test_grafana_status_dashboards.py": [],
+  "test_homer_hub.py": [],
+  "test_incident_runbook.py": [],
+  "test_infra_dashboards.py": [],
+  "test_infra_prometheus_hardening.py": [],
+  "test_infra_standalone.py": "tracked-list",
+  "test_ingress_actuator.py": [],
+  "test_local_tools_no_login.py": [
+    "docker-compose.prod.yml"
+  ],
+  "test_log_trace_correlation.py": [],
+  "test_obs_dashboard_wiring.py": [
+    "backend-api/src/main/resources/application.properties"
+  ],
+  "test_otel_metrics_pipeline.py": [
+    "backend-api/pom.xml",
+    "backend-api/src/main/resources/application.properties",
+    "docker-compose.yml",
+    "frontend/package.json"
+  ],
+  "test_performance_test_assets.py": [
+    ".github/workflows/performance-test.yml"
+  ],
+  "test_platform_cycle.py": [
+    ".env.example"
+  ],
+  "test_postgres_exporter_english.py": [],
+  "test_postgres_grafana_panels_1746.py": [
+    "backend-api/src/main/resources/db/migration/"
+  ],
+  "test_prod_auth_config.py": [
+    "docker-compose.prod.yml"
+  ],
+  "test_prod_compose.py": [
+    "docker-compose.prod.yml",
+    "docs/200-architecture/209-deployment/README.md",
+    ".release-please-manifest.json"
+  ],
+  "test_production_recovery.py": [
+    "docker-compose.prod.yml"
+  ],
+  "test_prometheus_actuator_credentials.py": [
+    ".env.example"
+  ],
+  "test_prometheus_live.py": [],
+  "test_resilience_copies.py": [],
+  "test_sonar_analysis.py": [
+    "backend-api/pom.xml",
+    "frontend/sonar-project.properties"
+  ],
+  "test_sonar_legacy_inventory.py": [
+    "docs/300-development/SONAR-LEGACY-VULN-INVENTORY.md"
+  ],
+  "test_staging_kustomize.py": [
+    "docker-compose.prod.yml",
+    "docs/200-architecture/209-deployment/README.md",
+    "docs/300-development/DEPLOYMENT-PLAN.md",
+    ".release-please-manifest.json"
+  ],
+  "test_system_descriptor.py": [],
+  "test_tempo_traces.py": [
+    "backend-api/pom.xml",
+    "backend-api/src/main/resources/application.properties",
+    "docker-compose.yml"
+  ],
+  "test_verify_signals.py": []
+}

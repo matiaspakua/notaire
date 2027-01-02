@@ -183,6 +183,146 @@ class PreflightGithubChecksTest(unittest.TestCase):
         self.assertIn("architecture", skipped.lower(), rewritten.stdout)
         self.assertNotIn("architecture", passed.lower(), rewritten.stdout)
 
+    def test_the_shim_passes_the_mode_of_each_command(self):
+        tree = Path(tempfile.mkdtemp(prefix="shim-mode-", dir=os.environ.get("TMPDIR") or None))
+        self.addCleanup(lambda: __import__("shutil").rmtree(tree, ignore_errors=True))
+        log = tree / "mode.log"
+
+        def copy(relative: str) -> None:
+            src = ROOT / relative
+            dest = tree / relative
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(src.read_bytes())
+            dest.chmod(src.stat().st_mode)
+
+        def stub(relative: str, body: str) -> None:
+            path = tree / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(body, encoding="utf-8")
+            path.chmod(path.stat().st_mode | 0o111)
+
+        copy("workspace/sdlc/preflight.sh")
+        copy("workspace/sdlc/rewrite_preflight_github_summary.py")
+        stub(
+            "framework/ai-sdlc/gates/preflight_run.sh",
+            "#!/bin/bash\n"
+            "printf 'mode=%s\\nreport=%s\\n' \"${NOTAIRE_INFRA_SELECTION:-}\" "
+            "\"${NOTAIRE_INFRA_SELECTION_REPORT:-}\" >> \"$MODE_LOG\"\n"
+            "echo '================ PREFLIGHT SUMMARY ================'\n"
+            "echo 'passed:  1'\n"
+            "echo\n"
+            "echo 'PREFLIGHT PASSED'\n",
+        )
+        stub("workspace/ci/enforce-quality-ratchet.py", "#!/usr/bin/env python3\nraise SystemExit(0)\n")
+        stub("workspace/sdlc/empty_stack.sh", "#!/bin/bash\nexit 0\n")
+        stub("workspace/stack/start.sh", "#!/bin/bash\nexit 0\n")
+
+        expected = {
+            (): "affected",
+            ("--full",): "affected",
+            ("--all",): "all",
+            ("--full", "--all"): "all",
+            ("--fast",): "all",
+            ("--fix",): "all",
+            ("--list",): "affected",
+        }
+        for args, mode in expected.items():
+            with self.subTest(args=args):
+                if log.is_file():
+                    log.unlink()
+                env = dict(os.environ)
+                env["MODE_LOG"] = str(log)
+                env["TMPDIR"] = str(tree)
+                env["NOTAIRE_GITHUB_UNAVAILABLE"] = "0"
+                result = subprocess.run(
+                    ["bash", str(tree / "workspace" / "sdlc" / "preflight.sh"), *args],
+                    cwd=tree,
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                    timeout=20,
+                )
+                self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+                recorded = log.read_text(encoding="utf-8")
+                self.assertIn(f"mode={mode}", recorded, recorded)
+                self.assertRegex(recorded, r"report=.+", recorded)
+
+    def test_left_out_infrastructure_tests_are_named_and_counted_apart(self):
+        own = tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or None)
+        self.addCleanup(own.cleanup)
+        report = Path(own.name) / "infra-selection"
+        report.write_text("left-out\ntest_resilience_copies.py\ntest_alertmanager.py\n", encoding="utf-8")
+        env = dict(os.environ)
+        env["TMPDIR"] = own.name
+        env["NOTAIRE_GITHUB_UNAVAILABLE"] = "0"
+        env["NOTAIRE_INFRA_SELECTION_REPORT"] = str(report)
+
+        without_skipped = (
+            "================ PREFLIGHT SUMMARY ================\n"
+            "passed:  3\n"
+            "\n"
+            "PREFLIGHT PASSED\n"
+        )
+        rewritten = subprocess.run(
+            [sys.executable, str(REWRITE)],
+            input=without_skipped,
+            capture_output=True,
+            text=True,
+            env=env,
+            cwd=ROOT,
+            timeout=10,
+        )
+        self.assertEqual(0, rewritten.returncode, rewritten.stdout + rewritten.stderr)
+        plain = _plain(rewritten.stdout)
+        self.assertIn("not affected by the change: 2 infrastructure tests", plain)
+        self.assertIn("test_resilience_copies.py", plain)
+        self.assertIn("test_alertmanager.py", plain)
+        passed_line = next(line for line in plain.splitlines() if line.startswith("passed:"))
+        self.assertEqual("passed:  3", passed_line)
+        self.assertNotIn("test_resilience_copies.py", passed_line)
+        self.assertIn("passed:  3", plain)
+        self.assertLess(plain.find("not affected by the change"), plain.find("PREFLIGHT PASSED"))
+
+        with_skipped = (
+            "================ PREFLIGHT SUMMARY ================\n"
+            "passed:  3\n"
+            "skipped: 1\n"
+            "  - pages playwright + axe\n"
+            "\n"
+            "PREFLIGHT PASSED\n"
+        )
+        rewritten = subprocess.run(
+            [sys.executable, str(REWRITE)],
+            input=with_skipped,
+            capture_output=True,
+            text=True,
+            env=env,
+            cwd=ROOT,
+            timeout=10,
+        )
+        self.assertEqual(0, rewritten.returncode, rewritten.stdout + rewritten.stderr)
+        plain = _plain(rewritten.stdout)
+        self.assertIn("not affected by the change: 2 infrastructure tests", plain)
+        skipped = _section(rewritten.stdout, "skipped:")
+        self.assertNotIn("  - test_resilience_copies.py", skipped)
+        self.assertIn("pages playwright + axe", skipped)
+
+        report.write_text("all\nmode asks for every infrastructure test\n", encoding="utf-8")
+        rewritten = subprocess.run(
+            [sys.executable, str(REWRITE)],
+            input=without_skipped,
+            capture_output=True,
+            text=True,
+            env=env,
+            cwd=ROOT,
+            timeout=10,
+        )
+        self.assertEqual(0, rewritten.returncode, rewritten.stdout + rewritten.stderr)
+        self.assertIn(
+            "infrastructure tests: all run (mode asks for every infrastructure test)",
+            _plain(rewritten.stdout),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
