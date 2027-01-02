@@ -189,6 +189,30 @@ class InfraReadsGuardTest(unittest.TestCase):
         result = self.run_guard("test_declared.py")
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
+    def test_a_path_lookup_of_a_missing_tool_is_not_a_read(self):
+        bindir = self.root / "workspace" / "sdlc" / "bin"
+        bindir.mkdir(parents=True)
+        (bindir / "mktemp").write_text("#!/bin/sh\n", encoding="utf-8")
+        self.write_test(
+            "test_which.py",
+            """
+            import os, shutil, unittest
+            from pathlib import Path
+            class T(unittest.TestCase):
+                def test_read(self):
+                    root = Path(__file__).resolve().parents[2]
+                    bindir = root / "workspace" / "sdlc" / "bin"
+                    os.environ["PATH"] = str(bindir) + os.pathsep + os.environ.get("PATH", "")
+                    shutil.which("docker")
+                    (root / "declared.txt").read_text()
+            """,
+        )
+        self.declare({"test_which.py": ["declared.txt"]})
+        self.commit()
+        result = self.run_guard("test_which.py")
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertNotIn("workspace/sdlc/bin/docker", result.stdout + result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
