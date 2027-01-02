@@ -400,6 +400,7 @@
                     <effort>Max</effort>
                     <threshold>Low</threshold>
                     <xmlOutput>true</xmlOutput>
+                    <excludeFilterFile>spotbugs-exclude.xml</excludeFilterFile>
                     <failOnError>false</failOnError>
                     <!-- Skip by default (for local with Java 21+), enable in CI with -Dspotbugs.skip=false -->
                     <skip>${skipSpotBugs}</skip>
