@@ -178,8 +178,6 @@ class InfraSelectionTest(unittest.TestCase):
         inputs = json.loads(INPUTS.read_text(encoding="utf-8"))
         names = set()
         for name, declared in inputs.items():
-            if declared == "tracked-list" or "tracked-list" in declared or declared == [] and False:
-                names.add(name)
             if declared == "tracked-list" or (isinstance(declared, list) and "tracked-list" in declared):
                 names.add(name)
         # Tests with no entry always run; every delivered test has an entry.

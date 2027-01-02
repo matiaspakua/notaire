@@ -20,7 +20,8 @@ Found on this base (`ed3a8b399`):
   set, and its tests must pass unchanged, so it stays as it is.
 - Measured once, all 410 self-test files in parallel on a busy computer (15 processors, load 46): `test_resilience_copies.py`
   was stopped at a limit of 500 s without finishing. Every other file had ended about 80 s after the start. So the longest
-  file decides the step, and leaving that one out can bring the gate under half. The idle times are still to be measured.
+  file decides the step, and leaving that one out can bring the gate under half. The whole-gate idle times
+  were not measured: this stage may not run the gate, and nobody could supply the pair.
 - 15 of the 32 files read Notaire files outside `infra/`, some through `_restrictions.py` or the folder above `infra`.
 - Measured on a scratch copy of the finished work with one frontend page changed: the self-test step took 263.5 s
   with every infrastructure test (load 3.8) and 39.3 s with the selection (load 2.5). 31 infrastructure tests were
@@ -249,9 +250,12 @@ contract.
 
 ## Open questions
 
-- [not blocking] Who times the whole gate for scenario 1? The factory does not let an agent run it, and the gate of this
-  change runs every infrastructure test because it changes the selection. Recommended: the build records the self-test step
-  both ways, and a person runs `bash workspace/sdlc/preflight.sh` on a one-page branch, before and after, on an idle computer.
+- [not blocking] Assumption (APR-346): nobody can supply the two whole-gate times, and this stage may not run
+  `preflight.sh`. The delivery keeps the self-test step times already recorded (263.5 s and 39.3 s) and does
+  not treat them as the whole-gate pair. Criterion 1 stays unproved until a person times
+  `bash workspace/sdlc/preflight.sh` twice on one idle computer with no recorded pass: once on the base with
+  only a frontend page changed, and once on this work with the same kind of change and the selection files
+  outside the comparison.
 - [not blocking] `--fast` and `--fix` keep running every infrastructure test, because the intent says they keep their present
   meaning.
 - [not blocking] In that busy run `test_add_issue_wip_label.py` and `test_staging_kustomize.py` failed once. Each also passed on

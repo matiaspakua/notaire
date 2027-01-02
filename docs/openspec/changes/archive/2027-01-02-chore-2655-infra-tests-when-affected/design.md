@@ -116,7 +116,11 @@ moves, run `python3 workspace/sdlc/infra_selection.py --write-pin`.
 
 ## Open Questions
 
-- Who times the whole gate for scenario 1? The factory does not let an agent
-  run it. Recommended: the build records the self-test step both ways, and a
-  person runs `bash workspace/sdlc/preflight.sh` on a one-page branch, before
-  and after, on an idle computer.
+- Assumption (APR-346): nobody can supply the two whole-gate times, and this
+  stage may not run `preflight.sh`. The delivery keeps the self-test step times
+  already recorded (263.5 s and 39.3 s) and does not treat them as the
+  whole-gate pair. Criterion 1 stays unproved until a person times
+  `bash workspace/sdlc/preflight.sh` twice on one idle computer with no
+  recorded pass: once on the base with only a frontend page changed, and once
+  on this work with the same kind of change and the selection files outside
+  the comparison.
