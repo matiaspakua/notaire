@@ -79,7 +79,8 @@ lint gate), `frontend-ci.yml`, `playwright-e2e.yml`, `sdlc-process.yml`, and the
 
 #### 7. Code Quality (SpotBugs)
 
-- Runs SpotBugs static analysis (report-only)
+- Runs `python3 workspace/ci/enforce-quality-ratchet.py --tool spotbugs`
+- Fails on a loose filter entry, an incomplete report, any unsuppressed `NP_NULL_ON_SOME_PATH` (#573), or more findings than the recorded maximum (#566)
 - Generates XML report for review
 
 #### 8. Generate Markdown Reports

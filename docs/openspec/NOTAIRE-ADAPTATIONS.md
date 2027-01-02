@@ -622,7 +622,7 @@ bash workspace/sdlc/run_pipeline.sh                      # REQUIRED before openi
 |------|--------|----------------|----------------------|
 | JaCoCo | `pom.xml` | 70% line / 25% branch (floor); 80%/80% (target) | `mvn verify`, `ci.yml` job `coverage` |
 | Checkstyle | `backend-api/checkstyle.xml` | 0 violations (warn in CI) | `mvn checkstyle:check`, `pr-validation.yml` |
-| SpotBugs | `backend-api/spotbugs-exclude.xml` | report-only | `ci.yml` job `code-quality` |
+| SpotBugs | `backend-api/spotbugs-exclude.xml` | ratchet 1183; any `NP_NULL_ON_SOME_PATH` fails | `preflight.sh` and `ci.yml` job `quality` |
 | Spotless | `pom.xml` (unbound from the lifecycle) | 0 errors (BLOCKING) | `mvn spotless:check`, `pr-validation.yml` Code Lint |
 | ESLint | `frontend/eslint.config.mjs` | 0 errors | `frontend-ci.yml` |
 | Vitest | `frontend/vitest.config.ts` | 75% line | `frontend-ci.yml` |

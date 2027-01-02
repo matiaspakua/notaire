@@ -56,6 +56,10 @@ class GatesResetStackTest(unittest.TestCase):
             "#!/bin/bash\necho kit-preflight \"$@\" >> \"$GATE_LOG\"\nexit 0\n",
         )
         self._stub(
+            "workspace/ci/enforce-quality-ratchet.py",
+            "#!/usr/bin/env python3\nraise SystemExit(0)\n",
+        )
+        self._stub(
             "workspace/stack/start.sh",
             "#!/bin/bash\necho start \"$@\" >> \"$GATE_LOG\"\n"
             "if [ \"${START_REFUSE:-}\" = 1 ]; then echo refused; exit 1; fi\n"

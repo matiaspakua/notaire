@@ -34,11 +34,17 @@ case " ${MAVEN_ARGS:-} " in
   *) export MAVEN_ARGS="${MAVEN_ARGS:+$MAVEN_ARGS }-o" ;;
 esac
 full=0
+skip_null_gate=0
 for arg in "$@"; do
   case "$arg" in
     --full|--all) full=1 ;;
+    --fast|--list|--help|-h) skip_null_gate=1 ;;
   esac
 done
+# Before the stack step and the kit: the kit records a pass the pre-push hook trusts.
+if [ "$skip_null_gate" -eq 0 ]; then
+  python3 "$REPO_ROOT/workspace/ci/enforce-quality-ratchet.py" --tool spotbugs || exit 1
+fi
 if [ "$full" -eq 1 ]; then
   bash "$REPO_ROOT/workspace/sdlc/empty_stack.sh" --if-needed --no-admin || exit 1
 fi
