@@ -120,10 +120,9 @@ class Guard:
             self.tracked = True
             self.reads.add(".")
             return
-        top = rel.split("/", 1)[0]
+        # Only files git tracks or does not ignore, and the folders that hold them.
+        # A missing PATH candidate such as workspace/sdlc/bin/docker is neither.
         if rel in self.kept or any(name == rel or name.startswith(rel + "/") for name in self.kept):
-            self.reads.add(rel)
-        elif top in {name.split("/", 1)[0] for name in self.kept}:
             self.reads.add(rel)
 
     def note_command(self, args, cwd) -> None:
