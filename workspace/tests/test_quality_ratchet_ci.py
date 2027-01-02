@@ -310,6 +310,43 @@ class SpotBugsNullPathGateTest(unittest.TestCase):
         self.assertNotEqual(0, suppressed.returncode, self.output(suppressed))
         self.assertIn("SuppressFBWarnings", self.output(suppressed))
 
+    def test_573_a_second_exclude_file_cannot_hide_a_null_path(self):
+        """A comma list, excludeFilterFiles, or another path must not silence a null path."""
+        broad = """<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+    <Match>
+        <Bug pattern="NP_NULL_ON_SOME_PATH"/>
+    </Match>
+</FindBugsFilter>
+"""
+        (self.root / "backend-api" / "hide-nulls.xml").write_text(broad, encoding="utf-8")
+        decoy = self.root / "backend-api" / "decoy"
+        decoy.mkdir()
+        (decoy / "spotbugs-exclude.xml").write_text(broad, encoding="utf-8")
+        forms = {
+            "comma second file": VALID_POM.replace(
+                "<excludeFilterFile>spotbugs-exclude.xml</excludeFilterFile>",
+                "<excludeFilterFile>spotbugs-exclude.xml,hide-nulls.xml</excludeFilterFile>",
+            ),
+            "excludeFilterFiles list": VALID_POM.replace(
+                "<excludeFilterFile>spotbugs-exclude.xml</excludeFilterFile>",
+                "<excludeFilterFiles>"
+                "<excludeFilterFile>spotbugs-exclude.xml</excludeFilterFile>"
+                "<excludeFilterFile>hide-nulls.xml</excludeFilterFile>"
+                "</excludeFilterFiles>",
+            ),
+            "other path with same filename": VALID_POM.replace(
+                "<excludeFilterFile>spotbugs-exclude.xml</excludeFilterFile>",
+                "<excludeFilterFile>decoy/spotbugs-exclude.xml</excludeFilterFile>",
+            ),
+        }
+        for name, text in forms.items():
+            with self.subTest(form=name):
+                (self.root / "backend-api" / "pom.xml").write_text(text, encoding="utf-8")
+                result = self.run_enforcer()
+                self.assertNotEqual(0, result.returncode, f"{name} passed:\n{self.output(result)}")
+                self.assertTrue(self.output(result).strip(), f"{name} failed with no message")
+
     def test_an_incomplete_or_old_report_never_passes(self):
         cases = {
             "missing": ("skip", None),

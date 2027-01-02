@@ -209,22 +209,25 @@ def check_pom() -> int:
     config = _plugin_config(root)
     if config is None:
         return _fail("backend-api/pom.xml does not configure spotbugs-maven-plugin")
-    named = False
+    exclude_files: list[str] = []
     effort = None
     threshold = None
     for child in config.iter():
         name = _local(child.tag)
         if name in NARROWING_TAGS:
             return _fail(f"SpotBugs analysis is narrowed by <{name}>")
-        if name in {"excludeFilterFile", "excludeFilterFiles"}:
-            text = "".join(child.itertext())
-            if "spotbugs-exclude.xml" in text:
-                named = True
+        if name == "excludeFilterFiles":
+            return _fail(
+                "backend-api/pom.xml must name exactly one exclude filter, "
+                "excludeFilterFile spotbugs-exclude.xml"
+            )
+        if name == "excludeFilterFile":
+            exclude_files.append("".join(child.itertext()).strip())
         if name == "effort":
             effort = (child.text or "").strip()
         if name == "threshold":
             threshold = (child.text or "").strip()
-    if not named:
+    if exclude_files != ["spotbugs-exclude.xml"]:
         return _fail("backend-api/pom.xml must name excludeFilterFile spotbugs-exclude.xml")
     if effort != "Max":
         return _fail(f"SpotBugs effort must be Max, not {effort!r}")
