@@ -1,11 +1,14 @@
 package com.licensis.notaire.unit;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import com.licensis.notaire.audit.AuditAspect;
 import com.licensis.notaire.adapter.in.web.deed.DeedController;
 import com.licensis.notaire.adapter.in.web.user.UserController;
-import com.licensis.notaire.business.AuditRecord;
-import com.licensis.notaire.business.User;
-import com.licensis.notaire.repository.UserRepository;
+import com.licensis.notaire.application.port.out.user.UserCatalogPort;
+import com.licensis.notaire.domain.user.User;
 import com.licensis.notaire.adapter.out.persistence.audit.AuditRecordService;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.reflect.MethodSignature;
@@ -23,12 +26,15 @@ import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
+import org.slf4j.LoggerFactory;
 
 import java.lang.reflect.Method;
+import java.util.Date;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -42,7 +48,7 @@ class AuditAspectTest {
     private AuditRecordService auditService;
 
     @Mock
-    private UserRepository userRepository;
+    private UserCatalogPort userCatalog;
 
     @Mock
     private JoinPoint joinPoint;
@@ -56,11 +62,9 @@ class AuditAspectTest {
 
     @BeforeEach
     void setUp() {
-        aspect = new AuditAspect(auditService, userRepository);
-        adminUser = new User();
-        adminUser.setIdUser(1);
-        adminUser.setName("admin");
-        adminUser.setStatus(true);
+        aspect = new AuditAspect(auditService, userCatalog);
+        adminUser = User.restore(1, "admin", "stored-password-hash", true, "Escribano",
+                null, null, null, null, null, 0);
     }
 
     @AfterEach
@@ -109,20 +113,22 @@ class AuditAspectTest {
     @DisplayName("Should persist audit record when authenticated user performs a mutation")
     void shouldPersistAuditRecordWhenAuthenticatedUserPerformsMutation() throws Exception {
         authenticateAs("admin");
-        when(userRepository.findAll()).thenReturn(List.of(adminUser));
+        when(userCatalog.findAll()).thenReturn(List.of(adminUser));
 
         Method method = deedMethod("create", deedRequestClass());
         stubJoinPoint(DeedController.class, method, new Object[]{null});
 
         aspect.auditAfterControllerInvocation(joinPoint);
 
-        ArgumentCaptor<AuditRecord> captor = ArgumentCaptor.forClass(AuditRecord.class);
-        verify(auditService).save(captor.capture());
-        AuditRecord saved = captor.getValue();
-        assertThat(saved.getModule()).isEqualTo("Deeds");
-        assertThat(saved.getFkIdUser()).isSameAs(adminUser);
-        assertThat(saved.getDate()).isNotNull();
-        assertThat(saved.getOperationDetail()).isNotBlank();
+        ArgumentCaptor<String> module = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> detail = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<Date> date = ArgumentCaptor.forClass(Date.class);
+        ArgumentCaptor<Integer> userId = ArgumentCaptor.forClass(Integer.class);
+        verify(auditService).record(module.capture(), detail.capture(), date.capture(), userId.capture());
+        assertThat(module.getValue()).isEqualTo("Deeds");
+        assertThat(userId.getValue()).isEqualTo(adminUser.id());
+        assertThat(date.getValue()).isNotNull();
+        assertThat(detail.getValue()).isNotBlank();
     }
 
     @Test
@@ -130,14 +136,14 @@ class AuditAspectTest {
     void shouldNotTrustSpoofedHeaderWhenNoSecurityContext() throws Exception {
         SecurityContextHolder.clearContext();
         bindRequestWithUserHeader("admin");
-        lenient().when(userRepository.findAll()).thenReturn(List.of(adminUser));
+        lenient().when(userCatalog.findAll()).thenReturn(List.of(adminUser));
 
         Method method = deedMethod("update", Integer.class, deedRequestClass());
         stubJoinPoint(DeedController.class, method, new Object[]{5, null});
 
         aspect.auditAfterControllerInvocation(joinPoint);
 
-        verify(auditService, never()).save(any());
+        verify(auditService, never()).record(any(), any(), any(), any());
     }
 
     @Test
@@ -149,7 +155,7 @@ class AuditAspectTest {
 
         aspect.auditAfterControllerInvocation(joinPoint);
 
-        verify(auditService, never()).save(any());
+        verify(auditService, never()).record(any(), any(), any(), any());
     }
 
     @Test
@@ -161,7 +167,7 @@ class AuditAspectTest {
 
         aspect.auditAfterControllerInvocation(joinPoint);
 
-        verify(auditService, never()).save(any());
+        verify(auditService, never()).record(any(), any(), any(), any());
     }
 
     @Test
@@ -173,45 +179,106 @@ class AuditAspectTest {
 
         aspect.auditAfterControllerInvocation(joinPoint);
 
-        verify(auditService, never()).save(any());
+        verify(auditService, never()).record(any(), any(), any(), any());
     }
 
     @Test
     @DisplayName("Should skip audit when acting user not found in DB")
     void shouldSkipAuditWhenUserNotFound() throws Exception {
         authenticateAs("ghost");
-        when(userRepository.findAll()).thenReturn(List.of(adminUser));
+        when(userCatalog.findAll()).thenReturn(List.of(adminUser));
 
         Method method = deedMethod("create", deedRequestClass());
         stubJoinPoint(DeedController.class, method, new Object[]{null});
 
         aspect.auditAfterControllerInvocation(joinPoint);
 
-        verify(auditService, never()).save(any());
+        verify(auditService, never()).record(any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("Should name the stored user when only capital letters differ")
+    void shouldNameTheStoredUserWhenOnlyCapitalLettersDiffer() throws Exception {
+        authenticateAs("ADMIN");
+        when(userCatalog.findAll()).thenReturn(List.of(adminUser));
+
+        Method method = deedMethod("create", deedRequestClass());
+        stubJoinPoint(DeedController.class, method, new Object[]{null});
+
+        aspect.auditAfterControllerInvocation(joinPoint);
+
+        ArgumentCaptor<Integer> userId = ArgumentCaptor.forClass(Integer.class);
+        verify(auditService).record(any(), any(), any(), userId.capture());
+        assertThat(userId.getValue()).isEqualTo(adminUser.id());
+        assertThat(adminUser.name()).isEqualTo("admin");
     }
 
     @Test
     @DisplayName("Should swallow audit failures without throwing")
     void shouldSwallowAuditFailuresWithoutThrowing() throws NoSuchMethodException {
         authenticateAs("admin");
-        when(userRepository.findAll()).thenReturn(List.of(adminUser));
-        lenient().when(auditService.save(any()))
-                .thenThrow(new RuntimeException("simulated DB failure"));
+        when(userCatalog.findAll()).thenReturn(List.of(adminUser));
+        lenient().doThrow(new RuntimeException("simulated DB failure"))
+                .when(auditService).record(any(), any(), any(), any());
 
         Method method = deedMethod("delete", Integer.class);
         stubJoinPoint(DeedController.class, method, new Object[]{1});
 
-        // Should not throw — the aspect must never break business flows.
-        aspect.auditAfterControllerInvocation(joinPoint);
+        ListAppender<ILoggingEvent> appender = attachAuditLog();
+        try {
+            // Should not throw — the aspect must never break business flows.
+            aspect.auditAfterControllerInvocation(joinPoint);
+        } finally {
+            detachAuditLog(appender);
+        }
 
-        verify(auditService).save(any());
+        verify(auditService).record(any(), any(), any(), any());
+        assertThat(appender.list).anyMatch(event -> event.getLevel() == Level.WARN
+                && event.getFormattedMessage().contains("Could not write audit record"));
+        assertThat(appender.list).noneMatch(event -> event.getFormattedMessage().contains("stored-password-hash"));
+    }
+
+    @Test
+    @DisplayName("Should log a warning when the user lookup fails")
+    void shouldLogAWarningWhenTheUserLookupFails() throws Exception {
+        authenticateAs("admin");
+        when(userCatalog.findAll()).thenThrow(new RuntimeException("lookup failed"));
+
+        Method method = deedMethod("create", deedRequestClass());
+        stubJoinPoint(DeedController.class, method, new Object[]{null});
+
+        ListAppender<ILoggingEvent> appender = attachAuditLog();
+        try {
+            aspect.auditAfterControllerInvocation(joinPoint);
+        } finally {
+            detachAuditLog(appender);
+        }
+
+        verify(auditService, never()).record(any(), any(), any(), any());
+        assertThat(appender.list).anyMatch(event -> event.getLevel() == Level.WARN
+                && event.getFormattedMessage().contains("Could not write audit record"));
+        assertThat(appender.list).noneMatch(event -> event.getFormattedMessage().contains("stored-password-hash"));
+    }
+
+    private ListAppender<ILoggingEvent> attachAuditLog() {
+        Logger logger = (Logger) LoggerFactory.getLogger(AuditAspect.class);
+        logger.setLevel(Level.DEBUG);
+        ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        logger.addAppender(appender);
+        return appender;
+    }
+
+    private void detachAuditLog(ListAppender<ILoggingEvent> appender) {
+        Logger logger = (Logger) LoggerFactory.getLogger(AuditAspect.class);
+        logger.detachAppender(appender);
     }
 
     @Test
     @DisplayName("Should resolve Users module from UserController mutation")
     void shouldResolveUsersModuleFromUserController() throws NoSuchMethodException, ClassNotFoundException {
         authenticateAs("admin");
-        when(userRepository.findAll()).thenReturn(List.of(adminUser));
+        when(userCatalog.findAll()).thenReturn(List.of(adminUser));
 
         Class<?> requestClass = Class.forName("com.licensis.notaire.adapter.in.web.user.UserController$UserRequest");
         Method method = UserController.class.getDeclaredMethod("createUser", requestClass);
@@ -219,9 +286,9 @@ class AuditAspectTest {
 
         aspect.auditAfterControllerInvocation(joinPoint);
 
-        ArgumentCaptor<AuditRecord> captor = ArgumentCaptor.forClass(AuditRecord.class);
-        verify(auditService).save(captor.capture());
-        assertThat(captor.getValue().getModule()).isEqualTo("Users");
+        ArgumentCaptor<String> module = ArgumentCaptor.forClass(String.class);
+        verify(auditService).record(module.capture(), any(), any(), any());
+        assertThat(module.getValue()).isEqualTo("Users");
     }
 
     @Test

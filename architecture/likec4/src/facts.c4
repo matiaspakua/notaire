@@ -8,7 +8,7 @@ model {
   extend delivery.gates.boundaries {
     metadata {
       hexagon_baseline_lines '0 lines in the hexagon baseline'
-      r8_baseline_lines '460 lines in the R8 baseline'
+      r8_baseline_lines '457 lines in the R8 baseline'
     }
   }
   extend delivery.tests.bruno {
@@ -18,7 +18,7 @@ model {
   }
   extend delivery.tests.unit {
     metadata {
-      backend_test_classes '483 test classes'
+      backend_test_classes '485 test classes'
     }
   }
   extend delivery.tests.vitest {

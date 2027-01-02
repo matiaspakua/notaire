@@ -1,5 +1,7 @@
 package com.licensis.notaire.integration;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.licensis.notaire.business.AuditRecord;
 import com.licensis.notaire.business.User;
 import com.licensis.notaire.repository.AuditRecordRepository;
@@ -12,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
@@ -144,5 +147,52 @@ class AuditLogUserDateFilterIntegrationTest {
                         .param("page", "0").param("size", "20")
                         .param("from", DAY.toString()).param("to", DAY.minusDays(1).toString()))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Every way of reading a stored record keeps its JSON")
+    void everyWayOfReadingAStoredRecordKeepsItsJson() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        AuditRecord stored = auditRepository.findAll().stream()
+                .filter(record -> "a-to-end".equals(record.getOperationDetail()))
+                .findFirst()
+                .orElseThrow();
+        int id = stored.getIdAuditRecord();
+        int userId = userA.getIdUser();
+
+        MvcResult byId = mockMvc.perform(get("/api/v1/audit-log/" + id))
+                .andExpect(status().isOk())
+                .andReturn();
+        JsonNode canonical = mapper.readTree(byId.getResponse().getContentAsString());
+
+        MvcResult list = mockMvc.perform(get("/api/v1/audit-log"))
+                .andExpect(status().isOk())
+                .andReturn();
+        assertThat(findById(mapper.readTree(list.getResponse().getContentAsString()), id)).isEqualTo(canonical);
+
+        MvcResult page = mockMvc.perform(get("/api/v1/audit-log")
+                        .param("page", "0").param("size", "20")
+                        .param("module", MODULE)
+                        .param("idUser", String.valueOf(userId))
+                        .param("from", DAY.toString())
+                        .param("to", DAY.toString()))
+                .andExpect(status().isOk())
+                .andReturn();
+        JsonNode pageBody = mapper.readTree(page.getResponse().getContentAsString());
+        assertThat(findById(pageBody.get("content"), id)).isEqualTo(canonical);
+
+        MvcResult byUser = mockMvc.perform(get("/api/v1/audit-log/user/" + userId))
+                .andExpect(status().isOk())
+                .andReturn();
+        assertThat(findById(mapper.readTree(byUser.getResponse().getContentAsString()), id)).isEqualTo(canonical);
+    }
+
+    private static JsonNode findById(JsonNode array, int id) {
+        for (JsonNode node : array) {
+            if (node.path("idAuditRecord").asInt() == id) {
+                return node;
+            }
+        }
+        throw new AssertionError("record " + id + " is missing from the answer");
     }
 }

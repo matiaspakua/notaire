@@ -137,9 +137,14 @@ public class AuditRecordService {
     // REQUIRES_NEW: Person reads run in a read-only transaction, and PostgreSQL refuses the audit INSERT there
     // (H2 does not), which turned every audited read into a 500 (#1635).
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public AuditRecord save(AuditRecord auditRecord) {
-        logger.debug("Saving AuditRecord: {}", auditRecord);
-        return repository.save(auditRecord);
+    public void record(String module, String operationDetail, Date date, Integer userId) {
+        logger.debug("Saving AuditRecord: module={}, detail={}, userId={}", module, operationDetail, userId);
+        AuditRecord auditRecord = new AuditRecord();
+        auditRecord.setModule(module);
+        auditRecord.setOperationDetail(operationDetail);
+        auditRecord.setDate(date);
+        auditRecord.setFkIdUser(new User(userId));
+        repository.save(auditRecord);
     }
 
     private Page<AuditRecord> search(String module, Integer idUser, Date fromInclusive, Date toExclusive,

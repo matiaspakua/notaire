@@ -3,11 +3,10 @@ package com.licensis.notaire.unit;
 import com.licensis.notaire.adapter.in.web.deed.DeedController;
 import com.licensis.notaire.adapter.in.web.person.PersonController;
 import com.licensis.notaire.adapter.out.persistence.audit.AuditRecordService;
+import com.licensis.notaire.application.port.out.user.UserCatalogPort;
 import com.licensis.notaire.audit.AuditAspect;
 import com.licensis.notaire.audit.AuditPersonalDataRead;
-import com.licensis.notaire.business.AuditRecord;
-import com.licensis.notaire.business.User;
-import com.licensis.notaire.repository.UserRepository;
+import com.licensis.notaire.domain.user.User;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.junit.jupiter.api.AfterEach;
@@ -49,7 +48,7 @@ class AuditPersonalDataReadTest {
     private AuditRecordService auditService;
 
     @Mock
-    private UserRepository userRepository;
+    private UserCatalogPort userCatalog;
 
     @Mock
     private JoinPoint joinPoint;
@@ -61,11 +60,9 @@ class AuditPersonalDataReadTest {
 
     @BeforeEach
     void setUp() {
-        aspect = new AuditAspect(auditService, userRepository);
-        User admin = new User();
-        admin.setIdUser(1);
-        admin.setName("admin");
-        lenient().when(userRepository.findAll()).thenReturn(List.of(admin));
+        aspect = new AuditAspect(auditService, userCatalog);
+        User admin = User.restore(1, "admin", "hash", true, null, null, null, null, null, null, 0);
+        lenient().when(userCatalog.findAll()).thenReturn(List.of(admin));
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
                 "admin", "secret", AuthorityUtils.createAuthorityList("ROLE_USER")));
     }
@@ -90,9 +87,9 @@ class AuditPersonalDataReadTest {
         aspect.auditAfterControllerInvocation(joinPoint);
     }
 
-    private AuditRecord savedRecord() {
-        ArgumentCaptor<AuditRecord> captor = ArgumentCaptor.forClass(AuditRecord.class);
-        verify(auditService, times(1)).save(captor.capture());
+    private String savedDetail() {
+        ArgumentCaptor<String> captor = ArgumentCaptor.forClass(String.class);
+        verify(auditService, times(1)).record(any(), captor.capture(), any(), any());
         return captor.getValue();
     }
 
@@ -103,7 +100,7 @@ class AuditPersonalDataReadTest {
 
         invoke(PersonController.class, PersonController.class.getDeclaredMethod("getPersonById", Integer.class), 7);
 
-        assertThat(savedRecord().getOperationDetail()).contains("7").contains("/api/v1/people/7");
+        assertThat(savedDetail()).contains("7").contains("/api/v1/people/7");
     }
 
     @Test
@@ -115,7 +112,7 @@ class AuditPersonalDataReadTest {
 
         invoke(PersonController.class, search, null, null, DNI, null, null);
 
-        assertThat(savedRecord().getOperationDetail()).doesNotContain(DNI).contains("/api/v1/people/search");
+        assertThat(savedDetail()).doesNotContain(DNI).contains("/api/v1/people/search");
     }
 
     @Test
@@ -126,7 +123,7 @@ class AuditPersonalDataReadTest {
         invoke(PersonController.class, PersonController.class.getDeclaredMethod("getAllPeople", Pageable.class),
                 Pageable.unpaged());
 
-        assertThat(savedRecord().getOperationDetail()).contains("/api/v1/people");
+        assertThat(savedDetail()).contains("/api/v1/people");
     }
 
     @Test
@@ -135,7 +132,7 @@ class AuditPersonalDataReadTest {
         invoke(DeedController.class, DeedController.class.getDeclaredMethod("getAll", String.class, Pageable.class),
                 null, Pageable.unpaged());
 
-        verify(auditService, never()).save(any());
+        verify(auditService, never()).record(any(), any(), any(), any());
     }
 
     @Test
@@ -152,20 +149,17 @@ class AuditPersonalDataReadTest {
     @Test
     @DisplayName("Should write the audit row in its own transaction because Person reads are read-only")
     void shouldWriteTheAuditRowInItsOwnTransaction() throws Exception {
-        Method save = AuditRecordService.class.getDeclaredMethod("save", AuditRecord.class);
+        Method record = AuditRecordService.class.getDeclaredMethod("record", String.class, String.class,
+                java.util.Date.class, Integer.class);
 
-        assertThat(save.getAnnotation(Transactional.class).propagation()).isEqualTo(Propagation.REQUIRES_NEW);
+        assertThat(record.getAnnotation(Transactional.class).propagation()).isEqualTo(Propagation.REQUIRES_NEW);
     }
 
     private AuditAspect windowedAspect(Instant[] clock) {
-        User other = new User();
-        other.setIdUser(2);
-        other.setName("other");
-        User admin = new User();
-        admin.setIdUser(1);
-        admin.setName("admin");
-        lenient().when(userRepository.findAll()).thenReturn(List.of(admin, other));
-        return new AuditAspect(auditService, userRepository, () -> clock[0], 60);
+        User other = User.restore(2, "other", "hash", true, null, null, null, null, null, null, 0);
+        User admin = User.restore(1, "admin", "hash", true, null, null, null, null, null, null, 0);
+        lenient().when(userCatalog.findAll()).thenReturn(List.of(admin, other));
+        return new AuditAspect(auditService, userCatalog, () -> clock[0], 60);
     }
 
     private void listAs(AuditAspect windowed, String username) throws Exception {
@@ -190,7 +184,7 @@ class AuditPersonalDataReadTest {
         clock[0] = clock[0].plusSeconds(59);
         listAs(windowed, "admin");
 
-        verify(auditService, times(1)).save(any());
+        verify(auditService, times(1)).record(any(), any(), any(), any());
     }
 
     @Test
@@ -203,7 +197,7 @@ class AuditPersonalDataReadTest {
         clock[0] = clock[0].plusSeconds(61);
         listAs(windowed, "admin");
 
-        verify(auditService, times(2)).save(any());
+        verify(auditService, times(2)).record(any(), any(), any(), any());
     }
 
     @Test
@@ -215,7 +209,7 @@ class AuditPersonalDataReadTest {
         listAs(windowed, "admin");
         listAs(windowed, "other");
 
-        verify(auditService, times(2)).save(any());
+        verify(auditService, times(2)).record(any(), any(), any(), any());
     }
 
     @Test
@@ -239,6 +233,6 @@ class AuditPersonalDataReadTest {
             windowed.auditAfterControllerInvocation(joinPoint);
         }
 
-        verify(auditService, times(4)).save(any());
+        verify(auditService, times(4)).record(any(), any(), any(), any());
     }
 }

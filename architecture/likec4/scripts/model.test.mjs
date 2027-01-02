@@ -109,8 +109,10 @@ function followsRequestPath(request) {
 }
 
 test("the model is valid and keeps the 30 earlier view ids", () => {
-  const validated = spawnSync("npm", ["run", "validate"], { cwd: MODEL_DIR, encoding: "utf8" });
-  assert.equal(validated.status, 0, validated.stdout + validated.stderr);
+  const likec4 = path.join(MODEL_DIR, "node_modules", ".bin", "likec4");
+  const validated = spawnSync(likec4, ["validate", "."], { cwd: MODEL_DIR, encoding: "utf8" });
+  const detail = [validated.stdout, validated.stderr, validated.error?.message].filter(Boolean).join("\n");
+  assert.equal(validated.status, 0, detail);
   const ids = new Set(viewIds());
   for (const id of EARLIER_VIEW_IDS) {
     assert.ok(ids.has(id), `missing earlier view id ${id}`);
@@ -278,9 +280,9 @@ test("the R8 baseline is the generated line count, not 652", () => {
   )
     .split("\n")
     .filter((line) => line.trim() && !line.startsWith("#")).length;
-  assert.equal(lines, 460);
+  assert.equal(lines, 457);
   const source = readSrc();
-  assert.match(source, /\b460\b/);
+  assert.match(source, /\b457\b/);
   assert.doesNotMatch(source, /652-line|lists 652/);
 });
 

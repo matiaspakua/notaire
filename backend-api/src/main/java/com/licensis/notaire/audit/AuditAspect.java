@@ -1,9 +1,8 @@
 package com.licensis.notaire.audit;
 
-import com.licensis.notaire.business.AuditRecord;
-import com.licensis.notaire.business.User;
-import com.licensis.notaire.repository.UserRepository;
 import com.licensis.notaire.adapter.out.persistence.audit.AuditRecordService;
+import com.licensis.notaire.application.port.out.user.UserCatalogPort;
+import com.licensis.notaire.domain.user.User;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.AfterReturning;
 import org.aspectj.lang.annotation.Aspect;
@@ -55,26 +54,26 @@ public class AuditAspect {
     private static final long DEFAULT_LIST_READ_WINDOW_SECONDS = 60;
 
     private final AuditRecordService auditService;
-    private final UserRepository userRepository;
+    private final UserCatalogPort userCatalog;
 
     private final Supplier<Instant> clock;
     private final long listReadWindowSeconds;
     private final ConcurrentHashMap<String, Instant> lastListReadByUser = new ConcurrentHashMap<>();
 
-    public AuditAspect(AuditRecordService auditService, UserRepository userRepository) {
-        this(auditService, userRepository, Instant::now, DEFAULT_LIST_READ_WINDOW_SECONDS);
+    public AuditAspect(AuditRecordService auditService, UserCatalogPort userCatalog) {
+        this(auditService, userCatalog, Instant::now, DEFAULT_LIST_READ_WINDOW_SECONDS);
     }
 
     @Autowired
-    public AuditAspect(AuditRecordService auditService, UserRepository userRepository,
+    public AuditAspect(AuditRecordService auditService, UserCatalogPort userCatalog,
             @Value("${security.audit.list-read-window-seconds:60}") long listReadWindowSeconds) {
-        this(auditService, userRepository, Instant::now, listReadWindowSeconds);
+        this(auditService, userCatalog, Instant::now, listReadWindowSeconds);
     }
 
-    public AuditAspect(AuditRecordService auditService, UserRepository userRepository, Supplier<Instant> clock,
+    public AuditAspect(AuditRecordService auditService, UserCatalogPort userCatalog, Supplier<Instant> clock,
             long listReadWindowSeconds) {
         this.auditService = auditService;
-        this.userRepository = userRepository;
+        this.userCatalog = userCatalog;
         this.clock = clock;
         this.listReadWindowSeconds = listReadWindowSeconds;
     }
@@ -123,15 +122,9 @@ public class AuditAspect {
                 return;
             }
 
-            AuditRecord record = new AuditRecord();
-            record.setDate(new Date());
-            record.setModule(module);
-            record.setOperationDetail(detail);
-            record.setFkIdUser(user);
-
-            auditService.save(record);
+            auditService.record(module, detail, new Date(), user.id());
             log.debug("Audit record created — module={}, detail={}, user={}",
-                    module, detail, user.getName());
+                    module, detail, user.name());
         } catch (RuntimeException ex) {
             // Never break functional flows because of audit failures.
             log.warn("Could not write audit record: {}", ex.getMessage());
@@ -148,7 +141,7 @@ public class AuditAspect {
         }
         Instant now = clock.get();
         boolean[] repeated = {false};
-        lastListReadByUser.compute(user.getName(), (name, last) -> {
+        lastListReadByUser.compute(user.name(), (name, last) -> {
             if (last != null && now.isBefore(last.plusSeconds(listReadWindowSeconds))) {
                 repeated[0] = true;
                 return last;
@@ -220,8 +213,8 @@ public class AuditAspect {
         if (name == null || name.isBlank()) {
             return Optional.empty();
         }
-        return userRepository.findAll().stream()
-                .filter(u -> u.getName() != null && u.getName().equalsIgnoreCase(name))
+        return userCatalog.findAll().stream()
+                .filter(u -> u.name() != null && u.name().equalsIgnoreCase(name))
                 .findFirst();
     }
 
