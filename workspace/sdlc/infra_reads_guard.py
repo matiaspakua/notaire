@@ -96,10 +96,9 @@ class Guard:
         return []
 
     def covered(self, rel: str) -> bool:
-        if self.allows_tracked():
-            return True
+        # tracked-list covers listing the root and git's file list, not a content read.
         if rel == "":
-            return False
+            return self.allows_tracked()
         for item in self.declared_files():
             if item.endswith("/"):
                 if rel == item.rstrip("/") or rel.startswith(item):

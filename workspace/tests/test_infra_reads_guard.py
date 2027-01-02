@@ -213,6 +213,66 @@ class InfraReadsGuardTest(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertNotIn("workspace/sdlc/bin/docker", result.stdout + result.stderr)
 
+    def test_a_tracked_list_declaration_does_not_cover_an_undeclared_open(self):
+        self.write_test(
+            "test_tracked_open.py",
+            """
+            import subprocess, unittest
+            from pathlib import Path
+            class T(unittest.TestCase):
+                def test_read(self):
+                    root = Path(__file__).resolve().parents[2]
+                    subprocess.run(["git", "ls-files"], cwd=root, check=True, capture_output=True)
+                    (root / "secret.txt").read_text()
+            """,
+        )
+        self.declare({"test_tracked_open.py": "tracked-list"})
+        self.commit()
+        result = self.run_guard("test_tracked_open.py")
+        text = result.stdout + result.stderr
+        self.assertNotEqual(0, result.returncode, text)
+        self.assertIn("test_tracked_open.py", text)
+        self.assertIn("secret.txt", text)
+
+        self.declare({"test_tracked_open.py": ["tracked-list", "secret.txt"]})
+        result = self.run_guard("test_tracked_open.py")
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+        self.write_test(
+            "test_tracked_list_only.py",
+            """
+            import subprocess, unittest
+            from pathlib import Path
+            class T(unittest.TestCase):
+                def test_read(self):
+                    root = Path(__file__).resolve().parents[2]
+                    subprocess.run(["git", "ls-files"], cwd=root, check=True, capture_output=True)
+                    list(root.iterdir())
+            """,
+        )
+        self.declare({"test_tracked_list_only.py": "tracked-list"})
+        self.commit()
+        result = self.run_guard("test_tracked_list_only.py")
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+    def test_the_standalone_declaration_covers_every_file_that_test_opens(self):
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(GUARD),
+                "--root",
+                str(ROOT),
+                "--test",
+                "test_infra_standalone.py",
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            env=_env(),
+        )
+        text = result.stdout + result.stderr
+        self.assertEqual(0, result.returncode, text[-2000:] if len(text) > 2000 else text)
+
 
 if __name__ == "__main__":
     unittest.main()

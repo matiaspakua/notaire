@@ -377,10 +377,12 @@ class InfraSelectionTest(unittest.TestCase):
         self.assertEqual(found, set(inputs), "every infrastructure test needs a declaration")
         for name, declared in inputs.items():
             self.assertTrue((INFRA_TESTS / name).is_file(), name)
-            if declared == "tracked-list" or declared == ["tracked-list"]:
+            if declared == "tracked-list":
                 continue
             self.assertIsInstance(declared, list, name)
             for item in declared:
+                if item == "tracked-list":
+                    continue
                 path = ROOT / item.rstrip("/")
                 self.assertTrue(path.exists(), f"{name} declares missing {item}")
 
