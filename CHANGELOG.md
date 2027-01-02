@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-* **gate:** the pull-request gate runs an infrastructure test only when the change touches `infra/` or a Notaire file that test reads. `--all` still runs every infrastructure test, and the summary names each test left out as not affected by the change (Refs #2655)
+* **gate:** the pull-request gate runs an infrastructure test only when the change touches `infra/` or a Notaire file that test reads. `--all` still runs every infrastructure test, and the summary names each test left out as not affected by the change. On 2027-01-02 the whole gate, before then after, took 643 s and 345 s, 514 s and 295 s, and 409 s and 259 s; the third pair is the cleanest. That is 37 to 46 per cent less time, not less than half (Refs #2655)
 * **gate:** a possible null path (`NP_NULL_ON_SOME_PATH`) fails the pull request gate and the Code Quality job, whatever the SpotBugs total. Each silenced case names one class and a reason; the unused broad filter entries are gone (Refs #2653)
 * **docs:** Notaire has one architecture model, `architecture/likec4`, in English, published at `/architecture/`. Its counts, versions and images are read from the repository, it has one view for each of the five environments, and the check fails when a trace, an environment, a copy or a finding no longer matches. The second model is gone and its old addresses open the same view (ADR-033, Refs #2626)
 * **tooling:** the AI SDLC kit pin moves to `27918ec`, whose preflight checks one architecture model and keeps its temporary files in `TMPDIR` (Refs #2626)

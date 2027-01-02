@@ -24,10 +24,15 @@ it runs them all and says why. The summary names each left-out test as not affec
 When the infra pointer moves, renew the record with
 `python3 workspace/sdlc/infra_selection.py --write-pin`. On a scratch copy of this work with one frontend
 page changed, the self-test step took 263.5 s with every infrastructure test and 39.3 s with the selection
-(load 3.8 then 2.5). Those two figures are the self-test step. The whole pull-request gate was not timed
-before and after on an idle computer, so this guide does not state that pair. The self-tests stub external
-services; a test that calls the network or writes a shared file fails intermittently under the runner,
-which is how #2507 was found.
+(load 3.8 then 2.5). Those two figures are the self-test step. On 2027-01-02 the whole gate was timed on
+two clean copies, the change being one frontend page and its test, with no recorded pass. Before, then
+after: 643 s and 345 s; 514 s and 295 s; 409 s and 259 s. The third pair is the cleanest: in the first
+two the copies could not ask GitHub, which added about 100 s of waiting to both sides. The gate takes
+37 to 46 per cent less time, which is not less than half. Of 32 infrastructure tests, 1 runs and 31 are
+left out; what remains of the self-test step is the other 380 files. Load was 4.7 to 6.5 at the start of
+the last four runs, so the computer was quiet and not fully idle. The self-tests stub external services;
+a test that calls the network or writes a shared file fails intermittently under the runner, which is
+how #2507 was found.
 
 Which groups a branch touches comes from `workspace/sdlc/preflight_affected.py --base origin/main`:
 

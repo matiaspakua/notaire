@@ -116,11 +116,9 @@ moves, run `python3 workspace/sdlc/infra_selection.py --write-pin`.
 
 ## Open Questions
 
-- Assumption (APR-346): nobody can supply the two whole-gate times, and this
-  stage may not run `preflight.sh`. The delivery keeps the self-test step times
-  already recorded (263.5 s and 39.3 s) and does not treat them as the
-  whole-gate pair. Criterion 1 stays unproved until a person times
-  `bash workspace/sdlc/preflight.sh` twice on one idle computer with no
-  recorded pass: once on the base with only a frontend page changed, and once
-  on this work with the same kind of change and the selection files outside
-  the comparison.
+- The owner measured the whole gate on 2027-01-02, before then after:
+  643 s and 345 s; 514 s and 295 s; 409 s and 259 s. The third pair is the
+  cleanest. The gate takes 37 to 46 per cent less time, which is not less
+  than half, so the sentence of criterion 1 is not met. Load was 4.7 to 6.5,
+  quiet and not fully idle. Of 32 infrastructure tests, 1 runs and 31 are
+  left out.

@@ -20,12 +20,18 @@ Found on this base (`ed3a8b399`):
   set, and its tests must pass unchanged, so it stays as it is.
 - Measured once, all 410 self-test files in parallel on a busy computer (15 processors, load 46): `test_resilience_copies.py`
   was stopped at a limit of 500 s without finishing. Every other file had ended about 80 s after the start. So the longest
-  file decides the step, and leaving that one out can bring the gate under half. The whole-gate idle times
-  were not measured: this stage may not run the gate, and nobody could supply the pair.
+  file decides the step, and leaving that one out can shorten the gate. The whole-gate times measured on
+  2027-01-02 are below; they do not show a run of less than half.
 - 15 of the 32 files read Notaire files outside `infra/`, some through `_restrictions.py` or the folder above `infra`.
 - Measured on a scratch copy of the finished work with one frontend page changed: the self-test step took 263.5 s
   with every infrastructure test (load 3.8) and 39.3 s with the selection (load 2.5). 31 infrastructure tests were
   left out; `test_infra_standalone.py` still ran.
+- Measured on 2027-01-02 on two clean copies, the change being one frontend page and its test, with no recorded
+  pass. Whole gate, before then after: 643 s and 345 s; 514 s and 295 s; 409 s and 259 s. The third pair is the
+  cleanest: in the first two the copies could not ask GitHub, which added about 100 s of waiting to both sides.
+  The gate takes 37 to 46 per cent less time, which is not less than half. Of 32 infrastructure tests, 1 runs and
+  31 are left out; what remains of the self-test step is the other 380 files. Load was 4.7 to 6.5 at the start of
+  the last four runs, so the computer was quiet and not fully idle.
 
 ## What changes
 
@@ -250,12 +256,10 @@ contract.
 
 ## Open questions
 
-- [not blocking] Assumption (APR-346): nobody can supply the two whole-gate times, and this stage may not run
-  `preflight.sh`. The delivery keeps the self-test step times already recorded (263.5 s and 39.3 s) and does
-  not treat them as the whole-gate pair. Criterion 1 stays unproved until a person times
-  `bash workspace/sdlc/preflight.sh` twice on one idle computer with no recorded pass: once on the base with
-  only a frontend page changed, and once on this work with the same kind of change and the selection files
-  outside the comparison.
+- [not blocking] The owner measured the whole gate on 2027-01-02. Before, then after: 643 s and 345 s;
+  514 s and 295 s; 409 s and 259 s. The third pair is the cleanest. The gate takes 37 to 46 per cent less
+  time, which is not less than half, so the sentence of criterion 1 is not met. Load was 4.7 to 6.5, quiet
+  and not fully idle.
 - [not blocking] `--fast` and `--fix` keep running every infrastructure test, because the intent says they keep their present
   meaning.
 - [not blocking] In that busy run `test_add_issue_wip_label.py` and `test_staging_kustomize.py` failed once. Each also passed on
