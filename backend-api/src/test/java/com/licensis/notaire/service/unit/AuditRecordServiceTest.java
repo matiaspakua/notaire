@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -282,16 +283,20 @@ class AuditRecordServiceTest {
     @Test
     @DisplayName("Should save audit record")
     void shouldSaveRecord() {
-        when(repository.save(testRecord)).thenReturn(testRecord);
+        when(repository.save(any(AuditRecord.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        AuditRecord result = service.save(testRecord);
+        service.record(testRecord.getModule(), testRecord.getOperationDetail(), testRecord.getDate(),
+                testUser.getIdUser());
 
-        assertThat(result).isNotNull()
-                .isEqualTo(testRecord)
+        ArgumentCaptor<AuditRecord> captor = ArgumentCaptor.forClass(AuditRecord.class);
+        verify(repository, times(1)).save(captor.capture());
+        AuditRecord saved = captor.getValue();
+        assertThat(saved).isNotNull()
                 .extracting(AuditRecord::getModule)
                 .isEqualTo("DOCUMENTS");
-
-        verify(repository, times(1)).save(testRecord);
+        assertThat(saved.getOperationDetail()).isEqualTo("CREATE");
+        assertThat(saved.getDate()).isEqualTo(testRecord.getDate());
+        assertThat(saved.getFkIdUser().getIdUser()).isEqualTo(1);
     }
 
     @Test

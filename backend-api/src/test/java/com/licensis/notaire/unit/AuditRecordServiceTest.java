@@ -11,6 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -265,13 +266,18 @@ class AuditRecordServiceTest {
         @Test
         @DisplayName("Should save and return audit record")
         void shouldSaveAndReturnRecord() {
-            when(repository.save(any(AuditRecord.class))).thenReturn(testRecord);
+            when(repository.save(any(AuditRecord.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-            AuditRecord result = service.save(testRecord);
+            service.record(testRecord.getModule(), testRecord.getOperationDetail(), testRecord.getDate(),
+                    testUser.getIdUser());
 
-            assertThat(result).isEqualTo(testRecord);
-            assertThat(result.getOperationDetail()).isEqualTo("LOGIN");
-            verify(repository).save(testRecord);
+            ArgumentCaptor<AuditRecord> captor = ArgumentCaptor.forClass(AuditRecord.class);
+            verify(repository).save(captor.capture());
+            AuditRecord saved = captor.getValue();
+            assertThat(saved.getModule()).isEqualTo("USERS");
+            assertThat(saved.getOperationDetail()).isEqualTo("LOGIN");
+            assertThat(saved.getDate()).isEqualTo(testRecord.getDate());
+            assertThat(saved.getFkIdUser().getIdUser()).isEqualTo(1);
         }
     }
 

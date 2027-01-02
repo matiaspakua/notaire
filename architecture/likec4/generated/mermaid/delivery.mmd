@@ -8,7 +8,7 @@ flowchart TB
     delivery_gates_staticAnalysis[["Static analysis<br/><i>Checkstyle, SpotBugs, SonarQube on new code</i>"]]
     delivery_gates_preflight[["Local preflight<br/><i>workspace/sdlc/preflight.sh</i>"]]
     delivery_gates_coverage[["Coverage floors<br/><i>JaCoCo and Vitest thresholds</i>"]]
-    delivery_gates_boundaries[["Architecture boundaries<br/><i>ArchUnit baselines, ESLint boundaries</i><br/>0 lines in the hexagon baseline<br/>460 lines in the R8 baseline"]]
+    delivery_gates_boundaries[["Architecture boundaries<br/><i>ArchUnit baselines, ESLint boundaries</i><br/>0 lines in the hexagon baseline<br/>457 lines in the R8 baseline"]]
   end
   subgraph delivery_workflows["GitHub Actions workflows"]
     delivery_workflows_ci["CI<br/><i>ci.yml</i>"]

@@ -1,5 +1,6 @@
 package com.licensis.notaire.integration;
 
+import com.licensis.notaire.business.AuditRecord;
 import com.licensis.notaire.business.User;
 import com.licensis.notaire.repository.AuditRecordRepository;
 import com.licensis.notaire.repository.UserRepository;
@@ -17,7 +18,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import java.util.Date;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -78,6 +83,33 @@ class AuditFlowIntegrationTest {
                         && r.getOperationDetail() != null
                         && r.getOperationDetail().toLowerCase().contains("creation"));
         assertThat(hasMatch).isTrue();
+    }
+
+    @Test
+    @DisplayName("A create writes exactly one record with its module, detail, user and time")
+    void createWritesExactlyOneRecordWithItsContent() throws Exception {
+        Set<Integer> beforeIds = auditRepository.findAll().stream()
+                .map(AuditRecord::getIdAuditRecord)
+                .collect(Collectors.toSet());
+        Date before = new Date();
+
+        mockMvc.perform(post("/api/v1/management-statuses")
+                        .contentType("application/json")
+                        .content("{\"name\":\"Audit IT exact\",\"notes\":\"audit flow exact\"}"))
+                .andExpect(status().isCreated());
+
+        Date after = new Date();
+        List<AuditRecord> added = auditRepository.findAll().stream()
+                .filter(record -> !beforeIds.contains(record.getIdAuditRecord()))
+                .toList();
+        assertThat(added).hasSize(1);
+        AuditRecord written = added.get(0);
+        assertThat(written.getModule()).isEqualTo("ManagementStatuses");
+        assertThat(written.getOperationDetail()).isEqualTo("Creation of new managementstatus");
+        assertThat(written.getFkIdUser()).isNotNull();
+        User recorded = userRepository.findById(written.getFkIdUser().getIdUser()).orElseThrow();
+        assertThat(recorded.getName()).isEqualToIgnoringCase("admin");
+        assertThat(written.getDate()).isAfterOrEqualTo(before).isBeforeOrEqualTo(after);
     }
 
     @Test

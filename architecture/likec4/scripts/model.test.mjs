@@ -278,9 +278,9 @@ test("the R8 baseline is the generated line count, not 652", () => {
   )
     .split("\n")
     .filter((line) => line.trim() && !line.startsWith("#")).length;
-  assert.equal(lines, 460);
+  assert.equal(lines, 457);
   const source = readSrc();
-  assert.match(source, /\b460\b/);
+  assert.match(source, /\b457\b/);
   assert.doesNotMatch(source, /652-line|lists 652/);
 });
 
