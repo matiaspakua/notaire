@@ -43,7 +43,7 @@ The release workflows are:
 
 | Workflow | Gates |
 |---|---|
-| `ci.yml` | Build & Compile, Unit Tests, Integration Tests, Coverage Gate, Security Scan (pinned scanners and data prepared first, then the case catalog and Trivy fs, blocking on CRITICAL/HIGH), Docker Build (image build + Trivy image scan, blocking on CRITICAL), Code Quality (SpotBugs, report-only) |
+| `ci.yml` | Build & Compile, Unit Tests, Integration Tests, Coverage Gate, Security Scan (pinned scanners and data prepared first, then the case catalog and Trivy fs, blocking on CRITICAL/HIGH), Docker Build (image build + Trivy image scan, blocking on CRITICAL), Code Quality (SpotBugs ratchet and any unsuppressed `NP_NULL_ON_SOME_PATH`, blocking) |
 | `codeql.yml` | CodeQL analysis for Java, JavaScript/TypeScript, and GitHub Actions (GitHub-hosted only; uploads SARIF to code scanning; findings do not fail the job) |
 | `pr-validation.yml` | Validate PR, Quick Build, Dependency Analysis (report-only), **Code Lint (Checkstyle + Spotless)**, Branch Naming |
 | `frontend-ci.yml` | TypeScript Check, **ESLint (blocking, #1048)**, Unit Tests (Vitest), Build (Next.js) |
@@ -126,11 +126,17 @@ smoke check with no corresponding CI job.
 `--full` also runs the database V&V suite (`bash "$NOTAIRE_TESTING_ROOT/scripts/run.sh" database`, Docker only, no
 running stack needed), the local mirror of `.github/workflows/database-vv.yml`.
 
-`bash workspace/sdlc/preflight.sh` (without `--fast`) also runs three report-only
-checks that mirror advisory CI jobs: `mvn dependency:analyze`, SpotBugs, and
-a Trivy filesystem scan (skipped with a warning if `trivy` isn't installed
-locally). None of these block the push — they match the report-only
-(`|| true` / `exit-code: '0'`) severity of their CI counterparts.
+`bash workspace/sdlc/preflight.sh` (without `--fast`) runs
+`python3 workspace/ci/enforce-quality-ratchet.py --tool spotbugs` before the
+stack step and the kit. That command fails on a loose filter entry, an
+incomplete report, any unsuppressed `NP_NULL_ON_SOME_PATH`, or more findings
+than `spotbugs_max_bug_instances`. The same command runs in the Code Quality
+job of `ci.yml`. `--fast`, `--list` and `--help` skip it.
+
+The same pull request gate also runs two report-only checks that mirror
+advisory CI jobs: `mvn dependency:analyze` and a Trivy filesystem scan
+(skipped with a warning if `trivy` isn't installed locally). Those two do
+not block the push.
 
 CodeQL (`codeql.yml`) is listed by `--list` and skipped locally. It needs the
 GitHub-hosted CodeQL bundle and `security-events: write` to upload results, so
